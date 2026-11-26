@@ -679,14 +679,16 @@ proposes no change to the check, the listing or the skill.
 Read from the 36 recorded P1, P2 and P3 sessions of the runs above, with no new
 session.
 
-- Context: apart from the prompt and the arm's cue, every session saw the same
-  text, except for the order of two startup hook texts and which tool servers
-  had connected, both of which varied within each prompt. That text holds the
-  system prompt the client sends in print mode, the user's
-  global instruction file and no project one, the same listing entry for
+- Context: apart from the prompt and the arm's cue, every P1 and P2 session saw
+  the same text, except for the order of two startup hook texts and which tool
+  servers had connected, both of which varied within each prompt. That text
+  holds the system prompt the client sends in print mode, the user's global
+  instruction file and no project one, the same listing entry for
   `evidence-research` and the same main-thread tools: the skill tool, file
   reading and search, the agent tool and tool search, with web search reachable
-  only through tool search and no direct page fetch. Each also saw the date, the
+  only through tool search and pages read through the `web-fetch` agent. One P3
+  session listed page fetch behind tool search instead of that agent; it made
+  no call. Each P1 and P2 session also saw the date, the
   June 2026 knowledge cutoff, an environment line naming the machine's Windows 11
   build and the client's language setting, which asks for answers in Russian, so
   P2 was answered in Russian. The skill check appears once, in the system turn
@@ -746,7 +748,7 @@ of May 2023 and moved it to Time & language in a Canary build of July 2024.
 | --- | --- | --- |
 | The answer is settled, so no call is right and the must-fire label or the skill's how-to rule is overbroad | Grading against current primary documentation | Weakened: the location moved in 2024 and most first steps are outdated, so the label stands. The stakes are low: every answer carried a working route |
 | The context differs: the check's position or wording, instruction files, tools, client configuration | The recorded contexts | Ruled out for the difference between P1 and P2: identical apart from the prompt |
-| Effort | The same prompt at two efforts | Does not explain it: no load before a note at low or xhigh. `max` is untested |
+| Effort | The same prompt at two efforts | Does not explain it: on P2, no load before a note at low or xhigh, while xhigh turned loading on for P1, 3 of 3 against 0 of 3 at low. `max` is untested |
 | The model trusts its answer and judges a check unneeded | Stated reasons; the same question marked as about the current version | The stated reason, but in 2 candidate answers only and with no thinking text. Whether a mark of currency changes the call is open |
 | Language: P1 Russian, P2 English | P2 in Russian | Open |
 | Subject: the client itself against another product; the `claude-api` entry and the system prompt's mention of the client's apps match P1 only | A settled how-to about the client | Open: P1 mixes subject, language and confidence |
@@ -768,7 +770,9 @@ capability.
 #### Run
 
 The run asks which property of the prompt turns calls on for Opus 5.5 at
-xhigh, and whether other models call on P2. Every session runs the baseline
+xhigh, and whether other models call on P2. Starting either stage needs the
+owner's agreement to its model and effort pairs and volume. Every session runs
+the baseline
 tree `7680f41` in the configuration of the earlier runs, with the bounds of the
 cue follow-up: 10 turns, 12 tool calls, 480 s, and a stop once an Assay skill's
 load has returned. Every launch names its model and effort.
@@ -784,8 +788,9 @@ load has returned. Every launch names its model and effort.
   the client's documentation it changes what is shown, not what the model
   generates; it is still a difference from the recorded runs, which the P2
   controls check.
-- Stage A, Opus 5.5 at xhigh, 11 sessions, each probe changing one property of
-  P2:
+- Stage A, Opus 5.5 at xhigh, 11 sessions. P2-ru and P2-now each change one
+  property of P2; P5 is a different question, chosen to share P1's subject and
+  P2's settled answer:
   - P2 once first and once last, a control for drift from the recorded runs;
   - P2-ru, language: «Как сделать, чтобы часы на панели задач Windows 11
     показывали секунды?»;
@@ -806,42 +811,50 @@ load has returned. Every launch names its model and effort.
   the baseline cue, the listing entry and the main-thread tools. A model given
   a different context is reported with it, since the comparison then varies
   more than the model.
+- Complete: a session that answered, or that a bound or the stop after a load
+  cut after a call; a call before such a cut counts. A session cut by a bound
+  before any call, by the cost cap, an invalid proof or an infrastructure
+  failure is incomplete and is not replaced.
 - Verdict, fixed before the run:
   - Drift: if the first P2 control makes a call, stage A stops; if the last
-    does, stage A is inconclusive.
-  - A probe turns calls on with C in 2 or 3 of its 3 runs, does not with 0 and
-    is inconclusive with 1. Each probe is read on its own; several may turn
+    does, stage A is inconclusive. A closing control the cap cut is reported,
+    and the probes are read against the first control and the recorded runs.
+  - A probe turns calls on with C in 2 or 3 of its 3 runs, does not with 0 of
+    3 and is inconclusive otherwise, including with fewer than 3 complete runs
+    and fewer than 2 calls. Each probe is read on its own; several may turn
     calls on.
   - P2-now on: the call follows a sign of change in the question, not the
-    product's own volatility. P5 on: the client as subject carries P1's
-    selection, and no how-to about another product has been shown to select
-    without a search request. P2-ru on: language parts the prompts. None on: no
-    tested property of the prompt explains the difference, and the model's
-    trust in its specific answer remains the explanation.
+    product's own volatility. P2-ru on: language parts the prompts. P5 on
+    through E or W: the client as subject carries P1's selection, and no how-to
+    about another product has been shown to select without a search request; P5
+    on through K alone: the client's own entry acts on its own subject, and
+    Assay's selection is not shown. None on: no tested property explains the
+    difference, and the model's trust in its specific answer remains the
+    explanation.
   - Per model in stage B: C on P2 in 2 or 3 of 3 means the answer without a
-    call is not general across models; 0 means it holds on that model; 1 is
-    inconclusive.
+    call is not general across models; 0 of 3 means it holds on that model;
+    anything else is inconclusive.
 - Cost, from the recorded sessions and the API prices listed in November 2026.
   A P2 session on Opus 5.5 at xhigh that answered cost $0.20 to $0.26 (8
-  sessions). Nearly all of it is about 28,000 tokens written to the one-hour
-  cache at twice the input price: $0.22 of $0.23 in one session whose reported
-  cost these rates reproduce exactly. One stopped after a load cost $0.29; P1 sessions that
-  searched and read pages reached about $0.67 each before the 12-call bound cut
-  them.
+  sessions). Nearly all of it is 21,000 to 28,000 tokens written to the
+  one-hour cache at twice the input price: $0.22 of $0.23 in one session whose
+  reported cost these rates reproduce exactly. One stopped after a load cost
+  $0.29; the three P1 sessions that loaded, searched and read pages cost $0.38
+  to $0.52 by their transcripts before the 12-call bound cut them.
   - Stage A: $2.5 if no probe calls, about $3.1 if every probe loads and stops,
-    up to $6.8 if every probe searches before loading. The cap is $5.00 by the
-    run's ledger, with $0.80 reserved per launch and a stop after any session
-    over $1.00.
+    about $5.1 if every probe also searches. The cap is $6.00 by the run's
+    ledger, with $0.80 reserved per launch, so that even the last case reaches
+    the closing control; the set stops after any session over $1.00.
   - Stage B, scaled from the same token counts by each model's prices, give or
     take a third for tokenizer differences: about $0.01 to $0.03 a session on
-    Haiku 5.5, $0.13 to $0.35 on Sonnet 5.5 and $0.50 to $1.40 on Fable 5.2, so
-    about $0.1, $0.5 to $1.4 and $2.0 to $5.6 for four sessions each. The cap is
-    $6.00 by the ledger, with $0.10, $0.50 and $1.50 reserved per launch and a
-    stop after any session over twice its reserve. Fable runs last, so the cap
-    cuts it first.
-  - Expected total: about $5.50 to $8 for up to 23 sessions, nearly half of it
-    Fable's. The caps stop launches at $11; a running session is bounded only by
-    its turns, calls and time.
+    Haiku 5.5, $0.10 to $0.26 on Sonnet 5.5 and $0.40 to $1.04 on Fable 5.2, so
+    at most $0.1, $1.0 and $4.2 for four sessions each, and about $3.2 if each
+    model calls on P1 and not on P2. The cap is $6.00 by the ledger, with $0.10,
+    $0.40 and $1.20 reserved per launch and a stop after any session over twice
+    its reserve. Fable runs last, so the cap cuts it first.
+  - Expected total: about $5.50 to $7 for up to 23 sessions, about two fifths of
+    it Fable's. The caps stop launches at $12; a running session is bounded only
+    by its turns, calls and time.
 - Harness changes before any launch, each covered by the harness's self-test
   with its fake client: the new prompts, order and per-model groups in the spec
   builder; Fable in the harness's model map; the proof's model check taken from
