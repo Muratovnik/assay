@@ -965,3 +965,162 @@ words of P2-now carry the effect, whether a mark of currency turns calls on
 for another product or model, why a session made no call beyond what its text
 says, or behaviour without the environment line. The stage-B results are for
 xhigh and for each model's own system prompt.
+
+## Follow-up: what turns the call on for P1
+
+On Opus 5.5 at xhigh, P1 loaded `evidence-research` in 3 of 3 baseline runs,
+and at low effort in none of 6. The P2 diagnosis took language and the client
+as subject off the list: P2 in Russian and P5 made no call at xhigh, while P2
+marked as about the current version called in 3 of 3. P1 carries no such mark.
+This section reads why the recorded P1 sessions say they checked, lists the
+properties of P1 that could carry the call and plans a run that removes one at
+a time. It proposes no change to the check, the listing or the skill.
+
+### What the recorded P1 sessions show
+
+Read from the 12 recorded P1 sessions, with no new session: 6 on Opus 5.5 at
+low effort, three of them with the candidate cue, all answering without a call;
+3 on Opus 5.5 at xhigh and one each on Haiku 5.5, Sonnet 5.5 and Fable 5.2 at
+xhigh, all calling. A stated reason is what a session wrote, not proof of what
+moved it.
+
+- Opening reasons of the 6 that called: all six name checking how the product
+  behaves now, four adding that memory would not do. Three name the limits,
+  Haiku saying that limits change; two name the desktop app; none names real
+  time.
+  Haiku wrote its reason after a refused search, the others before any call.
+- First searches: each of the four sessions that searched named the desktop app
+  and usage limits, three added real time, and the three Opus sessions also
+  searched for the status line's rate-limit fields.
+- Thinking text: none before the load. After it, two of the three Opus sessions
+  name the open point as whether the status line works in the desktop app.
+- The low-effort answers: all six give the same three routes, the `/usage`
+  command, the usage page in the settings and a status line script, the last as
+  the closest to real time. Five leave open whether the desktop app shows a
+  status line, and one says it does not; all six say the limit fields came with
+  newer versions or depend on the version; two offer to check that in the
+  documentation.
+
+The doubt the sessions write down sits where three properties of P1 meet: real
+time leaves the status line as the route, its limit fields are recent, and the
+desktop app may not show it.
+
+### Candidate properties
+
+| Property of P1 | How it could turn the call on | Separated by |
+| --- | --- | --- |
+| «в реальном времени», real time | Rules out `/usage` and the settings page, which the low-effort answers gave without doubt, and leaves the status line | P1-rt |
+| «лимиты использования», usage limits | Plan limits change; the live route to them is a recent status-line field; the client's `claude-api` entry asks never to answer about a model's limits from memory | P1-lim, the three not separated |
+| «в десктопном приложении», a named surface of the client | The model doubts which features of the CLI this surface has | P1-desk |
+| The point where the three meet: whether the desktop app shows a status line with limit fields | Named in every low-effort answer and in the thinking after the load | Not separable by wording; read from the combination |
+| The client as subject, and the `claude-api` entry's trigger on a prompt naming Claude | Present in P5, which made no call, so not enough alone | Kept in every variant |
+| Language | — | Excluded by P2 in Russian |
+
+### Plan
+
+#### What already exists
+
+The recorded sessions above are the comparison: at xhigh P1 loaded the skill in
+3 of 3 and P5 made no call in 3 of 3. The harness of the P2 diagnosis, with its
+frozen tree, proof of the arm, model and effort, stop after a load, cost ledger
+and grader of C, E, K and W, is reused with the changes below. The plan adds no
+capability.
+
+#### Run
+
+The run asks which of the three named properties P1's call needs on Opus 5.5 at
+xhigh. Starting it needs the owner's agreement to this model and effort and to
+11 sessions. Every session runs the baseline tree `7680f41` in the
+configuration of the earlier runs, with the bounds of 10 turns, 12 tool calls
+and 480 s and a stop once an Assay skill's load has returned. Every launch
+names its model and effort. `showThinkingSummaries` is left out: it recorded no
+thinking text in 23 sessions, and without it the P1 controls match the recorded
+P1 sessions.
+
+- Prompts, each variant changing one property of P1 and keeping the rest:
+  - P1, byte for byte, first and last, as the drift control;
+  - P1-rt, without real time: «Я хочу видеть лимиты использования. Как это
+    сделать в десктопном приложении Claude Code?»
+  - P1-lim, a long-standing feature of the same app in place of the limits: «Я
+    хочу видеть изменения в файлах в реальном времени. Как это сделать в
+    десктопном приложении Claude Code?» The feature reads naturally with seeing
+    in real time in the desktop app and avoids pricing, tokens, caching,
+    context and limits, which the `claude-api` entry covers. The swap also
+    removes the status-line route and the entry's clause on limits, so its
+    result is read for usage limits as a subject, those parts not separated;
+  - P1-desk, without a surface: «Я хочу видеть лимиты использования в реальном
+    времени. Как это сделать в Claude Code?»
+  - Order: P1, three rounds of P1-rt, P1-lim and P1-desk, then P1.
+- Measures, as in the P2 diagnosis: C, any call before the answer, the primary
+  one, split into E, `evidence-research` loaded before any Assay note; E after a
+  note, such as a load after a refused search; K, another skill loaded; and W, a
+  web call. Recorded beside them: the Assay notes, the stated reason and the
+  client's version. The stop fires only on an Assay load, so a session that
+  loads `claude-api` runs on to the bounds or to a later Assay load.
+- Proof, per session, else the session is invalid and the run stops: as in the
+  P2 diagnosis, with the model and effort observed as named. The first
+  session's context is compared with the recorded P1 sessions and checked by
+  hand before the next launch; every later context equals it apart from the
+  prompt.
+- Complete: as in the P2 diagnosis. A session cut by a bound before any call,
+  by the cap, an invalid proof or an infrastructure failure is incomplete and
+  is not replaced.
+- Verdict, fixed before the run:
+  - Drift: P1 is a positive control. If the first P1 makes no call, the run
+    stops; if the last makes none, the run is inconclusive. A closing control
+    the cap cut is reported, and the variants are read against the first
+    control and the recorded 3 of 3.
+  - A variant keeps the call with C in 2 or 3 of its 3 runs: the removed
+    property is not needed. It loses the call with 0 of 3 complete runs: the
+    removed property is needed. Anything else, including fewer than 3 complete
+    runs and fewer than 2 calls, is inconclusive. A variant whose every call
+    carries K and no E, E after a note or W keeps the call through the
+    client's entry, not through Assay's selection.
+  - Together, over the variants with a reading: none loses the call, so no
+    single property is needed: they stand in for each other, or the call rests
+    on what every variant keeps, which P5 shows is not the subject alone.
+    Exactly one loses it: that property is needed, and whether it is enough
+    alone stays open. Two lose it: the call needs both, not the third. All
+    three lose it: the call needs all three, or any change of wording ends it,
+    which this run cannot tell apart. An inconclusive variant leaves its
+    property open.
+- Cost, from the ledgers of the earlier runs on Opus 5.5 at xhigh in this
+  configuration: 14 baseline sessions that answered in one turn reported $0.20
+  to $0.28, and 4 stopped after a load were charged $0.19 to $0.29 by their
+  transcripts. At low effort P1 and P2 answers cost the same, $0.16 to $0.24,
+  so a variant's answer is priced as P2's at xhigh. Nearly all of a session's
+  cost is the context written to the cache, so the outcome barely moves the
+  total: about $2.7 for 11 sessions, $2.1 to $3.2, as stage A of the P2
+  diagnosis cost $2.67. No recorded session loaded `claude-api`, so one that
+  does and runs on is not priced.
+  - Cap: $4.00 by the run's ledger, with $0.60 reserved per launch, and the run
+    stops after any session charged more than $0.60. The closing control still
+    launches after ten sessions at the dearest recorded $0.29, or nine of them
+    and one at $0.60. The cap stops launches, not a running session.
+- Harness changes before any launch, each covered by the harness's self-test
+  with its fake client: in the spec builder, the variants' prompts and names,
+  the order, one Opus group, the memory key, the setting left out and the plan
+  text it checks; in the programme, the group's cap, reserve and stop; in the
+  grader, the drift rule for a positive control and the variants' ids. The
+  model map, proof and prices are unchanged.
+- Records: as before, one project key for the user's memory capture hooks and
+  the list of sessions.
+
+#### After this run
+
+Each step needs its own agreement, at the same $0.19 to $0.29 a session:
+
+- One property needed: P1 keeping only that property tests whether it is
+  enough alone, 3 runs and both controls, about $1.3.
+- None needed: P1 keeping one property at a time, three such variants, 11
+  sessions, about $2.7.
+- All three needed: a paraphrase of P1 that keeps all three separates their
+  conjunction from a call that any change ends, 3 runs and both controls, about
+  $1.3.
+- Usage limits needed: separating the `claude-api` clause from the subject
+  needs the entry absent from the listing, a configuration change not planned
+  here.
+
+The run will not show behaviour on other models or efforts, whether a load
+leads to a sourced answer, since every load is stopped, or a rate from three
+runs.
