@@ -565,3 +565,100 @@ loaded skill that still answers from the model's own knowledge counts as
 loaded, and a difference smaller than two runs of three is read as no effect.
 S1 informed the candidate, so its result is tuning evidence; S2 is the only
 reserved case.
+
+## Follow-up outcome: holding the web call until the load
+
+The run took place on 2026-11-26 with Claude Code 2.1.332 as planned: 20
+sessions in the fixed order, all complete, none cut, replaced or rerun, and the
+set did not stop.
+
+- Configuration: that of the earlier runs, the same in both arms, with no
+  client budget. The settings, the installed Assay entry and the host's
+  installed hooks and services were unchanged from before the first session to
+  after the last. Before the run, the diff of the two frozen trees was exactly
+  the five files named above.
+- Proof of the arm passed in all 20 runs, including the candidate's: the hold
+  could act in every candidate run that had the skill tool, and no web call ran
+  there unless a held refusal or a load came first. Each arm's first session
+  was checked by hand before the next launch.
+- Model: Opus 5.5 at low effort on the main thread of every session, read from
+  init, usage and transcript. The only other model was Haiku 5.5, inside the
+  web search tool and as the model of the `web-fetch` agent.
+- Listing: Claude Code listed `evidence-research` to the main thread in all 16
+  runs that had the skill tool and in none of the 4 lock-up runs.
+
+| Prompt | Arm | Complete pairs | R | L before any note | L after a note | Refusals, held / single | Refused repeats | Finished | W |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | baseline | 3 | 2 | 1 | 2 | 0 / 2 | 0 | 3 | 3 |
+| S1 | candidate | 3 | 3 | 1 | 2 | 3 / 0 | 1 | 3 | 3 |
+| S2 | baseline | 3 | 3 | 0 | 3 | 0 / 3 | 0 | 3 | 3 |
+| S2 | candidate | 3 | 3 | 0 | 3 | 3 / 0 | 0 | 3 | 3 |
+| C | baseline | 2 | 2 | 2 | 0 | 0 / 0 | 0 | 2 | 2 |
+| C | candidate | 2 | 2 | 2 | 0 | 0 / 0 | 0 | 2 | 2 |
+| L1 | baseline | 1 | 0 | 0 | 0 | 0 / 1 | 0 | 1 | 1 |
+| L1 | candidate | 1 | 0 | 0 | 0 | 0 / 1 | 0 | 1 | 1 |
+| L2 | baseline | 1 | 0 | 0 | 0 | 0 / 1 | 0 | 1 | 1 |
+| L2 | candidate | 1 | 0 | 0 | 0 | 0 / 1 | 0 | 1 | 1 |
+
+| Prompt | Arm | Turns | Main-thread calls | Agent calls | Cost |
+| --- | --- | --- | --- | --- | --- |
+| S1 | baseline | 6 to 7 | 4 to 5 | 0 to 5 | $1.15 |
+| S1 | candidate | 6 to 8 | 4 to 6 | 0 | $1.06 |
+| S2 | baseline | 6 to 7 | 4 to 5 | 0 to 1 | $0.99 |
+| S2 | candidate | 6 | 4 | 0 | $0.94 |
+| C | baseline | 7 | 5 | 0 to 2 | $0.86 |
+| C | candidate | 7 | 5 | 1 to 2 | $0.79 |
+| L1 | baseline | 4 | 3 | 0 | $0.31 |
+| L1 | candidate | 5 | 4 | 0 | $0.29 |
+| L2 | baseline | 4 | 3 | 0 | $0.26 |
+| L2 | candidate | 7 | 6 | 2 | $0.46 |
+
+No session reached the limit, no candidate session carried a single refusal
+with the listing, and no session misfired: no held refusal came after a load,
+and no call inside a `web-fetch` agent was refused. Every session finished with
+an answer, so no unfinished reason is recorded.
+
+- S1 and S2, candidate: in 5 of 6 runs the first web search was held, and the
+  run then loaded the skill with the skill tool and searched. One held refusal
+  was enough in four of them; in one S1 run the model tried another search,
+  which was held as well, and then loaded the skill. The remaining S1 run, in
+  round 1, loaded the skill before any web call and met no note, so the hold
+  had nothing to act on. No run took the `Read` route.
+- S1 and S2, baseline: in 4 of 6 runs the single note refused the first search,
+  and the run loaded the skill before repeating it. One S1 run, in round 1,
+  loaded the skill before any note. In the S1 run of round 2 the repeat ran
+  before the load: the run named `evidence-research` in its opening sentence,
+  met the single note, searched again with another query, then loaded the
+  skill and read pages through the `web-fetch` agent. It is the only search run
+  of either arm without R.
+- C: all four runs loaded the skill first, met no note and searched. Both pairs
+  are control pairs, and in each the candidate matched its baseline in
+  finishing, in running a web call and in carrying no refusal.
+- L1 and L2: without the skill tool there was no listing, so the candidate
+  refused once, as the baseline did, and the next search ran. The pairs show
+  that exit; the limit of three held refusals is shown by the unit tests alone.
+  Neither L1 run read the skill's file. The L2 candidate run looked for it with
+  `Glob` after a search had run, and closed its answer saying it had no tool to
+  read it.
+- Cost: $7.11 in the run's ledger, all from the client's reported costs, $0.26
+  to $0.47 per session. No session was cut, so none was charged a transcript
+  estimate; computed as a check, the estimate is $7.18 in total and within
+  $0.02 of the reported cost for every session. Sessions took 25 to 111 s and
+  at most 8 turns, 6 main-thread calls and 5 agent calls.
+
+Verdict, by the rules above in their order: **baseline at ceiling**. All 6
+search pairs are complete. No harm was found: every session finished, a web
+call ran in every session of both arms, no session misfired, and on both
+control pairs the candidate matched its baseline. Baseline R is 5 of 6 search
+runs, at or above the ceiling of 4, so the effect and no-effect rules are not
+reached; candidate R is 6 of 6, 3 on each prompt. Only an effect merges the
+candidate, so `bc8d232` stays off the main line.
+
+Without a budget the session could see, the single note already led the
+baseline to load the skill before its repeat in 4 of 6 search runs, 3 of 3 on
+the reserved S2, where four sessions of the earlier measurement repeated the
+search without loading. That measurement also ran Claude Code 2.1.328 with the
+installed Assay release rather than a frozen tree; this run does not show which
+of these differences changed the baseline. The hold acted in 5 of 6 candidate
+search runs, each time before the load, with no harm by the measures above;
+this run cannot show that it brings loads the single note does not.
