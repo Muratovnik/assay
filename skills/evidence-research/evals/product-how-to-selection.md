@@ -421,7 +421,12 @@ session its search or its answer.
   the earlier runs, with the skill check carrying the baseline's cue in both
   arms. In addition, the main thread's tools include the skill tool and `Read`
   unless the prompt removes them, and never one it removes; and a baseline run
-  carries no refusal in the candidate's form. Each arm's first session is
+  carries no refusal in the candidate's form. A candidate run must show the hold
+  able to act and acting, since one where it could not measures the baseline:
+  with the skill tool, its main transcript shows the listing; with the listing,
+  it carries no single refusal, and a web call runs in it only after a held
+  refusal or in a run that loads the skill at some point, so a load issued
+  beside a web call is left to the measures. Each arm's first session is
   checked before the next launch.
 - Prompts:
   - S1, the measured failure, 3 pairs: the earlier measurement's prompt, byte
@@ -540,9 +545,13 @@ session its search or its answer.
   high-effort sessions cut before their answer. With 12 such sessions (6
   candidate search runs, 4 control runs, 2 candidate lock-up runs) and 8
   others, the expected total is $6.80 to $12.00. The harness caps the total at
-  $14.00 by the run's ledger: it reserves $1.00 per launch and refuses a launch
-  that could pass the cap. A session the harness cut is charged its transcript
-  estimate, and the set stops after any session charged more than $1.50.
+  $14.00 by the run's ledger: it refuses a launch when the spend so far plus
+  $1.00 would pass the cap. A running session is bounded only by its turns,
+  calls and time, so the last one can take the total past $14.00. A session the
+  harness cut is charged its transcript estimate, and the set stops after any
+  session charged more than $1.50. If sessions cost more than assumed, the cap
+  cuts search pairs of the last round, and with fewer than 5 of 6 complete the
+  result is inconclusive.
 - Records: every session carries one project key for the user's memory capture
   hooks, and the list of its sessions is kept so their records can be removed
   afterwards.
