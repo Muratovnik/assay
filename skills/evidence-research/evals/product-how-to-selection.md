@@ -1148,3 +1148,38 @@ Each step needs its own agreement, at the same $0.19 to $0.29 a session:
 The run will not show behaviour on other models or efforts, whether a load
 leads to a sourced answer, since every load is stopped, or a rate from three
 runs.
+
+#### Amendment before the remaining sessions
+
+The first session, the opening P1, stopped the run for two reasons. The plan
+is amended for the 13 sessions still covered by the owner's agreement, before
+any of them launches.
+
+- Its context differed from the recorded P1 sessions beyond the prompt: the
+  page reader came as a deferred `WebFetch` tool on the main thread instead of
+  the `web-fetch` agent type. Among the retained sessions of these runs, 2 of
+  80 on client 2.1.332 had this form, with 54 sessions of the usual form
+  between them, and 0 of 272 on client 2.1.328. By the proof rule the session
+  is invalid and is not replaced, so the run has no first control. Its call,
+  an `evidence-research` load, is reported and not counted.
+- Its rate-limit event carried a warning on the weekly limit, and the harness
+  stopped on any status other than `allowed`. The owner chose to go on at
+  once: a warning no longer stops the run, and any other status still does.
+
+Amended rules:
+
+- The reference context is that of the recorded P1 sessions, not the first
+  session's; every later session equals it apart from the prompt.
+- A session with the other form of web tools is incomplete and is not
+  replaced, and the run goes on. A second such session among the remaining 13
+  stops the run, since the form may then have become the client's default.
+- Without a first control the first-control stop cannot fire. Drift is read
+  from the recorded 3 of 3 and the closing P1; if the closing P1 makes no
+  call, the run is inconclusive, as before.
+- The remaining sessions are the three rounds of P1-rt, P1-lim, P1-desk and
+  P1-para, then P1: 14 sessions in all with the first, under the same cap of
+  $4.70 by the run's ledger, of which the first was charged $0.25 by its
+  transcript. The closing control still launches after all other sessions at
+  $0.29, or all but one of them and one at $0.60.
+- An incomplete session can leave its variant with fewer than 3 complete
+  runs, which the verdict reads as inconclusive.
