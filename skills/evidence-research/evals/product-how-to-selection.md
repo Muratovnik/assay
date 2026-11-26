@@ -1183,3 +1183,28 @@ Amended rules:
   $0.29, or all but one of them and one at $0.60.
 - An incomplete session can leave its variant with fewer than 3 complete
   runs, which the verdict reads as inconclusive.
+
+#### Second amendment before sessions 10 to 14
+
+Session 9, the second P1-para, was stopped after its load before the client had
+written the model's message to the transcript, from which the harness reads the
+effort. The load and a second call came in one message, and the stop landed
+before the transcript write, so the effort was not observed and the proof
+failed. The ledger charged the session $0.00, though its stream shows usage of
+about $0.20.
+
+- Session 9 is invalid and is not replaced; P1-para keeps one complete run.
+- The run resumes after this stop with sessions 10 to 14 in the planned order:
+  the third runs of P1-rt, P1-lim and P1-desk, the second of P1-para, then P1.
+  The owner chose to resume after sessions 2 to 8 were seen, with each of the
+  three variants calling in 2 of 2 complete runs, and the outcome says so.
+- Effort is still observed from the transcript. The stop after a load waits,
+  within the session's bounds, until the transcript holds the message that
+  made the load, so a load and another call in one message no longer race it.
+- A session the stop kills is charged by its transcript, or by its stream's
+  usage when the transcript holds no model message, and never at $0.00.
+  Session 9 is charged by its stream.
+- Spent before session 10: $1.98 by the ledger, about $2.18 with session 9
+  charged by its stream, under the same cap of $4.70. The closing control
+  still launches after the other four sessions at $0.29, or three of them at
+  $0.29 and one at $0.60.
