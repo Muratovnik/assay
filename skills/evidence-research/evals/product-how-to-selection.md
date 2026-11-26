@@ -1285,9 +1285,10 @@ Verdict, by the rules above and both amendments:
   call may still rest on the limits.
 - P1-desk: **keeps** the call, C in 3 of 3, one load after a note. The desktop
   app is not needed.
-- P1-para: **keeps** the call, C in 2 of 2 complete runs: a change of wording
-  alone does not end the call. No variant lost the call, so the reading of
-  the variants does not depend on this.
+- P1-para: C in 2 of 2 complete runs, its third session invalid. By the first
+  amendment fewer than 3 complete runs read as inconclusive, so P1-para is
+  **inconclusive**, though a third run could not have brought C below 2. No
+  variant lost the call, so the reading of the variants does not depend on it.
 - Together: no variant loses the call, so no single property is needed.
   Either the properties stand in for each other, or the call rests on what
   every variant keeps. P5, with no call in 3 of 3 at xhigh in the P2
@@ -1296,8 +1297,8 @@ Verdict, by the rules above and both amendments:
   complete session, one of them after a note, and K in none.
 - The three variants' readings were already fixed after sessions 2 to 8, each
   at 2 of 2. The sessions after the second resume added their third runs,
-  P1-para's second complete run, which turned its reading from inconclusive
-  to keeps, and the closing control. They changed no variant's reading.
+  P1-para's second complete run, which still leaves it short of three, and
+  the closing control. They changed no variant's reading.
 
 By «After this run», the next step for this reading is P1 keeping one
 property at a time, three such variants in 11 sessions, about $2.7, which
