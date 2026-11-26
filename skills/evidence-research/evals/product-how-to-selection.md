@@ -1031,7 +1031,8 @@ capability.
 
 The run asks which of the three named properties P1's call needs on Opus 5.5 at
 xhigh. Starting it needs the owner's agreement to this model and effort and to
-11 sessions. Every session runs the baseline tree `7680f41` in the
+11 sessions, or 14 with the optional paraphrase arm below. Every session runs
+the baseline tree `7680f41` in the
 configuration of the earlier runs, with the bounds of 10 turns, 12 tool calls
 and 480 s and a stop once an Assay skill's load has returned. Every launch
 names its model and effort. `showThinkingSummaries` stays set as in the P2
@@ -1052,7 +1053,12 @@ check.
     a subject, those parts not separated;
   - P1-desk, without a surface: «Я хочу видеть лимиты использования в реальном
     времени. Как это сделать в Claude Code?»
-  - Order: P1, three rounds of P1-rt, P1-lim and P1-desk, then P1.
+  - P1-para, optional, only when the agreement covers it: the three properties
+    in other words, «Как в десктопном приложении Claude Code следить за
+    лимитами использования в реальном времени?» It separates a property's
+    removal from a change of wording as such;
+  - Order: P1, three rounds of P1-rt, P1-lim and P1-desk, each round followed by
+    P1-para when it runs, then P1.
 - Measures, as in the P2 diagnosis: C, any call before the answer, the primary
   one, split into E, `evidence-research` loaded before any Assay note; E after a
   note, such as a load after a refused search; K, another skill loaded; and W, a
@@ -1077,7 +1083,14 @@ check.
     removed property is needed. Anything else, including fewer than 3 complete
     runs and fewer than 2 calls, is inconclusive. A variant whose every call
     carries K and no E, E after a note or W keeps the call through the
-    client's entry, not through Assay's selection.
+    client's entry, not through Assay's selection. A call outside E, K and W,
+    such as a file read or a tool search with no load or web call after it,
+    counts in C, and the report names it.
+  - P1-para, when it runs: with C in 2 or 3 of 3, a change of wording alone
+    does not end the call, so a variant that loses it loses it by the property
+    removed; with 0 of 3, a change of wording alone can end it, and no variant
+    that loses the call is read for its property; otherwise it is
+    inconclusive, and so is the reading of all three variants losing the call.
   - P1-lim adds a subject as well as removing one. If it keeps the call, the
     call can happen without the limits, but seeing file changes in the app may
     bring its own doubt, so P1's call may still rest on the limits; every
@@ -1088,27 +1101,33 @@ check.
     Exactly one loses it: that property is needed, and whether it is enough
     alone stays open. Two lose it: the call needs both, not the third. All
     three lose it: the call needs all three, or any change of wording ends it,
-    which this run cannot tell apart. An inconclusive variant leaves its
+    which only P1-para tells apart. An inconclusive variant leaves its
     property open.
 - Cost, from the ledgers of the earlier runs on Opus 5.5 at xhigh in this
-  configuration: 14 baseline sessions that answered in one turn reported $0.20
-  to $0.28, and 4 stopped after a load were charged $0.19 to $0.29 by their
-  transcripts. At low effort P1 and P2 answers cost the same, $0.16 to $0.24,
+  configuration: the 14 baseline sessions that answered P2, P2 in Russian or P5
+  in one turn reported $0.20 to $0.28, the P3 near controls with their short
+  answers $0.18 to $0.24, and 4 stopped after a load were charged $0.19 to
+  $0.29 by their transcripts. At low effort P1 and P2 answers cost the same, $0.16 to $0.24,
   so a variant's answer is priced as P2's at xhigh. Nearly all of a session's
   cost is the context written to the cache, so the outcome barely moves the
   total: about $2.7 for 11 sessions, $2.1 to $3.2, as stage A of the P2
-  diagnosis cost $2.67. No recorded session loaded `claude-api`, so one that
-  does and runs on is not priced.
-  - Cap: $4.00 by the run's ledger, with $0.60 reserved per launch, and the run
-    stops after any session charged more than $0.60. The closing control still
-    launches after ten sessions at the dearest recorded $0.29, or nine of them
-    and one at $0.60. The cap stops launches, not a running session.
+  diagnosis cost $2.67; with P1-para, about $3.4 for 14, $2.7 to $4.1. No
+  recorded session loaded `claude-api`, so one that does and runs on is not
+  priced; like any session, it stops the run if charged more than $0.60.
+  - Cap: $4.00 by the run's ledger for 11 sessions, $4.70 for 14, with $0.60
+    reserved per launch, and the run stops after any session charged more than
+    $0.60. The closing control still launches after all other sessions at the
+    dearest recorded $0.29, or all but one of them and one at $0.60. The cap
+    stops launches, not a running session.
 - Harness changes before any launch, each covered by the harness's self-test
   with its fake client: in the spec builder, the variants' prompts and names,
   the order, one Opus group, the memory key and the plan text it checks; in
   the programme, the group's cap, reserve and stop; in the grader, the drift
-  rule for a positive control and the variants' ids. The model map, proof,
-  prices and settings are unchanged.
+  rule for a positive control and the variants' ids; and in the run's control
+  logic, the first-control stop turned the other way, since the P2 diagnosis
+  stopped when its control made a call and this run stops when P1 makes none,
+  with the self-test covering both directions. The model map, proof, prices
+  and settings are unchanged.
 - Records: as before, one project key for the user's memory capture hooks and
   the list of sessions.
 
@@ -1120,9 +1139,8 @@ Each step needs its own agreement, at the same $0.19 to $0.29 a session:
   enough alone, 3 runs and both controls, about $1.3.
 - None needed: P1 keeping one property at a time, three such variants, 11
   sessions, about $2.7.
-- All three needed: a paraphrase of P1 that keeps all three separates their
-  conjunction from a call that any change ends, 3 runs and both controls, about
-  $1.3.
+- All three lost and P1-para not run: P1-para with both controls separates
+  their conjunction from a call that any change ends, 5 sessions, about $1.3.
 - Usage limits needed: separating the `claude-api` clause from the subject
   needs the entry absent from the listing, a configuration change not planned
   here.
