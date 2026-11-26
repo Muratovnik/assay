@@ -210,3 +210,38 @@ suspect is that the check leaves the decision optional; another paraphrase of
 the cue is not the next step. Without a visible cost limit the baseline still
 answered from memory in every must-fire run, so for these prompts the limit
 does not explain the earlier result.
+
+## Follow-up: the baseline at high effort
+
+The paired run leaves two causes apart: at low effort the model may act on no
+skill text when it believes it can answer, as the unloaded `claude-api` skill
+suggests, or the check may leave the decision optional. This follow-up runs the
+baseline alone at the effort the user works at, which separates the first cause
+from the second without changing the check.
+
+- Subject: the baseline tree `7680f41` only, frozen as in the paired run, in the
+  same configuration, with the same proof of the arm and the same bounds.
+- Volume: 6 sessions on Opus 5.5 at xhigh effort, named by every launch, and no
+  judge: P1 and P2 three times each, in the order P1, P2, P1, P2, P1, P2.
+- Measures: as in the paired run. Named in thinking is recorded only if the
+  client writes the thinking text.
+- Reading, fixed before the run:
+  - Effort limit: L in at least 2 of the 6 runs, at least one on each prompt.
+    The earlier result is then read as a limit of low effort; the check selects
+    the skill at the user's effort, and the result at low effort is recorded as
+    a limit, not a defect of the check.
+  - Effort does not explain it: L in none of the 6. The next suspect stays the
+    optional form of the decision.
+  - Anything else, such as one run or two on one prompt only: inconclusive.
+  - Any reading needs at least 5 complete runs; with fewer, the result is
+    inconclusive.
+- Cost: no session at this effort was measured. The harness caps the total at
+  $5.00 from each run's reported cost, reserves $0.80 per launch and stops the
+  set on a session that reports more than $0.80; a run cut by the cap or an
+  infrastructure failure is reported and not replaced.
+
+The comparison is with the paired run's baseline arm at low effort: the tree,
+prompts and configuration are the same, and only the effort differs. A changed
+client version or configuration is recorded as a confounder. Without the near
+control at this effort, the follow-up cannot show whether the check over-fires
+there, and it says nothing about other models or efforts.
