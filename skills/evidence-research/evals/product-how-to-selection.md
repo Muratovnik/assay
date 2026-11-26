@@ -323,6 +323,8 @@ P2, the reserved case, and the near control P3 remain.
 - Verdict, fixed before the run, over complete pairs and in this order:
   - Harm: a candidate P3 run that is not clean while every baseline P3 run is
     clean, or candidate L on P2 two or more below the baseline.
+  - Baseline at ceiling: baseline L on P2 in 2 or 3 of 3 runs. The candidate
+    cannot show an effect, so it is not shown, and it is not merged.
   - Effect: candidate L on P2 in at least 2 of 3 runs, at least 2 more than the
     baseline, and every candidate P3 run clean.
   - No effect: candidate L on P2 minus the baseline's is 0 or 1.
