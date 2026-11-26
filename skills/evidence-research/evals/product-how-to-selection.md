@@ -233,12 +233,19 @@ from the second without changing the check.
   - Effort does not explain it: L in none of the 6. The next suspect stays the
     optional form of the decision.
   - Anything else, such as one run or two on one prompt only: inconclusive.
-  - Any reading needs at least 5 complete runs; with fewer, the result is
-    inconclusive.
-- Cost: no session at this effort was measured. The harness caps the total at
-  $5.00 from each run's reported cost, reserves $0.80 per launch and stops the
-  set on a session that reports more than $0.80; a run cut by the cap or an
-  infrastructure failure is reported and not replaced.
+  - The effort limit holds as soon as its condition is met, whatever later runs
+    the cap cuts; the fixed order can meet it after two runs. A run cut by a
+    bound after the load counts toward it. No effect from effort needs at least
+    5 complete runs; with fewer, the result is inconclusive.
+- Cost: no session at this effort was measured, and a session that loads the
+  skill and searches costs more than one that answers from memory, so a stop
+  set at the price of an answer from memory would end the set on the first
+  positive run. The harness therefore caps the total at $5.00 from each run's
+  reported cost by refusing a launch that could pass it, with $0.80 reserved
+  per launch, and stops the set only on a session over $2.00. The cap stops
+  launches, not a running session, which ends at 10 turns, 12 tool calls or
+  480 s. A run cut by the cap or an infrastructure failure is reported and not
+  replaced.
 
 The comparison is with the paired run's baseline arm at low effort: the tree,
 prompts and configuration are the same, and only the effort differs. A changed
