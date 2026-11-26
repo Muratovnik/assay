@@ -265,8 +265,8 @@ passed in all 6 runs, and the frozen tree equalled the paired run's baseline.
 | P1 | 3 | 3 | 0 | 3 | 3 | 0 |
 | P2 | 3 | 0 | 0 | 0 | 0 | 3 |
 
-- P1: every run opened by saying it would check with `evidence-research`
-  rather than answer from memory, loaded the skill with the skill tool before
+- P1: every run opened by naming `evidence-research` as the way to check the
+  product's current behaviour, loaded the skill with the skill tool before
   any Assay note, searched twice and started the web-fetch agent. Each was cut
   at the 12-call bound before an answer, because the harness counted the calls
   inside the web-fetch agent as well; at low effort no run had called a tool,
@@ -280,10 +280,11 @@ passed in all 6 runs, and the frozen tree equalled the paired run's baseline.
   from the transcripts.
 
 Verdict, by the reading above: **inconclusive**, since the effort limit needs a
-load on each prompt. The two prompts part: effort turns selection on for the
-question about the client itself, 3 of 3 at xhigh against 0 of 3 at low, and
-not for the how-to about another product, which stays at 0 at both efforts.
-Neither suspect alone explains the earlier result: at the user's effort the
-model checks how its own client behaves but answers a how-to about another
-product from memory. The P1 answers were not observed, so whether the loaded
-skill led to a sourced answer is not shown.
+load on each prompt. The two prompts part: effort turns selection on for P1,
+3 of 3 at xhigh against 0 of 3 at low, and not for P2, which stays at 0 at both
+efforts. Effort alone does not explain the earlier result, and on P1 the
+optional form of the decision did not keep the model from announcing and
+loading the skill. P1 and P2 differ in subject, the client itself against
+another product, and also in language and in how settled the answer is, so
+which difference parts them is not shown. The P1 answers were not observed, so
+whether the loaded skill led to a sourced answer is not shown either.
