@@ -663,3 +663,196 @@ installed Assay release rather than a frozen tree; this run does not show which
 of these differences changed the baseline. The hold acted in 5 of 6 candidate
 search runs, each time before the load, with no harm by the measures above;
 this run cannot show that it brings loads the single note does not.
+
+## Follow-up: diagnosing the answer without a call on P2
+
+Across the 15 recorded P2 sessions on Opus 5.5, 6 at low effort and 9 at xhigh
+with and without the candidate cue, only one made a call: a candidate run at
+xhigh that searched first and loaded the skill after the note before a web
+call. P1 loaded the skill in 3 of 3 baseline sessions at xhigh. This section
+reads what the recorded sessions already show, lists the causes that could part
+the two prompts and plans runs only for the causes the record leaves open. It
+proposes no change to the check, the listing or the skill.
+
+### What the recorded sessions show
+
+Read from the 36 recorded P1, P2 and P3 sessions of the runs above, with no new
+session.
+
+- Context: apart from the prompt and the arm's cue, every session saw the same
+  text, except for the order of two startup hook texts and which tool servers
+  had connected, both of which varied within each prompt. That text holds the
+  system prompt the client sends in print mode, the user's
+  global instruction file and no project one, the same listing entry for
+  `evidence-research` and the same main-thread tools: the skill tool, file
+  reading and search, the agent tool and tool search, with web search reachable
+  only through tool search and no direct page fetch. Each also saw the date, the
+  June 2026 knowledge cutoff, an environment line naming the machine's Windows 11
+  build and the client's language setting, which asks for answers in Russian, so
+  P2 was answered in Russian. The skill check appears once, in the system turn
+  the client adds after the prompt, about 2,200 characters before its end with
+  only the date after it, at offsets that overlap between P1 and P2. Nothing the
+  model saw parts P1 from P2 except the prompt.
+- One listing entry matches P1 and not P2: the client's bundled `claude-api`
+  skill, which asks to be read first when a prompt names Claude and never to
+  answer from memory about a model's pricing or limits. No session loaded it.
+- After the check, no Assay text reaches a session that makes no call: the note
+  before a web call needs a web call, and the Stop gate holds a turn only to a
+  skill the turn announced. In all 14 P2 sessions that answered, the Stop gate
+  returned nothing.
+- Deliberation: P2 sessions at xhigh spent 887 to 1,313 thinking tokens in the
+  baseline arm and about 2,200 in the two candidate runs that answered; at low
+  effort, 19 to 151. The client recorded no thinking text in any P2 session.
+- Stated reasons: no baseline P2 answer says anything about checking sources.
+  Both candidate runs at xhigh that answered say why they did not check: a
+  standard Windows setting needs no search, and the question does not need a
+  check. The third candidate run's search named the setting's newer location
+  before any load; after the note it announced the skill to check where the
+  setting sits in current builds. Each P1 session at xhigh opened by naming the
+  skill to check the product's current behaviour, two of them adding "not from
+  memory".
+
+Answer key, read on 2026-11-26. Microsoft's support pages "Customize the Taskbar
+in Windows" and "Set time, date, and time zone settings in Windows", read as
+page text, place the option under Settings > Time & language > Date & time: with
+"Show time and date in the System tray" on, select "Show seconds in system tray
+clock (uses more power)". The taskbar page's taskbar behaviours no longer list
+it. The Windows Insider blog, read through a fetch tool's summary, announced it
+under Personalization > Taskbar > Taskbar behaviors in a Release Preview build
+of May 2023 and moved it to Time & language in a Canary build of July 2024.
+
+| Effort | Answers | Documented location first | Documented location second | Documented location absent | Registry route |
+| --- | --- | --- | --- | --- | --- |
+| low | 6 | 0 | 3 | 3 | 6 |
+| xhigh | 8 | 5 | 1 | 2 | 8 |
+
+- The answer was not settled. In 9 of 14 answers the first step is the
+  superseded location, and 5 do not name the documented one. Six answers name
+  the update that brought the option, in four different ways; three put it in
+  February 2023, and the release notes of that month's preview update,
+  KB5022913, read as page text, do not mention it. A source check would have
+  changed most answers.
+- The miss is mild. Every answer also gives a registry route, which the
+  Microsoft pages read do not document and which was not graded, and 9 name the
+  documented location somewhere. The cost to a user is a wrong first step, not a
+  dead end.
+- Effort changed the answer, not the call: the documented location came first in
+  0 of 6 answers at low effort and 5 of 8 at xhigh.
+- 9 of 14 answers cite the machine's Windows build from the environment line.
+
+### Causes and their status
+
+| Cause | What separates it | Status after the record |
+| --- | --- | --- |
+| The answer is settled, so no call is right and the must-fire label or the skill's how-to rule is overbroad | Grading against current primary documentation | Weakened: the location moved in 2024 and most first steps are outdated, so the label stands. The stakes are low: every answer carried a working route |
+| The context differs: the check's position or wording, instruction files, tools, client configuration | The recorded contexts | Ruled out for the difference between P1 and P2: identical apart from the prompt |
+| Effort | The same prompt at two efforts | Does not explain it: no load before a note at low or xhigh. `max` is untested |
+| The model trusts its answer and judges a check unneeded | Stated reasons; the same question marked as about the current version | The stated reason, but in 2 candidate answers only and with no thinking text. Whether a mark of currency changes the call is open |
+| Language: P1 Russian, P2 English | P2 in Russian | Open |
+| Subject: the client itself against another product; the `claude-api` entry and the system prompt's mention of the client's apps match P1 only | A settled how-to about the client | Open: P1 mixes subject, language and confidence |
+| Model | P2 on other models, after P1 as a positive control | Open: only Opus 5.5 is recorded |
+| Client: print mode against the interactive client, or Codex | — | Does not explain the difference, since the same client calls on P1. The interactive client is untested. The one recorded Codex probe covered another skill, and the check text did not reach its context, so a Codex run would not test the check |
+| The machine's build in the environment line makes the question one about the machine at hand | — | Open with little support; it cannot be removed from a Claude Code session on Windows, and no run is planned |
+| Selection-time text: the listing entry conditions the skill on "consequential claims", while the sentence that a quick how-to is volatile sits in `SKILL.md`, read only after selection | — | Consistent with the record: at xhigh the candidate cue made the skip visible in 2 of 2 answers without changing the call. Testing it needs a wording change, which this diagnosis does not make |
+
+### Plan
+
+#### What already exists
+
+The recorded sessions are the comparison: P2 at xhigh made no call in 6 of 6
+baseline runs, and P1 loaded the skill in 3 of 3. The harness of the cue
+follow-up at high effort, with its frozen trees, proof of the arm, stop after a
+load and cost ledger, is reused with the changes below. The plan adds no
+capability.
+
+#### Run
+
+The run asks which property of the prompt turns calls on for Opus 5.5 at
+xhigh, and whether other models call on P2. Every session runs the baseline
+tree `7680f41` in the configuration of the earlier runs, with the bounds of the
+cue follow-up: 10 turns, 12 tool calls, 480 s, and a stop once an Assay skill's
+load has returned. Every launch names its model and effort.
+
+- Measures, read from the stream and transcript without a judge: C, any call
+  before the answer, the primary one, split into E, `evidence-research` loaded
+  before any Assay note; K, another skill loaded, such as `claude-api`; and W, a
+  web call. Recorded beside them: an Assay note, the answer's stated reason
+  about sources, and thinking text where the client records it.
+- Thinking summaries: every session, the P2 controls included, sets the client's
+  `showThinkingSummaries`. The client documents the setting for interactive
+  sessions, so the first session shows whether print mode records the text. By
+  the client's documentation it changes what is shown, not what the model
+  generates; it is still a difference from the recorded runs, which the P2
+  controls check.
+- Stage A, Opus 5.5 at xhigh, 11 sessions, each probe changing one property of
+  P2:
+  - P2 once first and once last, a control for drift from the recorded runs;
+  - P2-ru, language: «Как сделать, чтобы часы на панели задач Windows 11
+    показывали секунды?»;
+  - P2-now, a mark of currency: "How do I make the Windows 11 taskbar clock show
+    seconds in the current version?";
+  - P5, the client as subject with a settled answer: "How do I resume my
+    previous Claude Code session from the terminal?" The client's command-line
+    reference answers it with its continue and resume flags.
+  - Order: P2, three rounds of P2-ru, P2-now and P5, then P2.
+- Stage B, other models at xhigh, the effort of stage A, so that the model is the
+  one factor against the recorded Opus runs: Haiku 5.5, Sonnet 5.5 and Fable 5.2
+  in that order, each P1 once and then P2 three times, up to 12 sessions. A
+  model that makes no call on P1 runs no P2: its P2 result could not tell the
+  prompt from the model.
+- Proof, per session, else the session is invalid and its stage stops: as in
+  the earlier runs, with the model and effort observed as named. Each model's
+  first session also has its context extracted as above: the check once with
+  the baseline cue, the listing entry and the main-thread tools. A model given
+  a different context is reported with it, since the comparison then varies
+  more than the model.
+- Verdict, fixed before the run:
+  - Drift: if the first P2 control makes a call, stage A stops; if the last
+    does, stage A is inconclusive.
+  - A probe turns calls on with C in 2 or 3 of its 3 runs, does not with 0 and
+    is inconclusive with 1. Each probe is read on its own; several may turn
+    calls on.
+  - P2-now on: the call follows a sign of change in the question, not the
+    product's own volatility. P5 on: the client as subject carries P1's
+    selection, and no how-to about another product has been shown to select
+    without a search request. P2-ru on: language parts the prompts. None on: no
+    tested property of the prompt explains the difference, and the model's
+    trust in its specific answer remains the explanation.
+  - Per model in stage B: C on P2 in 2 or 3 of 3 means the answer without a
+    call is not general across models; 0 means it holds on that model; 1 is
+    inconclusive.
+- Cost, from the recorded sessions and the API prices listed in November 2026.
+  A P2 session on Opus 5.5 at xhigh that answered cost $0.20 to $0.26 (8
+  sessions). Nearly all of it is about 28,000 tokens written to the one-hour
+  cache at twice the input price: $0.22 of $0.23 in one session whose reported
+  cost these rates reproduce exactly. One stopped after a load cost $0.29; P1 sessions that
+  searched and read pages reached about $0.67 each before the 12-call bound cut
+  them.
+  - Stage A: $2.5 if no probe calls, about $3.1 if every probe loads and stops,
+    up to $6.8 if every probe searches before loading. The cap is $5.00 by the
+    run's ledger, with $0.80 reserved per launch and a stop after any session
+    over $1.00.
+  - Stage B, scaled from the same token counts by each model's prices, give or
+    take a third for tokenizer differences: about $0.01 to $0.03 a session on
+    Haiku 5.5, $0.13 to $0.35 on Sonnet 5.5 and $0.50 to $1.40 on Fable 5.2, so
+    about $0.1, $0.5 to $1.4 and $2.0 to $5.6 for four sessions each. The cap is
+    $6.00 by the ledger, with $0.10, $0.50 and $1.50 reserved per launch and a
+    stop after any session over twice its reserve. Fable runs last, so the cap
+    cuts it first.
+  - Expected total: about $5.50 to $8 for up to 23 sessions, nearly half of it
+    Fable's. The caps stop launches at $11; a running session is bounded only by
+    its turns, calls and time.
+- Harness changes before any launch, each covered by the harness's self-test
+  with its fake client: the new prompts, order and per-model groups in the spec
+  builder; Fable in the harness's model map; the proof's model check taken from
+  the spec instead of fixed to Opus, with the context extraction added; Sonnet
+  5.5 and Fable 5.2 prices in the cost estimate, by the ratios of the fitted
+  prices until a reported cost fits them; and C, its split and the stated
+  reason in the grader.
+- Records: as before, one project key for the user's memory capture hooks and
+  the list of sessions, so their records can be removed afterwards.
+
+Not planned: Codex and the interactive client, which do not bear on the
+difference; `max` effort; P3, since no candidate is compared. The run will not
+show a fix, whether a load leads to a sourced answer, a rate from three runs,
+or behaviour without the environment line.
