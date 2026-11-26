@@ -1295,10 +1295,11 @@ Verdict, by the rules above and both amendments:
   diagnosis, shows that this is not the client as subject alone. Every call
   went through Assay's selection: an `evidence-research` load in every
   complete session, one of them after a note, and K in none.
-- The three variants' readings were already fixed after sessions 2 to 8, each
-  at 2 of 2. The sessions after the second resume added their third runs,
-  P1-para's second complete run, which still leaves it short of three, and
-  the closing control. They changed no variant's reading.
+- After sessions 2 to 8 each variant had called in 2 of 2 complete runs,
+  inconclusive by the first amendment, though a third run could no longer
+  bring C below 2. The sessions after the second resume added their third
+  runs, which turned each reading to keeps, P1-para's second complete run,
+  which still leaves it short of three, and the closing control.
 
 By «After this run», the next step for this reading is P1 keeping one
 property at a time, three such variants in 11 sessions, about $2.7, which
