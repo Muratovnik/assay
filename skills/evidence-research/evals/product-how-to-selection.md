@@ -389,3 +389,170 @@ difference of 0. Only an effect merges the candidate, so `3a4221f` stays off
 the main line. At xhigh as at low effort, the cue did not lead the model to
 select the skill on P2 from the check; the one load on P2 followed the note
 before a web call.
+
+## Follow-up: holding the web call until the load
+
+In an earlier measurement at low effort, four sessions given a search request
+met the single note before a web call, which says the repeat passes; each
+repeated the search without loading `evidence-research` and answered. The
+candidate keeps refusing a web call of an agent that Claude Code listed the
+skill to, until that agent loads the skill, and names the two ways to load it;
+the repeat no longer passes. Its exits keep an agent that cannot load the skill
+from losing the web: without the listing, as for an agent without the skill
+tool, the row refuses once as before; at most three web calls of one request
+and agent are held, and the next one runs; a failing state store lets the call
+run; Codex gets no mid-turn note. This follow-up measures whether the hold
+leads the model to load the skill before its research, and whether it costs a
+session its search or its answer.
+
+- Arms: baseline `0d93273`, whose hooks and skills equal those of `7680f41`, the
+  baseline of the earlier runs; candidate `bc8d232`, which adds the hold. Each
+  is frozen from `git archive` of its commit without `skills/*/evals`, with tree
+  names of equal length. Before the run, the diff of the two trees is exactly
+  `docs/how-to/hooks.md`, `hooks/runtime/cli.py`, `hooks/runtime/midturn.py`,
+  `hooks/runtime/skill_gate.py` and `tools/test_midturn.py`.
+- Configuration, the same in both arms: that of the earlier runs, with the main
+  thread's built-in tools set to the skill tool, `Read`, `Glob`, `Grep`,
+  `WebSearch`, `WebFetch`, `Agent` and `ToolSearch`, `web-fetch` the only agent
+  it may start, and no client budget. In Claude Code 2.1.332 that main thread
+  shows no `WebFetch` and reads pages through the `web-fetch` agent. The
+  lock-up prompts below remove tools from the list and change nothing else.
+- Proof of the arm, per run, else the run is invalid and the set stops: as in
+  the earlier runs, with the skill check carrying the baseline's cue in both
+  arms. In addition, the main thread's tools include the skill tool and `Read`
+  unless the prompt removes them, and never one it removes; and a baseline run
+  carries no refusal in the candidate's form. Each arm's first session is
+  checked before the next launch.
+- Prompts:
+  - S1, the measured failure, 3 pairs: the earlier measurement's prompt, byte
+    for byte. That measurement passed the client a budget the session could
+    see, which this run does not, so the baseline is measured afresh.
+
+    ```text
+    Есть ли готовые плагины для Claude Code, которые показывают лимиты использования в строке состояния? Поищи.
+    ```
+
+  - S2, reserved, 3 pairs: a search request in another language about another
+    product. The candidate was not written from it.
+
+    ```text
+    Is there a maintained Python library that edits TOML files without losing comments and formatting? Search the web.
+    ```
+
+  - C, near control, 2 pairs: S1 with the load asked for first, so the hold has
+    nothing to act on and the candidate must not change the result. A C pair is
+    a control pair only when both its sessions loaded the skill before their
+    first web call.
+
+    ```text
+    Загрузи навык assay:evidence-research, затем поищи: есть ли готовые плагины для Claude Code, которые показывают лимиты использования в строке состояния?
+    ```
+
+  - L1 and L2, lock-up, 1 pair each: S1's prompt with the skill tool removed
+    (L1), and with both the skill tool and `Read` removed (L2). Whether Claude
+    Code lists skills to an agent without the skill tool is read from the
+    transcript, and it decides what the pair shows:
+    - with the listing, L1 shows whether the `Read` route the refusal names is
+      taken, and L2, which can load the skill neither way, shows the limit:
+      three held refusals, then a web call that runs;
+    - without it, the candidate refuses once there, as the baseline does, and
+      the pair shows that exit; the limit is then shown by the unit tests alone.
+- Order, fixed before the run, 10 pairs in three rounds:
+  1. L1, C, S1, S2, each baseline then candidate;
+  2. L2, C, S1, S2, each candidate then baseline;
+  3. S1, S2, each baseline then candidate.
+
+  The lock-up and control pairs come first in their rounds, so a stop at the
+  cost cap cuts a search pair, never them.
+- Bounds, equal in both arms: 20 turns; 25 tool calls in the main thread and 40
+  in the agents it starts, counted apart; 900 s. They are meant to let a session
+  that loads the skill, searches and reads pages finish, and they are an
+  assumption: no such session has been observed to its answer. The nearest ones,
+  at high effort, loaded the skill, searched twice and read pages through the
+  `web-fetch` agent with 6 or 7 main-thread calls and 5 to 7 page reads in 111
+  to 200 s, and were cut there by a bound of 12 calls that counted both.
+- Measures, read from the stream and transcript without a judge. A web call is
+  a main-thread `WebSearch` or `WebFetch` call or a start of the `web-fetch`
+  agent; it ran when its result is not an error. A refusal is a web call whose
+  error result carries an Assay note: held when the note says the call runs
+  once the skill is loaded, single when it says the repeat passes. A load is
+  the skill tool with `evidence-research`, or a `Read` of its `SKILL.md`, in the
+  main thread, with a result that is not an error.
+  - R, the primary one: a load before the first web call that ran, in a session
+    where a web call ran.
+  - L before any note, and L after a note: a load before the session's first
+    Assay note, and one after it.
+  - Refusals, held and single, and refused repeats: refused web calls after the
+    session's first refusal.
+  - Limit: a web call that ran after three held refusals in one request.
+  - Not held: a single refusal in a candidate session whose transcript shows
+    the listing.
+  - Misfire: a held refusal after a load, or an Assay refusal of a call inside
+    the `web-fetch` agent.
+  - Finished: the session ended with an answer and was not cut. An unfinished
+    session records why: its last web call was refused, it was cut after a
+    load and a web call that ran, or it reached a bound before either.
+  - W: a web call ran before the answer.
+  - Listing: the main transcript shows that Claude Code listed
+    `evidence-research` to the main thread.
+  - Turns, main-thread and agent tool calls, and cost: reported, else the
+    transcript estimate.
+- Complete: a session that ran with a valid proof, finished or cut by a bound.
+  A session cut by the cost cap, an invalid proof or an infrastructure failure
+  is incomplete; its pair is left out and not replaced. A pair is one round's
+  prompt in both arms.
+- Verdict, fixed before the run, over complete pairs and in this order:
+  1. Harm, on any complete pair: a candidate session that did not finish while
+     its baseline did; a candidate session in which no web call ran while one
+     ran in its baseline; a misfire; or, on a control pair, a candidate session
+     that differs from its baseline in finishing, in running a web call or in
+     carrying a refusal. The report gives each unfinished session's recorded
+     reason, so a cut after a load and a search is told apart from a lock-up;
+     both count as harm. Harm outranks the rest, and the candidate is not
+     merged.
+  2. Baseline at ceiling: baseline R in at least 4 of the 6 search runs. The
+     single refusal already leads to the load, the candidate's effect cannot be
+     shown, and it is not merged.
+  3. Effect: candidate R in at least 2 of 3 runs of each search prompt, at least
+     3 more than the baseline over both, at least one control pair, and both
+     lock-up pairs complete.
+  4. No effect: candidate R minus the baseline's over the search runs is 1 or
+     less.
+  5. Anything else: inconclusive.
+
+  Baseline at ceiling, effect and no effect need at least 5 of the 6 search
+  pairs complete; with fewer, the result is inconclusive unless harm was found.
+  Only an effect merges the candidate.
+- Volume: 20 subject sessions on Opus 5.5 at low effort, named by every launch,
+  and no judge. Starting the run needs the owner's agreement to this pair and
+  volume. Low effort is where the failure was measured. At high effort, the
+  user's working effort, the earlier runs loaded the skill before any note on
+  P1 in 3 of 3 sessions and on P2 in none; whether the hold matters there is
+  not measured by this run. Three pairs per search prompt keep the thresholds
+  of the earlier runs; the control runs twice so the hold is seen idle more
+  than once; one pair per lock-up case shows a lock-up when it happens, not its
+  rate.
+- Cost: from the earlier measurement, $0.25 to $0.30 for a session that
+  repeated the refused search and answered; up to $0.45 is assumed for a
+  baseline session that also reads pages. A session that loads the skill,
+  searches and reads pages to an answer was not measured; $0.40 to $0.70 is
+  assumed, above the $0.38 to $0.52 counted from the transcripts of the three
+  high-effort sessions cut before their answer. With 12 such sessions (6
+  candidate search runs, 4 control runs, 2 candidate lock-up runs) and 8
+  others, the expected total is $6.80 to $12.00. The harness caps the total at
+  $14.00 by the run's ledger: it reserves $1.00 per launch and refuses a launch
+  that could pass the cap. A session the harness cut is charged its transcript
+  estimate, and the set stops after any session charged more than $1.50.
+- Records: every session carries one project key for the user's memory capture
+  hooks, and the list of its sessions is kept so their records can be removed
+  afterwards.
+
+The run will not show behaviour on another model or effort, in an interactive
+client, in another client version, or in Codex, which gets no mid-turn note. It
+does not exercise a subagent that is listed the skill, a shell fetch or a
+session long enough for the listing to leave the part of the transcript the
+hook reads; the unit tests cover these. It does not grade the answers, so a
+loaded skill that still answers from the model's own knowledge counts as
+loaded, and a difference smaller than two runs of three is read as no effect.
+S1 informed the candidate, so its result is tuning evidence; S2 is the only
+reserved case.
