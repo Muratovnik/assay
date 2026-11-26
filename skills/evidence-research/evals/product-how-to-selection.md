@@ -252,3 +252,38 @@ prompts and configuration are the same, and only the effort differs. A changed
 client version or configuration is recorded as a confounder. Without the near
 control at this effort, the follow-up cannot show whether the check over-fires
 there, and it says nothing about other models or efforts.
+
+## Follow-up outcome
+
+The follow-up ran on 2026-11-26 as planned: 6 sessions, all observed as Opus 5.5
+at xhigh, with the same client and configuration as the paired run except the
+installed Assay release, which every launch switched off. The proof of the arm
+passed in all 6 runs, and the frozen tree equalled the paired run's baseline.
+
+| Prompt | Runs | L | L after a note | Named in the opening | W | Complete |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 | 3 | 3 | 0 | 3 | 3 | 0 |
+| P2 | 3 | 0 | 0 | 0 | 0 | 3 |
+
+- P1: every run opened by saying it would check with `evidence-research`
+  rather than answer from memory, loaded the skill with the skill tool before
+  any Assay note, searched twice and started the web-fetch agent. Each was cut
+  at the 12-call bound before an answer, because the harness counted the calls
+  inside the web-fetch agent as well; at low effort no run had called a tool,
+  so the definition had not come into play.
+- P2: every run answered in one turn, with no tool and no source, as at low
+  effort.
+- Named in thinking: 4 of the 18 thinking blocks had text, and none named a
+  skill.
+- Cost: $3.06 in the run's ledger, the three complete runs' reported $0.66 and
+  the $0.80 reserve for each cut run, which reported none; about $2.02 counted
+  from the transcripts.
+
+Verdict, by the reading above: **inconclusive**, since the effort limit needs a
+load on each prompt. The two prompts part: effort turns selection on for the
+question about the client itself, 3 of 3 at xhigh against 0 of 3 at low, and
+not for the how-to about another product, which stays at 0 at both efforts.
+Neither suspect alone explains the earlier result: at the user's effort the
+model checks how its own client behaves but answers a how-to about another
+product from memory. The P1 answers were not observed, so whether the loaded
+skill led to a sourced answer is not shown.
