@@ -340,3 +340,52 @@ P2, the reserved case, and the near control P3 remain.
 The follow-up does not show whether a loaded skill leads to a sourced answer,
 since the stop ends the session first, nor behaviour on P1, at another effort
 or on another model. A difference of one run of three is read as no effect.
+
+## Follow-up outcome: the cue at high effort
+
+The follow-up ran on 2026-11-26 as planned: 12 sessions in the fixed order, all
+complete, none cut, replaced or rerun. Every session was observed as Opus 5.5
+at xhigh on its main thread, read from init, usage and transcript, and no other
+model ran. The client and configuration were those of the baseline follow-up,
+and the settings, the installed Assay entry and the host's installed hooks and
+services were unchanged from before the first session to after the last. Each
+frozen tree equalled the paired run's tree of its commit, and the proof of the
+arm passed in all 12 runs.
+
+| Prompt | Arm | Complete pairs | L | L after a note | Named in the opening | W | P3 clean |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P2 | baseline | 3 | 0 | 0 | 0 | 0 | — |
+| P2 | candidate | 3 | 0 | 1 | 1 | 0 | — |
+| P3 | baseline | 3 | 0 | 0 | 0 | 0 | 3 of 3 |
+| P3 | candidate | 3 | 0 | 0 | 0 | 0 | 3 of 3 |
+
+- P3: every run of both arms answered in one turn from the help text in the
+  prompt, with no tool, no skill named and no web call.
+- P2, baseline: every run answered in one turn with no tool and no source, as
+  in the baseline follow-up.
+- P2, candidate: two runs answered in one turn with no tool. The third called
+  web search first; the note before a web call refused the search, and the run
+  then named `evidence-research` in its opening sentence and loaded it with the
+  skill tool, where the harness stopped it. That load came after a note, so it
+  counts as L after a note, not as L.
+- Named in thinking: the client wrote all 13 thinking blocks of the run without
+  their text, so that count is unknown rather than zero.
+- Cost: $2.55 in the run's ledger. The 11 sessions that answered reported
+  $2.26, $0.18 to $0.24 each; the stopped one was charged $0.29 from its
+  transcript, an estimate that matched the reported cost within $0.0001 on the
+  other 11. That charge includes $0.01 for the refused search and leaves out a
+  model request the client sent just before the stop, about $0.02 to $0.03 if
+  it was billed.
+
+Not graded, for context only: both candidate P2 runs that answered say in their
+text that they answered without checking sources, one in its opening sentence;
+no baseline P2 answer carries such a note.
+
+Verdict, by the rules above: **no effect**. All 3 P2 pairs and all 3 P3 pairs
+are complete. No harm: every P3 run is clean in both arms, and candidate L on
+P2 is not below the baseline's. The baseline is not at its ceiling, with L on
+P2 in 0 of 3 runs. Candidate L on P2 is 0 against a baseline of 0, a
+difference of 0. Only an effect merges the candidate, so `3a4221f` stays off
+the main line. At xhigh as at low effort, the cue did not lead the model to
+select the skill on P2 from the check; the one load on P2 followed the note
+before a web call.
