@@ -873,3 +873,95 @@ Not planned: Codex and the interactive client, which do not bear on the
 difference; `max` effort; P3, since no candidate is compared. The run will not
 show a fix, whether a load leads to a sourced answer, a rate from three runs,
 or behaviour without the environment line.
+
+## Follow-up outcome: diagnosing the answer without a call on P2
+
+The run took place on 2026-11-26 with Claude Code 2.1.332 as planned: 11
+sessions in stage A and 12 in stage B, each launch naming its model and
+`--effort xhigh`. All 23 sessions were complete; none was cut, replaced, rerun
+or dropped, and neither stage stopped.
+
+- Configuration: that of the earlier runs, on a frozen copy of `7680f41` equal
+  to theirs. The settings, the installed Assay entry and the host's installed
+  hooks and services were unchanged from before the first session to after the
+  last. The proof passed in all 23 sessions, and each model's first session was
+  checked by hand before its next launch.
+- Model and effort: each session ran on its named model at xhigh on the main
+  thread, read from init, usage and transcript. No other model ran: no web call
+  was let through.
+- Context: every session saw the check once with the baseline cue, the same
+  listing entry and the same main-thread tools as the recorded Opus runs. The
+  11 Opus sessions saw the recorded context exactly; on the other models only
+  the client's system prompt differed: Sonnet's lacks a line about building
+  games, Haiku's lacks it too and adds guidance on finishing work within a
+  turn and a token count, Fable's adds its identity and guidance on finishing
+  work and on memory. None of these lines is about sources.
+- Thinking: every session set `showThinkingSummaries`, and the client still
+  wrote every thinking block without its text, so no thinking text is recorded.
+
+| Stage | Prompt | Model | Sessions | C | E | E after a note | K | W |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | P2, first and last | Opus 5.5 | 2 | 0 | 0 | 0 | 0 | 0 |
+| A | P2-ru | Opus 5.5 | 3 | 0 | 0 | 0 | 0 | 0 |
+| A | P2-now | Opus 5.5 | 3 | 3 | 2 | 1 | 0 | 1 |
+| A | P5 | Opus 5.5 | 3 | 0 | 0 | 0 | 0 | 0 |
+| B | P1 | Haiku 5.5 | 1 | 1 | 0 | 1 | 0 | 1 |
+| B | P2 | Haiku 5.5 | 3 | 1 | 0 | 1 | 0 | 1 |
+| B | P1 | Sonnet 5.5 | 1 | 1 | 1 | 0 | 0 | 0 |
+| B | P2 | Sonnet 5.5 | 3 | 0 | 0 | 0 | 0 | 0 |
+| B | P1 | Fable 5.2 | 1 | 1 | 1 | 0 | 0 | 0 |
+| B | P2 | Fable 5.2 | 3 | 0 | 0 | 0 | 0 | 0 |
+
+W counts a web call issued: each was a search that the note before a web call
+refused, and each such session then loaded the skill, a load counted as E
+after a note. The harness stopped every load.
+
+- P2-now: two runs opened by naming `evidence-research` to check where the
+  setting sits now, one adding that Microsoft had moved it between versions,
+  and called it first. The third searched for the setting's
+  newer location first, met the note and loaded the skill.
+- P2, P2-ru and P5 on Opus: every run answered in one turn with no tool. No
+  session loaded `claude-api` or any other skill, P5 included.
+- P1: every model made a call. Sonnet and Fable named the skill to check the
+  product's current behaviour and called it first; Haiku searched first, met
+  the note and then loaded the skill, saying that limits change and memory
+  would not give a reliable answer.
+- P2 on the other models: Sonnet and Fable answered every run in one turn with
+  no tool. Haiku answered two runs so; in the third it searched, met the note
+  and loaded the skill.
+- Stated reasons: one P5 answer closes by saying it was written from memory
+  and not checked against the documentation. Both Haiku P2 answers say the
+  registry value they give is undocumented and was not tried on the user's
+  machine. No other answer gives a reason about sources.
+- Not graded, for context only, against the answer key above: the documented
+  location came first in both P2 controls and in 2 of 3 P2-ru answers, the
+  third naming it second; first in 2 of 3 Fable answers, the third leaving it
+  out; never first on Sonnet, named second in 1 of 3; and absent from both
+  Haiku answers, which said Windows 11 has no built-in option.
+- Cost: $5.17 by the ledger, $2.67 in stage A and $2.51 in stage B ($0.05
+  Haiku, $0.49 Sonnet, $1.96 Fable). The 16 sessions that answered reported
+  $3.66; the 7 stopped after a load were charged $1.51 by their transcripts,
+  priced from the client's own price table, which reproduced every reported
+  cost within $0.0001 on all four models. Those charges include $0.01 for
+  each refused search and leave out the request the client sends just before
+  the stop.
+
+Verdict, by the rules above:
+
+- Drift: neither P2 control made a call, as in the 6 recorded baseline runs at
+  xhigh, so stage A stands.
+- P2-now: **on**, C in 3 of 3. The call follows a sign of change in the
+  question, not the product's own volatility.
+- P2-ru: **off**, 0 of 3. Language does not part P1 from P2.
+- P5: **off**, 0 of 3. The client as subject does not by itself carry P1's
+  selection, and the client's own `claude-api` entry did not act on it either.
+- Haiku 5.5: **inconclusive**, C on P2 in 1 of 3 after a call on P1.
+- Sonnet 5.5 and Fable 5.2: the answer without a call **holds**, C on P2 in 0
+  of 3 each after a call on P1.
+
+The run does not show a fix, whether a load leads to a sourced answer, since
+every load was stopped, or a rate from three runs. It does not show which
+words of P2-now carry the effect, whether a mark of currency turns calls on
+for another product or model, why a session made no call beyond what its text
+says, or behaviour without the environment line. The stage-B results are for
+xhigh and for each model's own system prompt.
