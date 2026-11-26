@@ -806,7 +806,11 @@ load has returned. Every launch names its model and effort.
   model that makes no call on P1 runs no P2: its P2 result could not tell the
   prompt from the model.
 - Proof, per session, else the session is invalid and its stage stops: as in
-  the earlier runs, with the model and effort observed as named. Each model's
+  the earlier runs, with the model and effort observed as named. One
+  exception in stage B: when a model runs at another effort or as another
+  model than the one named, that model is dropped and not rerun at another
+  effort, and the stage goes on with the next model: none of the runs above
+  used these models, so their support for xhigh is not observed. Each model's
   first session also has its context extracted as above: the check once with
   the baseline cue, the listing entry and the main-thread tools. A model given
   a different context is reported with it, since the comparison then varies
