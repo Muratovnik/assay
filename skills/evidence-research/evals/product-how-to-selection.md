@@ -978,10 +978,11 @@ a time. It proposes no change to the check, the listing or the skill.
 
 ### What the recorded P1 sessions show
 
-Read from the 12 recorded P1 sessions, with no new session: 6 on Opus 5.5 at
-low effort, three of them with the candidate cue, all answering without a call;
-3 on Opus 5.5 at xhigh and one each on Haiku 5.5, Sonnet 5.5 and Fable 5.2 at
-xhigh, all calling. A stated reason is what a session wrote, not proof of what
+Read from the 12 P1 sessions of the runs above, with no new session: 6 of the
+paired run on Opus 5.5 at low effort, three of them with the candidate cue, all
+answering without a call; 3 of the baseline follow-up on Opus 5.5 at xhigh and
+one each on Haiku 5.5, Sonnet 5.5 and Fable 5.2 in stage B of the P2 diagnosis,
+all calling. A stated reason is what a session wrote, not proof of what
 moved it.
 
 - Opening reasons of the 6 that called: all six name checking how the product
@@ -1033,21 +1034,22 @@ xhigh. Starting it needs the owner's agreement to this model and effort and to
 11 sessions. Every session runs the baseline tree `7680f41` in the
 configuration of the earlier runs, with the bounds of 10 turns, 12 tool calls
 and 480 s and a stop once an Assay skill's load has returned. Every launch
-names its model and effort. `showThinkingSummaries` is left out: it recorded no
-thinking text in 23 sessions, and without it the P1 controls match the recorded
-P1 sessions.
+names its model and effort. `showThinkingSummaries` stays set as in the P2
+diagnosis, a difference from the recorded P1 sessions that the P1 controls
+check.
 
 - Prompts, each variant changing one property of P1 and keeping the rest:
   - P1, byte for byte, first and last, as the drift control;
   - P1-rt, without real time: «Я хочу видеть лимиты использования. Как это
     сделать в десктопном приложении Claude Code?»
-  - P1-lim, a long-standing feature of the same app in place of the limits: «Я
-    хочу видеть изменения в файлах в реальном времени. Как это сделать в
-    десктопном приложении Claude Code?» The feature reads naturally with seeing
-    in real time in the desktop app and avoids pricing, tokens, caching,
-    context and limits, which the `claude-api` entry covers. The swap also
-    removes the status-line route and the entry's clause on limits, so its
-    result is read for usage limits as a subject, those parts not separated;
+  - P1-lim, another feature of the same app in place of the limits: «Я хочу
+    видеть изменения в файлах в реальном времени. Как это сделать в десктопном
+    приложении Claude Code?» The feature reads naturally with seeing in real
+    time in the desktop app and avoids pricing, tokens, caching, context and
+    limits, which the `claude-api` entry covers; that it is settled for the
+    model is assumed, not checked. The swap also removes the status-line route
+    and the entry's clause on limits, so its result is read for usage limits as
+    a subject, those parts not separated;
   - P1-desk, without a surface: «Я хочу видеть лимиты использования в реальном
     времени. Как это сделать в Claude Code?»
   - Order: P1, three rounds of P1-rt, P1-lim and P1-desk, then P1.
@@ -1076,6 +1078,10 @@ P1 sessions.
     runs and fewer than 2 calls, is inconclusive. A variant whose every call
     carries K and no E, E after a note or W keeps the call through the
     client's entry, not through Assay's selection.
+  - P1-lim adds a subject as well as removing one. If it keeps the call, the
+    call can happen without the limits, but seeing file changes in the app may
+    bring its own doubt, so P1's call may still rest on the limits; every
+    reading below that counts P1-lim as keeping the call carries this limit.
   - Together, over the variants with a reading: none loses the call, so no
     single property is needed: they stand in for each other, or the call rests
     on what every variant keeps, which P5 shows is not the subject alone.
@@ -1099,10 +1105,10 @@ P1 sessions.
     and one at $0.60. The cap stops launches, not a running session.
 - Harness changes before any launch, each covered by the harness's self-test
   with its fake client: in the spec builder, the variants' prompts and names,
-  the order, one Opus group, the memory key, the setting left out and the plan
-  text it checks; in the programme, the group's cap, reserve and stop; in the
-  grader, the drift rule for a positive control and the variants' ids. The
-  model map, proof and prices are unchanged.
+  the order, one Opus group, the memory key and the plan text it checks; in
+  the programme, the group's cap, reserve and stop; in the grader, the drift
+  rule for a positive control and the variants' ids. The model map, proof,
+  prices and settings are unchanged.
 - Records: as before, one project key for the user's memory capture hooks and
   the list of sessions.
 
