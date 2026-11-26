@@ -655,9 +655,10 @@ reached; candidate R is 6 of 6, 3 on each prompt. Only an effect merges the
 candidate, so `bc8d232` stays off the main line.
 
 Without a budget the session could see, the single note already led the
-baseline to load the skill before its repeat in 4 of 6 search runs, 3 of 3 on
-the reserved S2, where four sessions of the earlier measurement repeated the
-search without loading. That measurement also ran Claude Code 2.1.328 with the
+baseline to load the skill before its repeat in 4 of 6 search runs: 1 of the 2
+S1 runs that met the note, and 3 of 3 on the reserved S2. On S1's prompt, all
+four sessions of the earlier measurement had repeated the search without
+loading. That measurement also ran Claude Code 2.1.328 with the
 installed Assay release rather than a frozen tree; this run does not show which
 of these differences changed the baseline. The hold acted in 5 of 6 candidate
 search runs, each time before the load, with no harm by the measures above;
