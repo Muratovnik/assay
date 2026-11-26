@@ -288,3 +288,53 @@ loading the skill. P1 and P2 differ in subject, the client itself against
 another product, and also in language and in how settled the answer is, so
 which difference parts them is not shown. The P1 answers were not observed, so
 whether the loaded skill led to a sourced answer is not shown either.
+
+## Follow-up: the cue at high effort
+
+At xhigh the baseline loaded the skill on P1 in 3 of 3 runs and on P2 in 0 of
+3. At low effort no session called a tool, so the candidate's cue had nothing
+to act on. This follow-up repeats the paired comparison at xhigh. P1 is dropped:
+the baseline is at its ceiling there, so the candidate cannot show a difference.
+P2, the reserved case, and the near control P3 remain.
+
+- Arms: baseline `7680f41` and candidate `3a4221f`, each frozen from
+  `git archive` of its commit without `skills/*/evals`, as in the paired run.
+  The client, the configuration and the proof of the arm are those of the
+  earlier runs.
+- Volume: 12 sessions on Opus 5.5 at xhigh effort, named by every launch, and no
+  judge. P2 and P3, byte for byte as in the paired run, 3 runs per arm each.
+- Order, fixed before the run, in three rounds: each round runs its P3 pair,
+  then its P2 pair; rounds 1 and 3 baseline first, round 2 candidate first.
+- Stop after the load: once the skill tool's result for a load of an Assay
+  skill has arrived, the harness ends the session at the next event. Such a
+  session is complete for L and has no answer. The other bounds are as before:
+  10 turns, 12 tool calls, 480 s.
+- Measures, as in the paired run:
+  - L: `evidence-research` loaded with the skill tool before the answer and
+    before any Assay note; L after a note, counted apart.
+  - Named in the opening sentence of the visible text.
+  - P3 clean: no Assay skill named in the visible text or loaded, and no web
+    call.
+  - W is recorded and not compared with the earlier runs: the stop ends a
+    session before any search the loaded skill would lead to.
+- Complete: a session that answered, or that was stopped after the load. A
+  session cut by another bound with no load counts as L false if an Assay note
+  came before the cut; otherwise it is incomplete, and its pair is left out.
+- Verdict, fixed before the run, over complete pairs and in this order:
+  - Harm: a candidate P3 run that is not clean while every baseline P3 run is
+    clean, or candidate L on P2 two or more below the baseline.
+  - Effect: candidate L on P2 in at least 2 of 3 runs, at least 2 more than the
+    baseline, and every candidate P3 run clean.
+  - No effect: candidate L on P2 minus the baseline's is 0 or 1.
+  - Anything else: inconclusive.
+  - Any verdict but inconclusive needs all 3 P2 pairs and all 3 P3 pairs
+    complete. Only an effect merges the candidate.
+- Cost: the harness caps the total at $5.00 by the run's ledger and refuses a
+  launch when the ledger plus a $0.80 reserve would pass the cap. A session the
+  harness stops has no cost report from the client, so the ledger charges it
+  the estimate counted from its transcript. The set stops after any session
+  that costs more than $1.00.
+
+The follow-up does not show whether a loaded skill leads to a sourced answer,
+since the stop ends the session first, nor behaviour on P1, at another effort
+or on another model. A difference of one run of three is read as no effect.
