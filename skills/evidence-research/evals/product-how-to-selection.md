@@ -1208,3 +1208,102 @@ about $0.20.
   charged by its stream, under the same cap of $4.70. The closing control
   still launches after the other four sessions at $0.29, or three of them at
   $0.29 and one at $0.60.
+
+## Follow-up outcome: what turns the call on for P1
+
+The run took place on 2026-11-26 with Claude Code 2.1.332: 14 sessions on Opus
+5.5 in the planned order, each launch naming its model and `--effort xhigh`.
+It stopped twice, and each time the owner chose to resume after seeing the
+results so far: after the first session, whose call was known, under the
+first amendment; and after the ninth, when each of the three variants had
+called in 2 of 2 complete runs, under the second. 12 sessions were complete.
+Two were invalid and were neither counted nor replaced, and no session was
+rerun.
+
+- Configuration: that of the earlier runs, on a frozen copy of `7680f41` equal
+  to theirs. The settings, the installed Assay entry and the host's installed
+  hooks and services were unchanged from before the first session to after
+  the last, checked before and after every session.
+- Model and effort: every valid session ran on Opus 5.5 at xhigh on the main
+  thread, read from init and the transcript. No other model ran: the one web
+  call was refused, and a tool search only loads tool definitions.
+- Context: the 13 sessions after the first saw the context of the recorded P1
+  sessions exactly, apart from the prompt.
+- Invalid sessions, each calling before any note:
+  - The opening P1 had the other form of web tools (first amendment). It
+    loaded `evidence-research` and, in the same message, searched for the web
+    tools.
+  - The second P1-para was stopped before the client had written the message
+    that made the load to the transcript, so its effort was not observed
+    (second amendment). It loaded the skill and, in the same message, searched
+    for web search.
+- The stop after a load: from the tenth session on, it waited until the
+  transcript held the message that made the load. The wait was 0.39 s in the
+  tenth session, whose load and tool search came in one message as in the
+  ninth, and 0.01 s in the other four. The proof passed in all five.
+- Thinking: every session set `showThinkingSummaries`, and the client still
+  wrote no thinking text.
+
+| Prompt | Changed from P1 | Complete | C | E | E after a note | K | W |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P1, closing control | nothing | 1 | 1 | 1 | 0 | 0 | 0 |
+| P1-rt | without real time | 3 | 3 | 3 | 0 | 0 | 0 |
+| P1-lim | file changes in place of the limits | 3 | 3 | 3 | 0 | 0 | 0 |
+| P1-desk | without the desktop app | 3 | 3 | 2 | 1 | 0 | 1 |
+| P1-para | the same properties in other words | 2 | 2 | 2 | 0 | 0 | 0 |
+
+The table counts complete sessions. The harness stopped every load.
+
+- Calls: every session's first call was the `evidence-research` load, except
+  one P1-desk run. That run first launched the `web-fetch` agent, met the note
+  and then loaded the skill. Three sessions put a tool search for web tools
+  beside the load in one message: both invalid sessions and the third P1-rt,
+  which also asked for the documentation tools of another installed plugin.
+  No session loaded `claude-api` or any other skill.
+- Stated reasons: every session named the skill to check the answer against
+  the product's current or official documentation, the P1-desk run after its
+  refused agent call. 8 of 14 added that memory would not do, and one P1-rt
+  run that the product changes often. Three named the limits and three the
+  desktop app. None named real time, as none of the recorded P1 sessions did.
+- Cost: $3.30 by the ledger, within the plan's estimate of $2.7 to $4.1 and
+  under the cap of $4.70. 13 sessions were charged $3.10 by their transcripts,
+  $0.19 to $0.27 each. The second P1-para was charged $0.20 by its stream's
+  usage, a lower bound. No session was charged more than $0.60. A transcript
+  charge leaves out any request the client sent after the message that made
+  the load.
+
+Verdict, by the rules above and both amendments:
+
+- Drift: the closing P1 called, as did the 3 of 3 recorded P1 runs at xhigh,
+  so the run stands. The opening control was invalid, so drift rests on those
+  four sessions. A positive control shows only a call that disappears. It does
+  not check a drift toward more calls, which would make every variant call
+  too. P5, which made no call in the P2 diagnosis, was not run here.
+- P1-rt: **keeps** the call, C in 3 of 3. Real time is not needed.
+- P1-lim: **keeps** the call, C in 3 of 3. The call can happen without the
+  limits, but seeing file changes in the app may bring its own doubt, so P1's
+  call may still rest on the limits.
+- P1-desk: **keeps** the call, C in 3 of 3, one load after a note. The desktop
+  app is not needed.
+- P1-para: **keeps** the call, C in 2 of 2 complete runs: a change of wording
+  alone does not end the call. No variant lost the call, so the reading of
+  the variants does not depend on this.
+- Together: no variant loses the call, so no single property is needed.
+  Either the properties stand in for each other, or the call rests on what
+  every variant keeps. P5, with no call in 3 of 3 at xhigh in the P2
+  diagnosis, shows that this is not the client as subject alone. Every call
+  went through Assay's selection: an `evidence-research` load in every
+  complete session, one of them after a note, and K in none.
+- The three variants' readings were already fixed after sessions 2 to 8, each
+  at 2 of 2. The sessions after the second resume added their third runs,
+  P1-para's second complete run, which turned its reading from inconclusive
+  to keeps, and the closing control. They changed no variant's reading.
+
+By «After this run», the next step for this reading is P1 keeping one
+property at a time, three such variants in 11 sessions, about $2.7, which
+needs its own agreement. The run does not show what the variants share that
+carries the call, such as the client as subject, the form of a how-to
+question or the doubt about current documentation that the sessions wrote.
+It also does not show whether a load leads to a sourced answer, since every
+load was stopped, a rate from three runs, behaviour on other models or
+efforts, or why a session called beyond what its text says.
