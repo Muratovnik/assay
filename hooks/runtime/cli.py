@@ -291,6 +291,60 @@ def _joined(note, refusal):
     return {"hookSpecificOutput": {**refusal["hookSpecificOutput"], "permissionDecisionReason": first + "\n\n" + reason}}
 
 
+def _stop_note(event, rules, enabled, settings, kwargs, legacy):
+    """The continuation of a Claude turn or worker that stops, or {}."""
+    # A report already handed back reached the parent; a continuation cannot change it. A subagent
+    # that stops to wait for its own background work has not answered yet: its final stop is checked.
+    if handback.handed_back(event) or reports.waiting(event):
+        return {}
+    return stop_feedback(event, rules, enabled, settings, kwargs)
+
+
+def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
+    """The note or refusal of a Claude tool call, or {}.
+
+    The launch reminder owns its call: beside it the skill note, the rerun note and the question
+    refusal stay silent. The hand-back hold does not depend on it.
+    """
+    state_dir = settings["state_dir"]
+    if rules.handback_hold and handback.handing_back(event):
+        # The stop checks run before the report is delivered, while a refusal can still change it;
+        # a retry or a session without a place for the key cannot be refused, so it skips them.
+        note = (handback.held(event, stop_feedback(handback.stop_event(event), rules, enabled, settings, kwargs),
+                              state_dir, **kwargs)
+                if handback.pending(event, state_dir, **kwargs) else {})
+    # A tool call that shows a skill this session has not loaded.
+    elif rules.midturn_rules and not legacy:
+        note = midturn.checked(event, rules.midturn_rules, enabled, state_dir, form=settings["skill_note_form"], **kwargs)
+    else:
+        note = {}
+    # A rerun of one scenario while its reference is unread; a skill note on the same call goes first.
+    if not note and rules.rerun_rules and not legacy:
+        note = reruns.checked(event, rules.rerun_rules, enabled, state_dir, **kwargs)
+    # A question to the owner, refused once so its numbers and claims rest on sources checked for it.
+    if rules.question_sources and not legacy:
+        note = _joined(note, sources.asked(event, state_dir, **kwargs))
+    return note
+
+
+def _tool_result_note(event, rules, enabled, settings, kwargs, legacy):
+    """How a Claude fetch or search read its source, not which skill applies, or {}."""
+    state_dir = settings["state_dir"]
+    # A fetch can show a summary and a cut page at once; one context carries both notes.
+    parts = [part["hookSpecificOutput"]["additionalContext"] for part in (
+        sources.fetched(event, state_dir, **kwargs) if rules.fetch_note else {},
+        sources.cut(event, state_dir, **kwargs) if rules.truncation_note else {},
+        sources.searched(event, state_dir, **kwargs) if rules.search_note else {}) if part]
+    return ({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n\n".join(parts)}}
+            if parts else {})
+
+
+# The checks of each Claude event that can answer it with a note or a refusal; an event absent here has
+# none. Each takes the event, the rules, the enabled skills, the settings, the clock arguments and
+# `legacy`, the session or launch reminder already chosen for the event.
+CLAUDE_NOTES = {**dict.fromkeys(STOPS, _stop_note), "PreToolUse": _tool_call_note, "PostToolUse": _tool_result_note}
+
+
 def _process(event, client, environment, *, root=ROOT, clock=None):
     if not recognized(event, client):
         return {}, None
@@ -322,42 +376,11 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
             if name == "UserPromptSubmit":
                 # The check names skills already loaded, so the model can stay quiet about them.
                 loaded = skill_gate.loaded(event, enabled, settings["state_dir"], **kwargs)
-        if client == "claude" and not protected:
-            if name in STOPS:
-                # A report already handed back reached the parent; a continuation cannot change it. A subagent
-                # that stops to wait for its own background work has not answered yet: its final stop is checked.
-                note = ({} if handback.handed_back(event) or reports.waiting(event)
-                        else stop_feedback(event, rules, enabled, settings, kwargs))
-            elif name == "PreToolUse" and rules.handback_hold and handback.handing_back(event):
-                # The stop checks run before the report is delivered, while a refusal can still change it;
-                # a retry or a session without a place for the key cannot be refused, so it skips them.
-                note = (handback.held(event, stop_feedback(handback.stop_event(event), rules, enabled, settings, kwargs),
-                                      settings["state_dir"], **kwargs)
-                        if handback.pending(event, settings["state_dir"], **kwargs) else {})
-            # How a source was read, not which skill applies.
-            elif name == "PostToolUse":
-                # A fetch can show a summary and a cut page at once; one context carries both notes.
-                parts = [part["hookSpecificOutput"]["additionalContext"] for part in (
-                    sources.fetched(event, settings["state_dir"], **kwargs) if rules.fetch_note else {},
-                    sources.cut(event, settings["state_dir"], **kwargs) if rules.truncation_note else {},
-                    sources.searched(event, settings["state_dir"], **kwargs) if rules.search_note else {}) if part]
-                note = ({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "\n\n".join(parts)}}
-                        if parts else {})
-            # A tool call that shows a skill this session has not loaded; a routing reply and the
-            # launch reminder own their PreToolUse, so this check stays silent there.
-            elif name == "PreToolUse" and rules.midturn_rules and not legacy:
-                note = midturn.checked(event, rules.midturn_rules, enabled, settings["state_dir"],
-                                       form=settings["skill_note_form"], **kwargs)
-            else:
-                note = {}
-            # A rerun of one scenario while its reference is unread; a skill note on the same call goes first.
-            if not note and name == "PreToolUse" and rules.rerun_rules and not legacy:
-                note = reruns.checked(event, rules.rerun_rules, enabled, settings["state_dir"], **kwargs)
-            # A question to the owner, refused once so its numbers and claims rest on sources checked for it.
-            if name == "PreToolUse" and rules.question_sources and not legacy:
-                note = _joined(note, sources.asked(event, settings["state_dir"], **kwargs))
-            if note:
-                return note, None
+        # A routing reply is the one voice of its event, and only Claude events have these checks.
+        check = CLAUDE_NOTES.get(name) if client == "claude" and not protected else None
+        note = check(event, rules, enabled, settings, kwargs, legacy) if check else {}
+        if note:
+            return note, None
         decision = ({"rule_ids": [], "context": ""} if protected
                     else evaluate(event, rules, client=client, loaded=loaded))
         if legacy:
