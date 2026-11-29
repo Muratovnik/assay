@@ -7,6 +7,29 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.51.2](https://github.com/Muratovnik/assay/compare/v0.51.1...v0.51.2) (2026-11-29)
+
+Where a project names check levels in a "Checks" section of its instructions,
+the skills that run checks now read "the checks the owner requires" as those of
+the agent's role: a worker on one task runs `handoff`, and the whole suite runs
+once on the integrated head. A check's cost counts in minutes, not calls, and
+`test-writing` weighs what a new test adds to every later run. A paired pilot of
+these changes, fourteen sessions with thirteen valid, found one improvement: the
+report named each new test's level and time in three of three sessions with the
+change and in none of three without it. Five claims showed no difference, three
+gave no reading, and no case was made worse. The record is
+`skills/code-change/evals/check-levels-evaluation.md`.
+
+### Bug Fixes
+
+* **code-change:** the comments and docstrings reference asks for the checks the owner requires of your role after a comment-only edit, where it asked for every owner-required check ([fd46467](https://github.com/Muratovnik/assay/commit/fd46467510e739b1b5261b804d6a3581acef8957))
+* **hooks:** the note the Stop hook adds to a report asks to run a check of your role's level that finishes within minutes. Before, it asked to run any check a call or two can run, which a twenty-minute suite meets in one call. The check of the report's `Verified` rows is unchanged ([1966881](https://github.com/Muratovnik/assay/commit/196688182af811e16e40dc6e7a9df41177ae2a6b))
+* **skills:** `code-change` and `test-writing` run the check level of your role where the project names levels: a worker on one task runs `handoff`, the whole suite runs once on the integrated head by whoever integrates, and a change to documents alone runs the document checks and no tests; where a project names none, its instructions stand as written. A passed check is not rerun while its inputs are unchanged, and a check's cost counts in minutes, not calls. `test-writing` takes the cheapest boundary that exposes the result, extends or parametrises an existing test before adding one, and reports each new test's level and rough time. `test-audit` words its full-gate rule by the auditor's role, and the packet examples of `route-subagents` name the check level the worker runs instead of a list of permitted checks ([7ea4fe1](https://github.com/Muratovnik/assay/commit/7ea4fe11665b62feba428c9bdeea804e81832688))
+
+### Documentation
+
+* **agents:** `AGENTS.md` names this repository's own check levels in a "Checks" table, `edit`, `handoff`, `integration` and `release`, with the command of each and the paths that count as documents ([78db6a2](https://github.com/Muratovnik/assay/commit/78db6a29fcd39513e5dbadd9a80beac1009acc14))
+
 ## [0.51.1](https://github.com/Muratovnik/assay/compare/v0.51.0...v0.51.1) (2026-11-26)
 
 Three skills each tighten one instruction: `critical-discussion` leaves the
