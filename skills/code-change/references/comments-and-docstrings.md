@@ -64,7 +64,7 @@ generated documentation or runtime-observed strings.
 Check a redundant explanation and a nearby necessary constraint separately.
 Include an actual protected directive or observable docstring when those occur
 in scope. Do not demand the full application suite for a verified inert local
-edit, but run owner-required checks. Report what changed, what was deliberately
+edit, but run the checks the owner requires of your role. Report what changed, what was deliberately
 preserved and the checks actually performed; label unavailable verification.
 
 ## Primary references
