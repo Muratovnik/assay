@@ -118,7 +118,9 @@ class StopTests(unittest.TestCase):
                 self.assertIn("this turn edited " + path.split("\\")[-1], text)
                 self.assertIn("a table `Status | Check | Result`", text)
                 self.assertIn("labels in the reply's language", text)
-                self.assertIn("a check a call or two can run is run now", text)
+                # Cost counts in minutes of the role's level: a whole suite is one call, not a cheap check.
+                self.assertIn("a check of your role's level that finishes within minutes is run now", text)
+                self.assertNotIn("a call or two", text)
                 self.assertIn("tried and failed, with the error", text)
                 self.assertIn("what will settle it and the record that tracks it", text)
                 self.assertIn("without explaining it", text)
