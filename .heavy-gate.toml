@@ -1,0 +1,22 @@
+# Assay's heavy runs, for a machine-wide heavy-process gate where one is installed.
+#
+# The gate (`heavy-gate`, protocol 1) reads this file from the repository a command
+# runs in: its refusal hook turns away a command of a kind below started outside the
+# gate and gives the same command through `heavy-gate run`, which records the run's
+# duration in the gate's history. A kind of level `integration` is also refused to a
+# subagent, with the kind's `handoff` command in its place (the "Checks" section of
+# `AGENTS.md`). Without the gate every command here runs directly.
+
+schema = 1
+project = "assay"
+
+# `python -B tools/check.py --all` and its alias `make check`: every gate, the
+# `integration` level. The interpreter is matched by its name, so the tooling
+# environment's `.cache/tools-env/Scripts/python.exe` matches too. Commands are token
+# prefixes: the source check (`tools/check.py` without `--all`), a single gate and a
+# single test module start differently and stay outside the kind.
+[[kind]]
+name = "check-all"
+commands = ["python -B tools/check.py --all", "python tools/check.py --all", "make check"]
+level = "integration"
+handoff = "python -B tools/check.py"

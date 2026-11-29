@@ -93,7 +93,9 @@ integrated head; the release session runs `release`.
 
 Run them with the interpreter of the tooling environment that "Gates" describes.
 `tools/release_check.py` keeps one in the ignored `.cache/tools-env`; a worktree
-has no ignored files and uses the main checkout's.
+has no ignored files and uses the main checkout's. Where the heavy-process gate is
+installed, the `integration` command runs through it, and the gate's hook names
+the form.
 
 Documents are `docs/` and the root `*.md` files other than `AGENTS.md`. A change
 to these alone runs `python -B tools/check.py` and
