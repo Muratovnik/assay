@@ -69,8 +69,14 @@ plan-only request grants no implementation authority.
 Identify the affected guarantee and what observation would distinguish a correct
 change from a plausible defect. Reuse sufficient existing coverage; add or repair
 tests for a meaningful gap or an explicit testing requirement, not because code
-changed. Complete required owner checks. A small diff is not evidence of low risk,
-and no new test does not mean no verification.
+changed. Complete the checks the owner requires of your role. Where the project
+names check levels (its "Checks" section), that is your role's level, not the
+largest you can start: a worker on one task runs `handoff`, and the whole suite
+runs once on the integrated head, by whoever integrates (`integration`); a change
+to documents alone runs the document checks and no tests. Where it names none,
+its instructions stand as written. A check that passed is not rerun while its
+inputs are unchanged. A small diff is not evidence of low risk, and no new test
+does not mean no verification.
 
 For an uncertain choice of checks, a diagnostic versus permanent test, or a
 proposed expansion or repeat of verification, read
@@ -171,9 +177,9 @@ state ownership is clearer, avoid speculative extensibility and keep cleanup
 proportional to the actual burden within scope.
 
 Verify the resulting candidate with the selected checks or still-applicable
-receipts, and complete owner-required gates. Reconcile that evidence with the
-original consumer outcome, affected callers and remaining scope; green checks
-alone do not establish completion.
+receipts, and complete the gates required of your role. Reconcile that evidence
+with the original consumer outcome, affected callers and remaining scope; green
+checks alone do not establish completion.
 Do not equate a file move with unchanged check coverage. Once evidence is
 sufficient, continue to the requested delivery; reopen verification for a changed
 relevant input, failure, concrete unresolved concern or owner requirement.
@@ -183,9 +189,11 @@ After editing code, report the checks as a table, even for one, with the columns
 `Verified` row: `Check` names it, with its environment only when that differs from
 the user's or affects the conclusion, and `Result` gives the outcome and the last
 code change the check ran after; a documentation edit after the run needs no rerun,
-but the row then does not claim "after all changes". Run a check a call or two can
-run rather than listing it. A `Not verified` row is for a check that was tried and
-failed, with the error and what it leaves open under `Result`, or that cannot be
+but the row then does not claim "after all changes". Run a check of your role's
+level that finishes within minutes rather than listing it; count its cost in
+minutes, not calls, since a twenty-minute suite is one call. A `Not verified` row
+is for a check that was tried and failed, with the error and what it leaves open
+under `Result`, or that cannot be
 known yet, with what will settle it and the record that tracks it. Ask the user
 about any other gap that changes their trust in the result or their next step, with
 what closing it costs, and leave out the rest; do not explain a check you did not

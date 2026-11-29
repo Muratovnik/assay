@@ -55,9 +55,13 @@ expected result or execution receipt.
 ## Choose an informative set
 
 Reuse the project's maintained framework, fixtures and relevant existing
-coverage. Select the smallest boundary that exposes the protected result.
-Add higher-level checks when wiring, persistence, UI composition or a real
-dependency is part of the guarantee; a mocked unit test cannot establish those.
+coverage. Select the smallest and cheapest boundary that exposes the protected
+result: in process before a separate process, a separate process before a
+browser or a live service. Add higher-level checks when wiring, persistence, UI
+composition or a real dependency is part of the guarantee; a mocked unit test
+cannot establish those. Extend or parametrise an existing test before adding a
+new one; a test written for one review round or one incident joins an existing
+test rather than staying a file of its own.
 
 For each material behavior, name a plausible defect the assertion would catch
 and a legitimate implementation change it should tolerate. Cover relevant
@@ -115,9 +119,12 @@ obtain a green run. An intentional, reviewed baseline change remains valid.
 
 ## Check the tests and deliver evidence
 
-Run focused tests, relevant integration checks and owner-required gates within
-scope. Check assertion failures separately from collection/setup failures,
-skips and retries. For timing, randomness or shared-state risk, use controlled
+Run focused tests, relevant integration checks and the gates the owner requires
+of your role within scope. Where the project names check levels (its "Checks"
+section), that is your role's level: a worker on one task runs `handoff`, and
+the whole suite runs once on the integrated head, by whoever integrates. Check
+assertion failures separately from collection/setup failures, skips and
+retries. For timing, randomness or shared-state risk, use controlled
 inputs and repeat/order checks as appropriate; retain the failing seed or
 sequence. Passing after a retry does not invalidate the first failure.
 
@@ -137,7 +144,8 @@ clean proof of detection. Do not mutate the live subject or adopt a campaign
 framework merely to use this skill.
 
 Report the guarantees added or changed, the source of disputed expectations,
-commands/results and any demonstrated failure-to-pass evidence. Distinguish
+commands/results and any demonstrated failure-to-pass evidence. For each new
+test, say what it adds to every later run: its level and rough time. Distinguish
 executed checks from proposed ones and disclose missing required verification.
 Coverage and mutation scores describe only their measured population; they do
 not certify oracle correctness. Keep the handoff proportionate to the change.

@@ -92,9 +92,9 @@ control, or state exactly which direction remains unverified.
 
 Use focused static or discriminating checks first. Run an expensive full suite
 only when the scoped conclusion requires it and the source candidate is stable;
-do not rerun an unchanged full gate to gain confidence by repetition. Mandatory
-owner gates, a changed shared boundary, or a material post-gate repair can still
-justify a new full run.
+do not rerun an unchanged full gate to gain confidence by repetition. Gates the
+owner requires of the auditor's role, a changed shared boundary, or a material
+post-gate repair can still justify a new full run.
 
 ## Establish findings, not a smell count
 

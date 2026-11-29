@@ -30,7 +30,7 @@ Selected model and reasoning effort, brief task/quota rationale:
 Assay skills the work needs (or none), loaded before the work:
 Read scope, owned paths/hunks and runtime write set:
 Shared decisions, dependencies and reserved generated outputs:
-Acceptance evidence and permitted checks:
+Acceptance evidence and the check level the worker runs:
 Excluded actions and escalation conditions:
 Useful return and evidence pointers:
 Return budget, where details and long command output go:
@@ -58,6 +58,10 @@ packet adds beyond a rule is stated as an override the packet chose, with the
 reason. The worker does not read this skill, so the packet also says that where
 it and a named rule file still disagree, the rule file wins and the worker names
 the disagreement in its report.
+
+Name the check level the worker runs by the project's "Checks" section, usually
+`handoff`, and the evidence that accepts the work, not a list of checks it may
+run. The primary runs `integration` once, on the integrated result.
 
 ## Skills and authority
 
