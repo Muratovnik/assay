@@ -78,6 +78,28 @@ The link lifecycle may create or remove only exact catalogued targets. It refuse
 real directories, foreign links, modified adapters and reparse-point ancestors.
 It does not package anything or keep install state.
 
+## Checks
+
+Run the level of your role, not the largest you can start. A worker on one task
+stops at `handoff`; whoever integrates the work runs `integration` once, on the
+integrated head; the release session runs `release`.
+
+| Level | Command | Covers |
+|---|---|---|
+| `edit` | `python -B -m unittest discover -s tools -p "test_<module>.py"` | the test module of the code you changed under `tools/` or `hooks/` |
+| `handoff` | `python -B tools/check.py`, the test modules of the code and skills the task changed, and `git diff --check` | the source check and what the task changed |
+| `integration` | `python -B tools/check.py --all` | every gate under "Gates" |
+| `release` | `relkit audit` and the release commands under "Gates" | the publication audit, the routing integrations and the smoke |
+
+Run them with the interpreter of the tooling environment that "Gates" describes.
+`tools/release_check.py` keeps one in the ignored `.cache/tools-env`; a worktree
+has no ignored files and uses the main checkout's.
+
+Documents are `docs/` and the root `*.md` files other than `AGENTS.md`. A change
+to these alone runs `python -B tools/check.py` and
+`python -B tools/catalog_docs.py --check`, and no tests. Skills, `skill-sources/`,
+hooks, profiles, adapters and evaluation data are not documents: tests read them.
+
 ## Gates
 
 Set up tooling in an isolated Python 3.11+ environment with
