@@ -16,6 +16,9 @@ from route_evidence.providers import SOURCES
 from route_evidence.service import RoutingService
 
 
+TERMINAL_SOURCES = {"terminal-bench", "terminal-bench-4-1"}
+
+
 class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -36,22 +39,26 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
         # Guides refresh in the same cycle; this counts measurement fetches.
         return sum(1 for call in fetch.call_args_list if call.args[0].get("kind") != "guide")
 
+    def populate_terminal(self):
+        for source_id in TERMINAL_SOURCES:
+            self.cache.get(SOURCES[source_id], lambda source, _: (data(source["id"]), {}))
+
     async def test_cold_cache_refreshes_then_reuses_until_ttl(self):
         with patch.object(ProcessScope, "fetch", side_effect=any_source) as fetch:
             first = await self.query()
             self.assertEqual(first["data_status"], "ready")
             self.assertEqual(first["usage"], "routing")
             self.assertEqual(first["sources"][0]["refresh"], "updated")
-            self.assertEqual(self.benchmark_calls(fetch), 1)
+            self.assertEqual(self.benchmark_calls(fetch), len(TERMINAL_SOURCES))
             second = await self.query()
             self.assertEqual(second["data_status"], "ready")
             self.assertEqual(second["sources"][0]["refresh"], "cached")
-            self.assertEqual(self.benchmark_calls(fetch), 1)
+            self.assertEqual(self.benchmark_calls(fetch), len(TERMINAL_SOURCES))
             self.now += 86400
             third = await self.query()
             self.assertEqual(third["data_status"], "ready")
             self.assertEqual(third["sources"][0]["refresh"], "updated")
-            self.assertEqual(self.benchmark_calls(fetch), 2)
+            self.assertEqual(self.benchmark_calls(fetch), 2 * len(TERMINAL_SOURCES))
 
     async def test_offline_missing_cache_is_explicit_diagnostic(self):
         self.service.offline = True
@@ -66,7 +73,7 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result["sources"][0]["availability"], "missing")
 
     async def test_offline_populated_cache_still_cannot_claim_online_routing(self):
-        self.cache.get(SOURCES["terminal-bench"], lambda *args: (data("terminal-bench"), {}))
+        self.populate_terminal()
         self.service.offline = True
         result = await self.query()
         self.assertTrue(self.candidates(result))
@@ -87,10 +94,10 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
             second = await self.query()
             self.assertEqual(second["data_status"], "unavailable")
             self.assertEqual(second["sources"][0]["refresh"], "backoff")
-            self.assertEqual(self.benchmark_calls(fetch), 1)
+            self.assertEqual(self.benchmark_calls(fetch), len(TERMINAL_SOURCES))
 
     async def test_failed_refresh_with_old_data_is_stale_not_fresh(self):
-        self.cache.get(SOURCES["terminal-bench"], lambda *args: (data("terminal-bench"), {}))
+        self.populate_terminal()
         self.now += 86400
         with patch.object(ProcessScope, "fetch", side_effect=FetchError("fixture network failure")):
             result = await self.query()
@@ -100,7 +107,11 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.candidates(result))
 
     async def test_loaded_but_unmatched_measurements_are_not_a_download_failure(self):
-        with patch.object(ProcessScope, "fetch", return_value=(data("terminal-bench", [row(model="unavailable-model")]), {})):
+        def fetch(source, validators, *, browser):
+            if source.get("kind") == "guide":
+                return any_source(source, validators, browser=browser)
+            return data(source["id"], [row(model="unavailable-model")]), {}
+        with patch.object(ProcessScope, "fetch", side_effect=fetch):
             result = await self.query()
         self.assertEqual(result["tasks"][0]["primary_comparisons"], [])
         self.assertEqual(result["data_status"], "ready")
@@ -116,7 +127,7 @@ class AcquisitionTests(unittest.IsolatedAsyncioTestCase):
             result = await self.query("investigation")
         self.assertEqual(result["data_status"], "partial")
         states = {s["source_id"]: s["availability"] for s in result["sources"]}
-        self.assertEqual(states, {"cursorbench": "missing", "swe-atlas-qna": "fresh"})
+        self.assertEqual(states, {"cursorbench": "missing", "swe-atlas-qna": "fresh", "swe-atlas-qna-1-1": "fresh"})
         self.assertTrue(self.candidates(result))
         self.assertEqual(result["tasks"][0]["supporting_comparisons"], [])
 

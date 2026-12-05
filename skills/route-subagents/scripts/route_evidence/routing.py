@@ -10,10 +10,11 @@ from .model_names import bind_labels, matching_diagnostics
 TASK_TYPES = {
     "implementation": {"primary": [("deepswe", "all"), ("frontiercode", "all")], "support": ["cursorbench"]},
     "hard-implementation": {"primary": [("deepswe", "all"), ("frontiercode", "all")], "support": ["cursorbench"]},
-    "investigation": {"primary": [("swe-atlas-qna", "all")], "support": ["cursorbench"]},
-    "terminal": {"primary": [("terminal-bench", "all")], "support": []},
-    "refactoring": {"primary": [("swe-atlas-refactoring", "all")], "support": ["cursorbench", "frontiercode"]},
-    "tests": {"primary": [("swe-atlas-tw", "all")], "support": ["deepswe"]},
+    "investigation": {"primary": [("swe-atlas-qna-1-1", "all"), ("swe-atlas-qna", "all")], "support": ["cursorbench"]},
+    "terminal": {"primary": [("terminal-bench-4-1", "all"), ("terminal-bench", "all")], "support": []},
+    "refactoring": {"primary": [("swe-atlas-refactoring-1-1", "all"), ("swe-atlas-refactoring", "all")],
+                    "support": ["cursorbench", "frontiercode"]},
+    "tests": {"primary": [("swe-atlas-tw-1-1", "all"), ("swe-atlas-tw", "all")], "support": ["deepswe"]},
 }
 # Caller-declared task limits. They annotate candidates; they never remove one.
 CONSTRAINTS = (("max_cost_usd", "cost_usd"), ("max_duration_seconds", "duration_seconds"))

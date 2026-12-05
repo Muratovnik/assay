@@ -372,6 +372,37 @@ class AtomicWriteTests(unittest.TestCase):
 
 
 class HubSourceTests(unittest.TestCase):
+    def test_api_reads_4_1_without_admitting_a_4_0_board(self):
+        source = SOURCES["terminal-bench-4-1"]
+        page = hub_page()
+        page["leaderboard"].update(id="947c0b13-1d0f-43e0-bd7b-7e5d8c16187a", name="4-1-0",
+                                   title="Terminal-Bench 4.1")
+        page["rows"][0]["metadata"].update(model_display={"label": "GPT-6.2 Sol"},
+                                         agent_display={"label": "Codex"}, reasoning_effort="max")
+        page["rows"][0]["metrics"].update(accuracy=61.52, accuracy_ci95_half_width=2.75, n_trials=330,
+                                        total_cost_usd=349.16, total_tokens=1085250438)
+        reader = Mock(return_value=encoded(page))
+        result = hub.fetch_snapshot(source, timeout=10, reader=reader)
+        self.assertEqual(reader.call_args.args[0]["leaderboard_id"], page["leaderboard"]["id"])
+        self.assertEqual((result["source_id"], result["version"]), ("terminal-bench-4-1", "4.1"))
+        old, _ = self.run_pages(hub_page())
+        old["rows"][0].update(model="GPT-6.2 Sol", harness="Codex", effort="max", score=.61)
+        request = {"client": "codex", "task_types": ["terminal"],
+                   "available": [{"model": "gpt-6.2-sol", "efforts": ["max"]}]}
+        task = build_context(request, [{"source_id": snap["source_id"], "snapshot": snap, "stale": False}
+                                      for snap in (old, result)])["tasks"][0]
+        cohorts = {item["version"]: item["best_observed_score"] for item in task["primary_comparisons"]}
+        self.assertEqual(set(cohorts), {"4.0", "4.1"})
+        self.assertAlmostEqual(cohorts["4.0"], .61)
+        self.assertAlmostEqual(cohorts["4.1"], .6152)
+        row = result["rows"][0]
+        self.assertAlmostEqual(row["score_low"], .5877)
+        self.assertEqual(row["sample_count"], 330)
+        self.assertIsNone(row["cost_usd"])
+        self.assertEqual(row["aggregate_usage"]["total_cost_usd"], 349.16)
+        with self.assertRaisesRegex(FetchError, "identity"):
+            hub.fetch_snapshot(source, timeout=10, reader=Mock(return_value=encoded(hub_page())))
+
     def run_pages(self, *pages, **kwargs):
         reader = Mock(side_effect=[encoded(p) for p in pages])
         result = hub.fetch_snapshot(SOURCES["terminal-bench"], timeout=10, reader=reader, **kwargs)
@@ -527,7 +558,7 @@ class EvolutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(any(c["model"] == "gpt-6-luna" for t in again["tasks"] for cohort in t["supporting_comparisons"] for c in cohort["candidates"]))
 
     async def test_new_inventory_skips_a_source_this_host_cannot_fetch(self):
-        from route_evidence.service import RoutingService
+        from route_evidence.service import REGISTRY, RoutingService
         from route_evidence.processes import ProcessScope
         from route_evidence.guides import guide_snapshot
         now = 1800000000.0
@@ -539,7 +570,9 @@ class EvolutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     body = "# Synthetic guide\n\n" + "\n\n".join("## " + h + "\nFixture prose." for h in source["sections"])
                     return guide_snapshot(source, body), {}
                 return snapshot(source, [row("old-model")]), {}
+            browser_source = {**SOURCES["frontiercode"], "adapter": "browser"}
             with self.subTest(browser=browser), tempfile.TemporaryDirectory() as tmp, \
+                    patch.dict(REGISTRY, {"frontiercode": browser_source}), \
                     patch.object(ProcessScope, "fetch", side_effect=fetch):
                 def service(enabled):
                     return RoutingService(Cache(Path(tmp), clock=lambda: now), client="codex",

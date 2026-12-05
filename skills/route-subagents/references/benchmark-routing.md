@@ -349,15 +349,17 @@ describes the Terminal-Bench route and the remaining discovery gaps.
 | Source | Acquisition | Limitation |
 | --- | --- | --- |
 | [DeepSWE 1.1](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json) | Public JSON | pass@1, API cost, output tokens, duration, steps, CI; not pass@4 |
-| [CursorBench 4.0](https://prod.cursor.com/evals) | HTML, optional browser fallback | Generic Tokens is `reported_tokens`, not known output/total |
-| [FrontierCode 2.0](https://cognition.com/frontiercode) | Opt-in rendered table | One suite (subset `all`), all reasoning levels of every published model; published harness, cost per rollout, output tokens; pass and flag rates kept in `published_rates`, not compared; effort `na` or absent stays unknown |
-| [Terminal-Bench 4.0](https://www.tbench.ai/) | Anonymous publisher JSON API; opt-in browser fallback | Exact board/version and full paging; both adapters keep run totals outside per-task expense comparisons and retain published score intervals |
-| [SWE Atlas QnA](https://labs.scale.com/leaderboard/sweatlas-qna) | Score cards, optional browser | Quality-only; unknown effort stays unknown |
-| [SWE Atlas Test Writing](https://labs.scale.com/leaderboard/sweatlas-tw) | Score cards, optional browser | Specialized quality-only evidence |
-| [SWE Atlas Refactoring](https://labs.scale.com/leaderboard/sweatlas-refactoring) | Score cards, optional browser | Specialized quality-only evidence |
+| [CursorBench 4.1](https://prod.cursor.com/evals) | HTML, optional browser fallback | Generic Tokens is `reported_tokens`; the publisher gives no output/total split |
+| [FrontierCode 2.0](https://cognition.com/frontiercode) | [Publisher JSON](https://cognition.com/data/frontier-code-2.0/data.json) | Validates the suite, models and reasoning levels. Publishes harness, cost per rollout and output tokens. Pass and flag rates go in `published_rates`. Effort `na` stays unknown. |
+| [Terminal-Bench 4.1](https://www.tbench.ai/news/terminal-bench-4-1) and 4.0 | Anonymous publisher JSON API, with opt-in browser fallback | Exact board identity, complete pagination, score intervals and aggregate run totals. The 4.1 board retains 4.0 scores for trials without a regrade. |
+| SWE Atlas 1.1 [QnA](https://labs.scale.com/leaderboard/swe-atlas?tab=qna), [Test Writing](https://labs.scale.com/leaderboard/swe-atlas?tab=testwriting), [Refactoring](https://labs.scale.com/leaderboard/swe-atlas?tab=refactoring) | HTML score panels with selected-tab verification | Quality-only. Each lane uses its own source and retains the published harness, effort and score interval. |
+| Legacy SWE Atlas [QnA](https://labs.scale.com/leaderboard/sweatlas-qna), [Test Writing](https://labs.scale.com/leaderboard/sweatlas-tw), [Refactoring](https://labs.scale.com/leaderboard/sweatlas-refactoring) | HTML score cards, with opt-in browser fallback | Unversioned quality evidence tied to the snapshot and harness. |
 
-Atlas is explicitly unversioned and confined to the current snapshot; historical
-snapshots are not pooled. A retrieval date never becomes an evaluation date.
+The newer Terminal-Bench and SWE Atlas sources have separate cache and comparison
+identities from the earlier boards. The unified Scale page has no version in its URL.
+The [publisher's release](https://github.com/scaleapi/SWE-Atlas#swe-atlas-v11) identifies
+it as 1.1 and describes its revised evaluation. Retrieval dates stay separate from
+evaluation dates.
 Artificial Analysis is not a runtime dependency: its free general-model API is
 not a verified free feed of all these task-level components. Importing aggregate
 expense into another test would manufacture evidence.

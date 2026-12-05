@@ -146,7 +146,7 @@ class ReviewRegressionTests(unittest.TestCase):
         # economy-b in a primary table; terminal shares neither.
         support = view("cursorbench", [row(), row("economy-b", "max", .79, 2)])
         result = build_context(two_config_request("implementation", "investigation", "terminal"),
-                               [view(), frontier_pair(), support, view("swe-atlas-qna")])
+                               [view(), frontier_pair(), support, view("swe-atlas-qna"), view("swe-atlas-qna-1-1")])
         summary = brief(result)
         implementation, investigation, terminal = summary["tasks"]
         printed = [{k: v for k, v in c.items() if k != "observations"}
@@ -155,7 +155,8 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertEqual(implementation["unmeasured"], [{"model": "economy-b", "effort": "max"}])
         self.assertEqual(investigation["supporting_comparisons"], {"same_as": "implementation"})
         self.assertEqual(investigation["unmeasured"], {"same_as": "implementation"})
-        self.assertEqual([c["source_id"] for c in investigation["primary_comparisons"]], ["swe-atlas-qna"])
+        self.assertEqual({c["source_id"] for c in investigation["primary_comparisons"]},
+                         {"swe-atlas-qna", "swe-atlas-qna-1-1"})
         # A block that differs, or an empty one, is printed where it stands.
         self.assertEqual(terminal["supporting_comparisons"], [])
         self.assertEqual(len(terminal["unmeasured"]), 2)

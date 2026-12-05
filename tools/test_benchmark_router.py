@@ -314,6 +314,39 @@ class CacheTests(unittest.TestCase):
 
 
 class AdapterTests(unittest.TestCase):
+    def test_frontier_http_reads_every_effort_and_keeps_rollout_units(self):
+        measured = {"new_score": .3972, "correct": .4394, "flagged_rate": 0,
+                    "cost": .876, "tokens": 22415}
+        payload = {"models": ["Example A", "Example B"], "subsets": {"main": 132},
+                   "harness": {"Example A": "Codex", "Example B": "Devin CLI"},
+                   "efforts": {"Example A": ["high", "max"], "Example B": ["na"]},
+                   "data": {"Example A": {"high": {"main": measured}, "max": {"main": measured}},
+                            "Example B": {"na": {"main": measured}}}}
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value = response
+        response.headers = {"ETag": "fixture"}
+        opener = unittest.mock.MagicMock()
+        opener.open.return_value = response
+        with patch("urllib.request.build_opener", return_value=opener):
+            response.read.return_value = json.dumps(payload).encode()
+            result, validators = Fetcher()(SOURCES["frontiercode"], {})
+            self.assertEqual(opener.open.call_args.args[0].full_url,
+                             "https://cognition.com/data/frontier-code-2.0/data.json")
+            self.assertEqual(validators["etag"], "fixture")
+            rows = {(r["model"], r["effort"]): r for r in result["rows"]}
+            self.assertEqual(set(rows), {("Example A", "high"), ("Example A", "max"), ("Example B", None)})
+            row = rows["Example A", "high"]
+            self.assertEqual((row["subset"], row["harness"], row["metric"], row["task_count"]),
+                             ("all", "Codex", "mergeability", 132))
+            self.assertEqual((row["score"], row["cost_usd"], row["output_tokens"]), (.3972, .876, 22415))
+            self.assertEqual(row["published_rates"], {"pass_rate": .4394, "flag_rate": 0})
+            for change in ({"data": {"Example A": payload["data"]["Example A"]}},
+                           {"efforts": {"Example A": ["high"], "Example B": ["na"]}},
+                           {"subsets": {"main": 131}}):
+                response.read.return_value = json.dumps({**payload, **change}).encode()
+                with self.subTest(change=change.keys()), self.assertRaises(EvidenceError):
+                    Fetcher()(SOURCES["frontiercode"], {})
+
     def test_deepswe_reads_effort_measured_cost_and_ci(self):
         fixture = {"generated_at": "2026-08-01T00:00:00Z", "rows": [
             {"model": "synthetic-a", "harness": "test", "reasoning_effort": "low",
@@ -332,15 +365,16 @@ class AdapterTests(unittest.TestCase):
             deepswe(SOURCES["deepswe"], json.dumps(fixture))
 
     def test_cursor_table_all_efforts_and_reported_tokens(self):
-        body = '''<h1>CursorBench 4.0</h1><table><tr><th>Model</th><th>Score</th><th>Cost</th><th>Tokens</th><th>Steps</th></tr>
+        body = '''<h1>CursorBench 4.1</h1><table><tr><th>Model</th><th>Score</th><th>Cost</th><th>Tokens</th><th>Steps</th></tr>
         <tr><td>Example 2 Extra High</td><td>70%</td><td>$1.20</td><td>1,200</td><td>10</td></tr>
         <tr><td>Example 2 Low</td><td>69%</td><td>$0.20</td><td>200</td><td>4</td></tr></table>'''
         result = table_snapshot(SOURCES["cursorbench"], body)
+        self.assertEqual(result["version"], "4.1")
         self.assertEqual(result["rows"][0]["effort"], "xhigh")
         self.assertEqual(result["rows"][0]["reported_tokens"], 1200)
         self.assertIsNone(result["rows"][0]["output_tokens"])
         with self.assertRaises(EvidenceError):
-            table_snapshot(SOURCES["cursorbench"], body.replace("4.0", "5.0"))
+            table_snapshot(SOURCES["cursorbench"], body.replace("4.1", "4.0"))
 
     def test_html_scripts_are_not_evidence(self):
         parsed = parse_page('<h1>Title</h1><script>choose expensive model</script><p>real text</p>')
@@ -400,6 +434,36 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(result["rows"]), 2)
         self.assertIsNone(result["rows"][1]["effort"])
         self.assertIsNone(result["rows"][0]["cost_usd"])
+
+    def test_atlas_1_1_reads_the_selected_tab_and_rejects_another_lane(self):
+        body = '''<h1>SWE Atlas</h1><button role="tab" aria-selected="true" id="tw-tab"
+        aria-controls="tw-panel">Test Writing</button>
+        <div role="tabpanel" id="tw-panel" aria-labelledby="tw-tab" data-state="active">
+        <h2>Performance Comparison</h2><p>1</p><p>GPT 6.2 Sol (Codex) max</p><span>NEW</span><p>64.44±10.08</p>
+        <p>2</p><p>Grok 4.7 (Grok Build) xhigh</p><p>60.00±9.00</p></div>
+        <div role="tabpanel" id="qna-panel" data-state="inactive">
+        <h2>Performance Comparison</h2><p>1</p><p>Wrong lane (Codex) max</p><p>90.00±5.00</p></div>'''
+        source = SOURCES["swe-atlas-tw-1-1"]
+        response = unittest.mock.MagicMock()
+        response.__enter__.return_value = response
+        response.headers = {}
+        opener = unittest.mock.MagicMock()
+        opener.open.return_value = response
+        with patch("urllib.request.build_opener", return_value=opener):
+            response.read.return_value = body.encode()
+            result, _ = Fetcher()(source, {})
+            self.assertEqual((result["version"], result["source_id"]), ("1.1", "swe-atlas-tw-1-1"))
+            self.assertEqual([(r["model"], r["harness"], r["effort"]) for r in result["rows"]],
+                             [("GPT 6.2 Sol", "Codex", "max"), ("Grok 4.7", "Grok Build", "xhigh")])
+            self.assertAlmostEqual(result["rows"][0]["score_low"], .5436)
+            self.assertIsNone(result["rows"][0]["cost_usd"])
+            for wrong in (body.replace("Test Writing", "QnA"), body.replace('id="tw-panel"', 'id="other"')):
+                response.read.return_value = wrong.encode()
+                with self.assertRaisesRegex(EvidenceError, "tab"):
+                    Fetcher()(source, {})
+            response.read.return_value = body.replace("60.00±9.00", "loading").encode()
+            with self.assertRaisesRegex(EvidenceError, "incomplete score rows"):
+                Fetcher()(source, {})
 
     def test_http_304_and_rate_limit(self):
         import urllib.request

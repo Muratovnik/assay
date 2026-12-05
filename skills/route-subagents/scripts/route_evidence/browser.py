@@ -117,7 +117,7 @@ def observed_identity(page, source, selected=None):
     headings = list(dict.fromkeys(" ".join(h.split()) for h in headings))
     if len(headings) != 1:
         raise FetchError("browser_layout_unsupported: ambiguous active heading")
-    if source["id"] == "terminal-bench":
+    if source["benchmark"] == "Terminal-Bench":
         benchmark = page.get_by_role("combobox", name="Benchmark", exact=True).filter(visible=True)
         if benchmark.count() == 1:
             # Animated h1 digits all appear in innerText. The named selector
@@ -203,7 +203,7 @@ def capture_page(page, source, *, timeout=15):
     proof = observed_identity(page, source)
     rows = ready_table(page, timeout=timeout)
     final_proof = observed_identity(page, source)
-    if final_proof != proof and source["id"] != "terminal-bench":
+    if final_proof != proof and source["benchmark"] != "Terminal-Bench":
         raise FetchError("browser_dataset_identity_changed")
     # Terminal's static heading becomes animated during hydration. Both
     # observations were independently checked against this exact revision.

@@ -21,6 +21,8 @@ PUBLISHABLE_KEY = "sb_publishable_Z-vuQbpvpG-PStjbh4yE0Q_e-d3MTIH"
 BOARD_ID = "9f966760-00f1-424e-90f5-c964fb6f6091"
 PACKAGE = "terminal-bench/terminal-bench"
 BOARD_NAME = "4-0-0"
+BOARDS = {"terminal-bench": ("4.0", BOARD_ID, BOARD_NAME),
+          "terminal-bench-4-1": ("4.1", "947c0b13-1d0f-43e0-bd7b-7e5d8c16187a", "4-1-0")}
 PAGE_SIZE = 100
 MAX_PAGES = 100
 
@@ -63,13 +65,13 @@ def positive_int(value, field, *, allow_zero=False, maximum=10000):
     return value
 
 
-def parse_page(payload: dict):
+def parse_page(payload: dict, version, board_id, board_name):
     """Require a paged, public, exact-version board; partial data is not success."""
     if not isinstance(payload, dict) or not isinstance(payload.get("leaderboard"), dict):
         raise FetchError("terminal_hub_missing_board")
     board = payload["leaderboard"]
-    if (board.get("id") != BOARD_ID or board.get("name") != BOARD_NAME
-            or board.get("title") != "Terminal-Bench 4.0" or board.get("visibility") != "public"
+    if (board.get("id") != board_id or board.get("name") != board_name
+            or board.get("title") != f"Terminal-Bench {version}" or board.get("visibility") != "public"
             or board.get("package") not in (None, PACKAGE)):
         raise FetchError("terminal_hub_board_identity_changed")
     rows = payload.get("rows", board.get("rows"))
@@ -120,8 +122,10 @@ def measured_row(item):
 
 def fetch_snapshot(source, *, timeout, reader=None, clock=time.monotonic):
     """Complete all pages within one deadline/byte budget; do not execute remote code."""
-    if source.get("id") != "terminal-bench" or source.get("version") != "4.0":
+    board_contract = BOARDS.get(source.get("id"))
+    if board_contract is None or source.get("version") != board_contract[0]:
         raise FetchError("terminal_hub_source_identity_changed")
+    version, board_id, board_name = board_contract
     number(timeout, "source timeout", upper=300)
     if timeout <= 0:
         raise FetchError("terminal_hub_deadline_exceeded")
@@ -132,7 +136,7 @@ def fetch_snapshot(source, *, timeout, reader=None, clock=time.monotonic):
         remaining = deadline - clock()
         if remaining <= 0:
             raise FetchError("terminal_hub_deadline_exceeded")
-        body = {"leaderboard_id": BOARD_ID, "page": page_number, "page_size": PAGE_SIZE}
+        body = {"leaderboard_id": board_id, "page": page_number, "page_size": PAGE_SIZE}
         raw = reader(body, remaining)
         if not isinstance(raw, bytes):
             raise FetchError("terminal_hub_invalid_transport_bytes")
@@ -143,7 +147,7 @@ def fetch_snapshot(source, *, timeout, reader=None, clock=time.monotonic):
             payload = loads(raw.decode("utf-8"))
         except UnicodeError as exc:
             raise FetchError("terminal_hub_invalid_utf8") from exc
-        board, rows, total, pages, revision = parse_page(payload)
+        board, rows, total, pages, revision = parse_page(payload, version, board_id, board_name)
         if expected is None:
             expected = (total, pages, revision)
         elif expected != (total, pages, revision):
@@ -168,13 +172,16 @@ def fetch_snapshot(source, *, timeout, reader=None, clock=time.monotonic):
                 raise FetchError("terminal_hub_incomplete_board")
             if clock() > deadline:
                 raise FetchError("terminal_hub_deadline_exceeded")
+            warnings = ["API schema is grounded in publisher source; live endpoint availability is checked on each acquisition.",
+                        "Aggregate run cost/tokens are retained in aggregate_usage, not compared as per-task expenses.",
+                        "Release dates and board update times are not per-row evaluation dates.",
+                        "Pagination consistency checks do not establish a transactional snapshot."]
+            if version == "4.1":
+                warnings.append("4.1 regrades 4.0 artifacts and retains original scores where regrades were unavailable.")
             return validate_snapshot({"schema_version": 1, "source_id": source["id"],
                 "source_url": source["url"], "benchmark": source["benchmark"], "version": source["version"],
                 "source_updated_at": board.get("updated_at"), "rows": all_rows,
-                "acquisition": {"kind": "publisher_json_api", "url": ENDPOINT, "board_id": BOARD_ID,
+                "acquisition": {"kind": "publisher_json_api", "url": ENDPOINT, "board_id": board_id,
                                 "pages": page_number, "reported_rows": total, "anonymous": True},
-                "warnings": ["API schema is grounded in publisher source; live endpoint availability is checked on each acquisition.",
-                             "Aggregate run cost/tokens are retained in aggregate_usage, not compared as per-task expenses.",
-                             "Release dates and board update times are not per-row evaluation dates.",
-                             "Pagination consistency checks do not establish a transactional snapshot."]})
+                "warnings": warnings})
     raise FetchError("terminal_hub_page_limit")

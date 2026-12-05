@@ -19,19 +19,30 @@ SOURCES = {
     "deepswe": {"id": "deepswe", "benchmark": "DeepSWE", "version": "1.1",
                 "url": "https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json",
                 "adapter": "deepswe", "revision": 3},
-    "cursorbench": {"id": "cursorbench", "benchmark": "CursorBench", "version": "4.0",
+    "cursorbench": {"id": "cursorbench", "benchmark": "CursorBench", "version": "4.1",
                     "url": "https://prod.cursor.com/evals", "adapter": "table", "revision": 6},
     "frontiercode": {"id": "frontiercode", "benchmark": "FrontierCode", "version": "2.0",
-                     "url": "https://cognition.com/frontiercode", "adapter": "browser", "revision": 6},
+                     "url": "https://cognition.com/data/frontier-code-2.0/data.json",
+                     "browser_url": "https://cognition.com/frontiercode", "task_count": 132,
+                     "adapter": "frontiercode", "revision": 7},
     "terminal-bench": {"id": "terminal-bench", "benchmark": "Terminal-Bench", "version": "4.0",
                        "url": "https://www.tbench.ai/", "adapter": "browser", "revision": 6,
                        "preferred_data": "harbor-public-api"},
+    "terminal-bench-4-1": {"id": "terminal-bench-4-1", "benchmark": "Terminal-Bench", "version": "4.1",
+                           "url": "https://www.tbench.ai/", "adapter": "browser", "revision": 1,
+                           "preferred_data": "harbor-public-api"},
 }
-for key, name in (("qna", "Codebase QnA"), ("tw", "Test Writing"), ("refactoring", "Refactoring")):
+for key, tab, label, name in (("qna", "qna", "QnA", "Codebase QnA"),
+                              ("tw", "testwriting", "Test Writing", "Test Writing"),
+                              ("refactoring", "refactoring", "Refactoring", "Refactoring")):
     sid = "swe-atlas-" + key
     SOURCES[sid] = {"id": sid, "benchmark": "SWE Atlas " + name, "version": "unversioned",
                     "url": "https://labs.scale.com/leaderboard/sweatlas-" + key,
                     "adapter": "atlas", "revision": 3}
+    current = sid + "-1-1"
+    SOURCES[current] = {"id": current, "benchmark": "SWE Atlas " + name, "version": "1.1",
+                        "url": "https://labs.scale.com/leaderboard/swe-atlas?tab=" + tab,
+                        "tab_label": label, "adapter": "atlas-unified", "revision": 1}
 
 
 def snapshot(source: dict, rows: list, updated=None, warnings=None) -> dict:
@@ -72,6 +83,38 @@ def deepswe(source: dict, body: str) -> dict:
     return snapshot(source, rows, data.get("generated_at"),
                     ["Costs use the artifact's published tariff, not subscription quota.",
                      "Harness version and per-row evaluation date are not supplied."])
+
+
+def frontiercode(source: dict, body: str) -> dict:
+    data = loads(body)
+    if not isinstance(data, dict) or data.get("subsets") != {"main": source["task_count"]}:
+        raise EvidenceError("FrontierCode: unexpected suite or task count")
+    models, harness, efforts, scores = (data.get(key) for key in ("models", "harness", "efforts", "data"))
+    if (not isinstance(models, list) or not models or any(not isinstance(model, str) for model in models)
+            or len(set(models)) != len(models)
+            or any(not isinstance(index, dict) or set(index) != set(models) for index in (harness, efforts, scores))):
+        raise EvidenceError("FrontierCode: incomplete or ambiguous model inventory")
+    rows = []
+    for model in models:
+        levels, by_effort = efforts[model], scores[model]
+        if (not isinstance(levels, list) or not levels or any(not isinstance(level, str) for level in levels)
+                or not isinstance(by_effort, dict) or len(set(levels)) != len(levels) or set(levels) != set(by_effort)):
+            raise EvidenceError("FrontierCode: incomplete or ambiguous effort inventory")
+        for level in levels:
+            subsets = by_effort[level]
+            if not isinstance(subsets, dict) or set(subsets) != {"main"} or not isinstance(subsets["main"], dict):
+                raise EvidenceError("FrontierCode: expected measurements of the main suite")
+            measured = subsets["main"]
+            row = base_row(model, None if level == "na" else level, harness[model], metric="mergeability")
+            row.update(score=measured.get("new_score"), task_count=source["task_count"],
+                       cost_usd=number(measured.get("cost"), "cost"),
+                       output_tokens=number(measured.get("tokens"), "tokens"),
+                       cost_basis="published API cost per rollout; not subscription quota",
+                       protocol="publisher-json; harness version and evaluation budget unspecified",
+                       published_rates={"pass_rate": number(measured.get("correct"), "correct", upper=1),
+                                        "flag_rate": number(measured.get("flagged_rate"), "flagged_rate", upper=1)})
+            rows.append(row)
+    return snapshot(source, rows, warnings=["Per-row evaluation dates and confidence intervals are not supplied."])
 
 
 class Page(HTMLParser):
@@ -129,13 +172,63 @@ class Page(HTMLParser):
 
     @property
     def visible(self):
-        return "\n".join(" ".join(line.split()) for line in "".join(self.parts).splitlines() if line.strip())
+        return visible_text(self.parts)
+
+
+def visible_text(parts):
+    return "\n".join(" ".join(line.split()) for line in "".join(parts).splitlines() if line.strip())
 
 
 def parse_page(body: str) -> Page:
     page = Page()
     page.feed(body)
     return page
+
+
+class AtlasTabPage(Page):
+    """Find the selected tab and read only its linked, active score panel."""
+
+    def __init__(self):
+        super().__init__()
+        self.tabs, self.panels = [], []
+        self.tab = self.panel = None
+        self.panel_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        if self.skip:
+            return
+        fields = dict(attrs)
+        if tag == "button" and fields.get("role") == "tab" and fields.get("aria-selected") == "true":
+            self.tab = fields.get("id"), fields.get("aria-controls"), len(self.parts)
+        if tag == "div":
+            if self.panel_depth:
+                self.panel_depth += 1
+            elif fields.get("role") == "tabpanel" and fields.get("data-state") == "active" and "hidden" not in fields:
+                self.panel_depth = 1
+                self.panel = fields.get("id"), fields.get("aria-labelledby"), len(self.parts)
+
+    def handle_endtag(self, tag):
+        if not self.skip and self.tab and tag == "button":
+            tab_id, panel_id, start = self.tab
+            self.tabs.append((tab_id, panel_id, " ".join("".join(self.parts[start:]).split())))
+            self.tab = None
+        if not self.skip and self.panel_depth and tag == "div":
+            self.panel_depth -= 1
+            if not self.panel_depth:
+                panel_id, tab_id, start = self.panel
+                self.panels.append((panel_id, tab_id, visible_text(self.parts[start:])))
+                self.panel = None
+        super().handle_endtag(tag)
+
+    def selected_text(self, label):
+        if self.headings != ["SWE Atlas"] or len(self.tabs) != 1 or len(self.panels) != 1:
+            raise EvidenceError("SWE Atlas: expected one selected tab and one active panel")
+        tab_id, panel_id, selected = self.tabs[0]
+        observed_panel_id, observed_tab_id, content = self.panels[0]
+        if not (tab_id and panel_id and selected == label and (tab_id, panel_id) == (observed_tab_id, observed_panel_id)):
+            raise EvidenceError("SWE Atlas: selected tab does not match the requested lane")
+        return content
 
 
 def quantity(value: str):
@@ -251,8 +344,9 @@ def parse_tables(source: dict, tables: list, *, subset="all") -> list:
                 reasoning = effort(cells[header["effort"]])
             default_harness = "Cursor" if source["id"] == "cursorbench" else "publisher-harness-unspecified"
             harness = cells[header["harness"]] if "harness" in header else default_harness
-            row = base_row(model, reasoning, harness, subset, metric={"frontiercode": "mergeability", "cursorbench": "task_score",
-                                                                    "terminal-bench": "accuracy"}.get(source["id"], "resolve_rate"))
+            metric = {"FrontierCode": "mergeability", "CursorBench": "task_score",
+                      "Terminal-Bench": "accuracy"}.get(source["benchmark"], "resolve_rate")
+            row = base_row(model, reasoning, harness, subset, metric=metric)
             row["score"], row["score_low"], row["score_high"] = score_measurement(cells[header["score"]])
             for key in ("cost_usd", "reported_tokens", "output_tokens", "steps"):
                 row[key] = quantity(cells[header[key]]) if key in header else None
@@ -263,7 +357,7 @@ def parse_tables(source: dict, tables: list, *, subset="all") -> list:
                 # sources' detail fields; neither rate is a comparison axis.
                 row["published_rates"] = {key: percentage(cells[header[key]], key)
                                           for key in ("pass_rate", "flag_rate")}
-            elif source["id"] == "terminal-bench":
+            elif source["benchmark"] == "Terminal-Bench":
                 # The publisher's board schema binds these columns to run totals,
                 # just as the preferred API does. Without comparable trial counts
                 # they cannot become per-task cost limits or Pareto expense axes.
@@ -298,27 +392,43 @@ def table_snapshot(source, body):
 
 
 def atlas(source, body):
-    page = parse_page(body)
-    if "Performance Comparison" not in page.visible:
+    tab_label = source.get("tab_label")
+    if tab_label:
+        page = AtlasTabPage()
+        page.feed(body)
+        content = page.selected_text(tab_label)
+    else:
+        content = parse_page(body).visible
+    if "Performance Comparison" not in content:
         raise EvidenceError("SWE Atlas leaderboard section not found")
-    section = page.visible.split("Performance Comparison", 1)[1].split("Legend", 1)[0]
-    pattern = re.compile(r"(?:^|\n)\d+\s*\n(.+?)\s*\n(?:NEW\s*\n)?(\d+(?:\.\d+)?)\s*±\s*(\d+(?:\.\d+)?)", re.S)
+    section = content.split("Performance Comparison", 1)[1].split("Legend", 1)[0]
+    pattern = re.compile(r"(?:^|\n)(\d+)\s*\n(.+?)\s*\n(?:NEW\s*\n)?(\d+(?:\.\d+)?)\s*±\s*(\d+(?:\.\d+)?)", re.S)
+    matches = list(pattern.finditer(section))
+    if tab_label and [match[1] for match in matches] != re.findall(r"(?m)^\d+$", section):
+        raise EvidenceError("SWE Atlas: incomplete score rows in the selected tab")
     rows = []
-    for match in pattern.finditer(section):
-        label = " ".join(match[1].split())
-        score, ci = float(match[2]) / 100, float(match[3]) / 100
-        scaffold = re.search(r"\((Claude Code|Codex|Mini-SWE-Agent)\)", label, re.I)
-        harness = scaffold[1] if scaffold else "publisher-harness-unspecified"
-        if scaffold:
-            label = label.replace(scaffold[0], "")
-        model, reasoning = split_model(label)
+    for match in matches:
+        label = " ".join(match[2].split())
+        score, ci = float(match[3]) / 100, float(match[4]) / 100
+        if tab_label:
+            model_and_harness, reasoning = split_model(label)
+            match_harness = re.fullmatch(r"(.+) \(([^()]+)\)", model_and_harness)
+            if not match_harness:
+                raise EvidenceError("SWE Atlas: expected model and harness in the selected tab")
+            model, harness = match_harness.groups()
+        else:
+            scaffold = re.search(r"\((Claude Code|Codex|Mini-SWE-Agent)\)", label, re.I)
+            harness = scaffold[1] if scaffold else "publisher-harness-unspecified"
+            model, reasoning = split_model(label.replace(scaffold[0], "") if scaffold else label)
         row = base_row(model, reasoning, harness, metric="strict_task_resolve_rate")
         row.update(score=score, score_low=max(0, score - ci), score_high=min(1, score + ci),
-                   protocol="publisher-table; per-row step budget and harness version unverified")
+                   protocol=("publisher-unified-table; per-row step budget and harness version unverified" if tab_label
+                             else "publisher-table; per-row step budget and harness version unverified"))
         rows.append(row)
     return snapshot(source, rows, warnings=[
         "Quality-only evidence: the leaderboard does not publish comparable per-task costs.",
-        "Unversioned leaderboard; comparisons are confined to this snapshot and harness.",
+        ("SWE Atlas 1.1 uses the unified leaderboard and revised grading."
+         if tab_label else "Unversioned leaderboard; comparisons are confined to this snapshot and harness."),
         "Missing effort remains unknown and is never mapped to a client's default."])
 
 
@@ -402,19 +512,26 @@ class Fetcher:
         if source["adapter"] == "guide":
             from .guides import guide_snapshot
             return guide_snapshot(source, body), result
-        parser = {"deepswe": deepswe, "table": table_snapshot, "atlas": atlas}[source["adapter"]]
+        parser = {"deepswe": deepswe, "frontiercode": frontiercode, "table": table_snapshot,
+                  "atlas": atlas, "atlas-unified": atlas}[source["adapter"]]
         try:
             if source["adapter"] == "atlas":
                 page = parse_page(body)
                 heading_identity(source, page.headings[0] if page.headings else "")
             return parser(source, body), result
         except EvidenceError:
-            if not self.browser or source["adapter"] == "deepswe":
+            if not self.browser or source["adapter"] in {"deepswe", "atlas-unified"}:
                 raise
             return self.browser_snapshot(source), {}
 
     def browser_snapshot(self, source):
         from .browser import capture
+        if "browser_url" in source:
+            browser_source = {**source, "url": source["browser_url"]}
+            result = captured_snapshot(source, capture(browser_source, timeout=self.timeout))
+            result["acquisition"] = {"kind": "browser_fallback", "url": browser_source["url"],
+                                     "preferred_url": source["url"]}
+            return result
         return captured_snapshot(source, capture(source, timeout=self.timeout))
 
 
@@ -430,7 +547,7 @@ def heading_identity(source, heading, *, selected_version=None):
     if (source["id"] == "frontiercode" and heading.casefold() == "frontiercode leaderboard"
             and selected_version == expected):
         return
-    if (source["id"] == "terminal-bench" and heading.casefold() == "terminal-bench"
+    if (source["benchmark"] == "Terminal-Bench" and heading.casefold() == "terminal-bench"
             and selected_version == expected):
         return
     raise FetchError("benchmark_revision_absent_or_changed")

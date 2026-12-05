@@ -128,11 +128,13 @@ revision, population, efforts and metric units. Task repositories, submission
 examples and third-party mirrors do not by themselves establish current scores.
 Do not guess endpoints from URL patterns or downgrade to an older benchmark.
 
-Terminal-Bench 4.0 now tries Harbor's anonymous `leaderboard-read` API before
-the opt-in browser route. The contract is grounded in the publisher's
+Terminal-Bench 4.0 and 4.1 use separate boards in Harbor's anonymous
+`leaderboard-read` API, with an opt-in browser fallback. The contract is grounded in the publisher's
 [read client](https://github.com/harbor-framework/harbor/blob/9faf488373fbeea62ccca682dd2dbba5dab1d08c/src/harbor/hub/leaderboards.py),
 [public application configuration](https://github.com/harbor-framework/harbor/blob/9faf488373fbeea62ccca682dd2dbba5dab1d08c/src/harbor/auth/constants.py),
 and [4.0 board schema](https://github.com/harbor-framework/terminal-bench/blob/3b5caaa4863d64dda7f0957bf4fc2d4f019202d4/leaderboard/leaderboard.yaml).
+The [4.1 release](https://www.tbench.ai/news/terminal-bench-4-1) explains how the
+publisher regraded older trials and retained scores where a regrade was unavailable.
 The public application identifier is not a user credential; no Harbor SDK,
 login, bearer token or credential-file read is involved.
 
@@ -150,10 +152,7 @@ than a protected resource, and the result retains the preferred-source failure.
 Rate limits, Retry-After, redirects, other client errors or invalid data do not
 authorize browser fallback. Cache identity changes invalidate derived old data.
 
-DeepSWE already uses public JSON. The registered FrontierCode, CursorBench and
-Atlas routes remain unchanged where no equivalent public result endpoint has
-been verified. This is a discovery limit, not a claim that such endpoints do
-not exist. Schema/fixture tests do not qualify live connectivity: use the
-existing online `--force smoke --source terminal-bench` in the installed
-environment before claiming this API works there. Do not bypass access controls
-or silently remove failed sources from the reported coverage.
+DeepSWE and FrontierCode use public JSON. CursorBench and the unified SWE Atlas
+board expose score rows in the HTML response. Test live connectivity with the
+existing online `--force smoke --source terminal-bench-4-1` in the installed
+environment. Keep failed sources visible in the reported coverage.
