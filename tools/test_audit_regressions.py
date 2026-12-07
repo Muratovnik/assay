@@ -2,13 +2,11 @@ from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
 import hashlib
-from importlib import import_module
 import json
 import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 import tomllib
@@ -136,16 +134,39 @@ class PublicationFixtureRegressionTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        # Import the distributed implementation without running its CLI or a full audit.
-        sys.path.insert(0, str(cls.REPO / ".github/relkit.pyz"))
-        try:
-            cls.relkit_config = import_module("releasekit.config")
-            cls.relkit_audit = import_module("releasekit.exposure.audit")
-            cls.relkit_rules = import_module("releasekit.exposure.rules")
-            cls.relkit_toolchain = import_module("releasekit.toolchain")
-        finally:
-            sys.path.pop(0)
-        cls.policy = cls.relkit_config.load(cls.REPO).exposure
+        policy = tomllib.loads((cls.REPO / "relkit.toml").read_text(encoding="utf-8"))
+        cls.policy = policy["exposure"]
+
+    def _relkit(
+        self, *args: str, root: Path | None = None, private: Path | None = None,
+        cache: Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        wrapper = self.REPO / ".github"
+        command = (
+            ["powershell.exe", "-NoProfile", "-File", str(wrapper / "relkit.ps1")]
+            if os.name == "nt" else [str(wrapper / "relkit")]
+        )
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        env.pop("RELKIT_PRIVATE_ROOT", None)
+        if private is not None:
+            env["RELKIT_PRIVATE_ROOT"] = str(private)
+        if cache is not None:
+            env.pop("RELKIT_BETTERLEAKS", None)
+            env["RELKIT_CACHE_DIR"] = str(cache)
+            env["RELKIT_APPROVED_EXTERNAL_CACHE"] = str(cache)
+        if root is not None:
+            args = (*args, "--root", str(root))
+        return subprocess.run(
+            [*command, *args, "--json"], cwd=self.REPO, env=env,
+            capture_output=True, encoding="utf-8", timeout=60, check=False,
+        )
+
+    def _exposure(self, root: Path, private: Path | None = None):
+        value = Path(os.environ.get("RELKIT_CACHE_DIR", ".cache/release-kit"))
+        cache = (self.REPO / value).resolve()
+        result = self._relkit("audit", root=root, private=private, cache=cache)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        return json.loads(result.stdout)["data"]["exposure"]
 
     @contextmanager
     def _evidence_members(self):
@@ -186,14 +207,14 @@ class PublicationFixtureRegressionTests(unittest.TestCase):
         return values
 
     def test_fixture_scope_and_original_content_are_fixed(self) -> None:
-        self.assertEqual([self.CASES, *self.ARCHIVES], self.policy.exclude)
-        self.assertTrue(self.policy.forbid_machine_observations)
-        self.assertTrue(self.policy.forbid_internal_planning)
-        self.assertTrue(self.policy.forbid_ai_attribution)
-        self.assertTrue(self.policy.inspect_archives)
-        self.assertTrue(self.policy.check_secrets)
-        self.assertTrue(self.policy.check_links)
-        self.assertFalse(set(self.policy.exclude) & set(self.policy.baseline))
+        self.assertEqual([self.CASES, *self.ARCHIVES], self.policy["exclude"])
+        self.assertTrue(self.policy["forbid_machine_observations"])
+        self.assertTrue(self.policy["forbid_internal_planning"])
+        self.assertTrue(self.policy["forbid_ai_attribution"])
+        self.assertTrue(self.policy.get("inspect_archives", True))
+        self.assertTrue(self.policy.get("check_secrets", True))
+        self.assertTrue(self.policy.get("check_links", True))
+        self.assertFalse(set(self.policy["exclude"]) & set(self.policy.get("baseline", ())))
         self.assertEqual(
             "f97f7dbc935f9b13ffa59d7db9c0d17fa3cb1cb1e159fd13a269f879e611020c",
             hashlib.sha256((self.REPO / self.CASES).read_bytes()).hexdigest(),
@@ -251,7 +272,6 @@ class PublicationFixtureRegressionTests(unittest.TestCase):
         self.assertEqual(expected, actual, "Only the reviewed declared digests may be filtered.")
 
     def test_fixture_exclusions_preserve_neighbors_and_owner_checks(self) -> None:
-        rules = self.relkit_rules
         with self._evidence_members() as (_, read):
             sample = read("blobs/sha256/" + self.READY_SAMPLE)
         markers = (
@@ -262,7 +282,7 @@ class PublicationFixtureRegressionTests(unittest.TestCase):
         zip_neighbor = self.ARCHIVE.replace("-evidence.zip", "-neighbor.zip")
         paths = [self.CASES, *self.ARCHIVES, case_neighbor, zip_neighbor]
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory) / "repository"
             subprocess.run(
                 ["git", "init", "--quiet", str(root)],
                 check=True, capture_output=True, timeout=15,
@@ -276,60 +296,66 @@ class PublicationFixtureRegressionTests(unittest.TestCase):
                     archive.writestr("nested/fixture.txt", sample + markers)
                     archive.writestr("nested/fixture.sqlite", b"Synthetic fixture data\n")
 
-            plain = self.relkit_audit.scan(
-                root, paths=paths, forbid_machine_observations=True,
-            )
-            plain_findings = {(item.path, item.kind) for item in plain.new}
+            policy = root / "relkit.toml"
+            checks = "[exposure]\nforbid_machine_observations = true\n"
+            policy.write_text(checks, encoding="utf-8")
+            plain = self._exposure(root)
+            plain_findings = {(row["path"], row["kind"]) for row in plain["new"]}
             for relative in paths:
-                self.assertIn((relative, rules.MACHINE_OBSERVATION), plain_findings)
+                self.assertIn((relative, "machine-observation"), plain_findings)
             for relative in (*self.ARCHIVES, zip_neighbor):
-                self.assertIn((relative, rules.FORBIDDEN_KIND), plain_findings)
+                self.assertIn((relative, "forbidden-kind"), plain_findings)
 
-            checked = self.relkit_audit.scan(
-                root,
-                paths=paths,
-                exclude=self.policy.exclude,
-                names=("fixture-declared-value",),
-                owner_workflows=("fixture-owner-workflow",),
-                private_patterns=(
-                    rules.PrivatePattern(
-                        "fixture-personal", rules.PERSONAL_DATA, "fixture-personal-pattern"
-                    ),
-                    rules.PrivatePattern(
-                        "fixture-machine", rules.MACHINE_OBSERVATION, "fixture-machine-pattern"
-                    ),
-                ),
-                forbid_machine_observations=self.policy.forbid_machine_observations,
-                inspect_archives=self.policy.inspect_archives,
+            policy.write_text(
+                checks + "exclude = " + json.dumps(self.policy["exclude"]) + "\n",
+                encoding="utf-8",
             )
-            findings = {(item.path, item.kind) for item in checked.new}
-            self.assertEqual({self.CASES, *self.ARCHIVES}, set(checked.excluded))
+            private = Path(directory) / "owner"
+            private.mkdir()
+            (private / ".publication-private-values").write_text(
+                "fixture-declared-value\n", encoding="utf-8"
+            )
+            (private / ".publication-owner.toml").write_text(
+                'version = 1\nowner_workflows = ["fixture-owner-workflow"]\n'
+                '[[patterns]]\nname = "fixture-personal"\nkind = "personal-data"\n'
+                'expression = "fixture-personal-pattern"\n'
+                '[[patterns]]\nname = "fixture-machine"\nkind = "machine-observation"\n'
+                'expression = "fixture-machine-pattern"\n', encoding="utf-8"
+            )
+            checked = self._exposure(root, private)
+            findings = {(row["path"], row["kind"]) for row in checked["new"]}
+            self.assertEqual({self.CASES, *self.ARCHIVES}, set(checked["excluded"]))
             for relative in (self.CASES, *self.ARCHIVES):
-                for kind in (
-                    rules.DECLARED_NAME,
-                    rules.OWNER_WORKFLOW,
-                    rules.PERSONAL_DATA,
-                    rules.MACHINE_OBSERVATION,
-                ):
+                for kind in ("private-value", "owner-workflow", "personal-data", "machine-observation"):
                     self.assertIn((relative, kind), findings)
             for relative in self.ARCHIVES:
-                self.assertNotIn((relative, rules.FORBIDDEN_KIND), findings)
-            self.assertIn((zip_neighbor, rules.FORBIDDEN_KIND), findings)
-            self.assertIn((case_neighbor, rules.MACHINE_OBSERVATION), findings)
-            self.assertIn((zip_neighbor, rules.MACHINE_OBSERVATION), findings)
-            self.assertFalse(checked.ok)
+                self.assertNotIn((relative, "forbidden-kind"), findings)
+            self.assertIn((zip_neighbor, "forbidden-kind"), findings)
+            self.assertIn((case_neighbor, "machine-observation"), findings)
+            self.assertIn((zip_neighbor, "machine-observation"), findings)
 
     def test_secret_filter_keeps_unknown_values_other_paths_and_other_rules(self) -> None:
-        toolchain = self.relkit_toolchain
+        version = self._relkit("--version")
+        self.assertEqual(0, version.returncode, version.stderr)
+        engine_version = json.loads(version.stdout)["data"]["engines"]["betterleaks"]
         cache = Path(os.environ.get("RELKIT_CACHE_DIR", self.REPO / ".cache/release-kit"))
         if not cache.is_absolute():
             cache = self.REPO / cache
-        if not (cache / "betterleaks" / toolchain.BETTERLEAKS.version).exists():
+        directory = cache / "betterleaks" / engine_version
+        if not directory.exists():
             if os.environ.get("ASSAY_REQUIRE_SCANNER_CONTROLS") == "1":
                 self.fail("The required pinned Betterleaks control engine is not cached.")
             self.skipTest("Bootstrap the pinned Betterleaks engine to run its offline controls.")
         # A present but invalid cache fails instead of being treated as an optional skip.
-        executable = toolchain.resolve("betterleaks", root=self.REPO, allow_download=False)
+        executable = directory / ("betterleaks.exe" if os.name == "nt" else "betterleaks")
+        self.assertTrue(executable.is_file(), executable)
+        with tempfile.TemporaryDirectory() as temporary:
+            probe = Path(temporary)
+            subprocess.run(["git", "init", "--quiet", str(probe)], check=True, timeout=15)
+            (probe / "relkit.toml").write_text("[exposure]\n", encoding="utf-8")
+            result = self._relkit("audit", "--no-download", root=probe, cache=cache)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(0, json.loads(result.stdout)["data"]["engines"]["betterleaks"])
         known = self._filter_values()
         unknown = hashlib.sha256(b"deliberate-unreviewed-digest-control").hexdigest()
         self.assertNotIn(unknown, known)

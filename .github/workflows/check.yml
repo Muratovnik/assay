@@ -28,7 +28,8 @@ jobs:
       - name: Every gate
         run: python -B tools/check.py --all
       - name: Publication audit
-        run: python .github/relkit.pyz audit --history
+        shell: bash
+        run: .github/relkit audit --history
       - name: Evidence scanner controls
         env:
           ASSAY_REQUIRE_SCANNER_CONTROLS: "1"

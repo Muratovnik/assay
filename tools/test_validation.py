@@ -100,16 +100,6 @@ class AdapterStructureTests(unittest.TestCase):
 
 
 class SourceGateTests(unittest.TestCase):
-    def test_pinned_gate_zipapp_is_read_as_bytes_not_source_text(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            write_fixture(root)
-            zipapp = root / ".github" / "relkit.pyz"
-            zipapp.parent.mkdir(parents=True)
-            zipapp.write_bytes(bytes([0x50, 0x4B, 0x03, 0x04, 0xFF, 0x00]) + b" no final newline")
-            aa.write_rendered(root)
-            self.assertEqual([], aa.check(root))
-
     def test_other_tracked_binary_content_still_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

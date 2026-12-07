@@ -119,12 +119,12 @@ first failure. It creates its own scratch directory for the audit-packet suite.
 `make check` is the same command. To run a single gate, the list is in
 `tools/check.py`.
 
-Run the publication audit and releases through the installed `relkit` command;
-it delegates to the pinned `.github/relkit.pyz`, which CI runs directly. Install
-it with `uv tool install` from a [Release Kit release](https://github.com/Muratovnik/release-kit/releases);
-without it, `python .github/relkit.pyz` takes the same arguments. The
-release tool runs project checks and the smoke with its own interpreter, which
-does not carry this repository's tooling, so `relkit.toml` runs both through
+Run the publication audit and releases with `.github/relkit` in Bash or
+`./.github/relkit.ps1` in PowerShell. Both wrappers use the version in
+`.github/relkit.pin` and verify the corresponding
+[Release Kit archive](https://github.com/Muratovnik/release-kit/releases).
+Release Kit resolves `{python}` from PATH, so `relkit.toml` runs the project
+checks and smoke through
 `tools/release_check.py`. That script builds the pinned environment from
 `requirements-tools.txt`, rebuilds it when that file changes and runs the
 command there: `check --all` in the ignored `.cache/tools-env`, the smoke in the

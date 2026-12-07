@@ -46,7 +46,7 @@ branch = "main"
 version_file = "VERSION"
 version_pattern = '^([0-9]+\.[0-9]+\.[0-9]+)$'
 assets = []
-# The release tool runs checks with its own interpreter; release_check.py builds
+# Release Kit finds Python on PATH; release_check.py builds
 # the pinned tooling environment under .cache/tools-env and runs check --all there.
 # check --all skips the browser and MCP routing integrations, which need
 # Playwright, Chromium and the MCP SDK; routing_check.py builds them into
