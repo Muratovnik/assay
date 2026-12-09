@@ -196,7 +196,7 @@ Codex launches against their declared class.
 | Boundary | Read when needed |
 | --- | --- |
 | Delegated writes, shared state or integration across roots | [Writing and integration](references/writing-and-integration.md) |
-| Acceptance/decision review or finding repair | [Review and continuity](references/review-and-continuity.md) |
+| Acceptance, decision or premise review, or finding repair | [Review and continuity](references/review-and-continuity.md) |
 | Complex packet, multiple dependencies or a durable handoff | [Packet examples](references/packet-contracts.md) |
 | A packet that changes or reviews a rendered interface | [Interface packets](references/packet-contracts.md#packets-for-interface-work); for its review also [Review and continuity](references/review-and-continuity.md#review-an-interface-change) |
 | Completion, no-op, failure or repair classification | [Outcomes](references/outcome-and-repair-contracts.md) |

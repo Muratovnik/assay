@@ -1,6 +1,6 @@
 # Review and continuity
 
-Use for requested decision or acceptance review, a targeted risk investigation,
+Use for requested decision, acceptance or premise review, a targeted risk investigation,
 or follow-up on prior findings. The primary defines scope and owns acceptance;
 the reviewer independently challenges evidence within its role boundary.
 
@@ -23,6 +23,7 @@ For the existing evidence-reviewer profile:
 | decision_review | Assess a proposed commitment: proceed, change or stop. |
 | acceptance_review | Judge scoped acceptance: ship, fix-first, rethink or inconclusive. |
 | adversarial_review | Investigate one risk: findings and scoped risk status, no ship verdict. |
+| premise_review | Challenge assumptions behind conclusions or recommendations: up to three observations, each with an exact source and one question for the author. Zero is valid. Name evidence gaps and give no overall assessment or verdict. |
 
 Missing load-bearing packet inputs return refused. On a valid acceptance
 packet, an established failure yields fix-first or rethink according to whether
@@ -110,9 +111,9 @@ FOLLOWS: <name of the earlier review whose findings the repair answered>
 `FOLLOWS` appears only in a review of a repair. A reviewer reused for the repair
 writes its own name there, and the packet for that round asks for the lines
 again. Findings that do not block stay
-under `ship`; they need no fifth word. A decision review, an adversarial review
-and a reconciliation of records give no acceptance verdict and carry none of
-these lines.
+under `ship`; they need no fifth word. Decision, adversarial and premise reviews
+and reconciliations of records give no acceptance verdict and carry none of these
+lines.
 
 The lines let the primary and the owner count how often a class's work fails its
 first review and how long a repair chain runs; the

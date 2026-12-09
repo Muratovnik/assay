@@ -38,10 +38,11 @@ proof of activation. Each row links to the method itself.
 | [instruction-maintenance](skills/instruction-maintenance/SKILL.md) | Agent instructions such as AGENTS.md, CLAUDE.md or a SKILL.md body need shortening, reorganizing, correcting or reviewing, or an accepted lesson needs moving into the right layer, without losing a condition | The text is product documentation or prose for people, or you need to judge whether a skill change improves behavior |
 
 Two agent profiles ship as capability boundaries rather than personas.
-`evidence-reviewer` reviews a frozen packet and returns a verdict, rerunning a
-read-only oracle where the client keeps it read-only and otherwise reading the
-packet's receipts; `official-docs-researcher` answers one bounded question from
-primary documentation. Neither pins a model.
+`evidence-reviewer` reviews a frozen packet. In premise review it returns up to
+three source-backed observations for the author. The other modes give a scoped
+verdict. The reviewer reruns a read-only oracle where the client supports it and
+reads the packet's receipts elsewhere. `official-docs-researcher` answers one
+bounded question from primary documentation. Neither pins a model.
 
 > [!NOTE]
 > A skill instructs an agent, and some skills here ship scripts that agent can

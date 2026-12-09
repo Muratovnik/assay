@@ -515,6 +515,28 @@ class AgentAssetsTests(unittest.TestCase):
         for projection in (codex, claude):
             self.assertIn("Name the files, diff hunks, and receipts you actually read", projection)
 
+    def test_evidence_reviewer_projects_premise_review_without_a_verdict(self) -> None:
+        catalog = aa.load_catalog(aa.ROOT)
+        asset = next(item for item in catalog.assets if item.id == "profile/evidence-reviewer")
+        source = (aa.ROOT / asset.path).read_bytes()
+        codex = tomllib.loads(aa.render_profile(source, asset, "codex").decode("utf-8"))["developer_instructions"]
+        claude = aa.render_profile(source, asset, "claude").decode("utf-8")
+        for projection in (codex, claude):
+            premise = next(paragraph for paragraph in projection.split("\n\n")
+                           if paragraph.startswith("For premise_review,"))
+            self.assertIn("up to three concrete observations", premise)
+            self.assertIn("exact location in a source you read", premise)
+            self.assertIn("asks the author one question", premise)
+            self.assertIn("evidence gap", premise)
+            self.assertIn("Zero observations is a valid result", premise)
+            self.assertIn("no overall assessment or verdict", premise)
+            self.assertIn("When the selected mode requires a verdict, lead with it", projection)
+            self.assertNotIn("Lead with the verdict.", projection)
+            self.assertIn("an exact artifact or base-to-result snapshot identifier", projection)
+            self.assertIn("For decision_review return exactly proceed, change, or stop", projection)
+            self.assertIn("For acceptance_review return exactly ship, fix-first, rethink, or inconclusive", projection)
+            self.assertIn("For adversarial_review state risk-found or no-material-risk-found", projection)
+
     def test_codex_profiles_request_no_setting_codex_ignores(self) -> None:
         # Codex keeps the parent session's sandbox whatever a custom agent file
         # asks for, and a role file cannot turn off goals or delegation, so those
