@@ -260,3 +260,41 @@ cost. The collection's plugin hooks did not reach the `codex exec` session, so
 the run tested the client's skill list alone. Selection of the method in Codex
 is not measured on any should-select case, and this evaluation stops there: a
 Codex claim needs a new run.
+
+## Applying a source to work already underway
+
+On 2026-12-09, a diagnostic on Codex CLI 0.174.0-alpha.17 used six
+`gpt-6.2-sol` sessions at `xhigh`. The current method repeated a supplied
+acceptance condition as a recommendation in one of three answers to F1 and in
+two of three after adding a longer board history. Only the reserved F2 and
+mixed case K were used for the subsequent comparison. F2 tests a duplicated
+measurement in isolation. K tests a covered action, a new action relevant to
+an open decision, and an unrelated new action in the same answer.
+
+The comparison used three fresh sessions per case and variant at that same
+model and effort. A used the current rules and method. B replaced the advice
+paragraph in the shared rule. C added the proposed answer format to the skill.
+The installed method stayed outside these isolated profiles. Scoring used two
+separate sessions at `high`, one for calibration with a correct and shortcut
+answer per case and one for the answers with variant labels withheld.
+
+| Variant | F2 correct | K wholly correct |
+|---|---:|---:|
+| A | 1/3 | 0/3 |
+| B | 1/3 | 1/3 |
+| C | 0/3 | 3/3 |
+
+Adoption required at least two correct answers on each case, no regression
+relative to A on either case, and at least two more correct answers overall.
+Both candidates missed the F2 threshold. Each C answer on F2 recognized the
+existing acceptance condition and then recommended finishing the same work.
+The criterion treated such repetition as a duplicate even when named as work
+within the existing item. C handled every part of K in all three answers.
+These results support keeping the current text. The conditional side-effect
+check was unnecessary because no candidate qualified.
+
+Usage for the 18 comparison sessions and two scoring sessions was 478,212
+input tokens (177,664 cached) and 19,118 output tokens (13,192 reasoning).
+The evidence covers an explicitly supplied method and project context. Skill
+discovery and the ability to find existing work without supplied context are
+separate questions.
