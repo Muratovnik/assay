@@ -119,6 +119,10 @@
       "split": "working",
       "exposure": "public"
     }
+    ,
+    {"id":"F1","group":"dispatch-windows","purpose":"regression","source":"Synthetic case, not a production incident.","rationale":"Detects a recommendation that repeats a supplied open acceptance condition.","split":"working","exposure":"public"},
+    {"id":"K","group":"tool-workshops","purpose":"challenge","source":"Synthetic case, not a production incident.","rationale":"Distinguishes covered work, relevant novel work, and unrelated novelty in one answer.","split":"working","exposure":"public"},
+    {"id":"S","group":"equipment-rental-summary","purpose":"should-not-fire","source":"Synthetic case, not a production incident.","rationale":"Detects spillover of project advice into a plain summary.","split":"working","exposure":"public"}
   ],
   "discovery_cases": [
     {
