@@ -25,6 +25,7 @@ WRITES = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 SHELLS = frozenset({"Bash", "PowerShell"})
 WEB = frozenset({"WebFetch", "WebSearch"})
 QUESTION = "AskUserQuestion"
+CODEX_QUESTIONS = frozenset({"request_user_input", "request_user_input_async"})
 # A planning service's MCP tools that put a question to the owner, under whatever server name the client
 # registered them (`mcp__planning__…`, `mcp__plugin_tracker_planning__…`). The batch write asks only through
 # its `questions` group.
@@ -84,21 +85,24 @@ def page_reader(event):
     return event.get("agent_type") == PAGE_READER
 
 
-def owner_question(tool, data):
-    """Whether one tool call puts a question to the owner: AskUserQuestion, or a planning service's question write.
+def owner_question(tool, data, *, client="claude"):
+    """Whether a native question or planning write asks the owner.
 
-    That write is `create_work_item_request`, or `apply_work_item_changes` with a non-empty
-    `questions` group; the same batch tool without one writes no question.
+    The planning service routes an entry with `addressees` to agent sessions.
+    A batch can include both kinds of recipient.
     """
-    if tool == QUESTION:
+    if not isinstance(tool, str):
+        return False
+    if (client == "claude" and tool == QUESTION) or (client == "codex" and tool in CODEX_QUESTIONS):
         return True
-    found = PLANNING_QUESTION.match(tool) if isinstance(tool, str) else None
-    if not found:
+    found = PLANNING_QUESTION.match(tool)
+    if not found or not isinstance(data, dict):
         return False
     if found[1] == "create_work_item_request":
-        return True
-    questions = data.get("questions") if isinstance(data, dict) else None
-    return isinstance(questions, list) and bool(questions)
+        return "addressees" not in data
+    questions = data.get("questions")
+    return isinstance(questions, list) and any(
+        isinstance(question, dict) and "addressees" not in question for question in questions)
 
 
 def classify(path):

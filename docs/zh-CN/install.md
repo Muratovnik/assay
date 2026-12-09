@@ -43,6 +43,13 @@ skills CLI 与 `install-links` 不安装钩子；Claude 插件已包含两个配
 安装 `hooks/requirements.txt`；插件不会自动安装依赖或调用模型、网络。
 Claude 强制路由守卫不依赖 Markdown 解析器，优先于建议。
 
+Claude Code 和 Codex 的来源检查会暂缓每轮首次向用户提问。对于每个选项，
+如果一两次查阅或工具调用就能查明决定该选项是否适用的事实，智能体应先核实，
+再更新所有依赖该事实的选项。如果事实仍不明确，应说明选项适用的条件。
+同一轮中再次调用即可通过。只向其他会话提问不会触发这项检查。
+在 `disabled_rules` 中添加 `question-sources` 可关闭此检查。
+详见[提问前的来源检查](../how-to/hooks.md#question-source-check-in-claude-code-and-codex)。
+
 更新后通过客户端界面检查插件启用和 hooks 信任。技能 CLI 与 `install-links`
 不安装 hooks，也不修改个人 AGENTS.md。
 

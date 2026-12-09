@@ -363,6 +363,62 @@ class EntryTests(unittest.TestCase):
         self.assertEqual((0, b"{}", []), (code, stdout.strip(), errors))
         self.assertEqual(sorted(CHECKS), heavy)
 
+    def codex_tool_call(self, tool, data=None, **extra):
+        fields = {"turn_id": "turn-1", "transcript_path": "/logs/rollout-1.jsonl", **extra}
+        payload = raw(event(tool, data, **fields))
+        code, stdout, errors, _ = self.run_entry(payload, client="codex")
+        self.assertEqual((0, []), (code, errors))
+        return json.loads(stdout)
+
+    def assert_source_refusal(self, result):
+        output = result["hookSpecificOutput"]
+        self.assertEqual("PreToolUse", output["hookEventName"])
+        self.assertEqual("deny", output["permissionDecision"])
+        self.assertTrue(output["permissionDecisionReason"].startswith("Assay source check:"))
+        self.assertIn("one or two source checks", output["permissionDecisionReason"])
+
+    def test_codex_native_questions_share_one_refusal_per_turn(self):
+        self.assert_source_refusal(self.codex_tool_call("request_user_input"))
+        self.assertEqual({}, self.codex_tool_call("request_user_input"))
+        self.assertEqual({}, self.codex_tool_call("request_user_input_async"))
+        self.assert_source_refusal(self.codex_tool_call("request_user_input_async", turn_id="turn-2"))
+        self.assertEqual({}, self.codex_tool_call("request_user_input_async", turn_id="turn-2"))
+
+    def test_codex_planning_questions_respect_the_addressee(self):
+        single = "mcp__planning__create_work_item_request"
+        batch = "mcp__planning__apply_work_item_changes"
+        owner = {"kind": "question", "prompt": "Which?", "fields": [{"id": "answer", "type": "text"}]}
+        peer = {**owner, "addressees": ["another-session"]}
+        self.assertEqual({}, self.codex_tool_call(single, {"id": "X-1", **peer}))
+        self.assertEqual({}, self.codex_tool_call(batch, {"id": "X-1", "questions": [peer]}))
+        self.assertEqual({}, self.codex_tool_call(batch, {"id": "X-1", "claim": True}))
+        self.assert_source_refusal(self.codex_tool_call(batch, {"id": "X-1", "questions": [peer, owner]}))
+        self.assertEqual({}, self.codex_tool_call(batch, {"id": "X-1", "questions": [peer, owner]}))
+        self.assert_source_refusal(self.codex_tool_call(single, {"id": "X-1", **owner}, turn_id="turn-2"))
+
+    def test_codex_question_refusal_requires_a_turn_and_keeps_agents_and_sessions_apart(self):
+        tool = "request_user_input"
+        self.assertEqual({}, self.codex_tool_call(tool, turn_id=None))
+        self.assert_source_refusal(self.codex_tool_call(tool))
+        self.assertEqual({}, self.codex_tool_call(tool, cwd="/other/work"))
+        for identity in ({"session_id": "new-session"}, {"transcript_path": "/logs/worker.jsonl"}, {"agent_id": "worker"}):
+            with self.subTest(identity=identity):
+                self.assert_source_refusal(self.codex_tool_call(tool, **identity))
+                self.assertEqual({}, self.codex_tool_call(tool, **identity))
+
+    def test_codex_ephemeral_top_level_turn_gets_a_refusal_and_can_retry(self):
+        tool = "request_user_input"
+        self.assert_source_refusal(self.codex_tool_call(tool, transcript_path=None))
+        self.assertEqual({}, self.codex_tool_call(tool, transcript_path=None))
+        self.assert_source_refusal(self.codex_tool_call(tool, transcript_path=None, turn_id="turn-2"))
+
+    def test_codex_question_sources_can_be_disabled_and_claude_notes_stay_off(self):
+        self.assertEqual({}, self.codex_tool_call("Edit", {"file_path": "/work/src/app.py"}))
+        config = Path(self.environment["PLUGIN_DATA"]) / "hooks.json"
+        config.write_text(json.dumps({"disabled_rules": ["question-sources"]}), encoding="utf-8")
+        self.environment["ASSAY_HOOK_CONFIG"] = str(config)
+        self.assertEqual({}, self.codex_tool_call("request_user_input"))
+
     def test_an_event_run_reads_its_command_line_as_the_parser_does(self):
         for argv in cli.EVENT_RUNS:
             with self.subTest(argv=argv):

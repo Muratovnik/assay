@@ -449,6 +449,12 @@ counts as reaching the end only when it returned fewer lines than its limit, and
 a plain `Read` counts as complete. The skill gate's feedback takes priority at the
 same stop.
 
+`disabled_rules: ["fetch-note"]` turns off the note after a fetch,
+`"truncation-note"` the note on a page read in part,
+`"search-note"` the note after a search and `"read-claims"` the stop check.
+
+### Question source check in Claude Code and Codex
+
 A question to the owner is where an unchecked number does the most harm: the owner
 decides on what the question states. Rewriting a question after the owner has read
 it does not undo that, so the hook holds the question before it is asked. At
@@ -456,23 +462,29 @@ it does not undo that, so the hook holds the question before it is asked. At
 number, count, status and claim about behaviour in the question, its options and
 their costs included, rests on a command or read made for this question and names
 the revision or date it ran on, or is marked as an assumption; a figure carried over
-from a report, a summary, memory or an earlier message is not a source. The question,
-as asked or corrected, passes when repeated, and later questions of the same request
-pass without a refusal. The note never repeats the question. It needs the plugin data
-directory and is keyed like the note after a fetch.
+from a report, a summary, memory or an earlier message must be checked again or
+marked as an assumption. For each option, identify the fact that could change
+whether the option makes sense. If one or two source checks can settle it, make
+them before asking and update every option that depends on the result. If the fact
+remains unknown, state the condition under which the option makes sense.
 
-A question is an `AskUserQuestion` call or a planning service's question write: an
-MCP tool named `create_work_item_request`, or `apply_work_item_changes` with a
-non-empty `questions` group, under any server name. The
-same batch tool without questions passes untouched. When the
-`midturn-critical-discussion` row refuses the same `AskUserQuestion` call, the one
-refusal carries both notes, skill note first, and the retry passes both. Like the
-other source checks it runs in Claude Code only.
+The check needs a writable plugin data directory or a configured `state_dir`.
+The retry passes, including after a correction. In Codex the next turn gets a
+fresh check, keyed by `turn_id` and the session and agent identity. It handles
+`request_user_input` and `request_user_input_async`.
 
-`disabled_rules: ["fetch-note"]` turns off the note after a fetch,
-`"truncation-note"` the note on a page read in part,
-`"search-note"` the note after a search, `"read-claims"` the stop check and
-`"question-sources"` the refusal before a question; each works without the others.
+Claude Code handles `AskUserQuestion` with the same key as the note after a fetch.
+When the `midturn-critical-discussion` row
+refuses the same `AskUserQuestion` call, the one refusal carries both notes,
+skill note first, and the retry passes both.
+
+Both clients handle planning MCP calls to `create_work_item_request` and
+`apply_work_item_changes` with a `questions` entry for the owner. An explicit
+`addressees` field targets agent sessions. A peer-only call leaves the check
+available for the next owner question.
+
+`disabled_rules: ["question-sources"]` turns off this check independently in
+both clients.
 
 ### Branch check in Claude Code
 
@@ -777,8 +789,8 @@ An optional `state_dir` must be absolute. Skill IDs use the catalogue's
 explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
-`"fetch-note"`, `"truncation-note"`, `"search-note"`, `"read-claims"` and `"question-sources"` the Claude
-source checks, `"handback-hold"`
+`"fetch-note"`, `"truncation-note"`, `"search-note"` and `"read-claims"` the Claude
+source checks, `"question-sources"` the question check in both clients, `"handback-hold"`
 the refusal of a subagent's first hand-back, `"report-form"` the report language and
 budget a subagent is told at its start, `"wait-form"` how a Claude Code subagent is
 told to wait for a long run, and each

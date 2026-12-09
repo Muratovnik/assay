@@ -89,7 +89,10 @@ QUESTION_NOTE = ("Assay source check: the owner decides on what this question st
                  "number, count, status and claim about how something behaves in it, the options and their costs "
                  "included: each rests on a command or read made for this question, named with the revision or date "
                  "it ran on, or is marked as an assumption. A figure carried over from a report, a summary, memory "
-                 "or an earlier message is not a source: run or read it again, or mark it so. This call was not run; "
+                 "or an earlier message is not a source: run or read it again, or mark it so. For each option, identify "
+                 "the fact that could change whether the option makes sense. If one or two source checks can settle "
+                 "it, make them before asking and update every option that depends on the result. If the fact remains "
+                 "unknown, state the condition under which the option makes sense. This call was not run; "
                  "the same call, or the corrected one, passes when repeated. This check comes once per request.")
 
 
@@ -97,20 +100,30 @@ def _key(*parts):
     return hashlib.sha256(json.dumps(["source-check", *parts]).encode()).hexdigest()
 
 
-def _identity(event):
+def _identity(event, client):
     session, agent = event.get("session_id"), event.get("agent_id")
     if not isinstance(session, str) or not session or len(session) > 200:
         return None
     if agent is not None and (not isinstance(agent, str) or not agent or len(agent) > 200):
         return None
+    if client == "codex":
+        turn = event.get("turn_id")
+        if not isinstance(turn, str) or not turn or len(turn) > 200:
+            return None
+        # A Codex top-level turn can be ephemeral. If present, a transcript also
+        # distinguishes events without an agent ID. The tool's cwd can vary within a turn.
+        transcript = event.get("transcript_path") if agent is None else None
+        if transcript is not None and (not isinstance(transcript, str) or not transcript or len(transcript) > 4096):
+            return None
+        return client, session, agent, transcript, turn
     turn = event.get("prompt_id")
     # Without a prompt id the note appears once per agent, which still bounds it.
     return session, agent, turn if isinstance(turn, str) and len(turn) <= 200 else None
 
 
-def _first(event, directory, kind, clock, *about):
+def _first(event, directory, kind, clock, *about, client="claude"):
     """Whether this is the first call of its kind for this request and agent, and for what `about` names; recorded."""
-    identity = _identity(event) if directory else None
+    identity = _identity(event, client) if directory else None
     if identity is None:
         return False
     from route_evidence.pipeline_store import PipelineStore
@@ -197,15 +210,15 @@ def cut(event, directory, *, clock=time.time):
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}
 
 
-def asked(event, directory, *, clock=time.time):
+def asked(event, directory, *, client="claude", clock=time.time):
     """The refusal of this request and agent's first question to the owner, else {}.
 
     A note would reach the model only after the owner answered, so the first call is
     refused with the note as its reason, and its retry, as asked or corrected, passes.
     """
     if (event.get("hook_event_name") != "PreToolUse"
-            or not owner_question(event.get("tool_name"), event.get("tool_input"))
-            or not _first(event, directory, "question-note", clock)):
+            or not owner_question(event.get("tool_name"), event.get("tool_input"), client=client)
+            or not _first(event, directory, "question-note", clock, client=client)):
         return {}
     return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                    "permissionDecisionReason": QUESTION_NOTE}}

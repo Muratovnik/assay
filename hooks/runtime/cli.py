@@ -376,9 +376,11 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
             if name == "UserPromptSubmit":
                 # The check names skills already loaded, so the model can stay quiet about them.
                 loaded = skill_gate.loaded(event, enabled, settings["state_dir"], **kwargs)
-        # A routing reply is the one voice of its event, and only Claude events have these checks.
+        # A routing reply is the one voice of its event. Of the checks here, Codex only runs question-sources.
         check = CLAUDE_NOTES.get(name) if client == "claude" and not protected else None
         note = check(event, rules, enabled, settings, kwargs, legacy) if check else {}
+        if client == "codex" and name == "PreToolUse" and rules.question_sources and not (protected or legacy):
+            note = sources.asked(event, settings["state_dir"], client=client, **kwargs)
         if note:
             return note, None
         decision = ({"rule_ids": [], "context": ""} if protected

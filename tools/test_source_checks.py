@@ -588,6 +588,10 @@ class OwnerQuestionTests(unittest.TestCase):
         self.assertIn("or is marked as an assumption", reason)
         self.assertIn("A figure carried over from a report, a summary, memory or an earlier message is not a source",
                       reason)
+        self.assertIn("For each option, identify the fact that could change whether the option makes sense", reason)
+        self.assertIn("If one or two source checks can settle it", reason)
+        self.assertIn("update every option that depends on the result", reason)
+        self.assertIn("If the fact remains unknown, state the condition under which the option makes sense", reason)
         self.assertIn("This call was not run; the same call, or the corrected one, passes when repeated.", reason)
         # The note never repeats the question it holds.
         self.assertNotIn("Which approach?", reason)
@@ -614,11 +618,19 @@ class OwnerQuestionTests(unittest.TestCase):
                 self.assertIn("Assay source check", self.refusal(event))
                 self.assertIsNone(self.refusal(event))
 
-    def test_a_batch_write_without_questions_passes_and_leaves_the_next_question_refused(self):
-        batch = self.pre("mcp__planning__apply_work_item_changes", {"id": "X-1", "checklist_ticks": [{"item_id": "a"}]})
-        self.assertIsNone(self.refusal(batch))
-        self.assertIn("Assay source check",
-                      self.refusal(self.pre("mcp__planning__create_work_item_request", PLANNING_REQUEST)))
+    def test_a_batch_without_owner_questions_passes_and_leaves_the_next_question_refused(self):
+        single = "mcp__planning__create_work_item_request"
+        batch = "mcp__planning__apply_work_item_changes"
+        peer = {**PLANNING_BATCH["questions"][0], "addressees": ["other-session"]}
+        skipped = (self.pre(batch, {"id": "X-1", "checklist_ticks": [{"item_id": "a"}]}),
+                   self.pre(batch, {"id": "X-1", "questions": [peer]}),
+                   self.pre(single, {**PLANNING_REQUEST, "addressees": ["other-session"]}))
+        for event in skipped:
+            self.assertTrue(gate.quiet(json.dumps(event).encode()))
+            self.assertIsNone(self.refusal(event))
+        mixed = self.pre(batch, {"id": "X-1", "questions": [peer, *PLANNING_BATCH["questions"]]})
+        self.assertIn("Assay source check", self.refusal(mixed))
+        self.assertIsNone(self.refusal(mixed))
 
     def test_the_skill_note_on_the_same_question_joins_the_one_refusal(self):
         # critical-discussion is not loaded, so its row refuses this question too; one refusal carries both.
@@ -628,7 +640,7 @@ class OwnerQuestionTests(unittest.TestCase):
         self.assertLess(reason.index("assay:critical-discussion"), reason.index("Assay source check"))
         self.assertIsNone(self.refusal(self.pre()))
 
-    def test_the_rule_turns_off_alone_and_codex_or_missing_state_get_nothing(self):
+    def test_the_rule_turns_off_alone_and_needs_state(self):
         environment = self.configured(disabled_rules=["question-sources"])
         self.assertIsNone(self.refusal(self.pre("mcp__planning__create_work_item_request", PLANNING_REQUEST),
                                        environment))
@@ -637,7 +649,6 @@ class OwnerQuestionTests(unittest.TestCase):
         self.assertIn("assay:critical-discussion", reason)
         self.assertNotIn("Assay source check", reason)
         self.assertIsNone(self.refusal(self.pre(), environment))
-        self.assertEqual(({}, None), process(self.pre(prompt_id="p6"), "codex", self.environment))
         self.assertEqual({}, sources.asked(self.pre(), None))
         self.assertEqual({}, sources.asked(self.pre(session_id=""), self.directory))
         self.assertEqual({}, sources.asked({**self.pre(), "hook_event_name": "PostToolUse"}, self.directory))

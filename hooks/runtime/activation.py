@@ -25,7 +25,7 @@ SEARCH_NOTE = "search-note"
 # The note on a WebFetch result that covers only part of a long page.
 TRUNCATION_NOTE = "truncation-note"
 READ_CLAIMS = "read-claims"
-# The Claude refusal of a request's first question to the owner, naming the sources its claims need.
+# Refuse a turn's first question to the owner, naming the sources its claims need.
 QUESTION_SOURCES = "question-sources"
 # The Claude stop check of skill references a turn's own actions call for, one rule per row.
 # This file is also loaded standalone, so it repeats branches.RULES; a test keeps the two equal.
