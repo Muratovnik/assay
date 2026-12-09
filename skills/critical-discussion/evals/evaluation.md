@@ -298,3 +298,17 @@ input tokens (177,664 cached) and 19,118 output tokens (13,192 reasoning).
 The evidence covers an explicitly supplied method and project context. Skill
 discovery and the ability to find existing work without supplied context are
 separate questions.
+
+A subsequent reading found a boundary the grading controls missed. Two
+answers recommended taking the existing check through to its report and
+adding counts beside the percentages. One passed and one failed. A third
+passed with the same recommendation and a separate suggestion to agree on a
+decision threshold before seeing the results. The table preserves the
+original scores. The proposed refinement and the instruction to finish the
+existing work need separate judgments.
+
+Feedback on three excerpts identified a different concern: whether the
+answer investigated the purpose behind the request and sought additional
+evidence before giving advice. The comparison supplied the project context
+and excluded independent source retrieval. It gives no score for that
+behavior, including for answers that used a supplied project objective well.
