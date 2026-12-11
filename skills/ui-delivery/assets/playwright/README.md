@@ -146,21 +146,24 @@ import { measureText } from './layout.mjs';
 
 const matrix = parseMatrix(await readFile('ui-matrix.json', 'utf8'));
 const browser = await chromium.launch(matrix.launch);  // keeps scrollbars visible
-const page = await browser.newPage();
-const result = await sweepMatrix(page, {
-  context: { build: testedRevision, scenario: 'orders' }, matrix,
-  load: async ({ width, state, data }) => { await page.goto(ordersUrl); },  // data is in place
-  measurements: {
-    'text-cut': async (page, cell) => {
-      const { targets } = await measureText(page, { context: cell, targets: orderTitles });
-      return { findings: Object.entries(targets).filter(([, t]) => t.clipped.overflow)
-        .map(([name]) => ({ class: 'text-cut', kind: 'cut', targets: [name] })) };
+try {
+  const page = await browser.newPage();
+  const result = await sweepMatrix(page, {
+    context: { build: testedRevision, scenario: 'orders' }, matrix,
+    load: async ({ width, state, data }) => { await page.goto(ordersUrl); },  // data is in place
+    measurements: {
+      'text-cut': async (page, cell) => {
+        const { targets } = await measureText(page, { context: cell, targets: orderTitles });
+        return { findings: Object.entries(targets).filter(([, t]) => t.clipped.overflow)
+          .map(([name]) => ({ class: 'text-cut', kind: 'cut', targets: [name] })) };
+      },
+      'row-edges': rowEdges,  // the product's own, built on compareEdges
     },
-    'row-edges': rowEdges,  // the product's own, built on compareEdges
-  },
-});
-expect(result.unmeasured).toEqual([]);
-expect(result.findings).toEqual([]);
+  });
+  expect(result.pass).toBe(true);
+} finally {
+  await browser.close();
+}
 ```
 
 `matrix.mjs` walks the product's
@@ -169,25 +172,47 @@ widths, states with their entry steps and measurement names, a data source and
 the launch. It is a harness, not a detector: it finds nothing itself. For each
 width it sets the viewport; for the default state and each declared state it
 calls `load`, runs the entry steps with Playwright's waiting locators (`click`,
-`hover`, `focus`, `fill`, `press`, `wait`), lets animations and smooth scrolling
-settle, and runs that cell's measurements. Each returns `{ findings, inconclusive }`;
-results carry their width, state and measurement, and a finding absent from the
-default state at that width is marked `onlyInState`. `cells` lists every cell
-with its measurement names, whether it was measured and its finding count. A
-state that cannot be entered, or a measurement that throws, leaves its cell in
-`unmeasured` with the reason, and `pass` stays false.
+`hover`, `focus`, `fill`, `press`, `wait`), waits for animations and smooth scrolling
+to settle, then runs the cell's measurements.
+
+Return `{ findings: [] }` for a clean measurement. Report defects in `findings`
+and unresolved observations in `inconclusive`, both arrays. A callback with
+only unresolved observations can return `{ inconclusive: [observation] }`.
+For a `compareRow` result named `row`, return
+`{ findings: row.pass ? [] : [row] }`. A bare `pass` flag is insufficient.
+Supply `findings`, `inconclusive` and the optional boolean `pass` as own properties.
+Keep comparison keys JSON-serializable. An invalid report fails its measurement
+without discarding the other measurements in that cell.
+
+Check `result.pass` to include all three reasons a sweep can fail. Findings and
+inconclusive observations carry their width, state and measurement. A state
+that cannot be entered or settled, a thrown error or a missing or invalid report
+leaves the cell in `unmeasured` with the reason. Other measurements in that cell
+still report their observations if the state was entered and settled. `cells`
+lists each cell's measurement names, whether it was measured and its finding count.
+
+`onlyInState` is true when the same measurement ran conclusively in the default
+state at this width and found no matching class, kind and targets. If that
+measurement was absent, failed or was inconclusive, the flag stays false.
+Another measurement's failure does not invalidate a completed comparison.
 
 `parseMatrix` refuses a file without `launch.ignoreDefaultArgs: ['--hide-scrollbars']`
 (or `true`): headless Chromium otherwise paints no classic scrollbar and gives it
 no width, so content under it and a missing one both pass. It also refuses
 duplicate or missing widths, a data entry that is not exactly one `path` or
 `command`, unknown actions and state widths outside the matrix, and
-`sweepMatrix` refuses a measurement name with no function, before anything runs.
+`sweepMatrix` requires each named function to be an own property of
+`measurements` before it resizes the page.
 The data source is noted in every context as `path:` or `command:`; the helper
 never runs the command or reads the file, `load` puts the data in place.
 `enterState`, `sweepStates` and `settle` are exported for a harness that keeps
-its own loop. Settling waits at most one second; a spinner that never stops
-reaches that bound and `settle` returns `false`.
+its own loop. `settle` waits for five consecutive frame intervals without a
+running or pending animation or a change in any observed scroll position.
+The one-second budget includes the first and last animation frames.
+A host timer bounds the wait even if page timers stop.
+On timeout, `settle` returns `false`, `enterState` rejects and the sweeps skip
+measurement of the unsettled state. This deadline covers settling only.
+Keep separate timeouts for loading, actions and measurement callbacks.
 
 ## Qualification and sources
 

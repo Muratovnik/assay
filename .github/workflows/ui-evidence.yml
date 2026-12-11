@@ -5,6 +5,7 @@ on:
     paths:
       - skills/ui-delivery/**
       - tools/test_ui_context.py
+      - tools/test_matrix.mjs
       - .github/workflows/ui-evidence.yml
   workflow_dispatch:
 
@@ -24,6 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest tools/test_ui_context.py
+      - run: node --test tools/test_matrix.mjs
       - name: Run evaluator-only browser examples outside the source tree
         shell: bash
         run: |

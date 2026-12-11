@@ -25,41 +25,49 @@ const ACTIONS = {
   wait: (page, step) => page.locator(nonEmpty(step.selector, 'step selector')).waitFor({ state: 'visible' }),
 };
 
-/** Waits (lets time pass) until the document's running animations finish and no scroll offset has
- * changed for three animation frames (a smooth scroll is not an animation), at most one second,
- * then two animation frames. Returns false when the bound was reached.
+/** Waits for five consecutive frame intervals without an active animation or a scroll change.
+ * The one-second budget includes the first and final frames.
  */
 export async function settle(page) {
-  return page.evaluate((limit) => new Promise((resolve) => {
+  const observation = page.evaluate((limit) => new Promise((resolve) => {
+    if (typeof requestAnimationFrame !== 'function') return resolve(false);
     let done = false;
+    const timer = setTimeout(() => finish(false), limit);
     const finish = (value) => {
       if (done) return;
       done = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve(value)));
+      clearTimeout(timer);
+      resolve(value);
     };
     const offsets = () => {
-      let value = `${scrollX},${scrollY}`;
+      const positions = new Map([[document, `${scrollX},${scrollY}`]]);
       for (const element of document.querySelectorAll('*')) {
-        if (element.scrollTop || element.scrollLeft) value += `;${element.scrollTop},${element.scrollLeft}`;
+        if (element.scrollTop || element.scrollLeft) positions.set(element, `${element.scrollTop},${element.scrollLeft}`);
       }
-      return value;
+      return positions;
     };
-    requestAnimationFrame(() => {
-      setTimeout(() => finish(false), limit);
-      Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))).then(() => {
-        let last = offsets(), still = 0;
-        const tick = () => {
-          if (done) return;
-          const now = offsets();
-          still = now === last ? still + 1 : 0;
-          last = now;
-          if (still >= 3) finish(true);
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-    });
+    let last, still = 0;
+    const tick = () => {
+      if (done) return;
+      const moving = document.getAnimations().some((animation) => animation.pending || animation.playState === 'running');
+      const now = moving ? null : offsets();
+      const unchanged = now && last && now.size === last.size &&
+        [...now].every(([element, position]) => last.get(element) === position);
+      still = unchanged ? still + 1 : 0;
+      last = now;
+      if (still >= 5) finish(true);
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }), SETTLE_MS);
+  // A suspended page can stop both animation frames and its own timers.
+  let deadline;
+  try {
+    const expired = new Promise((resolve) => { deadline = setTimeout(resolve, SETTLE_MS, false); });
+    return await Promise.race([observation, expired]);
+  } finally {
+    clearTimeout(deadline);
+  }
 }
 
 const checkState = (state) => {
@@ -67,29 +75,76 @@ const checkState = (state) => {
     throw new TypeError('a state needs a name and an enter array');
   }
   for (const step of state.enter) {
-    if (!ACTIONS[step?.action]) throw new TypeError(`unknown state action: ${String(step?.action)}`);
+    if (typeof step?.action !== 'string' || !Object.hasOwn(ACTIONS, step.action)) {
+      throw new TypeError(`unknown state action: ${String(step?.action)}`);
+    }
   }
 };
 
 /** Enters a declared state (acts): runs its steps with Playwright's strict, waiting locators, then
  * settles. Steps: { action: 'click' | 'hover' | 'focus' | 'wait', selector },
- * { action: 'fill', selector, value } or { action: 'press', key, selector? }.
+ * { action: 'fill', selector, value } or { action: 'press', key, selector? }. Rejects on timeout.
  */
 export async function enterState(page, state) {
   checkState(state);
   for (const step of state.enter) await ACTIONS[step.action](page, step);
-  await settle(page);
+  if (!await settle(page)) throw new Error(`page did not settle within ${SETTLE_MS} ms`);
 }
 
-const findingKey = (finding) => JSON.stringify([finding.class, finding.kind, finding.targets]);
+const findingKey = (finding) => JSON.stringify([finding.measurement, finding.class, finding.kind, finding.targets]);
+const firstLine = (error) => {
+  try {
+    return String(error?.message ?? error).split('\n')[0];
+  } catch {
+    return 'could not read the thrown value';
+  }
+};
+
+// Require evidence from each callback before merging. An empty aggregate can hide a missing return.
+const readReport = (result) => {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new TypeError('expected a measurement report');
+  }
+  for (const key of ['findings', 'inconclusive', 'pass']) {
+    if (key in result && !Object.hasOwn(result, key)) throw new TypeError(`${key} must be an own property`);
+  }
+  const pass = result.pass;
+  if ('pass' in result && typeof pass !== 'boolean') throw new TypeError('pass must be a boolean');
+  const hasFindings = Object.hasOwn(result, 'findings');
+  const findings = hasFindings ? result.findings : [];
+  const inconclusive = Object.hasOwn(result, 'inconclusive') ? result.inconclusive : [];
+  if (!Array.isArray(findings) || !Array.isArray(inconclusive)) {
+    throw new TypeError('findings and inconclusive must be arrays');
+  }
+  if (!findings.length && !inconclusive.length && (!hasFindings || pass === false)) {
+    throw new TypeError('a clean measurement must report findings: [] and cannot claim failure');
+  }
+  // Fail inside this measurement, before a broken comparison key can abort the whole sweep.
+  for (const finding of findings) findingKey(finding);
+  return { findings, inconclusive };
+};
+
+const compareWithDefault = (findings, comparable) => {
+  const inDefault = new Set(findings.filter((finding) => finding.state === 'default').map(findingKey));
+  for (const finding of findings) {
+    finding.onlyInState = finding.state !== 'default' && comparable(finding) && !inDefault.has(findingKey(finding));
+  }
+};
 
 /** Runs `measure(page, context)` in the default state and in each declared state (acts: calls
  * `load(state)` before every state, then enters it). `measure` returns { findings, inconclusive }.
  * Every state ends up in `measured` or in `unmeasured` with the reason; findings and inconclusive
- * results carry their state, and a finding absent from the default state is marked `onlyInState`.
+ * results carry their state. Only a conclusive default can establish `onlyInState`.
  * Passes only when every state was measured and nothing was found.
  */
-export async function sweepStates(page, { context, load, states = [], measure } = {}) {
+export async function sweepStates(page, options = {}) {
+  const result = await runStates(page, options);
+  const comparable = result.measured.includes('default') && !result.inconclusive.some((item) => item.state === 'default');
+  compareWithDefault(result.findings, () => comparable);
+  return result;
+}
+
+async function runStates(page, { context, load, states = [], measure }) {
   const provenance = evidenceContext(context);
   if (typeof load !== 'function' || typeof measure !== 'function') throw new TypeError('load and measure must be functions');
   if (!Array.isArray(states)) throw new TypeError('states must be an array');
@@ -99,32 +154,29 @@ export async function sweepStates(page, { context, load, states = [], measure } 
     if (names.has(state.name)) throw new TypeError(`duplicate state: ${state.name}`);
     names.add(state.name);
   }
-  const measured = [], unmeasured = [], results = {}, findings = [], inconclusive = [];
+  const measured = [], unmeasured = [], results = new Map(), findings = [], inconclusive = [];
   for (const state of [{ name: 'default', enter: [] }, ...states]) {
     const stateContext = { ...provenance, state: state.name };
     try {
       await load(state);
       await enterState(page, state);
     } catch (error) {
-      unmeasured.push({ state: state.name, reason: `could not enter the state: ${error.message.split('\n')[0]}` });
+      unmeasured.push({ state: state.name, reason: `could not enter the state: ${firstLine(error)}` });
       continue;
     }
-    let result;
     try {
-      result = await measure(page, stateContext);
+      const result = await measure(page, stateContext);
+      const report = readReport(result);
+      findings.push(...report.findings.map((finding) => ({ ...finding, state: state.name })));
+      inconclusive.push(...report.inconclusive.map((entry) => ({ ...entry, state: state.name })));
+      measured.push(state.name);
+      results.set(state.name, result);
     } catch (error) {
-      unmeasured.push({ state: state.name, reason: `measurement failed: ${error.message.split('\n')[0]}` });
-      continue;
+      unmeasured.push({ state: state.name, reason: `measurement failed: ${firstLine(error)}` });
     }
-    measured.push(state.name);
-    results[state.name] = result;
-    findings.push(...(result?.findings ?? []).map((finding) => ({ ...finding, state: state.name })));
-    inconclusive.push(...(result?.inconclusive ?? []).map((entry) => ({ ...entry, state: state.name })));
   }
-  const inDefault = new Set(findings.filter((finding) => finding.state === 'default').map(findingKey));
-  for (const finding of findings) finding.onlyInState = finding.state !== 'default' && !inDefault.has(findingKey(finding));
   return { context: provenance, pass: measured.length > 0 && !unmeasured.length && !findings.length && !inconclusive.length,
-    measured, unmeasured, findings, inconclusive, results };
+    measured, unmeasured, findings, inconclusive, results: Object.fromEntries(results) };
 }
 
 const names = (value, label) => {
@@ -180,7 +232,9 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
   if (typeof load !== 'function') throw new TypeError('load must be a function');
   if (!measurements || typeof measurements !== 'object') throw new TypeError('measurements must map names to functions');
   for (const name of [matrix.measure, ...matrix.states.map((state) => state.measure)].flat()) {
-    if (typeof measurements[name] !== 'function') throw new TypeError(`no measurement function named ${name}`);
+    if (!Object.hasOwn(measurements, name) || typeof measurements[name] !== 'function') {
+      throw new TypeError(`no measurement function named ${name}`);
+    }
   }
   const data = matrix.data.path ? `path:${matrix.data.path}` : `command:${matrix.data.command}`;
   const base = evidenceContext({ ...context, state: 'default', data });
@@ -189,27 +243,39 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
     await page.setViewportSize({ width, height: matrix.height });
     const states = matrix.states.filter((state) => state.widths.includes(width));
     const declared = new Map([['default', matrix.measure], ...states.map((state) => [state.name, state.measure])]);
-    const sweep = await sweepStates(page, {
+    const failures = new Map();
+    const baseline = new Set(matrix.measure);
+    const sweep = await runStates(page, {
       context: base, states,
       load: (state) => load({ width, state: state.name, data: matrix.data }),
       measure: async (page, cellContext) => {
         const joined = { findings: [], inconclusive: [] };
+        const errors = [];
         for (const name of declared.get(cellContext.state)) {
-          const result = await measurements[name](page, { ...cellContext, width, measurement: name });
-          joined.findings.push(...(result?.findings ?? []).map((finding) => ({ ...finding, measurement: name })));
-          joined.inconclusive.push(...(result?.inconclusive ?? []).map((entry) => ({ ...entry, measurement: name })));
+          try {
+            const result = readReport(await measurements[name](page, { ...cellContext, width, measurement: name }));
+            if (cellContext.state === 'default' && result.inconclusive.length) baseline.delete(name);
+            joined.findings.push(...result.findings.map((finding) => ({ ...finding, measurement: name })));
+            joined.inconclusive.push(...result.inconclusive.map((entry) => ({ ...entry, measurement: name })));
+          } catch (error) {
+            if (cellContext.state === 'default') baseline.delete(name);
+            errors.push(`${name}: ${firstLine(error)}`);
+          }
         }
+        if (errors.length) failures.set(cellContext.state, `measurement failed: ${errors.join('; ')}`);
         return joined;
       },
     });
+    if (!sweep.measured.includes('default')) baseline.clear();
+    compareWithDefault(sweep.findings, (finding) => baseline.has(finding.measurement));
     for (const [state, measure] of declared) {
-      const missed = sweep.unmeasured.find((entry) => entry.state === state);
-      cells.push({ width, state, measure, measured: !missed, ...(missed ? { reason: missed.reason } : {}),
+      const reason = failures.get(state) ?? sweep.unmeasured.find((entry) => entry.state === state)?.reason;
+      if (reason) unmeasured.push({ state, reason, width });
+      cells.push({ width, state, measure, measured: !reason, ...(reason ? { reason } : {}),
         findings: sweep.findings.filter((finding) => finding.state === state).length });
     }
     findings.push(...sweep.findings.map((finding) => ({ ...finding, width })));
     inconclusive.push(...sweep.inconclusive.map((entry) => ({ ...entry, width })));
-    unmeasured.push(...sweep.unmeasured.map((entry) => ({ ...entry, width })));
   }
   return { context: base, pass: !unmeasured.length && !findings.length && !inconclusive.length,
     cells, findings, inconclusive, unmeasured };

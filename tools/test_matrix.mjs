@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { enterState, parseMatrix, settle, sweepMatrix, sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
+
+// Stub only the browser boundary. The harness must interpret the actual settle result
+// and the product callbacks, including callbacks that fail to return a report.
+const page = (settled = true) => ({ setViewportSize() {}, evaluate: async () => settled });
+const context = { build: 'test', scenario: 'orders', data: 'fixture', state: 'default' };
+const matrix = {
+  launch: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+  widths: [390], data: { path: 'orders.json' }, measure: ['title'],
+};
+const load = async () => {};
+const clean = () => ({ findings: [] });
+
+test('the host bounds settlement even if the page delivers no frames or timers', async () => {
+  const stalled = { evaluate: () => new Promise(() => {}) };
+  let guard;
+  try {
+    const late = new Promise((resolve) => { guard = setTimeout(resolve, 2000, 'still waiting'); });
+    assert.equal(await Promise.race([settle(stalled), late]), false);
+  } finally {
+    clearTimeout(guard);
+  }
+  assert.equal(await settle(page()), true);
+});
+
+test('the page observation rechecks animations and scroll through the final frames', async () => {
+  // Run the real page function in an isolated frame schedule. Deliver ten frames
+  // before the deadline, without a wall-clock dependency or global browser mocks.
+  const observe = (mode, start) => {
+    let frame = 0;
+    const panel = { scrollLeft: 0, scrollTop: 0 };
+    const document = {
+      getAnimations: () => mode === 'animation' && frame >= start ? [{ playState: 'running' }] : [],
+      querySelectorAll: () => [panel],
+    };
+    return settle({ evaluate: (fn, limit) => runInNewContext(`(${fn})(limit)`, {
+      document, limit, scrollX: 0, scrollY: 0,
+      setTimeout: (callback) => setImmediate(callback), clearTimeout: clearImmediate,
+      requestAnimationFrame(callback) {
+        if (frame < 10) queueMicrotask(() => {
+          frame++;
+          if (mode === 'scroll' && frame >= start) panel.scrollTop++;
+          callback();
+        });
+      },
+    }) });
+  };
+  assert.equal(await observe('idle', 0), true);
+  assert.equal(await observe('animation', 2), false);
+  assert.equal(await observe('animation', 5), false);
+  assert.equal(await observe('scroll', 5), false);
+});
+
+test('an open state needs a conclusive default before a finding can be state-specific', async () => {
+  const states = [{ name: 'open', enter: [] }];
+  const found = { findings: [{ kind: 'cut', targets: ['title'] }] };
+  for (const [baseline, expected] of [
+    [undefined, false], [{ inconclusive: [{ reason: 'loading' }] }, false], [found, false], [clean(), true],
+  ]) {
+    const report = await sweepStates(page(), { context, states, load,
+      measure: (_, cell) => cell.state === 'default' ? baseline : found });
+    const open = report.findings.filter((entry) => entry.state === 'open');
+    assert.equal(open.length, 1);
+    assert.equal(open[0].onlyInState, expected);
+  }
+});
+
+test('a failed default load supplies no baseline for the next state', async () => {
+  const report = await sweepMatrix(page(), { context,
+    matrix: { ...matrix, states: [{ name: 'open', enter: [] }] },
+    load: ({ state }) => { if (state === 'default') throw new Error('cannot load'); },
+    measurements: { title: () => ({ findings: [{ kind: 'cut' }] }) },
+  });
+  assert.equal(report.unmeasured[0].state, 'default');
+  assert.equal(report.findings.length, 1);
+  assert.equal(report.findings[0].onlyInState, false);
+});
+
+test('onlyInState compares the same conclusive measurement at the same width', async () => {
+  const measure = ['failed', 'pending', 'unchanged', 'changed'];
+  const report = await sweepMatrix(page(), {
+    context, load, matrix: { ...matrix, measure, widths: [390, 1280],
+      states: [{ name: 'open', enter: [], measure: [...measure, 'extra'] }] },
+    measurements: Object.fromEntries([...measure, 'extra'].map((name) => [name, (_, cell) => {
+      if (cell.state === 'default') {
+        if (name === 'failed') throw new Error('missing data');
+        if (name === 'pending') return { inconclusive: [{ reason: 'loading' }] };
+        if (name === 'changed' && cell.width === 390) return clean();
+      }
+      return { findings: [{ kind: 'cut', targets: [name === 'changed' ? 'unchanged' : name] }] };
+    }])),
+  });
+  const open = report.findings.filter((entry) => entry.state === 'open');
+  assert.equal(open.length, 10);
+  assert.deepEqual(open.filter((item) => item.onlyInState).map((item) => [item.width, item.measurement]),
+    [[390, 'changed']]);
+});
+
+test('a missing or malformed report leaves a state unmeasured', async () => {
+  for (const result of [undefined, null, {}, Object.create({ findings: [] }), { pass: false, delta: null }, { findings: null },
+    { findings: [], inconclusive: 'pending' }, { findings: [], pass: false }]) {
+    const report = await sweepStates(page(), { context, load, measure: async () => result });
+    assert.equal(report.pass, false, JSON.stringify(result));
+    assert.deepEqual(report.measured, []);
+    assert.equal(report.unmeasured.length, 1);
+    assert.equal(report.unmeasured[0].state, 'default');
+    assert.match(report.unmeasured[0].reason, /measurement failed/);
+  }
+});
+
+test('a report cannot hide an inherited observation behind its own clean result', async () => {
+  let getterRead = false;
+  const inherited = { get inconclusive() { getterRead = true; return [{ reason: 'loading' }]; } };
+  for (const prototype of [inherited, { pass: true }, { findings: [] }]) {
+    const result = Object.create(prototype);
+    if (!Object.hasOwn(prototype, 'findings')) result.findings = [];
+    else result.inconclusive = [{ reason: 'incomplete' }];
+    const report = await sweepMatrix(page(), { context, matrix, load, measurements: { title: () => result } });
+    assert.equal(report.pass, false);
+    assert.equal(report.unmeasured.length, 1);
+    assert.match(report.unmeasured[0].reason, /own property/);
+  }
+  assert.equal(getterRead, false);
+});
+
+test('a supplied pass flag is boolean, while ordinary reports can omit it', async () => {
+  for (const pass of ['false', 0, null, undefined]) {
+    const report = await sweepStates(page(), { context, load, measure: () => ({ findings: [], pass }) });
+    assert.equal(report.pass, false);
+    assert.match(report.unmeasured[0].reason, /pass.*boolean/);
+  }
+  for (const result of [{ findings: [] }, { findings: [], pass: true }, { get findings() { return []; } }]) {
+    const report = await sweepStates(page(), { context, load, measure: () => result });
+    assert.equal(report.pass, true);
+  }
+});
+
+test('one missing callback result cannot hide inside a successful cell', async () => {
+  const report = await sweepMatrix(page(), { context, load, matrix: { ...matrix, measure: ['title', 'row'] },
+    measurements: { title: clean, row: async () => {} } });
+  assert.equal(report.pass, false);
+  assert.equal(report.cells[0].measured, false);
+  assert.equal(report.unmeasured.length, 1);
+  assert.match(report.unmeasured[0].reason, /row/);
+});
+
+test('a failed measurement retains earlier evidence and allows the remaining measurements', async () => {
+  const result = await sweepMatrix(page(), {
+    context, load, matrix: { ...matrix, measure: ['title', 'image', 'row'] },
+    measurements: {
+      title: () => ({ findings: [{ kind: 'cut', targets: ['name'] }] }),
+      image: async () => { throw new Error('not loaded'); },
+      row: () => ({ inconclusive: [{ reason: 'font unavailable' }] }),
+    },
+  });
+  assert.equal(result.pass, false);
+  assert.equal(result.unmeasured.length, 1);
+  assert.equal(result.cells[0].measured, false);
+  assert.equal(result.cells[0].findings, 1);
+  assert.deepEqual(result.findings.map((item) => item.measurement), ['title']);
+  assert.deepEqual(result.inconclusive, [
+    { reason: 'font unavailable', measurement: 'row', state: 'default', width: 390 },
+  ]);
+  assert.match(result.unmeasured[0].reason, /image.*not loaded/);
+});
+
+test('a thrown value without a string representation does not discard other measurements', async () => {
+  for (const error of [Object.create(null), { toString: 'not callable' }]) {
+    const report = await sweepMatrix(page(), { context, load, matrix: { ...matrix, measure: ['row', 'title'] },
+      measurements: {
+        row: () => { throw error; },
+        title: () => ({ findings: [{ kind: 'cut' }] }),
+      },
+    });
+    assert.equal(report.pass, false);
+    assert.match(report.unmeasured[0].reason, /row/);
+    assert.deepEqual(report.findings.map((item) => item.measurement), ['title']);
+  }
+});
+
+test('a finding without a serializable comparison key fails its own measurement', async () => {
+  const cyclic = {};
+  cyclic.self = cyclic;
+  for (const targets of [[1n], cyclic]) {
+    const report = await sweepMatrix(page(), { context, load, matrix: { ...matrix, measure: ['title', 'row'] },
+      measurements: {
+        title: () => ({ findings: [{ kind: 'cut' }] }),
+        row: () => ({ findings: [{ targets }] }),
+      },
+    });
+    assert.equal(report.pass, false);
+    assert.match(report.unmeasured[0].reason, /row/);
+    assert.deepEqual(report.findings.map((item) => item.measurement), ['title']);
+  }
+});
+
+test('one finding alone prevents a pass in both sweeps', async () => {
+  const measure = () => ({ findings: [{ kind: 'cut', targets: ['name'] }] });
+  const states = await sweepStates(page(), { context, load, measure });
+  const grid = await sweepMatrix(page(), { context, matrix, load, measurements: { title: measure } });
+  for (const report of [states, grid]) {
+    assert.deepEqual(report.unmeasured, []);
+    assert.deepEqual(report.inconclusive, []);
+    assert.deepEqual(report.findings.map((item) => item.kind), ['cut']);
+    assert.equal(report.pass, false);
+  }
+});
+
+test('an inconclusive measurement alone prevents a pass', async () => {
+  const result = await sweepMatrix(page(), { context, load, matrix,
+    measurements: { title: () => ({ findings: [], inconclusive: [{ reason: 'pending' }] }) } });
+  assert.equal(result.pass, false);
+  assert.deepEqual(result.findings, []);
+  assert.deepEqual(result.unmeasured, []);
+  assert.deepEqual(result.inconclusive, [
+    { reason: 'pending', measurement: 'title', state: 'default', width: 390 },
+  ]);
+});
+
+test('an unsettled page cannot qualify a cell or trigger its measurement', async () => {
+  let observed = false;
+  const result = await sweepMatrix(page(false), { context, matrix, load,
+    measurements: { title: () => { observed = true; return clean(); } } });
+  assert.equal(result.pass, false);
+  assert.equal(observed, false);
+  assert.match(result.unmeasured[0].reason, /settle/);
+  await assert.rejects(enterState(page(false), { name: 'open', enter: [] }), /settle/);
+});
+
+test('prototype members do not register actions', () => {
+  assert.throws(() => parseMatrix({ ...matrix, states: [{ name: 'open', enter: [{ action: 'constructor' }] }] }),
+    /unknown state action/);
+});
+
+test('inherited measurement names fail preflight before any browser action', async () => {
+  let resized = false;
+  await assert.rejects(sweepMatrix({ ...page(), setViewportSize() { resized = true; } },
+    { context, load, matrix: { ...matrix, measure: ['toString'] }, measurements: {} }),
+    /no measurement function named toString/);
+  assert.equal(resized, false);
+});
+
+test('explicit names work, including a state named __proto__ and a measurement named toString', async () => {
+  const states = [{ name: '__proto__', enter: [] }];
+  const sweep = await sweepStates(page(), { context, states, load, measure: clean });
+  assert.equal(sweep.pass, true);
+  assert.deepEqual(Object.keys(sweep.results), ['default', '__proto__']);
+  assert.deepEqual(sweep.results.__proto__, { findings: [] });
+  const result = await sweepMatrix(page(), {
+    context, load, matrix: { ...matrix, states, measure: ['toString'] }, measurements: { toString: clean },
+  });
+  assert.equal(result.pass, true);
+  assert.deepEqual(result.cells.map((cell) => cell.state), ['default', '__proto__']);
+});
