@@ -178,8 +178,18 @@ to settle, then runs the cell's measurements.
 Return `{ findings: [] }` for a clean measurement. Report defects in `findings`
 and unresolved observations in `inconclusive`, both arrays. A callback with
 only unresolved observations can return `{ inconclusive: [observation] }`.
-For a `compareRow` result named `row`, return
-`{ findings: row.pass ? [] : [row] }`. A bare `pass` flag is insufficient.
+For the `compareRow` example above, include the names of the compared targets
+so different rows stay distinct across states.
+
+```js
+function checkDigestRow(layout) {
+  const control = 'digestBox', text = 'digest';
+  const row = compareRow(layout, { control, text });
+  return { findings: row.pass ? [] : [{ ...row, kind: 'row', targets: [control, text] }] };
+}
+```
+
+A bare `pass` flag is insufficient.
 Supply `findings`, `inconclusive` and the optional boolean `pass` as own properties.
 Keep comparison keys JSON-serializable. An invalid report fails its measurement
 without discarding the other measurements in that cell.

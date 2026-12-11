@@ -175,6 +175,18 @@ class NativeEventTests(unittest.TestCase):
         self.assertEqual("refuted", ns.inspect_events(
             stream, client="claude", forbidden=("test-audit",))["status"])
 
+    def test_explicit_terminal_subtype_must_confirm_success(self) -> None:
+        call, reply, _ = self.trace().splitlines()
+        for subtype in ("error_max_turns", "error_during_execution", "error_max_budget_usd",
+                        "unknown", None, "success"):
+            with self.subTest(subtype=subtype):
+                terminal = json.dumps({"type": "result", "subtype": subtype, "is_error": False})
+                observed = ns.inspect_events("\n".join((call, reply, terminal)), client="claude",
+                                             required=("test-audit",), forbidden=("test-writing",))
+                self.assertEqual(subtype == "success", observed["terminal_observed"])
+                self.assertEqual("observed-loader-contract" if subtype == "success" else "unverified",
+                                 observed["status"])
+
     def test_success_before_a_loader_call_does_not_complete_it(self) -> None:
         call, reply, terminal = self.trace().splitlines()
         for lines in ((terminal, call, reply), (call, terminal, reply)):

@@ -114,7 +114,9 @@ python tools/native_smoke.py --client claude --receipt <command-packet> --manife
 Name at least one condition with `--require` or `--forbid`. With neither, the
 inspector reports `unverified` (exit 2). For Claude, it pairs assistant `Skill`
 calls with user tool results by ID and requires terminal success after the
-last assistant or user message. If a [tool result carries a status](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls),
+last assistant or user message. A [terminal result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage)
+needs `is_error: false` and, if present, `subtype: "success"`.
+If a [tool result carries a status](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls),
 `running` leaves the call open and `failed` records failure. Neither counts
 as a successful load. It retains other observed tool calls including
 errors and forbidden attempts even when they failed. Model prose saying it used a skill

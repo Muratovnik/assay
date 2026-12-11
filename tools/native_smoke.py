@@ -44,9 +44,14 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
     if client == "claude":
         for record in records:
             if record["type"] == "result":
-                completed = record.get("is_error") is False
+                # Accept minimal records, but a limit or execution error cannot
+                # imply success just because is_error is false.
+                success = record.get("subtype", "success") == "success"
+                completed = success and record.get("is_error") is False
                 if record.get("is_error"):
                     errors.append("native result is_error")
+                elif not success:
+                    errors.append("native result subtype was not success")
             if record["type"] not in ("assistant", "user"):
                 continue
             # A result from an earlier turn cannot complete a later message.
