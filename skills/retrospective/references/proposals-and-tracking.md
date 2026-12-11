@@ -34,9 +34,12 @@ Never rewrite a whole instruction file to apply one proposal.
 A change made to save time or cost must say what it could lose: a defect a
 check would have caught, a fact taken stale, a weaker result that has to be
 redone. Weakening a gate — removing it, skipping it for some changes, running
-it less often or narrowing it — needs evidence that it catches no real failures,
-for example that all its failures in the period were false positives. A slow
-gate that caught a real defect is made faster, not weaker.
+it less often or narrowing it — needs evidence that it catches no real failures
+in the affected scope. A period of false alarms alone cannot show this. The
+failure the gate targets might never have occurred. Compare a representative
+known failure and a nearby valid case under the current and proposed rules,
+including when the gate actually runs. If useful coverage would be lost or
+is uncertain, keep the gate and look for a way to speed it up.
 
 ## Let the user decide
 

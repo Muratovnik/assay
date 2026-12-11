@@ -17,9 +17,13 @@ a style guide and grants no authority beyond the request.
 ## Establish the edit
 
 Recover the files in scope, the request (review, edit, compress, move a lesson)
-and its target, such as a size limit. Read each affected file completely, the
-files it imports or points to, and the owner's own rules for where lessons go;
-those rules override the defaults below. Identify which agents read each file
+and its target, such as a size limit. Read each affected file in full, its
+required imports, mandatory references and the owner's rules for where
+lessons go. Those rules override the defaults below. Follow conditional links
+when their conditions apply or the edit affects their trigger, target or
+meaning. Validate other
+links without loading unrelated procedures. Keep evaluation data out of
+working instructions. Identify which agents read each file
 and which file is the single source: a file that only imports another is not the
 place to add text. When the edit touches more than one client's file, nested
 files, imports or several repositories, read

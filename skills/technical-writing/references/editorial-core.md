@@ -78,15 +78,15 @@ to addresses, link targets and identifiers require the relevant scope; they are
 not silent style fixes. A serious visible risk can be flagged without reopening
 an unrelated whole-document audit.
 
-What a chat tool wrote for its interface or its user is not text for the
-document's reader: citation tokens (`citeturn0search0`), a referral parameter
-it added to a link (`utm_source=chatgpt.com`), remarks on its knowledge or
-access ("as of my last update"), its working steps and replies, and slots left
-for the author (`[Your Name]`). An edit clears them and a review reports them; a
-link keeps its destination and loses only that parameter. Resolve a slot, a
-token's source or a claim such a remark qualified only from the material;
-otherwise flag the gap. A placeholder meant for the reader, a required
-generation notice and a quoted example stay.
+Report chat artifacts in a review and clear them within the agreed edit scope.
+Look for citation tokens (`citeturn0search0`), working steps, replies, access
+remarks ("as of my last update") and author slots (`[Your Name]`). Resolve slots,
+sources and qualified claims only from the material or flag the gap. Keep reader
+placeholders, required notices and quoted examples.
+
+Flag suspected tracking on protected links. Only when authorized and safe for
+the destination, remove a confirmed tool-added referral (`utm_source=chatgpt.com`).
+Preserve all other parameters and the fragment.
 
 ## Report only what is useful
 

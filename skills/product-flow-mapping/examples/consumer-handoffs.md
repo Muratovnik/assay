@@ -6,10 +6,14 @@ been exercised by a fresh agent run merely because this example exists.
 
 ## Shared source and scenario
 
-`REQ` is the supplied example requirement: saving succeeds only when the new data
-is committed; failure retains the draft and permits retry; cancellation leaves
-committed data unchanged. `CODE` is an example source observation: Copy link and
-Download do not change the visible collection. No runtime or capture is supplied.
+`REQ` is the supplied example requirement. Edit opens a draft from VIEW.
+Cancel from DRAFT returns to VIEW without changing committed data. Save
+enters PENDING. Only a successful commit returns to VIEW with the new data.
+On failure, ERROR retains the draft and Retry sends it back to PENDING.
+
+`CODE` is an example source observation. In VIEW, Copy link calls the clipboard
+writer and Download requests a download. Both handlers leave VIEW and its
+visible collection unchanged. No runtime or capture is supplied.
 These names identify the example's sources, not invented real repository files.
 
 | Scenario / step | Before | Action or event | Result / after | Basis |
@@ -20,8 +24,8 @@ These names identify the example's sources, not invented real repository files.
 | EDIT_FLOW / SUCCESS | PENDING | Save completes | VIEW with committed changes. | Intended from REQ; not executed. |
 | EDIT_FLOW / FAILURE | PENDING | Save fails | ERROR; entered input remains. | Intended from REQ; not executed. |
 | EDIT_FLOW / RETRY_SAVE | ERROR | Retry | PENDING with the retained draft. | Intended from REQ; not executed. |
-| EXPORT_FLOW / COPY_RESULT | VIEW | Copy link | Clipboard changes; visible state unchanged. | Source-read CODE; not executed. |
-| EXPORT_FLOW / DOWNLOAD_RESULT | VIEW | Download | Download requested; visible state unchanged. | Source-read CODE; not executed. |
+| EXPORT_FLOW / COPY_RESULT | VIEW | Copy link | Clipboard write requested. Outcome unverified. VIEW remains. | Source-read CODE, not executed. |
+| EXPORT_FLOW / DOWNLOAD_RESULT | VIEW | Download | Download requested. Outcome unverified. VIEW remains. | Source-read CODE, not executed. |
 
 ## UI redesign acceptance
 

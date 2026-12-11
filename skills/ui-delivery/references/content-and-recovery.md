@@ -119,9 +119,13 @@ interpretation, without putting a methodology paragraph on every card.
 
 When one number appears in several places, such as a tile, a tooltip, a chart
 peak and a table total, check each place against a value computed outside the
-display, and check that a series over the selected range adds up to its stated
-total; [data lifecycle](data-lifecycle.md#establish-that-a-valid-result-is-reachable)
-owns the independent-input check. A change needs a direction: where lower is
+display. Recompute the total for the selected range using the metric's
+definition. Sum only additive values from non-overlapping parts that cover
+the range. For example, count a returning visitor once for the period, even
+if they appear on several days. Where only daily counts are available, the
+period's unique count can remain unverified. See
+[data lifecycle](data-lifecycle.md#establish-that-a-valid-result-is-reachable)
+for the independent-input check. A change needs a direction: where lower is
 better, a fall is good news. Show a change on a very small base or over an
 incomplete period neutrally with its basis rather than styling it as a problem.
 

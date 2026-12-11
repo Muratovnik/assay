@@ -3,7 +3,7 @@ name: ui-delivery
 description: Design, build, transfer, edit or review UI and its design artifacts, from operational screens to mockups, component libraries and their code. Covers user actions, shared states, reusable components, editability and visual clarity in any layout mode; skip backend-only work, tool installation and illustration without UI.
 license: MIT
 metadata:
-  assay-optional-skills: "code-change evidence-research implementation-planning independent-audit product-flow-mapping route-subagents"
+  assay-optional-skills: "code-change evidence-research implementation-planning independent-audit product-flow-mapping route-subagents skill-evaluation"
 ---
 
 # UI delivery
@@ -169,6 +169,6 @@ editing interface files, state checks and gaps in code-change's
 detector, skill read, existing test, successful import or matching defaults are
 not evidence of a complete transfer, a working journey, an editable system or a
 usable library; user approval is separate from verification. Keep reporting in
-the existing task, without a mandatory new document. When revising this skill,
-use [evaluation guidance](evals/evaluation.md); it is not part of ordinary UI
-work.
+the existing task, without a mandatory new document. When changing this
+skill's behavior, use [skill evaluation](../skill-evaluation/SKILL.md) if
+available. Keep evaluation data out of the task.
