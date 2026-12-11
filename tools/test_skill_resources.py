@@ -3,6 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.skill_resources import (
     contents_problems, distribution_problems, markdown_problems, markdown_targets,
@@ -239,6 +240,27 @@ class ContentsTests(unittest.TestCase):
             with self.subTest(link=link), tempfile.TemporaryDirectory() as directory:
                 text = long_reference("- [Alpha](#alpha)\n- " + link)
                 self.assertEqual([], self.problems(text, directory))
+
+    def test_link_loop_on_older_python_is_reported_without_aborting_the_check(self) -> None:
+        original = Path.resolve
+
+        def resolve(path, *args, **kwargs):
+            if path.name == "loop.md":
+                raise RuntimeError("Symlink loop")
+            return original(path, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = skill(root, "first", "[loop](loop.md)\n\n[topic](references/topic.md)")
+            topic = first / "references/topic.md"
+            topic.parent.mkdir()
+            topic.write_text(long_reference("[Alpha](#alpha)\n[Beta](loop.md#beta)"), encoding="utf-8")
+            with patch.object(Path, "resolve", resolve):
+                self.assertEqual(["first/references/topic.md: '## Contents' does not link #beta"],
+                                 contents_problems(first, root))
+                self.assertEqual(["first/references/topic.md: broken or out-of-root link 'loop.md#beta'"],
+                                 markdown_problems(topic, root))
+                self.assertEqual([], unreachable_problems(first, root))
 
     def test_short_file_needs_no_contents(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

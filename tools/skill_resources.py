@@ -215,7 +215,8 @@ def markdown_problems(path: Path, root: Path) -> list[str]:
                 resolved = path.resolve(strict=True)
             else:
                 continue
-        except (OSError, ValueError):
+        except (OSError, RuntimeError, ValueError):
+            # Path.resolve reports symlink loops as RuntimeError on Python 3.11–3.12.
             problems.append(f"{label}: broken or out-of-root link {target!r}")
             continue
         fragment = unquote(parsed.fragment)
@@ -263,7 +264,7 @@ def unreachable_problems(skill: Path, root: Path,
                 continue
             resolved = (definition.parent / raw).resolve(strict=True)
             relative = resolved.relative_to(base)
-        except (OSError, ValueError):
+        except (OSError, RuntimeError, ValueError):
             continue
         if resolved.is_file() and relative.parts[0] not in UNREAD_DIRECTORIES:
             reached.add(resolved)
@@ -335,7 +336,7 @@ def contents_problems(skill: Path, root: Path,
                     raw = local_target(target)
                     if raw and (path.parent / raw).resolve(strict=True) != path.resolve(strict=True):
                         continue
-                except (OSError, ValueError):
+                except (OSError, RuntimeError, ValueError):
                     # Broken links are diagnosed by markdown_problems.
                     continue
                 linked.add(unquote(parsed.fragment))
