@@ -240,6 +240,33 @@ class NativeEventTests(unittest.TestCase):
                 ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
                                   required=("test-audit",))
 
+    def test_explicit_tool_status_is_not_implicit_success(self) -> None:
+        call, reply, terminal = self.trace().splitlines()
+        def event(status: str, *, conflict: bool = False) -> str:
+            record = json.loads(reply)
+            block = record["message"]["content"][0]
+            if not conflict:
+                del block["is_error"]
+            block["status"] = status
+            return json.dumps(record)
+
+        for replies, outcome in [([event("running")], "attempted"),
+                                 ([event("failed")], "failed"),
+                                 ([event("completed")], "succeeded"),
+                                 ([event("running"), event("completed")], "succeeded")]:
+            with self.subTest(replies=replies):
+                trace = "\n".join([call, *replies, terminal])
+                observed = ns.inspect_events(trace, client="claude", required=("test-audit",))
+                self.assertEqual(outcome, observed["calls"][0]["outcome"])
+                self.assertEqual("observed-loader-contract" if outcome == "succeeded" else "unverified",
+                                 observed["status"])
+                self.assertEqual("refuted", ns.inspect_events(
+                    trace, client="claude", forbidden=("test-audit",))["status"])
+        for invalid in (event("unknown"), event("completed", conflict=True)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                ns.inspect_events("\n".join((call, invalid, terminal)), client="claude",
+                                  required=("test-audit",))
+
     def test_failed_non_skill_call_remains_in_the_observed_record(self) -> None:
         records = [json.loads(line) for line in self.trace().splitlines()]
         records[0]["message"]["content"].append({"type": "tool_use", "name": "Read", "id": "read-1", "input": {"file_path": "missing.txt"}})

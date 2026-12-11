@@ -82,6 +82,10 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                     failed = block.get("is_error", False)
                     if type(failed) is not bool:
                         raise ValueError("native tool result is_error must be boolean")
+                    status = block.get("status", "failed" if failed else "completed")
+                    if status not in ("running", "completed", "failed") or (
+                            "status" in block and "is_error" in block):
+                        raise ValueError("invalid native tool result status")
                     ident = block.get("tool_use_id")
                     if not _identifier(ident):
                         raise ValueError("malformed native tool result ID")
@@ -89,7 +93,8 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                     if call is not None:
                         if call["outcome"] != "attempted":
                             raise ValueError("duplicate Skill result")
-                        call["outcome"] = "failed" if failed else "succeeded"
+                        if status != "running":
+                            call["outcome"] = "failed" if status == "failed" else "succeeded"
     else:
         completed = any(record["type"] == "turn.completed" for record in records)
         errors = [record["type"] for record in records if record["type"] in ("error", "turn.failed")]
