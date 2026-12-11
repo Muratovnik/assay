@@ -102,13 +102,14 @@ def tree_paths(directory: Path, pattern: str = "*",
 
 
 class _HTMLReferences(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, *, links_only: bool) -> None:
         super().__init__(convert_charrefs=True)
+        self.links_only = links_only
         self.targets: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         wanted = {"a": "href", "img": "src"}.get(tag)
-        if wanted:
+        if wanted and (not self.links_only or tag == "a"):
             self.targets.extend(
                 value for key, value in attrs if key == wanted and value is not None
             )
@@ -157,17 +158,23 @@ def heading_anchors(text: str) -> set[str]:
 
 def markdown_targets(text: str) -> list[str]:
     """Extract real links, excluding examples inside code spans and fences."""
+    return _targets(_parse(text))
+
+
+def _targets(tokens: list, *, links_only: bool = False) -> list[str]:
     result: list[str] = []
-    pending = list(_parse(text))
+    pending = list(tokens)
     while pending:
         token = pending.pop()
+        if links_only and token.type == "image":
+            continue
         attribute = {"link_open": "href", "image": "src"}.get(token.type)
         if attribute:
             target = token.attrGet(attribute)
             if target is not None:
                 result.append(target)
         elif token.type in {"html_inline", "html_block"}:
-            parser = _HTMLReferences()
+            parser = _HTMLReferences(links_only=links_only)
             parser.feed(token.content)
             parser.close()
             result.extend(parser.targets)
@@ -320,14 +327,18 @@ def contents_problems(skill: Path, root: Path,
                 len(tokens),
             )
             linked: set[str] = set()
-            pending = list(tokens[start + 1:end])
-            while pending:
-                token = pending.pop()
-                if token.type == "link_open":
-                    fragment = urlsplit(token.attrGet("href") or "").fragment
-                    if fragment:
-                        linked.add(unquote(fragment))
-                pending.extend(token.children or [])
+            for target in _targets(tokens[start + 1:end], links_only=True):
+                try:
+                    parsed = urlsplit(target)
+                    if parsed.scheme or parsed.netloc or not parsed.fragment:
+                        continue
+                    raw = local_target(target)
+                    if raw and (path.parent / raw).resolve(strict=True) != path.resolve(strict=True):
+                        continue
+                except (OSError, ValueError):
+                    # Broken links are diagnosed by markdown_problems.
+                    continue
+                linked.add(unquote(parsed.fragment))
             missing = [anchor for _, _, anchor, _ in sections[1:] if anchor not in linked]
             if missing:
                 problems.append(

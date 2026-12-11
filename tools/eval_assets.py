@@ -31,6 +31,10 @@ EXPOSURES = {"public", "development", "sealed"}
 
 
 def load(path: Path) -> dict[str, Any]:
+    return _parse(path, path.read_bytes())
+
+
+def _parse(path: Path, data: bytes) -> dict[str, Any]:
     def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result = {}
         for key, value in pairs:
@@ -38,7 +42,7 @@ def load(path: Path) -> dict[str, Any]:
                 raise ValueError(f"{path.name}: duplicate JSON key {key}")
             result[key] = value
         return result
-    document = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
+    document = json.loads(data.decode("utf-8"), object_pairs_hook=unique,
                           parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
     if not isinstance(document, dict):
         raise ValueError(f"{path.name}: expected an object")
@@ -235,7 +239,8 @@ def prepare(*, cases_path: Path, case_id: str, output_parent: Path,
     """
     packets = audit_tools(root)
     cases_path = packets.plain_path(cases_path)
-    source = load(cases_path)
+    source_bytes = cases_path.read_bytes()
+    source = _parse(cases_path, source_bytes)
     if source.get("skill_name") not in PAIRED_SKILLS or type(source.get("schema_version")) is not int or source["schema_version"] != 1:
         raise ValueError("unsupported inline corpus")
     if collection not in COLLECTIONS:
@@ -260,7 +265,7 @@ def prepare(*, cases_path: Path, case_id: str, output_parent: Path,
         payload["context.txt"] = (case["context"] + "\n").encode("utf-8")
     for method in methods:
         payload.update(packets.skill_snapshot(method, method.name))
-    manifest = {"case_id": case_id, "source_sha256": hashlib.sha256(cases_path.read_bytes()).hexdigest(),
+    manifest = {"case_id": case_id, "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
                 "files": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(payload.items())}}
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
     payload["manifest.json"] = manifest_bytes

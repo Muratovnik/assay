@@ -296,6 +296,37 @@ class AgentAssetsTests(unittest.TestCase):
                           aa.check(root))
 
     @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
+    def test_ignored_files_cannot_supply_required_client_or_reader_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_fixture(root)
+            aa.write_rendered(root)
+            required = ["skills/route-subagents/agents/openai.yaml", "README.ru.md",
+                        ".codex-plugin/plugin.json"]
+            (root / ".gitignore").write_bytes(("\n".join(required) + "\n").encode())
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            problems = aa.check(root)
+            for label in ("missing agents/openai.yaml", "README.ru.md", ".codex-plugin/plugin.json"):
+                with self.subTest(label=label):
+                    self.assertIn(label, "\n".join(problems))
+            subprocess.run(["git", "-C", str(root), "add", "-f", "--", *required], check=True)
+            self.assertEqual([], aa.check(root))
+
+    @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
+    def test_ignored_declarations_cannot_exempt_files_or_define_shared_text(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_fixture(root)
+            aa.write_rendered(root)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / ".gitignore").write_bytes(b".gitattributes\nskill-sources/\n")
+            (root / "skill-sources").mkdir()
+            (root / "skill-sources/editorial-core.md").write_bytes(b"Local draft.\n")
+            (root / ".gitattributes").write_bytes(b"* -text\n")
+            (root / "note.txt").write_bytes(b"bad\r\n")
+            self.assertEqual(["note.txt: CR characters are forbidden; use LF"], aa.check(root))
+
+    @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
     def test_a_tree_inside_another_checkout_is_walked_on_disk(self) -> None:
         # Git answers for the repository that contains a directory. A tree the
         # outer checkout ignores would list no files at all, so only a root

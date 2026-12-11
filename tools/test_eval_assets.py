@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from tools import eval_assets as ea
 
@@ -188,6 +190,32 @@ class CorpusAndPacketTests(unittest.TestCase):
                     for name, text in case.get("files", {}).items():
                         self.assertEqual(text.encode("utf-8"), (packet / "inputs" / name).read_bytes())
                     self.assertEqual("pass", verifier.verify_packet(packet, digest)["byte_integrity"])
+
+    def test_manifest_hashes_the_bytes_used_for_the_prompt(self) -> None:
+        cases = self.directory / "source" / "evals" / "cases.json"
+        cases.parent.mkdir(parents=True)
+        original = (json.dumps(inputs(), indent=2) + "\n").replace("\n", "\r\n").encode()
+        cases.write_bytes(original)
+        method = self.directory / "sample"
+        method.mkdir()
+        (method / "SKILL.md").write_bytes(b"Example.\n")
+        packets = ea.audit_tools()
+        snapshot = packets.skill_snapshot
+
+        def change_corpus(path, name):
+            revised = inputs()
+            revised["cases"][0]["prompt"] = "A later revision."
+            write_json(cases, revised)
+            return snapshot(path, name)
+
+        with mock.patch.object(ea, "audit_tools", return_value=packets), \
+                mock.patch.object(packets, "skill_snapshot", change_corpus):
+            packet, _ = ea.prepare(cases_path=cases, case_id="one",
+                                   output_parent=self.outputs, skill_roots=(method,))
+        self.assertNotEqual(original, cases.read_bytes())
+        self.assertEqual(b"Inspect the supplied record.\n", (packet / "prompt.txt").read_bytes())
+        manifest = ea.load(packet / "manifest.json")
+        self.assertEqual(hashlib.sha256(original).hexdigest(), manifest["source_sha256"])
 
     def test_context_bytes_are_preserved(self) -> None:
         cases = self.directory / "source" / "evals" / "cases.json"

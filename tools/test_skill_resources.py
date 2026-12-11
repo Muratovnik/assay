@@ -219,12 +219,26 @@ class ContentsTests(unittest.TestCase):
         first = skill(root, "first", f"[topic]({place}/topic.md)")
         (first / place).mkdir()
         (first / place / "topic.md").write_text(text, encoding="utf-8")
+        (first / place / "other.md").write_bytes(b"# Other\n\n## Beta\n")
         return contents_problems(first, root)
 
     def test_complete_contents_list_passes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             text = long_reference("- [Alpha](#alpha)\n- [Beta](#beta)")
             self.assertEqual([], self.problems(text, directory))
+
+    def test_contents_links_must_navigate_within_this_reference(self) -> None:
+        for link in ("[Beta](other.md#beta)", "[Beta](https://example.org/#beta)",
+                     "[Beta](//example.org/#beta)", "![Beta](#beta)",
+                     '<a href="other.md#beta">Beta</a>'):
+            with self.subTest(link=link), tempfile.TemporaryDirectory() as directory:
+                text = long_reference("- [Alpha](#alpha)\n- " + link)
+                self.assertEqual(["first/references/topic.md: '## Contents' does not link #beta"],
+                                 self.problems(text, directory))
+        for link in ("[Beta](./top%69c.md#b%65ta)", '<a href="#beta">Beta</a>'):
+            with self.subTest(link=link), tempfile.TemporaryDirectory() as directory:
+                text = long_reference("- [Alpha](#alpha)\n- " + link)
+                self.assertEqual([], self.problems(text, directory))
 
     def test_short_file_needs_no_contents(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

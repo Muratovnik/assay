@@ -695,7 +695,8 @@ def still_text(directory: Path) -> set[str] | None:
 README_SKILL_TABLES = ("README.md", "README.ru.md", "README.zh-CN.md")
 
 
-def readme_registration_problems(root: Path, catalog: Catalog) -> list[str]:
+def readme_registration_problems(root: Path, catalog: Catalog,
+                                 known: set[str] | None = None) -> list[str]:
     """Name each catalogued skill that a README skill table does not list.
 
     The tables are hand-written and translated, so this checks presence of the
@@ -705,7 +706,7 @@ def readme_registration_problems(root: Path, catalog: Catalog) -> list[str]:
     problems: list[str] = []
     for readme in README_SKILL_TABLES:
         path = root / readme
-        if not path.is_file():
+        if (known is not None and readme not in known) or not path.is_file():
             problems.append(f"{readme}: missing; it must list every catalogued skill")
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -862,7 +863,8 @@ def check(root: Path = ROOT) -> list[str]:
         ):
             continue
         if path.parent not in declarations:
-            declarations[path.parent] = still_text(path.parent)
+            attributes = (path.parent / ".gitattributes").relative_to(root).as_posix()
+            declarations[path.parent] = still_text(path.parent) if attributes in known else None
         kept = declarations[path.parent]
         if kept is not None and path.name not in kept:
             continue
@@ -901,7 +903,7 @@ def check(root: Path = ROOT) -> list[str]:
         source = root / asset.path
         if asset.kind == "skill":
             definition = source / "SKILL.md"
-            if not definition.is_file():
+            if f"{asset.path}/SKILL.md" not in known:
                 problems.append(f"{asset.path}: missing SKILL.md")
             else:
                 problems.extend(skill_problems(definition, asset, root))
@@ -910,7 +912,7 @@ def check(root: Path = ROOT) -> list[str]:
             problems.extend(unreachable_problems(source, root, published))
             problems.extend(contents_problems(source, root, published))
             adapter = source / "agents" / "openai.yaml"
-            if adapter.is_file():
+            if f"{asset.path}/agents/openai.yaml" in known:
                 problems.extend(openai_adapter_problems(adapter, asset, root))
             elif asset.activation == "explicit":
                 problems.append(
@@ -928,7 +930,7 @@ def check(root: Path = ROOT) -> list[str]:
                 except ContractError as error:
                     problems.append(str(error))
 
-    problems.extend(readme_registration_problems(root, catalog))
+    problems.extend(readme_registration_problems(root, catalog, known))
 
     # Validate a full copied collection and every singleton, not only checkout
     # links. Unsafe source trees never enter the copying boundary.
@@ -952,7 +954,7 @@ def check(root: Path = ROOT) -> list[str]:
             problems.append(f"hooks/activation-rules.toml: {error}")
         else:
             problems.extend(cue_term_problems(root, catalog))
-    problems.extend(render_drift(root))
+    problems.extend(render_drift(root, known))
     return sorted(set(problems))
 
 
@@ -1228,7 +1230,7 @@ def shared_text(source: str, data: bytes, skill: str, skills: Iterable[str]) -> 
     return "".join(kept).encode("utf-8")
 
 
-def rendered_documents(root: Path = ROOT) -> dict[str, bytes]:
+def rendered_documents(root: Path = ROOT, *, known: set[str] | None = None) -> dict[str, bytes]:
     """Every generated file, keyed by its repository-relative path.
 
     One source, many clients: the catalog and VERSION decide what each manifest
@@ -1251,7 +1253,7 @@ def rendered_documents(root: Path = ROOT) -> dict[str, bytes]:
     for source, targets in SHARED_TEXTS.items():
         # A checkout without the source has nothing to render; render_drift
         # reports any copy left behind.
-        if (root / source).is_file():
+        if (known is None or source in known) and (root / source).is_file():
             data = (root / source).read_bytes()
             for skill, target in targets.items():
                 documents[target] = shared_text(source, data, skill, targets)
@@ -1266,17 +1268,20 @@ def rendered_documents(root: Path = ROOT) -> dict[str, bytes]:
     return documents
 
 
-def render_drift(root: Path = ROOT) -> list[str]:
+def render_drift(root: Path = ROOT, known: set[str] | None = None) -> list[str]:
     problems: list[str] = []
     for source, targets in SHARED_TEXTS.items():
-        if not (root / source).is_file():
+        if (known is not None and source not in known) or not (root / source).is_file():
             problems.extend(
                 f"{target}: generated from {source}, which is missing"
-                for target in targets.values() if (root / target).exists()
+                for target in targets.values()
+                if (target in known if known is not None else (root / target).exists())
             )
-    for relative, expected in rendered_documents(root).items():
+    for relative, expected in rendered_documents(root, known=known).items():
         path = root / relative
-        if not path.is_file():
+        if known is not None and relative not in known and path.is_file():
+            problems.append(f"{relative}: generated file is outside the source inventory")
+        elif not path.is_file():
             problems.append(f"{relative}: generated file is missing; run render")
         elif path.read_bytes() != expected:
             problems.append(f"{relative}: generated file differs from its source; run render")
