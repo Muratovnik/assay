@@ -148,6 +148,98 @@ class NativeEventTests(unittest.TestCase):
         self.assertEqual("refuted", result["status"])
         self.assertEqual(["test-audit"], result["prohibited_attempts"])
 
+    def test_loader_success_needs_a_named_condition(self) -> None:
+        with self.subTest(condition="none"):
+            self.assertEqual("unverified", ns.inspect_events(self.trace(), client="claude")["status"])
+        for name in ("", " ", "test-audit ", "test audit"):
+            for choice in ("required", "forbidden"):
+                with self.subTest(name=name, choice=choice), self.assertRaises(ValueError):
+                    ns.inspect_events(self.trace(), client="claude", **{choice: (name,)})
+            events = [json.loads(line) for line in self.trace().splitlines()]
+            events[0]["message"]["content"][0]["input"]["skill"] = name
+            with self.subTest(skill=name), self.assertRaisesRegex(ValueError, "malformed Skill"):
+                ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                  forbidden=("test-audit",))
+        terminal = json.dumps({"type": "result", "is_error": False})
+        observed = ns.inspect_events(terminal, client="claude", forbidden=("test-writing",))
+        self.assertEqual("observed-loader-contract", observed["status"])
+
+    def test_malformed_event_types_cannot_hide_a_prohibited_attempt(self) -> None:
+        call, reply, terminal = self.trace().splitlines()
+        for event_type in ("", "assistant "):
+            with self.subTest(event_type=event_type), self.assertRaises(ValueError):
+                event = dict(json.loads(call), type=event_type)
+                ns.inspect_events("\n".join((json.dumps(event), reply, terminal)), client="claude",
+                                  forbidden=("test-audit",))
+        stream = json.dumps({"type": "system", "subtype": "init"}) + "\n" + self.trace()
+        self.assertEqual("refuted", ns.inspect_events(
+            stream, client="claude", forbidden=("test-audit",))["status"])
+
+    def test_success_before_a_loader_call_does_not_complete_it(self) -> None:
+        call, reply, terminal = self.trace().splitlines()
+        for lines in ((terminal, call, reply), (call, terminal, reply)):
+            with self.subTest(lines=lines):
+                stream = "\n".join(lines)
+                result = ns.inspect_events(stream, client="claude", required=("test-audit",))
+                self.assertEqual("unverified", result["status"])
+                self.assertFalse(result["terminal_observed"])
+                self.assertEqual("refuted", ns.inspect_events(
+                    stream, client="claude", forbidden=("test-audit",))["status"])
+
+    def test_incomplete_tool_ids_cannot_establish_a_loader_result(self) -> None:
+        for index, field in ((0, "id"), (1, "tool_use_id")):
+            for value in (None, "", " ", []):
+                with self.subTest(field=field, value=value):
+                    events = [json.loads(line) for line in self.trace().splitlines()]
+                    block = events[index]["message"]["content"][0]
+                    if value is None:
+                        del block[field]
+                    else:
+                        block[field] = value
+                    with self.assertRaises(ValueError):
+                        ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                          forbidden=("test-writing",))
+
+    def test_forbid_only_distinguishes_plain_text_from_malformed_messages(self) -> None:
+        terminal = {"type": "result", "is_error": False}
+        for role in ("assistant", "user"):
+            for message in (None, {}, {"content": None}, {"content": {}},
+                            {"content": [None]}, {"content": [{}]}):
+                with self.subTest(role=role, message=message), self.assertRaises(ValueError):
+                    stream = [dict(type=role, message=message), terminal]
+                    ns.inspect_events("\n".join(map(json.dumps, stream)), client="claude",
+                                      forbidden=("test-writing",))
+            stream = [dict(type=role, message={"content": "test-writing"}), terminal]
+            result = ns.inspect_events("\n".join(map(json.dumps, stream)), client="claude",
+                                       forbidden=("test-writing",))
+            self.assertEqual("observed-loader-contract", result["status"])
+
+    def test_only_the_expected_roles_can_supply_a_call_and_its_result(self) -> None:
+        for index, wrong_role in ((0, "user"), (1, "assistant")):
+            for nested in (False, True):
+                with self.subTest(index=index, nested=nested):
+                    events = [json.loads(line) for line in self.trace().splitlines()]
+                    if nested:
+                        events[index]["message"]["role"] = wrong_role
+                    else:
+                        events[index]["type"] = wrong_role
+                    with self.assertRaisesRegex(ValueError, "role"):
+                        ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                          required=("test-audit",))
+
+    def test_tool_error_flag_may_be_absent_but_must_be_boolean_when_present(self) -> None:
+        events = [json.loads(line) for line in self.trace().splitlines()]
+        reply = events[1]["message"]["content"][0]
+        del reply["is_error"]
+        result = ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                   required=("test-audit",))
+        self.assertEqual("observed-loader-contract", result["status"])
+        for flag in (None, 0, "false"):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "is_error"):
+                reply["is_error"] = flag
+                ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                  required=("test-audit",))
+
     def test_failed_non_skill_call_remains_in_the_observed_record(self) -> None:
         records = [json.loads(line) for line in self.trace().splitlines()]
         records[0]["message"]["content"].append({"type": "tool_use", "name": "Read", "id": "read-1", "input": {"file_path": "missing.txt"}})
@@ -238,6 +330,69 @@ class QualityScopeTests(unittest.TestCase):
 
 
 class ReproducerTests(unittest.TestCase):
+    def test_control_changed_between_read_and_capture_is_unclassified(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, "work")
+            root.mkdir()
+            output = Path(tmp, "out")
+            output.mkdir()
+            (root / "good").write_bytes(b"ok")
+            (root / "bad").write_bytes(b"no")
+            (root / "subject").write_bytes(b"input")
+
+            def change_then_capture(*args, **kwargs):
+                (root / "good").write_bytes(b"new")
+                return cr.capture(*args, **kwargs)
+
+            argv = ["repro_check", "--execute", "--cwd", str(root), "--output-parent", str(output),
+                    "--good-stdout", "good", "--bad-stdout", "bad", "--input", "subject",
+                    "--", sys.executable, "-c", "import sys; sys.stdout.write('ok')"]
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(repro, "capture", change_then_capture), \
+                    contextlib.redirect_stdout(stdout):
+                self.assertEqual(125, repro.main())
+            report = json.loads(stdout.getvalue())
+            intent, recorded = cr.verify(Path(report["receipt"]), report["retain_externally"])
+            self.assertEqual(cr.digest(b"new"), intent["inputs_before"]["good"])
+            self.assertEqual([], recorded["changed_inputs"])
+
+    def test_control_paths_are_checked_again_after_the_command(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, "work")
+            root.mkdir()
+            output = Path(tmp, "out")
+            output.mkdir()
+            (root / "good").write_bytes(b"ok")
+            (root / "bad").write_bytes(b"no")
+            (root / "subject").write_bytes(b"input")
+            selected = root / "selected"
+            argv = ["repro_check", "--execute", "--cwd", str(root), "--output-parent", str(output),
+                    "--good-stdout", "selected", "--bad-stdout", "bad", "--input", "subject",
+                    "--", sys.executable, "-c"]
+            emit = "import sys; sys.stdout.write('ok')"
+            try:
+                selected.symlink_to("selected")
+            except OSError as error:
+                self.skipTest(f"host cannot create symlink: {error}")
+            with mock.patch.object(sys, "argv", [*argv, emit]), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(125, repro.main())
+            self.assertEqual([], list(output.iterdir()))
+            change = "from pathlib import Path; p = Path('selected'); p.unlink(); p.symlink_to({!r}); "
+            for target, verdict, drift in ((None, 0, []), ("bad", 125, ["selected"]),
+                                           ("selected", 125, ["selected"])):
+                with self.subTest(target=target):
+                    selected.unlink()
+                    selected.symlink_to("good")
+                    setup = change.format(target) if target else ""
+                    stdout = io.StringIO()
+                    with mock.patch.object(sys, "argv", [*argv, setup + emit]), contextlib.redirect_stdout(stdout):
+                        self.assertEqual(verdict, repro.main())
+                    report = json.loads(stdout.getvalue())
+                    _, recorded = cr.verify(Path(report["receipt"]), report["retain_externally"])
+                    self.assertEqual(drift, recorded["changed_inputs"])
+                    if target == "selected":
+                        self.assertIsNone(recorded["inputs_after"]["selected"])
+
     def test_good_bad_and_unknown_are_distinct(self) -> None:
         result = {"state": "completed", "exit_code": 0, "changed_inputs": []}
         self.assertEqual(0, repro.classify(result, b"good", b"good", b"bad"))

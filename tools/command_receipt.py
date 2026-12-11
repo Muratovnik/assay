@@ -20,11 +20,19 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def resolve_path(path: Path) -> Path:
+    try:
+        return path.resolve(strict=True)
+    except RuntimeError as error:
+        # Python 3.11 and 3.12 report a symlink loop as RuntimeError.
+        raise ValueError(f"cannot resolve {path}: {error}") from error
+
+
 def file_hashes(root: Path, inputs: Sequence[str]) -> dict[str, str]:
     result = {}
     for name in inputs:
         selected = root / name
-        path = selected.resolve(strict=True)
+        path = resolve_path(selected)
         path.relative_to(root)
         if not path.is_file():
             raise ValueError(f"not an input file: {name}")
@@ -51,8 +59,8 @@ def capture(argv: Sequence[str], *, cwd: Path, output_parent: Path,
     if (not argv or any(not isinstance(s, str) or not s or "\0" in s for s in argv)
             or not inputs or not 0 < timeout < float("inf")):
         raise ValueError("require argv, at least one source input and a finite positive timeout")
-    cwd = cwd.resolve(strict=True)
-    output_parent = output_parent.resolve(strict=True)
+    cwd = resolve_path(cwd)
+    output_parent = resolve_path(output_parent)
     if not cwd.is_dir() or not output_parent.is_dir():
         raise ValueError("cwd and output parent must be existing directories")
     before = file_hashes(cwd, inputs)
@@ -149,7 +157,7 @@ def check_reuse(packet: Path, expected_digest: str, *, argv: Sequence[str],
             or not isinstance(result.get("inputs_after"), dict)
             or not isinstance(result.get("changed_inputs"), list)):
         raise ValueError("incomplete recorded command or inputs")
-    cwd = cwd.resolve(strict=True)
+    cwd = resolve_path(cwd)
     current = file_hashes(cwd, inputs)
     if len(current) != len(inputs):
         raise ValueError("duplicate source input paths")

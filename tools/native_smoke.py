@@ -18,8 +18,14 @@ else:
     from command_receipt import verify, digest
 
 
+def _identifier(value: Any) -> bool:
+    return isinstance(value, str) and bool(value) and not any(c.isspace() for c in value)
+
+
 def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                    forbidden: tuple[str, ...] = ()) -> dict[str, Any]:
+    if not all(_identifier(name) for name in (*required, *forbidden)):
+        raise ValueError("skill conditions require nonempty names without whitespace")
     if client not in ("codex", "claude") or set(required) & set(forbidden):
         raise ValueError("invalid client or contradictory selection requirements")
     records = []
@@ -27,7 +33,7 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
         if not line.strip():
             continue
         record = json.loads(line)
-        if not isinstance(record, dict) or not isinstance(record.get("type"), str):
+        if not isinstance(record, dict) or not _identifier(record.get("type")):
             raise ValueError(f"invalid native event at line {index}")
         records.append(record)
     if not records:
@@ -41,21 +47,29 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                 completed = record.get("is_error") is False
                 if record.get("is_error"):
                     errors.append("native result is_error")
-            message = record.get("message", {})
-            if record["type"] not in ("assistant", "user") or not isinstance(message, dict):
+            if record["type"] not in ("assistant", "user"):
                 continue
-            content = message.get("content", [])
+            # A result from an earlier turn cannot complete a later message.
+            completed = False
+            message = record.get("message")
+            if not isinstance(message, dict):
+                raise ValueError("malformed native message")
+            content = message.get("content")
+            if isinstance(content, str):
+                continue
             if not isinstance(content, list):
-                continue
+                raise ValueError("malformed native message content")
             for block in content:
-                if not isinstance(block, dict):
-                    continue
+                if not isinstance(block, dict) or not _identifier(block.get("type")):
+                    raise ValueError("malformed native content block")
                 if block.get("type") == "tool_use":
+                    if record["type"] != "assistant" or message.get("role", "assistant") != "assistant":
+                        raise ValueError("invalid role for native tool invocation")
                     ident = block.get("id")
                     args = block.get("input", {})
-                    if not isinstance(ident, str) or not isinstance(args, dict) or not isinstance(block.get("name"), str):
+                    if not _identifier(ident) or not isinstance(args, dict) or not _identifier(block.get("name")):
                         raise ValueError("malformed native tool invocation")
-                    if block["name"] == "Skill" and not isinstance(args.get("skill"), str):
+                    if block["name"] == "Skill" and not _identifier(args.get("skill")):
                         raise ValueError("malformed Skill invocation")
                     if ident in calls:
                         raise ValueError("duplicate Skill invocation ID")
@@ -63,11 +77,19 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                                     "skill": args.get("skill") if block["name"] == "Skill" else None,
                                     "outcome": "attempted"}
                 elif block.get("type") == "tool_result":
-                    call = calls.get(block.get("tool_use_id"))
+                    if record["type"] != "user" or message.get("role", "user") != "user":
+                        raise ValueError("invalid role for native tool result")
+                    failed = block.get("is_error", False)
+                    if type(failed) is not bool:
+                        raise ValueError("native tool result is_error must be boolean")
+                    ident = block.get("tool_use_id")
+                    if not _identifier(ident):
+                        raise ValueError("malformed native tool result ID")
+                    call = calls.get(ident)
                     if call is not None:
                         if call["outcome"] != "attempted":
                             raise ValueError("duplicate Skill result")
-                        call["outcome"] = "failed" if block.get("is_error", False) else "succeeded"
+                        call["outcome"] = "failed" if failed else "succeeded"
     else:
         completed = any(record["type"] == "turn.completed" for record in records)
         errors = [record["type"] for record in records if record["type"] in ("error", "turn.failed")]
@@ -76,7 +98,7 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
     missing = sorted(set(required) - loaded)
     if prohibited:
         status = "refuted"
-    elif client == "codex" or not completed or errors or missing:
+    elif client == "codex" or not (required or forbidden) or not completed or errors or missing:
         status = "unverified"
     else:
         status = "observed-loader-contract"

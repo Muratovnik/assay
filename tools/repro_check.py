@@ -13,9 +13,9 @@ import sys
 from typing import Any
 
 if __package__:
-    from .command_receipt import capture
+    from .command_receipt import capture, digest, resolve_path
 else:
-    from command_receipt import capture
+    from command_receipt import capture, digest, resolve_path
 
 
 def classify(result: dict[str, Any], actual: bytes, good: bytes, bad: bytes) -> int:
@@ -42,17 +42,26 @@ def main() -> int:
         print("not-run: a non-executed reproducer cannot mark a revision good", file=sys.stderr)
         return 125
     try:
-        root = args.cwd.resolve(strict=True)
-        controls = [(root / path).resolve(strict=True) for path in (args.good_stdout, args.bad_stdout)]
+        root = resolve_path(args.cwd)
+        selected = (args.good_stdout, args.bad_stdout)
+        controls = [resolve_path(root / path) for path in selected]
         for path in controls:
             path.relative_to(root)
         good, bad = (path.read_bytes() for path in controls)
         if good == bad:
             raise ValueError("good and bad controls must differ")
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+        # Capture needs the selected names to detect a control link changing targets.
+        names = [(root / path).relative_to(root).as_posix() for path in selected]
         packet, result = capture(argv, cwd=root, output_parent=args.output_parent,
-                                 inputs=[*args.inputs, *(str(p.relative_to(root)) for p in controls)])
-        verdict = classify(result, (packet / "stdout.bin").read_bytes(), good, bad)
+                                 inputs=[*args.inputs, *names])
+        # Capture compares its own before/after hashes. Bind those to the bytes
+        # read above as well, in case a control changed before capture began.
+        if any(result["inputs_after"][name] != digest(data)
+               for name, data in zip(names, (good, bad))):
+            verdict = 125
+        else:
+            verdict = classify(result, (packet / "stdout.bin").read_bytes(), good, bad)
         print(json.dumps({"receipt": str(packet), "retain_externally": result["manifest_sha256"],
                           "bisect_exit": verdict, "meaning": {0: "known-good", 1: "known-bad", 125: "unclassified"}[verdict]}))
         return verdict

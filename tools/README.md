@@ -111,9 +111,11 @@ No example here authorizes a paid run or changes global settings.
 python tools/native_smoke.py --client claude --receipt <command-packet> --manifest-sha256 <retained-digest> --require test-audit --forbid test-writing
 ```
 
-The inspector correlates captured `Skill` calls and results, retains other
-observed tool calls including errors, requires a terminal success and keeps
-forbidden attempts even when they failed. Model prose saying it used a skill
+Name at least one condition with `--require` or `--forbid`. With neither, the
+inspector reports `unverified` (exit 2). For Claude, it pairs assistant `Skill`
+calls with user tool results by ID and requires a successful result after the
+last assistant or user message. It retains other observed tool calls including
+errors and forbidden attempts even when they failed. Model prose saying it used a skill
 is not a loader receipt. `observed-loader-contract` means only that the named
 loader-event conditions held in the captured stream, not that the task, sandbox
 or complete selection policy passed. Inspect `adverse_calls` separately.
@@ -163,7 +165,10 @@ python tools/repro_check.py --execute --cwd <disposable-project> --output-parent
 Good and bad stdout bytes must be distinct and independently justified by the
 contract. The deliberately narrow classifier accepts only a successful command:
 exact good bytes return 0, exact known-bad bytes return 1, and crashes, timeouts,
-input changes or unfamiliar output return 125 (not testable). This supports an
+input changes or unfamiliar output return 125 (not testable). Both selected
+control paths are captured as inputs. Their final hashes must also match the
+bytes read for classification. These checks cannot detect a temporary change
+reversed between observations. This supports an
 owner-prepared `git bisect run` without initiating any Git operation here. Keep
 the classifier and control contract stable across examined revisions. This is
 not a general flaky-test, performance or crashing-program oracle; use an existing
