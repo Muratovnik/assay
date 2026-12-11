@@ -242,6 +242,7 @@ class NativeEventTests(unittest.TestCase):
 
     def test_explicit_tool_status_is_not_implicit_success(self) -> None:
         call, reply, terminal = self.trace().splitlines()
+
         def event(status: str, *, conflict: bool = False) -> str:
             record = json.loads(reply)
             block = record["message"]["content"][0]
@@ -250,10 +251,11 @@ class NativeEventTests(unittest.TestCase):
             block["status"] = status
             return json.dumps(record)
 
+        waiting = json.dumps({"type": "assistant", "message": {"content": "Waiting for a result."}})
         for replies, outcome in [([event("running")], "attempted"),
                                  ([event("failed")], "failed"),
                                  ([event("completed")], "succeeded"),
-                                 ([event("running"), event("completed")], "succeeded")]:
+                                 ([event("running"), waiting, event("completed")], "succeeded")]:
             with self.subTest(replies=replies):
                 trace = "\n".join([call, *replies, terminal])
                 observed = ns.inspect_events(trace, client="claude", required=("test-audit",))
@@ -262,7 +264,9 @@ class NativeEventTests(unittest.TestCase):
                                  observed["status"])
                 self.assertEqual("refuted", ns.inspect_events(
                     trace, client="claude", forbidden=("test-audit",))["status"])
-        for invalid in (event("unknown"), event("completed", conflict=True)):
+        duplicate = json.loads(event("running"))
+        duplicate["message"]["content"].extend(json.loads(event("completed"))["message"]["content"])
+        for invalid in (event("unknown"), event("completed", conflict=True), json.dumps(duplicate)):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 ns.inspect_events("\n".join((call, invalid, terminal)), client="claude",
                                   required=("test-audit",))

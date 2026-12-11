@@ -59,6 +59,7 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                 continue
             if not isinstance(content, list):
                 raise ValueError("malformed native message content")
+            result_ids: set[str] = set()
             for block in content:
                 if not isinstance(block, dict) or not _identifier(block.get("type")):
                     raise ValueError("malformed native content block")
@@ -89,6 +90,9 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
                     ident = block.get("tool_use_id")
                     if not _identifier(ident):
                         raise ValueError("malformed native tool result ID")
+                    if ident in result_ids:
+                        raise ValueError("duplicate tool result in one message")
+                    result_ids.add(ident)
                     call = calls.get(ident)
                     if call is not None:
                         if call["outcome"] != "attempted":
