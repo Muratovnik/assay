@@ -107,7 +107,35 @@ test('a 0% hint hit, an on-screen absence and an offscreen point are distinct', 
   assert.equal((await sample(point(1))).unmeasured, 'missing-surface');
   assert.equal((await sample(point(0), { ready: () => false })).unmeasured, 'not-ready');
   assert.equal((await sample(point(0), { read: () => ' ' })).unmeasured, 'unreadable');
-  assert.equal(reads, 2);
+
+  const fractional = point(0.2, 22.3);
+  assert.equal((await sample(fractional)).value, '0%');
+  assert.equal((await sample(fractional)).value, '0%');
+  t.mock.method(page.mouse, 'move', () => page.locator('#edge').dispatchEvent('pointermove', {
+    clientX: fractional.x, clientY: fractional.y, pointerType: 'mouse', isPrimary: true,
+  }));
+  assert.equal((await sample(fractional)).unmeasured, 'unconfirmed-pointermove');
+  assert.equal(reads, 4);
+});
+
+test('a disappearing sibling cannot make an intercepted move look measured', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`
+    <style>
+      #plot { position: absolute; inset: 20px auto auto 20px; width: 5px; height: 6px; background: green }
+      #seam { position: absolute; inset: 20px auto auto 22px; width: 1px; height: 6px; background: gray }
+    </style>
+    <div id="plot" data-moves="0" onpointermove="this.dataset.moves++"></div>
+    <div id="seam" onpointermove="this.remove()"></div>
+    <output role="tooltip">A</output>`);
+  const sample = point(22);
+  const report = await walkPointer(page, { context, from: sample, to: sample, surface: '#plot', read: readHint });
+  assert.equal(await page.locator('#plot').getAttribute('data-moves'), '0');
+  assert.equal(await page.locator('#seam').count(), 0);
+  assert.equal(await page.evaluate(() => document.elementFromPoint(22, 22).id), 'plot');
+  assert.deepEqual(report.runs, [
+    { direction: 'out', from: sample, to: sample, samples: 1, unmeasured: 'different-receiver' },
+  ]);
 });
 
 test('invalid coordinates and overlong walks are rejected before moving', async () => {
