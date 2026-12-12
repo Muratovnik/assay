@@ -152,3 +152,219 @@ export function triageFindings(report, waivers = [], today = new Date().toISOStr
   return { context: report.context, active, needsReview, waived,
     unusedWaivers: waivers.filter((_, index) => !used.has(index)) };
 }
+/** Check for newly rendered DOM text across a real interaction. An absence requires an active
+ * trial through its product-owned readiness marker and a separate run that shows the effect.
+ * The application supplies the selectors, action, and a fresh setup for the control. The supplied
+ * timeout bounds an attempt and yields unverified if the evidence never arrives.
+ */
+export async function checkVisibleEffect(page, {
+  context, selector, text, expect, trial, control, timeoutMs = 1500,
+} = {}) {
+  const provenance = evidenceContext(context);
+  nonEmpty(selector, 'effect selector');
+  nonEmpty(text, 'effect text');
+  if (expect !== 'present' && expect !== 'absent') throw new TypeError('expect must be present or absent');
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new TypeError('timeoutMs must be a positive integer');
+  validateEffectTrial(trial);
+  if (control !== undefined) {
+    validateEffectTrial(control);
+    if (control.text !== undefined) nonEmpty(control.text, 'control text');
+    if (typeof control.reset !== 'function') throw new TypeError('control reset must prepare a fresh trial');
+  }
+
+  const evidence = { trial: await runEffectTrial(page, { selector, text, timeoutMs }, trial) };
+  const entry = { class: 'visible-effect', target: selector };
+  const report = (status, reason) => ({
+    context: provenance, status, evidence,
+    findings: status === 'refuted' ? [{ ...entry, kind: expect === 'present' ? 'missing-text' : 'unexpected-text', reason }] : [],
+    inconclusive: status === 'unverified' ? [{ ...entry, expect, reason }] : [],
+  });
+  const result = evidence.trial;
+  if (result.outcome === 'seen') {
+    return expect === 'present' ? report('observed') : report('refuted', 'unexpected rendered text appeared');
+  }
+  if (result.outcome !== 'ready') return report('unverified', result.reason);
+  if (!control) return report('unverified', 'a conclusion of absence requires a positive control');
+
+  try {
+    await control.reset(page);
+  } catch {
+    return report('unverified', 'could not prepare the positive control');
+  }
+  evidence.control = await runEffectTrial(page, { selector, text: control.text ?? text, timeoutMs }, control);
+  if (evidence.control.outcome !== 'seen') {
+    return report('unverified', 'positive control did not show its expected rendered text');
+  }
+  return expect === 'present'
+    ? report('refuted', 'expected rendered text did not appear before confirmed readiness') : report('observed');
+}
+
+function validateEffectTrial(trial) {
+  nonEmpty(trial?.active, 'active-state selector');
+  if (trial.ready !== undefined) nonEmpty(trial.ready, 'readiness selector');
+  if (typeof trial.trigger !== 'function') throw new TypeError('trial trigger must perform the interaction');
+}
+
+async function runEffectTrial(page, options, { active, ready, trigger }) {
+  let observer, timer, timedOut = false;
+  const incomplete = (reason) => ({ outcome: 'incomplete', reason });
+  const dispose = async () => {
+    const handle = observer;
+    observer = undefined;
+    if (!handle) return;
+    // Navigation may have destroyed the observed document and its scheduled frames.
+    await handle.evaluate(({ cancel }) => cancel()).catch(() => {});
+    await handle.dispose().catch(() => {});
+  };
+  const expired = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      resolve(incomplete('interaction or browser observation timed out'));
+    }, options.timeoutMs);
+  });
+  const observe = async () => {
+    const handle = await page.evaluateHandle(watchVisibleEffect, { ...options, active, ready });
+    observer = handle;
+    if (timedOut) return dispose();
+    const baseline = await handle.evaluate(({ before }) => before);
+    if (timedOut) return;
+    if (baseline) return incomplete(baseline);
+
+    const action = Promise.resolve().then(() => trigger(page));
+    const reading = handle.evaluate(({ result }) => result);
+    const [, result] = await Promise.all([action, reading]);
+    return result;
+  };
+  try {
+    return await Promise.race([observe(), expired]);
+  } catch {
+    return incomplete('could not perform the interaction or observe the current document');
+  } finally {
+    clearTimeout(timer);
+    const disposal = dispose();
+    // A suspended document can also stall cleanup. The browser-side timer backs up cancellation.
+    if (!timedOut) await disposal;
+  }
+}
+
+function watchVisibleEffect({ selector, text, active, ready, timeoutMs }) {
+  const normalize = (value) => value.replace(/\s+/gu, ' ').trim();
+  const expected = normalize(text);
+  const started = performance.now();
+
+  // Match a phrase in DOM text, then inspect exactly its characters rather than the container box.
+  // Native box visibility covers hidden display, opacity and content-visibility. A phrase must fit
+  // inside the viewport and ordinary overflow boxes. Unknown clips and masks leave it unverified.
+  const textBox = (node, start, end) => {
+    const parent = node.parentElement;
+    const style = getComputedStyle(parent);
+    if (style.visibility !== 'visible' || style.webkitTextFillColor === 'rgba(0, 0, 0, 0)') return false;
+    let box = parent;
+    while (box && getComputedStyle(box).display === 'contents') box = box.parentElement;
+    if (!box?.checkVisibility({ opacityProperty: true, contentVisibilityAuto: true })) return false;
+
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    const rects = Array.from(range.getClientRects()).filter((rect) => rect.width > 0 && rect.height > 0);
+    if (!rects.length) return false;
+
+    let left = 0, top = 0, right = innerWidth, bottom = innerHeight;
+    let uncertain = false;
+    for (let ancestor = box; ancestor; ancestor = ancestor.parentElement) {
+      const css = getComputedStyle(ancestor);
+      if (css.clipPath === 'inset(50%)' || /^rect\(0px, 0px, 0px, 0px\)$/.test(css.clip)) return false;
+      if (css.clipPath !== 'none' || css.clip !== 'auto' || css.maskImage !== 'none' || css.filter !== 'none') {
+        uncertain = true;
+      }
+      if (css.display === 'inline' || css.display === 'contents'
+        || (css.overflowX === 'visible' && css.overflowY === 'visible')) continue;
+      const rect = ancestor.getBoundingClientRect();
+      if (css.overflowX !== 'visible') {
+        const edge = rect.left + ancestor.clientLeft;
+        left = Math.max(left, edge);
+        right = Math.min(right, edge + ancestor.clientWidth);
+      }
+      if (css.overflowY !== 'visible') {
+        const edge = rect.top + ancestor.clientTop;
+        top = Math.max(top, edge);
+        bottom = Math.min(bottom, edge + ancestor.clientHeight);
+      }
+    }
+    const contained = rects.every((rect) => rect.left >= left - 0.5 && rect.top >= top - 0.5
+      && rect.right <= right + 0.5 && rect.bottom <= bottom + 0.5);
+    return contained && (uncertain ? null : true);
+  };
+  const renderedText = () => {
+    let uncertain = false;
+    for (const element of document.querySelectorAll(selector)) {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.width <= 1 || bounds.height <= 1) continue;
+
+      const nodes = [];
+      let source = '';
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement.closest('script, style, template, noscript')) continue;
+        nodes.push({ node, start: source.length });
+        source += node.data;
+      }
+      // Preserve source offsets across runs of collapsible whitespace and nested inline text.
+      const phrase = [...source.matchAll(/\s+|[^\s]/gu)];
+      const normalized = phrase.map(({ 0: part }) => /\s/u.test(part) ? ' ' : part);
+      // Offsets below index UTF-16 code units, as both String and Range do.
+      const mapped = normalized.flatMap((part, index) => Array(part.length).fill(phrase[index]));
+      const content = normalized.join('');
+      for (let index = content.indexOf(expected); index >= 0; index = content.indexOf(expected, index + 1)) {
+        const first = mapped[index], last = mapped[index + expected.length - 1];
+        const from = first.index, to = last.index + last[0].length;
+        const boxes = nodes.filter(({ node, start }) => start < to && start + node.length > from)
+          .map(({ node, start }) => {
+            const low = Math.max(0, from - start), high = Math.min(node.length, to - start);
+            return !node.data.slice(low, high).trim() || textBox(node, low, high);
+          });
+        if (boxes.every((box) => box === true)) return true;
+        if (boxes.every((box) => box !== false)) uncertain = true;
+      }
+    }
+    return uncertain ? null : false;
+  };
+
+  let before;
+  if (document.querySelector(active)) before = 'interaction was active before the trigger';
+  else if (ready && document.querySelector(ready)) before = 'readiness already matched before the trigger';
+  else if (renderedText() !== false) before = 'expected text was visible or ambiguous before the trigger';
+  if (before) return { before, cancel() {} };
+
+  let finish, timer, frame, activated, readinessFrames = 0, samples = 0, ambiguous = false;
+  const result = new Promise((resolve) => { finish = resolve; });
+  const complete = (outcome, reason) => {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    finish({ outcome, samples, elapsedMs: Math.round(performance.now() - started), ...(reason ? { reason } : {}) });
+  };
+  const sample = () => {
+    try {
+      samples++;
+      const current = document.querySelector(active);
+      if (activated && current !== activated) return complete('incomplete', 'interaction ended before evidence arrived');
+      if (current) {
+        activated = current;
+        const visible = renderedText();
+        if (visible === true) return complete('seen');
+        ambiguous ||= visible === null;
+        readinessFrames = ready && document.querySelector(ready) ? readinessFrames + 1 : 0;
+        if (readinessFrames === 2) {
+          return ambiguous ? complete('incomplete', 'expected text had ambiguous geometry') : complete('ready');
+        }
+      }
+      frame = requestAnimationFrame(sample);
+    } catch {
+      complete('incomplete', 'could not read rendered text in the current document');
+    }
+  };
+  timer = setTimeout(() => complete('incomplete', activated
+    ? 'no rendered text or confirmed readiness before deadline' : 'active interaction was not observed'), timeoutMs);
+  frame = requestAnimationFrame(sample);
+  return { before, result, cancel: () => complete('incomplete', 'observation cancelled') };
+}
