@@ -108,8 +108,19 @@ automatic-discovery experiment without accounting for the discovery it disables.
 No example here authorizes a paid run or changes global settings.
 
 ```text
-python tools/native_smoke.py --client claude --receipt <command-packet> --manifest-sha256 <retained-digest> --require test-audit --forbid test-writing
+python tools/native_smoke.py --client claude --receipt <command-packet> --manifest-sha256 <retained-digest> --require assay:test-audit --forbid test-writing
 ```
+
+The example requires a load of the Assay plugin's `test-audit` and forbids
+attempts under either `test-writing` or `assay:test-writing`. A qualified name
+matches only that spelling. By default, a short lowercase skill name matches
+both the bare spelling and the `assay:` spelling, as in the Assay skill hook.
+For example, `--forbid test-audit` covers both `test-audit` and
+`assay:test-audit`. Use `--exact-skill-names --forbid test-audit` to forbid
+only the bare spelling. These selectors leave `other:test-audit` distinct.
+If a required and a forbidden selector cover the same spelling, the inspector
+rejects the conditions. To require the plugin and forbid only the bare name,
+use `--exact-skill-names --require assay:test-audit --forbid test-audit`.
 
 Name at least one condition with `--require` or `--forbid`. With neither, the
 inspector reports `unverified` (exit 2). For Claude, all explicit `session_id`

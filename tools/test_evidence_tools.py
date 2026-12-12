@@ -129,8 +129,8 @@ class ReceiptTests(unittest.TestCase):
 
 
 class NativeEventTests(unittest.TestCase):
-    def trace(self, *, error: bool = False, terminal: bool = True) -> str:
-        events = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "id": "call-1", "input": {"skill": "test-audit"}}]}},
+    def trace(self, *, error: bool = False, terminal: bool = True, skill: str = "test-audit") -> str:
+        events = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "id": "call-1", "input": {"skill": skill}}]}},
                   {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "call-1", "is_error": error, "content": "result"}]}}]
         if terminal:
             events.append({"type": "result", "is_error": False})
@@ -206,6 +206,42 @@ class NativeEventTests(unittest.TestCase):
         result = ns.inspect_events(self.trace(error=True), client="claude", forbidden=("test-audit",))
         self.assertEqual("refuted", result["status"])
         self.assertEqual(["test-audit"], result["prohibited_attempts"])
+
+    def test_skill_conditions_match_only_the_selected_spellings(self) -> None:
+        for selector, exact, spellings in (
+                ("test-audit", False, {"test-audit", "assay:test-audit"}),
+                ("test-audit", True, {"test-audit"}),
+                ("assay:test-audit", False, {"assay:test-audit"}),
+                ("other:test-audit", False, {"other:test-audit"})):
+            for skill in ("test-audit", "assay:test-audit", "other:test-audit"):
+                with self.subTest(selector=selector, exact=exact, skill=skill):
+                    match = skill in spellings
+                    observed = ns.inspect_events(self.trace(skill=skill), client="claude",
+                                                 required=(selector,), exact_skill_names=exact)
+                    self.assertEqual("observed-loader-contract" if match else "unverified",
+                                     observed["status"])
+                    self.assertEqual([] if match else [selector], observed["missing_loader_success"])
+                    forbidden = ns.inspect_events(self.trace(skill=skill, error=True), client="claude",
+                                                  forbidden=(selector,), exact_skill_names=exact)
+                    self.assertEqual("refuted" if match else "observed-loader-contract",
+                                     forbidden["status"])
+                    self.assertEqual([skill] if match else [], forbidden["prohibited_attempts"])
+
+    def test_overlapping_skill_conditions_require_exact_disambiguation(self) -> None:
+        for required, forbidden in (("test-audit", "assay:test-audit"),
+                                    ("assay:test-audit", "test-audit")):
+            with self.subTest(required=required, forbidden=forbidden), self.assertRaisesRegex(
+                    ValueError, "overlap"):
+                ns.inspect_events(self.trace(), client="claude", required=(required,),
+                                  forbidden=(forbidden,))
+        for exact, forbidden in ((False, "other:test-audit"), (True, "assay:test-audit")):
+            with self.subTest(exact=exact, forbidden=forbidden):
+                observed = ns.inspect_events(self.trace(), client="claude", required=("test-audit",),
+                                             forbidden=(forbidden,), exact_skill_names=exact)
+                self.assertEqual("observed-loader-contract", observed["status"])
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            ns.inspect_events(self.trace(), client="claude", required=("test-audit",),
+                              forbidden=("test-audit",), exact_skill_names=True)
 
     def test_loader_success_needs_a_named_condition(self) -> None:
         with self.subTest(condition="none"):

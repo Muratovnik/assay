@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 from typing import Any
 
@@ -16,6 +17,9 @@ if __package__:
     from .command_receipt import verify, digest
 else:
     from command_receipt import verify, digest
+
+
+SHORT_SKILL_NAME = re.compile(r"[a-z][a-z0-9-]{0,63}")
 
 
 def _identifier(value: Any) -> bool:
@@ -54,12 +58,23 @@ def _read_events(text: str, client: str) -> list[dict[str, Any]]:
     return records
 
 
+def _skill_spellings(name: str, exact: bool) -> set[str]:
+    if not exact and SHORT_SKILL_NAME.fullmatch(name):
+        return {name, f"assay:{name}"}
+    return {name}
+
+
 def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
-                   forbidden: tuple[str, ...] = ()) -> dict[str, Any]:
+                   forbidden: tuple[str, ...] = (), exact_skill_names: bool = False) -> dict[str, Any]:
     if not all(_identifier(name) for name in (*required, *forbidden)):
         raise ValueError("skill conditions require nonempty names without whitespace")
-    if client not in ("codex", "claude") or set(required) & set(forbidden):
-        raise ValueError("invalid client or contradictory selection requirements")
+    if client not in ("codex", "claude"):
+        raise ValueError("invalid client")
+    required_names = {name: _skill_spellings(name, exact_skill_names) for name in required}
+    forbidden_names = {spelling for name in forbidden
+                       for spelling in _skill_spellings(name, exact_skill_names)}
+    if any(spellings & forbidden_names for spellings in required_names.values()):
+        raise ValueError("required and forbidden skill conditions overlap")
     records = _read_events(text, client)
     calls: dict[tuple[str | None, str], dict[str, Any]] = {}
     completed = False
@@ -140,8 +155,8 @@ def inspect_events(text: str, *, client: str, required: tuple[str, ...] = (),
         errors = [record["type"] for record in records if record["type"] in ("error", "turn.failed")]
     loaded = {call["skill"] for (parent, _), call in calls.items()
               if parent is None and call["tool"] == "Skill" and call["outcome"] == "succeeded"}
-    prohibited = sorted({call["skill"] for call in calls.values() if call["tool"] == "Skill"} & set(forbidden))
-    missing = sorted(set(required) - loaded)
+    prohibited = sorted({call["skill"] for call in calls.values() if call["tool"] == "Skill"} & forbidden_names)
+    missing = sorted(name for name, spellings in required_names.items() if not spellings & loaded)
     if prohibited:
         status = "refuted"
     elif client == "codex" or not (required or forbidden) or not completed or errors or missing:
@@ -168,11 +183,14 @@ def main() -> int:
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--require", action="append", default=[])
     parser.add_argument("--forbid", action="append", default=[])
+    parser.add_argument("--exact-skill-names", action="store_true",
+                        help="match names literally, including unqualified names")
     args = parser.parse_args()
     try:
         intent, run = verify(args.receipt, args.manifest_sha256)
         result = inspect_events((args.receipt / "stdout.bin").read_text(encoding="utf-8"),
-                                client=args.client, required=tuple(args.require), forbidden=tuple(args.forbid))
+                                client=args.client, required=tuple(args.require), forbidden=tuple(args.forbid),
+                                exact_skill_names=args.exact_skill_names)
         if (run["state"] != "completed" or run.get("changed_inputs")) and result["status"] != "refuted":
             result["status"] = "unverified"
         result["command"] = intent["argv"]
