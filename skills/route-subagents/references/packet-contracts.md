@@ -194,5 +194,7 @@ failed first reviews rested on a defect the worker's own check could not see;
 the failing share was 13 of 18 before packets asked for such a test and 8 of 27
 after: an uncontrolled association, not a measured effect.
 
-A packet without an interface follows only the rules above. A review of an interface
-change follows [review and continuity](review-and-continuity.md#review-an-interface-change).
+A packet without an interface follows only the rules above. For an interface
+review put the task questions and whole view first. Supply answer-bearing
+evidence for the second reading as described in
+[review and continuity](review-and-continuity.md#review-an-interface-change).

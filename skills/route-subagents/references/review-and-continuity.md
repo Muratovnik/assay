@@ -123,10 +123,19 @@ the report that reads them.
 ## Review an interface change
 
 Before users see a non-wording change, including in a preview or gallery,
-have a non-author review it within the authorized delegation. Lead with the task
-and the whole rendered view. Keep captions, the proposed interpretation and
-the author's verdict separate for the
+have a non-author review it within the authorized delegation. Lead with the
+task and the whole rendered view, including its own labels. Ask the questions
+that bring a user to that view. For example, “Which request does this status
+describe? Which request can I process next? What on screen tells you?”
+Put captions, the expected answer, design rules and implementation evidence
+in a separate reference to open after the
 [first reading](../../ui-delivery/references/visual-judgment.md#read-the-whole-view-before-the-explanation).
+
+Keep the initial answer, visible cue and any uncertainty in the return.
+Compare with the underlying record and the closest state where the answer
+changes. Report a wrong or ambiguous reading even when all geometry checks
+pass. Separate a deliberately unknown answer from missing information the
+task needs. If the answer was already disclosed, mark that limitation.
 Then check the original examples against the data and measurement receipts.
 The packet names `ui-delivery`, the
 defect classes the change can produce, taken from the symptoms in its
