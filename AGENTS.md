@@ -192,12 +192,23 @@ rewriting history. Do not credit an AI tool as an
 author, co-author, reviewer or generator anywhere in a commit, pull request,
 release note or tracked file.
 
-Never push unless explicitly asked. Before a live install or an upgrade, capture
-the existing target bytes and link destinations outside the managed roots: an
-upgrade removes with the old revision and installs with the new one, and rollback
-restores that external snapshot. Copy an installed tree that came from a
-revision of this repository, such as a plugin cache, by that revision's file
-list with `python -B tools/manifest_copy.py --revision <tag or commit> --source
-<tree> --output <new directory>`, never the whole directory: a cache can hold a
-nested `.git`, and one that points at a checkout holds its ignored evidence and
-earlier snapshots. The copy records every path it leaves out.
+Never push unless explicitly asked. Before a live install or upgrade, keep the
+rollback snapshot outside the managed roots. Save adapter bytes, settings and
+link destinations that Git cannot reproduce. Remove with the old revision,
+install with the new one and roll back the matching set together.
+
+For each installed plugin tree, run `python -B tools/manifest_copy.py --revision
+<installed tag or commit> --source <tree> --output <new snapshot>` from a
+checkout that will survive the upgrade. The command pins the commit locally
+and stores only differing files, permissions, missing paths and link targets.
+It lists foreign paths without copying them. Check that list for any separate
+state you need. Never copy a whole cache with its nested repositories and
+earlier snapshots. If Git cannot retain the files, the command saves a
+standalone copy by the same file list. Stop on failure.
+
+To inspect or recover either format, including older full copies, run
+`python -B tools/manifest_copy.py --restore <snapshot> --output <new tree>`.
+Check the result before replacing anything. Preserve intervening local edits.
+Keep the repository and pin for the rollback window. When retiring a snapshot,
+run `python -B tools/manifest_copy.py --release-pin <snapshot>` in the same
+checkout before discarding it. This releases only its local Git reference.
