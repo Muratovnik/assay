@@ -65,7 +65,10 @@ measurement, freeze the budget and do not promote an inconclusive result.
 Scale the evaluation to risk and claims. Package validation checks structure;
 a manual walkthrough is self-review. Where authorized fresh runs are useful,
 compare the actual prior bytes and candidate, or the same task without the
-skill. For this supplement compare against ordinary authoring alone.
+skill. To measure both the collection's value and the edit's effect, use
+[three matched conditions](references/paired-pilot.md#fix-the-question-before-the-runs).
+Separate selection, exposure to the changed rule, its use and task success.
+For this supplement compare against ordinary authoring alone.
 
 Keep inputs, surrounding instructions, tools, permissions and model settings
 comparable. Include a failure case and a nearby valid control. Reserve a case

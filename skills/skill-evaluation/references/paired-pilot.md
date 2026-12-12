@@ -15,17 +15,28 @@ dashboard, sandbox, exporter or new results database.
 
 ## Fix the question before the runs
 
-Choose whether the comparison is previous bytes versus candidate, or the same
-task without versus with the skill. Do not switch the baseline after seeing an
-unfavorable result. Record skill/input identity, model and client configuration,
-tools, permissions, context and invocation route in the existing evidence record.
-Keep the requested outcome and acceptance independent of the candidate's answer.
+Use two conditions for one question. When both questions matter, reuse the
+same current version in three matched conditions on each task.
 
-Start with three or four representative tasks and two conditions for each as an
-initial diagnostic budget, not a statistical sample-size claim. Include a known
-failure, a nearby valid solution that must not be rejected, and a simple task
-that must not acquire unnecessary research or planning. For material claims,
-reserve a further case before tuning; an exposed case becomes regression data.
+| Condition | What the executor receives |
+| --- | --- |
+| A | Ordinary tools and instructions without Assay, its hooks or copies of its rules |
+| B | The same setup with the current collection and its normal discovery route |
+| C | The same setup as B with the candidate revision |
+
+Compare B with A for the current collection's contribution and C with B for
+the change. Comparing C with A alone cannot attribute a gain to the edit.
+Freeze the brief, acceptance criteria, input and revision identities, model,
+effort, client, tools, permissions and budget before starting. Use separate
+fresh sessions and vary the order across tasks. Keep the evaluator blind to
+the condition where possible. Record any differences that could affect the result.
+
+Start with a known failure, a nearby valid solution and a simple unrelated
+task that should trigger no extra procedure. Three tasks in three conditions
+take nine subject runs before repeats or separate judging. Count those costs
+in the proposed budget and obtain authorization before running. A pilot is
+diagnostic. Reserve a further case before tuning a material generalization.
+An exposed case becomes regression data.
 
 Match the task to the claimed improvement. A supplied-fact recommendation can
 probe understanding, but cannot replace an implementation task when the claim is
@@ -99,6 +110,17 @@ keep the conclusion explicitly diagnostic.
 | Did its criteria change a decision? | Relevant action and resulting artifact against the brief | Repeated terminology or a longer report |
 | Was valid nearby work preserved? | No false rejection, unsolicited effects or unnecessary process | Passing only the originally broken case |
 | Was the completed task cheaper? | Total observed effort/cost through accepted delivery | Worker API price or token count alone |
+
+Keep one row per task and condition in the existing record. Link the trace
+and artifact. Record selection, which version and sections actually reached
+the executor before the decision, the observed decision, task acceptance,
+regressions, corrections and cost separately. A load of `SKILL.md` does not
+show that a linked rule reached the executor. Mark missing evidence unknown.
+
+Keep missed loads in the ordinary comparison. If a changed reference never
+reached the executor, its advice remains untested. A separately authorized
+pair with the relevant passage supplied in both versions can diagnose the
+advice itself. Keep that pair separate from ordinary discovery results.
 
 Count preparation, optional advisor work, failed attempts, review, integration
 and remaining user corrections. Count usage call by call: each model call once,
