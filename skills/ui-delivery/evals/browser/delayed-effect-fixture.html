@@ -9,6 +9,10 @@
   .offscreen { left: -500px; }
   .clipped { width: 40px; padding: 0; overflow: hidden; white-space: nowrap; }
   .transparent { opacity: 0; }
+  .transparent-text { color: transparent; }
+  .contents { display: contents; }
+  .boxless { width: 0; height: 0; padding: 0; white-space: nowrap; }
+  .transformed-text { text-transform: uppercase; }
   .masked { mask-image: linear-gradient(transparent, transparent); }
 </style>
 <button id="subject">Long clipping label</button>
@@ -26,8 +30,11 @@
         hint.innerHTML = 'Cache <b>write</b> 35.3m';
         if (window.variant === 'control') hint.textContent = 'Long control description';
         if (window.variant === 'wrong') hint.innerHTML = 'Wrong <b>description</b><span hidden>Cache write 35.3m</span>';
+        if (window.variant === 'hidden-infix') hint.innerHTML = 'Cache <span hidden>debug</span>write 35.3m';
+        if (window.variant === 'line-break') hint.innerHTML = 'Cache<br>write 35.3m';
         const hiddenStyles = { sr: 'sr', clipped: 'clipped', offscreen: 'offscreen',
-          transparent: 'transparent', masked: 'masked' };
+          transparent: 'transparent', 'transparent-text': 'transparent-text', masked: 'masked',
+          contents: 'contents', boxless: 'boxless', 'transformed-text': 'transformed-text' };
         if (hiddenStyles[window.variant]) hint.classList.add(hiddenStyles[window.variant]);
         if (window.variant !== 'short') document.body.append(hint);
         if (window.variant === 'transient') setTimeout(() => hint.remove(), 100);

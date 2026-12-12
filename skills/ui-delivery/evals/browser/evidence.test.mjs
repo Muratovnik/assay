@@ -156,7 +156,7 @@ test('visible effect requires the expected phrase, an active trial and decisive 
   assert.deepEqual(unsupportedRefutation.findings, []);
   const brokenControl = await run('wrong', { control: control('wrong', 25) });
   assert.equal(brokenControl.status, 'unverified');
-  for (const mode of ['wrong', 'sr', 'clipped', 'offscreen', 'transparent']) {
+  for (const mode of ['wrong', 'sr', 'clipped', 'offscreen', 'transparent', 'transparent-text']) {
     const result = await run(mode, { control: control('control', 25) });
     assert.equal(result.status, 'refuted', `${mode} ${JSON.stringify(result)}`);
   }
@@ -166,6 +166,31 @@ test('visible effect requires the expected phrase, an active trial and decisive 
   assert.equal((await run('short', { expect: 'absent', trial: { trigger, active }, control: control('control', 25) })).status, 'unverified');
   const late = await run('no-ready', { expect: 'absent', control: control('control', 25) });
   assert.equal(late.status, 'refuted');
+});
+
+test('visible effect reads rendered composition before making a conclusion of absence', async (t) => {
+  const executablePath = process.env.UI_TEST_CHROMIUM;
+  const browser = await chromium.launch({ ...launch, ...(executablePath ? { executablePath } : {}) });
+  const page = await browser.newPage();
+  t.after(() => browser.close());
+
+  for (const variant of ['hidden-infix', 'line-break', 'contents', 'boxless', 'transformed-text']) {
+    await t.test(variant, async () => {
+      await loadEffect(page, variant, 25);
+      const transformed = variant === 'transformed-text';
+      const result = await checkVisibleEffect(page, {
+        ...options,
+        expect: 'absent',
+        text: transformed ? effectText.toUpperCase() : effectText,
+        control: control('control', 25),
+      });
+      if (transformed) {
+        assert.equal(result.status, 'unverified', JSON.stringify(result));
+      } else {
+        assert.equal(result.status, 'refuted', JSON.stringify(result));
+      }
+    });
+  }
 });
 
 test('sweepMatrix merges refutations and unverified effects without passing the sweep', async (t) => {
