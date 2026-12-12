@@ -21,11 +21,28 @@ no reported symptoms. Answer the operator's question from visible cues first.
 Then compare the answer with the data, design decisions and a neighboring case.
 For a static image, mark interactions and unseen states unverified.
 
-For each applicable row below, take a measurement on the affected surface.
-Use the project's targeted browser tests when they exercise that relationship
-on this build. Check the actual assertions and which ran. A matrix names
-conditions to reach. For missing checks, observe the same view directly using
-the existing browser harness. In a review leave the product untouched.
+Before moving away, take one reading of the initial view. In an existing
+Playwright script use the helper from this skill (adjust the import path):
+
+```js
+const { readSurface } = await import('./assets/playwright/layout.mjs');
+const view = await readSurface(page, { context: { build, scenario, state, data } });
+console.table(view.edges);
+console.table(view.scrollports);
+```
+
+Use the actual build, task, state and dataset labels. Group the starts by
+visual column, including the surrounding title and controls. Compare **left
+with left** across roles first, then compare text starts and account for
+insets. For each scrollport compare the frame to its parent and content.
+When a mask is on that box, establish whether it also fades the scrollbar
+itself. Resolve both questions before moving on to secondary features.
+See [reading limits](../assets/playwright/README.md#read-the-first-view).
+
+Run the applicable checks below on the affected surface. Use existing
+product tests where they measure that relationship on this build. Check what
+ran and what it asserted. A matrix names conditions to reach. Observe any
+missing relationships directly. In a review leave the product untouched.
 
 | What the user sees | What to compare |
 | --- | --- |
@@ -38,11 +55,17 @@ the existing browser harness. In a review leave the product untouched.
 | A scale, edge target or extreme value | Try the visible extremes and both sides of their hit area, including at the frame boundary. Compare the actual readout and action against the source at that coordinate. A nearby hit can silently select a different value. |
 | Feedback, reveal or live change | Hold the pointer still. Compare the target and surrounding layout before, during and after the change with short and long content. Check whether the original point still reaches the intended action. |
 
+For continuous interaction, compare an interior, the boundary, the next
+interior and the return. When a point touches an edge of the view, check
+that the coordinates are inside the viewport and that a real element
+received the input. A null hit cannot confirm which element was targeted.
+
 Use the matched control or a product decision to interpret differences. Give
 numbers and the visible consequence for a defect, including one the design
 document never mentions. Avoid inferring a universal spacing limit. Keep the
-other applicable checks open after the first finding. Report any that could
-not be exercised and what prevented them.
+other applicable checks open after the first finding. In the review include
+a short disposition for the observed relationships, even if an adjacent
+problem looks worse. State which cases could not be exercised and why.
 
 ## Playwright actions
 

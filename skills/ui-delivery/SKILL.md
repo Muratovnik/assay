@@ -11,13 +11,13 @@ metadata:
 Make the next action apparent and its effect predictable. Preserve the product's
 language, supported journeys and authoritative state through the last write.
 
-**Reviewing a rendered screen, including your own?** Start with the user's task.
-Before opening DESIGN.md, code or the author's explanation for the review, see
-the whole view and record what answers the task and what is ambiguous. Follow
-required setup and access instructions first. If already briefed, say so.
-Then run the [checks for what is on screen](references/browser-checks.md#choose-checks-from-the-rendered-surface),
-even during a read-only review. Compare the original layout, boundaries and
-intermediate states. A list of screens visited leaves those checks open.
+**Rendered review, including your own work.** Follow access and setup rules.
+Read the whole view against the user's task before DESIGN.md, code or commentary.
+Give the visible answer and ambiguity. Say if already briefed.
+In a browser, start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
+Run `readSurface` from [layout.mjs](assets/playwright/layout.mjs) or equivalent
+before exploring. Account for each affected group of starts, scroll box and
+interaction boundary with a measured conclusion, valid control or explicit gap.
 
 ## Scope and mode
 
@@ -61,9 +61,8 @@ four invariants, each owned by one procedure:
 - Geometry, theme and composition are judged at the affected depth after the
   last write: [Visual judgment](references/visual-judgment.md).
 
-Report verified, defective, unverified and inapplicable separately, tied to the
-exact artifact; clean Git, a green build or a partial audit do not vouch for
-the rest: [Acceptance](references/scenario-testing.md).
+Tie verified, defective, unverified and inapplicable outcomes to the exact
+artifact: [Acceptance](references/scenario-testing.md).
 
 ## Select a thematic procedure
 

@@ -36,6 +36,29 @@ can miss frames. It does not prove smoothness, capture every frame or replace a
 recording when that is required. The 600-sample ceiling is a resource guard, not
 a UI-performance requirement. The helpers never disable motion or set focus.
 
+## Read the first view
+
+Before any scrolling, focus or expansion, call `readSurface(page, { context })`
+from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
+`scope`, a unique top-document CSS selector. Context has four string fields:
+`build`, `scenario`, `state` and `data`. Take a fresh reading for a new state.
+
+- `edges` gives the frame and first visible text start of headings, captions,
+  grouped controls and selected items. Compare peers in the same visual column
+  and account for intentional insets. The label is a tag and first class for
+  orientation, not a unique selector.
+- `scrollports` gives nested scrolling boxes with overflow. Frame and content
+  are width/height pairs. Gutter estimates exclude borders. A mask on the
+  same scrolling element can affect its scrollbar. Check actual paint in the
+  affected area. An effect on a child or overlay needs separate inspection.
+- `omitted` counts results beyond 40 landmarks and 24 scrollports. Narrow the
+  scope to inspect the rest. The inventory excludes offscreen boxes and does
+  not enter frames or shadow roots. Overlapping layers can conceal content.
+
+No automatic verdict is assigned. An empty inventory is a reason to identify
+targets from the actual UI. Use `measureText` for custom components and
+specific selectors, or use equivalent measurements already in the product.
+
 ## Check delayed text
 
 Use `checkVisibleEffect` from `evidence.mjs` to check a **newly rendered

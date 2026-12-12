@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { measureText, compareEdges, compareRow, indicatorStyle, indicatorDiff } from '../../assets/playwright/layout.mjs';
+import { measureText, readSurface, compareEdges, compareRow, indicatorStyle, indicatorDiff } from '../../assets/playwright/layout.mjs';
 
 const html = await readFile(new URL('./layout-fixture.html', import.meta.url), 'utf8');
 const context = { build: 'synthetic-layout', scenario: 'layout', state: 'rendered', data: 'fixed-settings' };
@@ -13,6 +13,31 @@ before(async () => {
   });
 });
 after(async () => { await browser?.close(); });
+
+test('the first view pairs label insets with frames and keeps paint on a scroll box distinct from child paint', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  try {
+    await page.setContent(`<style>body { margin: 0 } section { width: 300px; height: 90px; overflow: auto }
+      div { width: 500px; height: 120px } .fade { mask-image: linear-gradient(black, transparent) }</style>
+      <h1 style="margin-left:15px">Private title</h1>
+      <main>
+        <h2 style="opacity:0">Hidden heading</h2>
+        <a aria-current="page" style="display:block;margin-left:10px;padding-left:5px">Private item</a>
+        <section class="fade"><div></div></section><section><div class="fade"></div></section>
+      </main>`);
+    const report = await readSurface(page, { context });
+    assert.deepEqual(report.edges.map(({ left, textLeft }) => [left, textLeft]), [[15, 15], [10, 15]]);
+    assert.equal(report.scrollports.length, 2);
+    assert.match(report.scrollports[0].maskOnScrollBox, /gradient/);
+    assert.equal(report.scrollports[1].maskOnScrollBox, undefined);
+    assert.deepEqual(report.scrollports[0].content, [500, 120]);
+    assert.ok(!JSON.stringify(report).includes('Private'));
+    assert.ok(!Object.hasOwn(report, 'pass'));
+    const scoped = await readSurface(page, { context, scope: 'main' });
+    assert.equal(scoped.edges.length, 1);
+    await assert.rejects(readSurface(page, { context, scope: 'section' }), /Expected one target/);
+  } finally { await page.close(); }
+});
 async function withPage(scenario, variant, run) {
   const session = await browser.newContext({ viewport: { width: 900, height: 650 } });
   try {

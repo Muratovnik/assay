@@ -58,7 +58,17 @@ export async function measureText(page, { context, targets, declared = false } =
   }
   if (!Object.keys(targets).length) throw new TypeError('at least one target is required');
   if (typeof declared !== 'boolean') throw new TypeError('declared must be a boolean');
-  const observed = await page.evaluate(({ targets, declared }) => {
+  return readLayout(page, provenance, { targets, declared });
+}
+
+/** Before interacting, put visible frame/text starts and the space available to scrollable
+ * regions side by side. These are leads for comparison in the current view, never a verdict. */
+export async function readSurface(page, { context, scope = 'body' } = {}) {
+  return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') });
+}
+
+async function readLayout(page, provenance, options) {
+  const observed = await page.evaluate(({ targets, declared, scope }) => {
     const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'TITLE']);
     const one = (selector) => {
       const matches = document.querySelectorAll(selector);
@@ -192,10 +202,59 @@ export async function measureText(page, { context, targets, declared = false } =
         ...(declared ? { declared: styles } : {}),
       };
     };
-    const result = {};
-    for (const [name, selector] of Object.entries(targets)) result[name] = { selector, ...measure(one(selector)) };
-    return { viewport: { width: innerWidth, height: innerHeight }, targets: result };
-  }, { targets, declared });
+    const viewport = { width: innerWidth, height: innerHeight };
+    if (targets) {
+      const entries = Object.entries(targets).map(([name, selector]) => [name, { selector, ...measure(one(selector)) }]);
+      return { viewport, targets: Object.fromEntries(entries) };
+    }
+
+    const root = one(scope);
+    const edges = [], scrollports = [];
+    let omitted = 0;
+    const landmarks = 'h1,h2,h3,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
+      '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
+    const number = (value) => Math.round(value * 100) / 100;
+    const candidates = function* () {
+      yield root;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      while (walker.nextNode()) yield walker.currentNode;
+    };
+    for (const element of candidates()) {
+      if (!(element instanceof HTMLElement)) continue;
+      const landmark = element.matches(landmarks);
+      const wide = element.scrollWidth > element.clientWidth;
+      const tall = element.scrollHeight > element.clientHeight;
+      if (!landmark && !wide && !tall) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 2 || rect.height <= 2 || rect.bottom <= 0 || rect.top >= innerHeight ||
+          rect.right <= 0 || rect.left >= innerWidth || clippedAway(rect, element)) continue;
+      const style = getComputedStyle(element);
+      if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
+      const target = element.localName + (element.classList[0] ? '.' + element.classList[0] : '');
+      const start = { target, top: number(rect.top), left: number(rect.left), right: number(rect.right) };
+      if (landmark) {
+        if (edges.length < 40) {
+          const first = measure(element).firstLine;
+          edges.push({ ...start, textLeft: first ? number(first.x) : null });
+        } else omitted++;
+      }
+      const x = wide && ['auto', 'scroll'].includes(style.overflowX);
+      const y = tall && ['auto', 'scroll'].includes(style.overflowY);
+      if (!x && !y) continue;
+      if (scrollports.length === 24) { omitted++; continue; }
+      const gutter = (size, a, b) => Math.max(0, number(size - parseFloat(a) - parseFloat(b)));
+      const horizontal = gutter(element.offsetHeight - element.clientHeight, style.borderTopWidth, style.borderBottomWidth);
+      const vertical = gutter(element.offsetWidth - element.clientWidth, style.borderLeftWidth, style.borderRightWidth);
+      const mask = style.maskImage;
+      scrollports.push({ ...start,
+        frame: [element.clientWidth, element.clientHeight], content: [element.scrollWidth, element.scrollHeight],
+        parentHeight: element.parentElement?.clientHeight, bottom: number(rect.bottom),
+        ...(x && { horizontalGutter: horizontal }), ...(y && { verticalGutter: vertical }),
+        ...(mask && mask !== 'none' && { maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
+      });
+    }
+    return { viewport, edges, scrollports, omitted };
+  }, options);
   return { context: provenance, ...observed };
 }
 
