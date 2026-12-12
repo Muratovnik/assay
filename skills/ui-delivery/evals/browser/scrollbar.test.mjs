@@ -69,6 +69,24 @@ test('an occluded strip cannot establish unchanged paint', () => withPanel(async
   assert.match(view.review[0].reason, /strip/);
 }));
 
+test('a newly inserted panel cannot take the next scrollbar’s measurement', () => withPanel(async (page, box) => {
+  await box.evaluate((first) => {
+    const second = first.nextElementSibling;
+    second.className = 'dim original';
+    second.firstElementChild.className = '';
+    first.addEventListener('scroll', () => {
+      const replacement = second.cloneNode(true);
+      replacement.className = 'dim moving new';
+      replacement.addEventListener('scroll', () => { replacement.dataset.probed = 'yes'; });
+      second.before(replacement);
+    }, { once: true });
+  });
+  const view = await readSurface(page, { context, probeMasks: true });
+  assert.equal(view.review[0].paint, 'changed');
+  assert.equal(view.review[1].paint, 'unmeasured');
+  assert.equal(await page.locator('.new').getAttribute('data-probed'), null);
+}));
+
 test('a failed shot during the probe still restores the original offset', () => withPanel(async (page, box) => {
   const take = page.screenshot.bind(page);
   let shots = 0;

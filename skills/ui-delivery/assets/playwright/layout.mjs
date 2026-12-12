@@ -65,26 +65,32 @@ export async function measureText(page, { context, targets, declared = false } =
  * regions side by side. These are leads for comparison in the current view, never a verdict. */
 export async function readSurface(page, { context, scope = 'body', probeMasks = false } = {}) {
   if (typeof probeMasks !== 'boolean') throw new TypeError('probeMasks must be a boolean');
-  const view = await readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') });
+  return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope'), probeMasks });
+}
+
+async function reviewMasks(page, view, snapshot) {
   let probes = 0;
-  for (const port of view.scrollports) {
+  for (const [index, port] of view.scrollports.entries()) {
     if (!port.maskOnScrollBox) continue;
     for (const [axis, gap] of [['x', port.horizontalGutter], ['y', port.verticalGutter]]) {
       if (gap === undefined) continue;
       const observation = { question: 'Does the mask change the scrollbar strip?', target: port.target,
         axis, gap, paint: 'unmeasured' };
       view.review.push(observation);
-      if (!probeMasks || gap < 2 || probes >= 3) continue;
+      if (!snapshot || gap < 2 || probes >= 3) continue;
       probes++;
       const { compareStrip } = await import('./scrollbar.mjs');
-      Object.assign(observation, await compareStrip(page, port.selector, axis));
+      const box = await snapshot.evaluateHandle(({ boxes }, i) => boxes[i], index);
+      try {
+        Object.assign(observation, await compareStrip(page, box, port.selector, axis));
+      } finally { await box.dispose(); }
     }
   }
   return view;
 }
 
 async function readLayout(page, provenance, options) {
-  const observed = await page.evaluate(({ targets, declared, scope }) => {
+  const inspect = ({ targets, declared, scope, probeMasks }) => {
     const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'TITLE']);
     const one = (selector) => {
       const matches = document.querySelectorAll(selector);
@@ -234,7 +240,7 @@ async function readLayout(page, provenance, options) {
       }
       return ':root > ' + parts.join(' > ');
     };
-    const edges = [], scrollports = [];
+    const edges = [], scrollports = [], boxes = [];
     let omitted = 0;
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
@@ -272,6 +278,7 @@ async function readLayout(page, provenance, options) {
       const horizontal = gutter(element.offsetHeight - element.clientHeight, style.borderTopWidth, style.borderBottomWidth);
       const vertical = gutter(element.offsetWidth - element.clientWidth, style.borderLeftWidth, style.borderRightWidth);
       const mask = style.maskImage;
+      if (probeMasks) boxes.push(element);
       scrollports.push({ ...start,
         frame: [element.clientWidth, element.clientHeight], content: [element.scrollWidth, element.scrollHeight],
         parentHeight: element.parentElement?.clientHeight, bottom: number(rect.bottom),
@@ -298,9 +305,19 @@ async function readLayout(page, provenance, options) {
           text: group.map((e) => rtl ? e.textRight : e.textLeft) });
       }
     }
-    return { viewport, review, edges, scrollports, omitted };
-  }, options);
-  return { context: provenance, ...observed };
+    return { viewport, review, edges, scrollports, omitted, ...(probeMasks && { boxes }) };
+  };
+  if (!options.probeMasks) {
+    const view = { context: provenance, ...await page.evaluate(inspect, options) };
+    return options.scope ? reviewMasks(page, view) : view;
+  }
+  // A scroll can insert another element at a later panel's path. Keep the original
+  // receivers with their geometry until all probes finish, even if a panel moves.
+  const snapshot = await page.evaluateHandle(inspect, options);
+  try {
+    const view = await snapshot.evaluate(({ boxes, ...data }) => data);
+    return await reviewMasks(page, { context: provenance, ...view }, snapshot);
+  } finally { await snapshot.dispose(); }
 }
 
 /** Pure. Same-role groups should share a first-line text edge; offsets declare intended indentation:

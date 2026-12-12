@@ -37,12 +37,10 @@ function strip(element, { axis, path }) {
   };
 }
 
-export async function compareStrip(page, path, axis) {
+export async function compareStrip(page, box, path, axis) {
   if (!/^:root( > :nth-child\([1-9]\d*\))+$/.test(path) || !['x', 'y'].includes(axis)) {
     throw new TypeError('Expected a structural path and scrollbar axis from readSurface');
   }
-  const box = await page.$('css:light=' + path);
-  if (!box) return { reason: 'scroll box disappeared' };
   const state = () => box.evaluate(strip, { axis, path });
   const move = async (value) => {
     await box.evaluate((el, { axis, value }) =>
@@ -78,10 +76,8 @@ export async function compareStrip(page, path, axis) {
     }
     return { samples, paint: 'unchanged at sampled offsets' };
   } finally {
-    try {
-      if (moved && (!await move(initial.offset) || (await state())?.offset !== initial.offset)) {
-        throw new Error('Could not restore the scroll position. Reload the fixture.');
-      }
-    } finally { await box.dispose(); }
+    if (moved && (!await move(initial.offset) || (await state())?.offset !== initial.offset)) {
+      throw new Error('Could not restore the scroll position. Reload the fixture.');
+    }
   }
 }
