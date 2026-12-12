@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { scanAccessibility } from '../skills/ui-delivery/assets/playwright/evidence.mjs';
 import { enterState, parseMatrix, settle, sweepMatrix, sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
 // Stub only the browser boundary. The harness must interpret the actual settle result
@@ -99,6 +100,58 @@ test('onlyInState compares the same conclusive measurement at the same width', a
     [[390, 'changed']]);
 });
 
+test('both sweeps compare rule and target from scanAccessibility reports', async () => {
+  const states = [{ name: 'open', enter: [] }];
+  const browser = { ...page(), locator: () => ({ count: async () => 1, isVisible: async () => true }) };
+  const measure = (page, cell) => scanAccessibility(page, {
+    context: cell, scope: '#editor', rules: ['button-name', 'color-contrast'],
+    createBuilder: () => ({
+      include() { return this; },
+      withRules() { return this; },
+      async analyze() {
+        const open = cell.state === 'open';
+        const save = { target: ['#frame', '#save'] };
+        const retry = { target: ['#frame', '#retry'] };
+        return { violations: [
+          { id: 'button-name', impact: open ? 'serious' : 'critical', nodes: open ? [save, retry] : [save] },
+          ...(open ? [{ id: 'color-contrast', nodes: [save] }] : []),
+        ], incomplete: [] };
+      },
+    }),
+  });
+  const stateReport = await sweepStates(browser, { context, states, load, measure });
+  const matrixReport = await sweepMatrix(browser, { context, load,
+    matrix: { ...matrix, states, measure: ['a11y'] }, measurements: { a11y: measure } });
+  for (const report of [stateReport, matrixReport]) {
+    assert.equal(report.pass, false);
+    assert.deepEqual(report.unmeasured, []);
+    assert.deepEqual(report.findings.map(({ state, kind, rule, target, onlyInState }) =>
+      [state, kind, rule, target, onlyInState]), [
+      ['default', 'violation', 'button-name', ['#frame', '#save'], false],
+      ['open', 'violation', 'button-name', ['#frame', '#save'], false],
+      ['open', 'violation', 'button-name', ['#frame', '#retry'], true],
+      ['open', 'violation', 'color-contrast', ['#frame', '#save'], true],
+    ]);
+  }
+});
+
+test('one row measurement distinguishes rows by their targets', async () => {
+  const report = await sweepMatrix(page(), { context, load,
+    matrix: { ...matrix, states: [{ name: 'open', enter: [] }], measure: ['row'] },
+    measurements: { row: (_, { state }) => ({ findings: [
+      { kind: 'row', targets: ['digestBox', 'digest'] },
+      ...(state === 'open' ? [{ kind: 'row', targets: ['alertsBox', 'alerts'] }] : []),
+    ] }) },
+  });
+  assert.deepEqual(report.unmeasured, []);
+  assert.deepEqual(report.findings.map(({ state, measurement, targets, onlyInState }) =>
+    [state, measurement, targets, onlyInState]), [
+    ['default', 'row', ['digestBox', 'digest'], false],
+    ['open', 'row', ['digestBox', 'digest'], false],
+    ['open', 'row', ['alertsBox', 'alerts'], true],
+  ]);
+});
+
 test('a missing or malformed report leaves a state unmeasured', async () => {
   for (const result of [undefined, null, {}, Object.create({ findings: [] }), { pass: false, delta: null }, { findings: null },
     { findings: [], inconclusive: 'pending' }, { findings: [], pass: false }]) {
@@ -184,14 +237,15 @@ test('a thrown value without a string representation does not discard other meas
 test('a finding without a serializable comparison key fails its own measurement', async () => {
   const cyclic = {};
   cyclic.self = cyclic;
-  for (const targets of [[1n], cyclic]) {
+  for (const finding of [{ targets: [1n] }, { targets: cyclic }, { rule: 1n }, { target: cyclic }]) {
     const report = await sweepMatrix(page(), { context, load, matrix: { ...matrix, measure: ['title', 'row'] },
       measurements: {
         title: () => ({ findings: [{ kind: 'cut' }] }),
-        row: () => ({ findings: [{ targets }] }),
+        row: () => ({ findings: [finding] }),
       },
     });
     assert.equal(report.pass, false);
+    assert.equal(report.unmeasured.length, 1);
     assert.match(report.unmeasured[0].reason, /row/);
     assert.deepEqual(report.findings.map((item) => item.measurement), ['title']);
   }
