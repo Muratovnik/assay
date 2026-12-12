@@ -46,6 +46,43 @@ class ModelGuidanceTests(unittest.TestCase):
                                  ["openai-gpt-6", "openai-reasoning"])
         self.assertIn("openai-gpt-6-astra-skills", guide_ids("codex", inventory("gpt-6-astra")))
 
+    def test_astra_versions_select_only_matching_guidance(self):
+        for model, expected in (
+            ("gpt-6-astra", ["openai-gpt-6", "openai-gpt-6-astra-skills", "openai-reasoning"]),
+            ("gpt-6.3-astra", ["openai-gpt-6.3-astra", "openai-reasoning"]),
+            ("gpt-6.2-astra", ["openai-reasoning"]),
+            ("gpt-6.3-astra-20261213", ["openai-reasoning"]),
+        ):
+            with self.subTest(model=model):
+                self.assertEqual(guide_ids("codex", inventory(model)), expected)
+        self.assertNotIn("openai-gpt-6.3-astra", guide_ids("claude", inventory("gpt-6.3-astra")))
+
+    def test_openai_versioned_guides_extract_and_link_their_own_sections(self):
+        old_page = ("# Using GPT-6\n\n## Limitations\n\nOlder API caveats.\n\n"
+                    "## Prompting best practices\n\nOlder prompting advice.\n\n"
+                    "## Migration quickstart\n\n### Update API and model parameters\n\nOld API advice.")
+        new_page = ("# Using GPT-6.3\n\n## Prompting best practices\n\nNew prompting advice.\n\n"
+                    "### Independent judgment\n\nRevisit assumptions.\n\n"
+                    "### Task completion\n\nVerify the result.\n\n"
+                    "### Writing for others\n\nDescribe the audience.\n\n"
+                    "### Code-driven animation\n\nDescribe the movement.")
+        base = "https://developers.openai.com/api/docs/guides/latest-model/"
+        for gid, model, body, other_body, surface, anchors in (
+            ("openai-gpt-6", "gpt-6-astra", old_page, new_page, "api",
+             ("limitations", "update-api-and-model-parameters")),
+            ("openai-gpt-6.3-astra", "gpt-6.3-astra", new_page, old_page, "codex",
+             ("prompting-best-practices", "writing-for-others", "code-driven-animation")),
+        ):
+            with self.subTest(guide=gid):
+                source = GUIDES[gid]
+                result = guide_snapshot(source, body)
+                self.assertEqual(result["source_url"], base + model + ".md")
+                self.assertEqual(result["applicability"]["surfaces"], [surface])
+                self.assertEqual([section["url"] for section in result["retrieved_sections"]],
+                                 [base + model + "#" + model + "-" + anchor for anchor in anchors])
+                with self.assertRaisesRegex(EvidenceError, "guide_section_missing"):
+                    guide_snapshot(source, other_body)
+
     def test_opus_version_does_not_follow_a_family_alias_or_date_suffix(self):
         for name in ("opus", "claude-opus-5", "claude-opus-5-50", "claude-opus-5-5-20260922"):
             with self.subTest(model=name):
@@ -101,7 +138,7 @@ class ModelGuidanceTests(unittest.TestCase):
         doc = result["guidance"]["documents"][0]
         self.assertEqual(doc["matched_models"], ["runtime-sol"])
         self.assertEqual(doc["applicability"]["surfaces"], ["api"])
-        self.assertEqual(doc["applicability"]["reviewed_on"], "2026-09-22")
+        self.assertEqual(doc["applicability"]["reviewed_on"], "2026-12-13")
         self.assertTrue(doc["applicability"]["conditions"])
         self.assertEqual(brief(result)["guidance"], result["guidance"])
         status = brief({"sources": [guide_view("openai-gpt-6")]})["sources"][0]
@@ -131,7 +168,7 @@ class ModelGuidanceTests(unittest.TestCase):
         self.assertNotEqual(effort("none"), effort(None))
 
     def test_missing_new_source_section_still_fails_loudly(self):
-        for gid in ("openai-gpt-6", "openai-gpt-6-astra-skills", "claude-opus-5-5"):
+        for gid in ("openai-gpt-6", "openai-gpt-6.3-astra", "openai-gpt-6-astra-skills", "claude-opus-5-5"):
             source = GUIDES[gid]
             with self.subTest(guide=gid), self.assertRaisesRegex(EvidenceError, "guide_section_missing"):
                 guide_snapshot(source, "# Fixture\n\n## " + source["sections"][0] + "\nOnly one section.")

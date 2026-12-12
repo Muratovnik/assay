@@ -111,7 +111,7 @@ effort labels are not evidence of equal compute, quality or subscription cost.
 Do not turn a model's API effort range into a native tool capability declaration.
 
 When the task actually involves a direct API adapter, the
-[GPT-6 migration guide](https://developers.openai.com/api/docs/guides/latest-model#update-api-and-model-parameters)
+[GPT-6 migration guide](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra#gpt-6-astra-update-api-and-model-parameters)
 recommends Responses for tools; its Sol/Luna Chat Completions function-calling
 support is restricted to `reasoning_effort: none`. This API limitation does not
 establish a failure or supported override in the active native Codex client.

@@ -127,7 +127,7 @@ class ContractTests(unittest.TestCase):
                 self.assertTrue(source["clients"])
                 self.assertTrue(source["sections"])
         self.assertEqual(guide_ids("codex"),
-                         ["openai-gpt-6", "openai-gpt-6-astra-skills", "openai-reasoning"])
+                         ["openai-gpt-6", "openai-gpt-6-astra-skills", "openai-gpt-6.3-astra", "openai-reasoning"])
         self.assertEqual(guide_ids("claude"),
                          ["claude-model-choice", "claude-opus-5-5", "claude-thinking"])
         self.assertEqual(guide_ids("unconfigured"), [])

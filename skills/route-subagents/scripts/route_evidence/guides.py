@@ -29,14 +29,15 @@ FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 
 
 def guide(gid, publisher, clients, url, sections, *,
-          models=(), surfaces=("api",), conditions=(), reviewed_on=None):
+          models=(), surfaces=("api",), conditions=(), reviewed_on=None, anchor_prefix=""):
     applicability = validate_guide_applicability({
         "models": list(models), "surfaces": list(surfaces),
         "conditions": list(conditions), "reviewed_on": reviewed_on})
     return {"id": gid, "kind": "guide", "adapter": "guide", "publisher": publisher,
             "clients": tuple(clients), "url": url, "page_url": url.removesuffix(".md"),
             "sections": tuple(sections), "extractor_version": EXTRACTOR_VERSION,
-            "applicability": applicability}
+            "applicability": applicability,
+            **({"anchor_prefix": anchor_prefix} if anchor_prefix else {})}
 
 
 # Canonical addresses: the documentation domains redirect across hosts, and the
@@ -52,12 +53,12 @@ GUIDES = {g["id"]: g for g in (
           "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md",
           ("Establish key criteria", "Model selection matrix")),
     guide("openai-gpt-6", "OpenAI", ("codex",),
-          "https://developers.openai.com/api/docs/guides/latest-model.md",
+          "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra.md",
           ("Limitations", "Update API and model parameters"),
           models=("gpt-6-astra", "gpt-6-sol", "gpt-6-luna"),
           conditions=("API migration guidance; native client controls need separate verification.",
                       "Model-specific exceptions inside the selected sections still apply."),
-          reviewed_on="2026-09-22"),
+          reviewed_on="2026-12-13", anchor_prefix="gpt-6-astra-"),
     guide("openai-gpt-6-astra-skills", "OpenAI", ("codex",),
           "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra.md",
           ("Better skills", "Up-to-date AGENTS.md"), models=("gpt-6-astra",),
@@ -65,6 +66,13 @@ GUIDES = {g["id"]: g for g in (
           conditions=("Astra-specific observations do not establish behavior on Sol or Luna.",
                       "Instruction changes need a task-specific comparison, not blanket removal of checks."),
           reviewed_on="2026-09-22"),
+    guide("openai-gpt-6.3-astra", "OpenAI", ("codex",),
+          "https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md",
+          ("Prompting best practices", "Writing for others", "Code-driven animation"),
+          models=("gpt-6.3-astra",), surfaces=("codex",),
+          conditions=("Codex prompting guidance; it does not establish native launch settings.",
+                      "Keep required conventions, designs and output formats when tuning prompts."),
+          reviewed_on="2026-12-13", anchor_prefix="gpt-6.3-astra-"),
     guide("claude-opus-5-5", "Anthropic", ("claude",),
           "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md",
           ("Calibrate effort", "Unattended agentic runs"), models=("claude-opus-5-5",),
@@ -345,8 +353,9 @@ def guide_snapshot(source: dict, body: str) -> dict:
         caveats, prose = callouts(raw)
         prose, blocks = drop_code(prose)
         excerpt, truncated = trim(condense(prose))
-        sections.append({"section": heading, "anchor": anchor(heading),
-                         "url": canonical + "#" + anchor(heading), "excerpt": excerpt,
+        fragment = source.get("anchor_prefix", "") + anchor(heading)
+        sections.append({"section": heading, "anchor": fragment,
+                         "url": canonical + "#" + fragment, "excerpt": excerpt,
                          "characters": len(excerpt), "truncated": truncated,
                          "code_blocks_omitted": blocks, "caveats": caveats})
     return {"schema_version": 1, "guide_id": source["id"], "publisher": source["publisher"],
