@@ -137,6 +137,14 @@ rule cannot validate the premise. Preserve confirmed exceptions and flag
 unresolved product choices. Correct dependent examples and checks together
 when authorized.
 
+For a document audit, account for every section. For each disputed claim name
+what would disprove it and find a real case on either side of the distinction.
+For example, a rule about the count on a button can mean visible, selected or
+affected records. Try a filter that separates those sets. Keep an approved
+target when the build falls short. Flag an unsupported claim about the current
+product even if a screenshot or a test repeats it. A local repair checks only
+the claims it relies on.
+
 When several sources exist, assign authority by question: the product's behavior
 contract answers what a control does, the current library or API answers what
 exists to build with, normative tokens answer intended values, the observed

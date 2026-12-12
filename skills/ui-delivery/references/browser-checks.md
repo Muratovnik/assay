@@ -33,9 +33,18 @@ console.table(view.edges);
 console.table(view.scrollports);
 ```
 
-Use real build, task, state and dataset labels. Answer each question in
-`review` alongside the evidence for that group, including the surrounding
-title and controls. Trace the offsets from the top frame down the view.
+Use real build, task, state and dataset labels. Take the `task` question first.
+Its sample points identify places to compare. Read the labels there and at a
+neighbor, then look beyond the sample. Follow the [scenario](scenario-testing.md#derive-the-scenario)
+through a real action where authorized. Compare what changed with what should
+have stayed put, including other objects. Check transient feedback before
+waiting for the final state. A collapsed control, an unmarked status or text
+below the fold can matter even when absent from the sample.
+
+Answer the questions in `review` with evidence for each group. Include the
+surrounding title and controls. Combine repeated observations when the effect
+is the same. Identify the specific choice or action each difference affects.
+Trace the offsets from the top frame down the view.
 Different wrappers and their padding explain how a step arose. To dismiss
 it, show the hierarchy it communicates, a matching control or an existing
 product decision. Otherwise report the unexplained shift with the numbers

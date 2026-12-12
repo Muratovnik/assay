@@ -43,7 +43,23 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 `scope`, a unique top-document CSS selector. Context has four string fields:
 `build`, `scenario`, `state` and `data`. Take a fresh reading for a new state.
 
-- `review` puts possible conflicts first. It groups horizontal writing by
+- When the visible UI gives a clue, `review` starts with one `task` question
+  assembled from the observed `signals`. Each gives a count of candidate boxes
+  and `atPx` samples of their top-left corners in viewport CSS pixels (first
+  two and last in document order). These positions guide a closer look. They
+  do not prove distinguishability, hit targets, stored state or intent.
+  - `cutText` looks for text extending outside a box with hidden or clipped
+    overflow. Check the visible words in context and how a reader recovers
+    them. A deliberate abbreviation can work.
+  - `readings` samples meters, progress indicators and direct text with
+    percent or currency signs. Check units, freshness and the marks against
+    the relevant data. Plain counts, custom drawings and split labels can
+    escape this sample.
+  - `choices`, `actions`, `fields`, `links` and `feedback` use native elements
+    and common accessibility attributes. Follow the actual task and look for
+    missing feedback too. Compare safe cases before and after the action.
+    No label, number from the content, field value or URL goes into these signals.
+- The frame comparison groups horizontal writing by
   direction and nearby frame starts (within two root font sizes of the first,
   spread over one CSS pixel). These are search limits. They neither set a
   design tolerance nor establish that a group belongs together. Compare the

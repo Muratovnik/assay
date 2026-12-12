@@ -39,6 +39,108 @@ test('the first view pairs label insets with frames and keeps paint on a scroll 
   } finally { await page.close(); }
 });
 
+test('one task question follows what is on screen before and after a choice', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<style>main { width: 430px } input { display:block }</style>
+      <a href="/Private">Private link</a>
+      <main>
+        <input value="Private input">
+        <input type="checkbox" checked>
+        <button onclick="this.hidden = true; document.querySelector('output').hidden = false">Save</button>
+        <output hidden>Private result</output>
+        <button style="opacity:0">Hidden action</button>
+        <div style="position:absolute;top:2000px"><button>Later</button></div>
+      </main>`);
+    const read = async () => (await readSurface(page, { context, scope: 'main' })).review;
+    const [before] = await read();
+    assert.equal(before.kind, 'task');
+    assert.deepEqual(Object.keys(before.signals).sort(), ['actions', 'choices', 'fields']);
+    assert.equal(before.signals.actions.count, 1);
+    assert.match(before.question, /scope/i);
+    assert.match(before.question, /input/i);
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'BODY');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    await page.locator('button:has-text("Save")').click();
+    const [after] = await read();
+    assert.deepEqual(Object.keys(after.signals).sort(), ['choices', 'feedback', 'fields']);
+    assert.match(after.question, /result/i);
+    const full = await readSurface(page, { context, probeMasks: true });
+    assert.equal(full.review[0].signals.links.count, 1);
+    assert.match(full.review[0].question, /return/i);
+    assert.doesNotMatch(JSON.stringify([before, after, full]), /Private/);
+  } finally { await page.close(); }
+});
+
+test('the first reading distinguishes clipped labels from scrollable or fitting neighbors', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<style>
+      .short { width: 4ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+      .full { width: 40ch }
+    </style>
+    <main>
+      <div class="short"><span>Private East</span></div>
+      <div class="short" dir="rtl">تفاصيل المكتب</div>
+      <div class="short full">Private West</div>
+      <div class="short" style="overflow:auto">Private South</div>
+      <div class="short">OK<img width="180" alt=""></div>
+      <div class="short" hidden>Private North</div>
+    </main>`);
+    const read = async () => (await readSurface(page, { context })).review.find(q => q.kind === 'task');
+    const task = await read();
+    assert.equal(task.signals.cutText.count, 2);
+    assert.equal(task.signals.cutText.atPx.length, 2);
+    assert.match(task.question, /apart/i);
+    assert.doesNotMatch(JSON.stringify(task), /Private|تفاصيل/);
+    await page.addStyleTag({ content: '.short { width: 40ch }' });
+    assert.equal(await read(), undefined);
+  } finally { await page.close(); }
+});
+
+test('a fraction of a pixel can trigger an ellipsis even at equal integer widths', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<style>
+      div { font: 16px monospace; width: max-content; white-space: nowrap; overflow: hidden;
+            text-overflow: ellipsis; padding: 0 3px; border: 1px solid }
+    </style>
+    <div id="short">Overnight</div><div id="fit">Overnight</div>`);
+    const sizes = await page.locator('#short').evaluate((box) => {
+      const natural = parseFloat(getComputedStyle(box).width);
+      box.style.width = (natural - 0.0625) + 'px';
+      return [box.clientWidth, box.scrollWidth];
+    });
+    assert.equal(sizes[0], sizes[1], 'both widths round to the same CSS pixel');
+    const { targets } = await measureText(page, { context, targets: { short: '#short', fit: '#fit' } });
+    assert.equal(targets.short.clipped.ellipsis, true);
+    assert.equal(targets.fit.clipped.ellipsis, false);
+    const { review } = await readSurface(page, { context });
+    assert.equal(review.find(q => q.kind === 'task').signals.cutText.count, 1);
+  } finally { await page.close(); }
+});
+
+test('readings are leads without the data, with bounded locations and no invented task', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<main>
+      <div>٠٪</div><span>15 %</span><meter max="10" value="7">seven</meter>
+      <progress></progress><div>￥９８７</div>
+      <span hidden>87%</span><textarea hidden>83%</textarea>
+      <div style="height:16px;overflow:hidden"><div style="margin-top:100px">82%</div></div>
+    </main>
+    <section>Signed 2026</section>`);
+    const { review } = await readSurface(page, { context });
+    const task = review.find(q => q.kind === 'task');
+    assert.deepEqual(Object.keys(task.signals), ['readings']);
+    assert.equal(task.signals.readings.count, 5);
+    assert.equal(task.signals.readings.atPx.length, 3);
+    assert.match(task.question, /units/i);
+    assert.doesNotMatch(JSON.stringify(task), /seven|15 %|９８７/);
+    assert.deepEqual((await readSurface(page, { context, scope: 'section' })).review, []);
+  } finally { await page.close(); }
+});
+
 test('the first-view inventory uses on-screen lines at every heading level', async () => {
   const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
   try {

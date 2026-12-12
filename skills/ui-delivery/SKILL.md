@@ -14,10 +14,24 @@ language, supported journeys and authoritative state through the last write.
 **Rendered review, including your own work.** Follow access and setup rules.
 Read the whole view against the user's task before DESIGN.md, code or commentary.
 Give the visible answer and ambiguity. Say if already briefed.
-In a browser, start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-Run `readSurface` from [layout.mjs](assets/playwright/layout.mjs) or equivalent.
-Use `probeMasks: true` on isolated, scroll-safe fixtures. Address **each**
-`view.review` question in the report with a finding, a control or an explicit gap.
+
+Then read the affected regions again, including secondary controls, small print
+and content out of the first frame. Compare the closest alternatives side by
+side. Which words, marks or values distinguish them? What repeats, disappears,
+contradicts a neighbor or gets more prominence than the decision? Keep each
+distinct consequence, even a small one, before grouping related findings.
+
+For an action, predict the target, scope and what must stay unchanged. Compare
+with the actual outcome during the change, at completion and on return. Try
+a relevant interruption or recovery on safe data. Check input, selection and
+focus where they matter. With images alone leave behavior open.
+
+In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
+Use `readSurface` from [layout.mjs](assets/playwright/layout.mjs) in the existing
+harness. Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
+or already covered, check the same relationships directly. Address each
+`view.review` question with evidence, a valid comparison or an explicit gap.
+An empty result still calls for the second reading.
 
 ## Scope and mode
 
@@ -74,6 +88,7 @@ chain; do not load the whole directory or evaluation corpus.
 
 | Task or decision | Procedure |
 | --- | --- |
+| Using or auditing DESIGN.md or another design rule | [Check its authority and scope](references/visual-judgment.md#establish-which-source-governs-each-decision). Distinguish an intended rule from a description of the current build. |
 | New substantial UI or unfamiliar pattern without a sufficient supplied reference | [Reference discovery](references/reference-discovery.md), before choosing a custom implementation |
 | Shared base, families, nested reuse, property effect, design-to-code mapping; one defect on several screens | [Component system](references/component-system.md) |
 | Design-system/library information architecture, consumer-facing resources, internal/example/lifecycle separation | [Design-system organization](references/design-system-organization.md) |

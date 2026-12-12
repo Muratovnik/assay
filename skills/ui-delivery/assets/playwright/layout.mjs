@@ -63,8 +63,8 @@ export async function measureText(page, { context, targets, declared = false } =
   return readLayout(page, provenance, { targets, declared });
 }
 
-/** Before interacting, put visible frame/text starts and the space available to scrollable
- * regions side by side. These are leads for comparison in the current view, never a verdict. */
+/** Before interacting, collect clues to decisions and layout in the current view.
+ * The questions guide comparison against the task and its outcome, never a verdict. */
 export async function readSurface(page, { context, scope = 'body', probeMasks = false } = {}) {
   if (typeof probeMasks !== 'boolean') throw new TypeError('probeMasks must be a boolean');
   return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope'), probeMasks });
@@ -180,17 +180,32 @@ async function readLayout(page, provenance, options) {
     // Text is cut when a box on its path hides overflow on an axis, has more content than room
     // on that axis, and this text extends past its padding box there. A scroll container whose
     // other content overflows does not count against text that is fully inside it.
+    const textBoundary = (element, style, includeScrolling) => {
+      if (!boxed(style)) return;
+      const clips = (value) => value === 'hidden' || value === 'clip';
+      const x = includeScrolling ? hidesX(style) : clips(style.overflowX);
+      const y = includeScrolling ? hidesY(style) : clips(style.overflowY);
+      // Ellipsis uses the fractional content box. The two integer widths can
+      // agree even when the browser has removed several letters to fit the dots.
+      const ellipsis = x && style.textOverflow === 'ellipsis' && style.writingMode === 'horizontal-tb';
+      const wide = x && element.scrollWidth > element.clientWidth + 1;
+      const tall = y && element.scrollHeight > element.clientHeight + 1;
+      if (!ellipsis && !wide && !tall) return;
+      const box = clientBox(element);
+      let left = box.left - 1, right = box.right + 1;
+      if (ellipsis) {
+        const rect = element.getBoundingClientRect();
+        left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+      }
+      return (rects) => rects.some((r) =>
+        ((wide || ellipsis) && (r.left < left || r.right > right)) ||
+        (tall && (r.top < box.top - 1 || r.bottom > box.bottom + 1)));
+    };
     const cut = (node, rects) => {
-      const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
-      const top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom));
       for (const element of ancestors(node)) {
-        const style = getComputedStyle(element);
-        if (!boxed(style)) continue;
-        const box = clientBox(element);
-        if (hidesX(style) && element.scrollWidth > element.clientWidth + 1
-          && (left < box.left - 1 || right > box.right + 1)) return true;
-        if (hidesY(style) && element.scrollHeight > element.clientHeight + 1
-          && (top < box.top - 1 || bottom > box.bottom + 1)) return true;
+        const exceeds = textBoundary(element, getComputedStyle(element), true);
+        if (exceeds?.(rects)) return true;
       }
       return false;
     };
@@ -209,17 +224,20 @@ async function readLayout(page, provenance, options) {
         .map((line) => ({ x: line.left, y: line.top, width: line.right - line.left, height: line.bottom - line.top }));
     };
     const inView = (rect) => rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-    const measure = (element) => {
-      const visible = [];
-      const clipped = { overflow: false, ellipsis: false, nowrap: false, lineClamp: false };
-      const styles = { ellipsis: false, nowrap: false, lineClamp: false };
+    const visibleText = function* (element) {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!rendered(node)) continue;
         const rects = textRects(node);
-        if (!rects.length) continue;
-        const shown = rects.filter((rect) => (!scope || inView(rect)) && !clippedAway(rect, node));
-        if (!shown.length) continue;
+        const shown = rects.filter((r) => (!scope || inView(r)) && !clippedAway(r, node));
+        if (shown.length) yield { node, rects, shown };
+      }
+    };
+    const measure = (element) => {
+      const visible = [];
+      const clipped = { overflow: false, ellipsis: false, nowrap: false, lineClamp: false };
+      const styles = { ellipsis: false, nowrap: false, lineClamp: false };
+      for (const { node, rects, shown } of visibleText(element)) {
         visible.push(...shown);
         const parentStyle = getComputedStyle(node.parentElement);
         const style = { ellipsis: false, lineClamp: false,
@@ -256,6 +274,48 @@ async function readLayout(page, provenance, options) {
     }
 
     const root = one(scope);
+    // Keep only counts and sample positions. The page's words, URLs, numbers and
+    // input values are not needed to choose a question. A signal is not a failure.
+    const signals = {};
+    const note = (kind, rect) => {
+      const group = signals[kind] ??= { count: 0, atPx: [] };
+      group.atPx[Math.min(group.count++, 2)] = [Math.round(rect.left), Math.round(rect.top)];
+    };
+    const roles = [
+      ['choices', 'select,input:is([type=checkbox],[type=radio]),[role=checkbox],[role=radio],[role=switch],[role=option],[role=tab],[aria-pressed]'],
+      ['links', 'a[href],[role=link]'],
+      ['actions', 'button,summary,[role=button],[role=menuitem],input:is([type=submit],[type=reset],[type=button],[type=image])'],
+      ['fields', 'input,textarea,[role=textbox],[role=combobox],[contenteditable]:not([contenteditable=false])'],
+      ['feedback', 'output,[role=status],[role=alert],[aria-live]:not([aria-live=off]),[aria-busy=true]'],
+      ['readings', 'meter,progress,[role=meter],[role=progressbar]'],
+    ];
+    const questions = {
+      cutText: 'Can you tell the alternatives apart with this much text visible?',
+      readings: 'Do the units, marks and warnings agree with the source, including unknowns?',
+      choices: 'Does the selection match the scope of the operation?',
+      fields: 'Which input survives a failed attempt or departure?',
+      actions: 'What should change on which object, and what must stay put?',
+      links: 'Where do you land and what is restored on return?',
+      feedback: 'Does the summary match each local result during work and after recovery?',
+    };
+    const clippedText = (element, style) => {
+      const exceeds = textBoundary(element, style, false);
+      if (!exceeds) return false;
+      for (const { rects } of visibleText(element)) {
+        if (exceeds(rects)) return true;
+      }
+      return false;
+    };
+    const reading = /\p{Nd}\s*[%％٪\p{Sc}]|\p{Sc}\s*\p{Nd}/u;
+    const signalFor = (element) => {
+      const role = roles.find(([, selector]) => element.matches(selector));
+      if (role) return role[0];
+      if (element.isContentEditable || element.matches('option,script,style,noscript,template')) return;
+      for (const child of element.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE && reading.test(child.data) && rendered(child)
+          && textRects(child).some((r) => inView(r) && !clippedAway(r, child))) return 'readings';
+      }
+    };
     // Generate a text-free path without interpolating classes or a caller selector into CSS.
     const path = (element) => {
       const parts = [];
@@ -312,15 +372,20 @@ async function readLayout(page, provenance, options) {
     };
     for (const element of candidates()) {
       if (!(element instanceof HTMLElement)) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 2 || rect.height <= 2 || !inView(rect)) continue;
       const landmark = element.matches(landmarks);
       const peer = element !== root && element.matches(panel) && element.querySelector(titleOrChart);
       const wide = element.scrollWidth > element.clientWidth;
       const tall = element.scrollHeight > element.clientHeight;
-      if (!landmark && !wide && !tall && !peer) continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.width <= 2 || rect.height <= 2 || !inView(rect) || clippedAway(rect, element)) continue;
       const style = getComputedStyle(element);
-      if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
+      const mayClip = wide || tall || style.textOverflow === 'ellipsis';
+      const signal = signalFor(element);
+      if (!landmark && !mayClip && !peer && !signal) continue;
+      if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
+      if (signal && !concealed(element)) note(signal, rect);
+      if (mayClip && !element.isContentEditable && !element.matches('input,textarea,select')
+        && clippedText(element, style)) note('cutText', rect);
       const target = element.localName + (element.classList[0] ? '.' + element.classList[0] : '');
       if (peer && panelCount++ >= 64) omitted++;
       else if (peer) {
@@ -396,6 +461,10 @@ async function readLayout(page, provenance, options) {
           offsets: group.map((e) => number(e[side] - group[0][side])),
           text: group.map((e) => rtl ? e.textRight : e.textLeft) });
       }
+    }
+    if (Object.keys(signals).length) {
+      const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
+      review.unshift({ kind: 'task', question, signals });
     }
     return { viewport, review, edges, scrollports, omitted, ...(probeMasks && { boxes }) };
   };
