@@ -38,6 +38,22 @@ test('the first view pairs label insets with frames and keeps paint on a scroll 
     await assert.rejects(readSurface(page, { context, scope: 'section' }), /Expected one target/);
   } finally { await page.close(); }
 });
+
+test('the first-view inventory uses on-screen lines at every heading level', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  try {
+    await page.setContent(`<style>body, h2, h4, h5, h6 { margin: 0; font: 16px/40px sans-serif }
+      h2 { margin-top: -40px } span { padding-left: 12px } h4 { padding-left: 8px }</style>
+      <h2>Above the fold<br><span>Visible</span></h2>
+      <section><h4>Section</h4><h5>Group</h5><h6>Item</h6></section>`);
+    const report = await readSurface(page, { context });
+    assert.deepEqual(report.edges.map(({ target, textLeft }) => [target, textLeft]),
+      [['h2', 12], ['h4', 8], ['h5', 0], ['h6', 0]]);
+    const direct = await measureText(page, { context, targets: { heading: 'h2' } });
+    assert.equal(direct.targets.heading.firstLine.x, 0, 'direct measurements include offscreen lines');
+  } finally { await page.close(); }
+});
+
 async function withPage(scenario, variant, run) {
   const session = await browser.newContext({ viewport: { width: 900, height: 650 } });
   try {

@@ -95,9 +95,12 @@ control. Missing evidence, a lost interaction or a timeout leaves it unverified.
 matrix measurement. It acts and the control resets the view, so give it a
 separate state or run it last. Bound the action itself: the observation
 budget (`timeoutMs`, default 1500 per trial) cannot cancel a caller's action.
-The probe samples DOM text, normalizes whitespace and checks range geometry
-and ordinary clipping. It cannot certify contrast, stacking or every frame.
-To judge placement or occlusion inspect the painted view separately.
+Choose an HTML text container. The probe checks the browser's rendered
+text, including line breaks and hidden insertions, against text ranges and
+ordinary clipping. If a match cannot be mapped back to characters, as with
+some text transformations, the result stays unverified. It cannot certify
+generated content, SVG labels, contrast, stacking or every frame. Inspect
+the painted view for placement and occlusion.
 
 ## Scan an actually open state
 
@@ -310,10 +313,12 @@ const result = await sweepMatrix(page, {
     orders: async (page) => page.locator('#orders').evaluate((list) => {
       const available = list.parentElement.getBoundingClientRect().bottom
         - list.getBoundingClientRect().top;
-      if (!list.clientHeight || available <= 0 || !list.children.length)
+      const rows = list.querySelector(':scope > .rows');
+      const content = rows?.getBoundingClientRect().height;
+      if (!list.clientHeight || available <= 0 || !content || !rows.childElementCount)
         return { inconclusive: [{ reason: 'populated orders not visible' }] };
       return { findings: [], readings: {
-        visible: list.clientHeight, available, content: list.scrollHeight,
+        visible: list.clientHeight, available, content,
       } };
     }),
   },
@@ -327,10 +332,12 @@ const result = await sweepMatrix(page, {
 expect(result.pass, JSON.stringify(result)).toBe(true);
 ```
 
-Here the list is the last child with no reserved space below it. Use the
-actual usable boundary in your layout. Run against a cramped frame, a long
-list that fills its space and a short list. Check the same relationship in
-the product's existing test directly when that test already owns it.
+Here the list is the last child with no space reserved below it. The rows
+sit in a single natural-height wrapper. The list's own `scrollHeight`
+includes any unused space inside the frame and can hide excessive height.
+Use the actual usable boundary and content size in your layout. Exercise
+both faults, a cramped long list and a stretched short one, with their
+well-sized controls. Use the existing product test when it owns this check.
 
 The optional `required` list names a single comparison per width, state and
 measurement. A missing selection or duplicate check fails before navigation.

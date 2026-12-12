@@ -123,18 +123,18 @@ test('a working scroll area can still waste the room for orders', () => withPage
   const required = [{ width: 900, state: 'default', measurement: 'list',
     fields: ['visible', 'available', 'content'],
     accept: ({ visible, available, content }) => Math.abs(visible - Math.min(available, content)) <= 1 }];
-  const run = (height, count) => sweepMatrix(page, {
+  const run = (height, count, stretch = false) => sweepMatrix(page, {
     matrix, required, context,
     load: async ({ data }) => {
       const { orders } = JSON.parse(await read(`./${data.path}`));
       await page.setContent(`<section style="height:300px"><header style="height:60px">Orders</header>
-        <main style="overflow:auto;max-height:${height}px">
+        <main style="overflow:auto;${stretch ? 'height' : 'max-height'}:${height}px"><div class="rows">
           ${orders.slice(0, count).map((_, i) => `<div style="height:80px">Order ${i + 1}</div>`).join('')}
-        </main></section>`);
+        </div></main></section>`);
     },
     measurements: { list: async (page) => page.locator('main').evaluate((list) => ({
       findings: [], readings: {
-        visible: list.clientHeight, content: list.scrollHeight,
+        visible: list.clientHeight, content: list.querySelector('.rows').getBoundingClientRect().height,
         available: list.parentElement.getBoundingClientRect().bottom - list.getBoundingClientRect().top,
       },
     })) },
@@ -144,6 +144,9 @@ test('a working scroll area can still waste the room for orders', () => withPage
   assert.deepEqual(fault.findings[0].values, { visible: 90, available: 240, content: 480 });
   assert.equal((await run(240, 6)).pass, true);
   assert.equal((await run(240, 1)).pass, true);
+  const excess = await run(240, 1, true);
+  assert.equal(excess.pass, false);
+  assert.deepEqual(excess.findings[0].values, { visible: 240, available: 240, content: 80 });
 }));
 
 test('Malformed matrices are refused before anything runs', () => withPage(async (page) => {

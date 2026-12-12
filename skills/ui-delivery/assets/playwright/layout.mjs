@@ -162,6 +162,7 @@ async function readLayout(page, provenance, options) {
       return lines.sort((a, b) => a.top - b.top)
         .map((line) => ({ x: line.left, y: line.top, width: line.right - line.left, height: line.bottom - line.top }));
     };
+    const inView = (rect) => rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
     const measure = (element) => {
       const visible = [];
       const clipped = { overflow: false, ellipsis: false, nowrap: false, lineClamp: false };
@@ -171,7 +172,7 @@ async function readLayout(page, provenance, options) {
         if (!rendered(node)) continue;
         const rects = textRects(node);
         if (!rects.length) continue;
-        const shown = rects.filter((rect) => !clippedAway(rect, node));
+        const shown = rects.filter((rect) => (!scope || inView(rect)) && !clippedAway(rect, node));
         if (!shown.length) continue;
         visible.push(...shown);
         const parentStyle = getComputedStyle(node.parentElement);
@@ -211,7 +212,7 @@ async function readLayout(page, provenance, options) {
     const root = one(scope);
     const edges = [], scrollports = [];
     let omitted = 0;
-    const landmarks = 'h1,h2,h3,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
+    const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
     const number = (value) => Math.round(value * 100) / 100;
     const candidates = function* () {
@@ -226,8 +227,7 @@ async function readLayout(page, provenance, options) {
       const tall = element.scrollHeight > element.clientHeight;
       if (!landmark && !wide && !tall) continue;
       const rect = element.getBoundingClientRect();
-      if (rect.width <= 2 || rect.height <= 2 || rect.bottom <= 0 || rect.top >= innerHeight ||
-          rect.right <= 0 || rect.left >= innerWidth || clippedAway(rect, element)) continue;
+      if (rect.width <= 2 || rect.height <= 2 || !inView(rect) || clippedAway(rect, element)) continue;
       const style = getComputedStyle(element);
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
       const target = element.localName + (element.classList[0] ? '.' + element.classList[0] : '');
