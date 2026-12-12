@@ -15,6 +15,97 @@ const matrix = {
 const load = async () => {};
 const clean = () => ({ findings: [] });
 
+// Keep the expected outcome independent of the list of states the product actually walks.
+const table = { width: 390, state: 'default', measurement: 'rows',
+  fields: ['filled', 'available'], accept: ({ filled, available }) => Math.abs(filled - available) <= 1 };
+const sweepRows = (rows, extra = {}) => sweepMatrix(page(), { context, load,
+  matrix: { ...matrix, measure: ['rows'] }, measurements: { rows }, required: [table], ...extra });
+
+test('a successful neighboring assertion cannot substitute for the requested observation', async () => {
+  const missing = await sweepRows(() => ({ findings: [], readings: { sortable: true } }));
+  assert.equal(missing.pass, false);
+  assert.match(missing.unmeasured[0].reason, /rows.*filled/);
+  const fault = await sweepRows(() => ({ findings: [], readings: { filled: 92, available: 460 } }));
+  assert.equal(fault.pass, false);
+  assert.equal(fault.findings[0].measurement, 'rows');
+  assert.deepEqual(fault.findings[0].values, { filled: 92, available: 460 });
+  const control = await sweepRows(() => ({ findings: [], readings: { filled: 459.5, available: 460, extra: 99 } }));
+  assert.equal(control.pass, true);
+  assert.deepEqual(control.checks, [{ width: 390, state: 'default', measurement: 'rows',
+    values: { filled: 459.5, available: 460 }, pass: true }]);
+});
+
+test('a dropped width, state or measurement is refused before a browser action', async () => {
+  let visits = 0;
+  for (const mismatch of [{ state: 'drawer' }, { width: 900 }, { measurement: 'expanded' }]) {
+    await assert.rejects(sweepRows(clean, { required: [{ ...table, ...mismatch }], load: () => { visits++; } }),
+      /missing required measurement/);
+  }
+  assert.equal(visits, 0);
+});
+
+test('required comparisons need unique cells, input fields and an explicit verdict', async () => {
+  for (const required of [[], [table, table], [{...table, fields: []}], [{...table, accept: null}]]) {
+    await assert.rejects(sweepRows(clean, { required }), TypeError);
+  }
+  for (const readings of [undefined, {}, Object.create({ filled: 390, available: 390 }),
+    ...[null, '', NaN, Infinity, [], {}].map(filled => ({ filled, available: 1 }))]) {
+    const report = await sweepRows(() => ({ findings: [], readings }));
+    assert.equal(report.pass, false);
+    assert.equal(report.unmeasured.length, 1);
+    assert.deepEqual(report.checks, []);
+  }
+  const sample = () => ({ findings: [], readings: { filled: 0, available: 0 } });
+  const zero = await sweepRows(sample);
+  assert.equal(zero.pass, true);
+  const missing = await sweepRows(sample, { required: [{ ...table, accept: () => undefined }] });
+  assert.equal(missing.pass, false);
+  assert.equal(missing.unmeasured.length, 1);
+});
+
+test('each check uses its own width and state, preserves a failed baseline and handles a missing reading', async () => {
+  const grid = { ...matrix, widths: [390, 900], measure: ['rows'], states: [{ name: 'drawer', enter: [] }] };
+  const required = grid.widths.flatMap(width => ['default', 'drawer'].map(state => ({ ...table, width, state })));
+  const result = await sweepRows((_, { width, state }) => {
+    if (width === 390 && state === 'default') return { findings: [{ kind: 'control-missing' }] };
+    return { findings: [], readings: { filled: state === 'drawer' ? 100 : 400, available: 400 } };
+  }, { matrix: grid, required });
+  assert.equal(result.pass, false);
+  assert.equal(result.checks.length, 3);
+  assert.equal(result.unmeasured.length, 1);
+  assert.deepEqual(result.findings.map(({ width, state, onlyInState }) => [width, state, onlyInState]),
+    [[390, 'default', false], [390, 'drawer', false], [900, 'drawer', true]]);
+});
+
+test('a different default assertion cannot prove an issue unique to the open state', async () => {
+  const grid = { ...matrix, measure: ['rows'], states: [{ name: 'drawer', enter: [] }] };
+  const drawer = { ...table, state: 'drawer', accept: ({ filled }) => filled > 1 };
+  const sample = () => ({ findings: [], readings: { filled: 1, available: 1 } });
+  for (const required of [[drawer], [table, drawer]]) {
+    const result = await sweepRows(sample, { matrix: grid, required });
+    assert.equal(result.pass, false);
+    assert.equal(result.findings[0].onlyInState, false);
+  }
+});
+
+test('inconclusive input stays open even with matching values, and a bad comparison cannot hide other findings', async () => {
+  const pending = await sweepRows(() => ({ inconclusive: [{ reason: 'loading' }], readings: { filled: 0, available: 0 } }));
+  assert.equal(pending.pass, false);
+  assert.deepEqual(pending.checks, []);
+  const broken = await sweepRows(() => ({ findings: [{ kind: 'cut' }], readings: { filled: 1, available: 1 } }),
+    { required: [{ ...table, accept: async () => { throw new Error('font missing'); } }] });
+  assert.equal(broken.pass, false);
+  assert.equal(broken.findings[0].kind, 'cut');
+  assert.match(broken.unmeasured[0].reason, /font missing/);
+});
+
+test('holes in matrix arrays cannot silently erase a required state or width', () => {
+  for (const change of [{ widths: Array(1) }, { states: Array(1) }, { measure: Array(1) },
+    { states: [{ name: 'open', enter: [], widths: Array(1) }] }]) {
+    assert.throws(() => parseMatrix({ ...matrix, ...change }), TypeError);
+  }
+});
+
 test('a panel that closes while settling leaves its cell unmeasured, even after a successful wait', async () => {
   const measured = [];
   let visible = false;

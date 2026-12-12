@@ -117,6 +117,35 @@ test('A state that cannot be entered is unmeasured, not a pass', () => withPage(
   assert.deepEqual(cellsWith(result), ['900 default true 0', '900 menu false 0']);
 }));
 
+test('a working scroll area can still waste the room for orders', () => withPage(async (page) => {
+  const matrix = { widths: [900], height: 600, launch: { ignoreDefaultArgs: ['--hide-scrollbars'] },
+    data: { path: 'matrix-data.json' }, measure: ['list'] };
+  const required = [{ width: 900, state: 'default', measurement: 'list',
+    fields: ['visible', 'available', 'content'],
+    accept: ({ visible, available, content }) => Math.abs(visible - Math.min(available, content)) <= 1 }];
+  const run = (height, count) => sweepMatrix(page, {
+    matrix, required, context,
+    load: async ({ data }) => {
+      const { orders } = JSON.parse(await read(`./${data.path}`));
+      await page.setContent(`<section style="height:300px"><header style="height:60px">Orders</header>
+        <main style="overflow:auto;max-height:${height}px">
+          ${orders.slice(0, count).map((_, i) => `<div style="height:80px">Order ${i + 1}</div>`).join('')}
+        </main></section>`);
+    },
+    measurements: { list: async (page) => page.locator('main').evaluate((list) => ({
+      findings: [], readings: {
+        visible: list.clientHeight, content: list.scrollHeight,
+        available: list.parentElement.getBoundingClientRect().bottom - list.getBoundingClientRect().top,
+      },
+    })) },
+  });
+  const fault = await run(90, 6);
+  assert.equal(fault.pass, false);
+  assert.deepEqual(fault.findings[0].values, { visible: 90, available: 240, content: 480 });
+  assert.equal((await run(240, 6)).pass, true);
+  assert.equal((await run(240, 1)).pass, true);
+}));
+
 test('Malformed matrices are refused before anything runs', () => withPage(async (page) => {
   const valid = JSON.parse(matrixText);
   const refused = [
@@ -127,6 +156,8 @@ test('Malformed matrices are refused before anything runs', () => withPage(async
     { ...valid, data: {} },
     { ...valid, data: { path: 'a.json', command: 'seed' } },
     { ...valid, measure: [] },
+    { ...valid, measure: ['a', 'a'] },
+    { ...valid, states: [{ name: 'x', enter: [], widths: [900, 900] }] },
     { ...valid, states: [{ name: 'default', enter: [] }] },
     { ...valid, states: [{ name: 'x', enter: [{ action: 'drag', selector: '#a' }] }] },
     { ...valid, states: [{ name: 'x', enter: [], widths: [390] }] },

@@ -71,7 +71,8 @@ Be precise about what an action or assertion establishes:
   cannot exclude delayed content. Verify the visible words and placement
   while the trigger is active. To conclude absence, confirm that the reaction
   finished and the same probe detects a known positive in that view. Otherwise
-  leave absence unverified.
+  leave absence unverified. For ordinary DOM text the [delayed text
+  example](../assets/playwright/README.md#check-delayed-text) does this.
 
 Example: Add at the top of a long list silently appends an editor below the fold.
 A test that clicks Add and then the appended field can pass because the second
@@ -206,8 +207,17 @@ at measurement time. Use the optional `visible` selector for a unique visible
 target after settling, or check the distinguishing fact in the product harness.
 An empty collection needs its own positive signal such as a completed query
 and an empty view. A loop over zero matches cannot establish success.
-Each measurement is the
-product's: what to measure stays with
+Bind each required outcome to an assertion on the original evidence. Select
+its width, state and readings independently of the tests that happen to run.
+Check the product's actual test selection or use the matrix helper's
+[required comparisons](../assets/playwright/README.md#require-the-actual-comparison).
+Omit one required reading as a control. If that still passes, the check
+cannot support the claim. A new component or repair also needs a failing
+example of the behavior itself. In a disposable render, restore just the
+fault and verify that the intended assertion fails, then remove the change.
+A broken setup or a different failure gives no such evidence.
+
+Each measurement belongs to the product. Choose values using
 [Visual judgment](visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot),
 and the values are reported with their cell. The
 [matrix helper](../assets/playwright/README.md#walk-a-measurement-matrix) walks
@@ -231,6 +241,7 @@ the reviewed baseline while retaining behavior checks.
 - [Input](https://playwright.dev/docs/input)
 - [Mouse movement and intermediate events](https://playwright.dev/docs/api/class-mouse#mouse-move)
 - [Setting realistic tasks without giving away the answer](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)
+- [Selecting small changes to challenge tests](https://research.google/pubs/practical-mutation-testing-at-scale-a-view-from-google/)
 - [Visual comparisons](https://playwright.dev/docs/test-snapshots)
 - [Test Agents](https://playwright.dev/docs/test-agents)
 - [Accessibility testing and its limits](https://playwright.dev/docs/accessibility-testing)

@@ -186,8 +186,9 @@ async function runStates(page, { context, load, states = [], measure }) {
 }
 
 const names = (value, label) => {
-  if (!Array.isArray(value) || !value.length) throw new TypeError(`${label} must be a non-empty array of measurement names`);
-  value.forEach((name) => nonEmpty(name, `${label} entry`));
+  if (!Array.isArray(value) || !value.length) throw new TypeError(`${label} must be a non-empty array of names`);
+  if (new Set(value).size !== value.length) throw new TypeError(`${label} must contain distinct names`);
+  for (const name of value) nonEmpty(name, `${label} entry`);
   return [...value];
 };
 
@@ -199,7 +200,7 @@ export function parseMatrix(input) {
   const matrix = typeof input === 'string' ? JSON.parse(input) : input;
   if (!matrix || typeof matrix !== 'object' || Array.isArray(matrix)) throw new TypeError('matrix must be an object');
   const { widths, height = 800, launch, data, measure, states = [] } = matrix;
-  if (!Array.isArray(widths) || !widths.length || widths.some((width) => !Number.isInteger(width) || width <= 0)
+  if (!Array.isArray(widths) || !widths.length || [...widths].some((width) => !Number.isInteger(width) || width <= 0)
     || new Set(widths).size !== widths.length) throw new TypeError('widths must be distinct positive integers');
   if (!Number.isInteger(height) || height <= 0) throw new TypeError('height must be a positive integer');
   const ignored = launch?.ignoreDefaultArgs;
@@ -211,12 +212,13 @@ export function parseMatrix(input) {
   nonEmpty(data[sources[0]], `data ${sources[0]}`);
   if (!Array.isArray(states)) throw new TypeError('states must be an array');
   const seen = new Set(['default']);
-  const normalized = states.map((state) => {
+  const normalized = Array.from(states, (state) => {
     checkState(state);
     if (seen.has(state.name)) throw new TypeError(`duplicate or reserved state name: ${state.name}`);
     seen.add(state.name);
     const only = state.widths ?? widths;
-    if (!Array.isArray(only) || !only.length || only.some((width) => !widths.includes(width))) {
+    if (!Array.isArray(only) || !only.length || new Set(only).size !== only.length
+      || [...only].some((width) => !widths.includes(width))) {
       throw new TypeError(`state ${state.name}: widths must be a non-empty subset of the matrix widths`);
     }
     return { name: state.name, enter: state.enter.map((step) => ({ ...step })), widths: [...only],
@@ -227,15 +229,52 @@ export function parseMatrix(input) {
     measure: names(measure, 'measure'), states: normalized };
 }
 
+const cellKey = (width, state, measurement) => JSON.stringify([width, state, measurement]);
+
+// Keep required outcomes independent of the states a harness happens to select.
+function indexChecks(matrix, required) {
+  const checks = new Map();
+  if (required === undefined) return checks;
+  if (!Array.isArray(required) || !required.length) throw new TypeError('required must list at least one check');
+  for (const { width, state, measurement, fields, accept } of required) {
+    const cell = state === 'default' ? matrix : matrix.states.find((item) => item.name === state);
+    const key = cellKey(width, state, measurement);
+    if (!cell?.widths.includes(width) || !cell.measure.includes(measurement)) {
+      throw new TypeError(`missing required measurement ${key}`);
+    }
+    if (checks.has(key)) throw new TypeError(`duplicate check for ${key}`);
+    if (typeof accept !== 'function') throw new TypeError(`missing acceptance function for ${key}`);
+    checks.set(key, { fields: names(fields, 'fields'), accept });
+  }
+  return checks;
+}
+
+async function checkReadings({ fields, accept }, report) {
+  const readings = Object.hasOwn(report, 'readings') && report.readings;
+  const values = Object.freeze(Object.fromEntries(fields.map((field) => {
+    const value = readings && typeof readings === 'object' && !Array.isArray(readings) &&
+      Object.hasOwn(readings, field) ? readings[field] : undefined;
+    if (!Number.isFinite(value) && typeof value !== 'boolean' && !(typeof value === 'string' && value.trim())) {
+      throw new TypeError(`missing or invalid reading: ${field}`);
+    }
+    return [field, value];
+  })));
+  const pass = await accept(values);
+  if (typeof pass !== 'boolean') throw new TypeError('accept must return a boolean');
+  return { values, pass };
+}
+
 /** Walks the matrix (acts): for each width it sets the viewport, then sweeps the default state and
  * every state declared for that width, calling `load({ width, state, data })` before each and the
  * named `measurements[name](page, context)` of the cell; their findings and inconclusive results
  * are joined. The data source is noted in every context; the caller's `load` puts it in place.
  * Launch the browser with `matrix.launch`. Passes only when every cell was measured and nothing
- * was found; each cell is reported with its width, state, measurements and result.
+ * was found. Optional `required` checks additionally pin a width, state and measurement to named
+ * readings and a product comparison. Missing data cannot satisfy a comparison with an empty report.
  */
-export async function sweepMatrix(page, { context, matrix: input, load, measurements } = {}) {
+export async function sweepMatrix(page, { context, matrix: input, load, measurements, required } = {}) {
   const matrix = parseMatrix(input);
+  const expected = indexChecks(matrix, required);
   if (typeof load !== 'function') throw new TypeError('load must be a function');
   if (!measurements || typeof measurements !== 'object') throw new TypeError('measurements must map names to functions');
   for (const name of [matrix.measure, ...matrix.states.map((state) => state.measure)].flat()) {
@@ -245,7 +284,7 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
   }
   const data = matrix.data.path ? `path:${matrix.data.path}` : `command:${matrix.data.command}`;
   const base = evidenceContext({ ...context, state: 'default', data });
-  const cells = [], findings = [], inconclusive = [], unmeasured = [];
+  const cells = [], findings = [], inconclusive = [], unmeasured = [], checks = [];
   for (const width of matrix.widths) {
     await page.setViewportSize({ width, height: matrix.height });
     const states = matrix.states.filter((state) => state.widths.includes(width));
@@ -260,10 +299,17 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
         const errors = [];
         for (const name of declared.get(cellContext.state)) {
           try {
-            const result = readReport(await measurements[name](page, { ...cellContext, width, measurement: name }));
+            const report = await measurements[name](page, { ...cellContext, width, measurement: name });
+            const result = readReport(report);
             if (cellContext.state === 'default' && result.inconclusive.length) baseline.delete(name);
             joined.findings.push(...result.findings.map((finding) => ({ ...finding, measurement: name })));
             joined.inconclusive.push(...result.inconclusive.map((entry) => ({ ...entry, measurement: name })));
+            const check = expected.get(cellKey(width, cellContext.state, name));
+            if (check && !result.inconclusive.length) {
+              const { values, pass } = await checkReadings(check, report);
+              checks.push({ width, state: cellContext.state, measurement: name, values, pass });
+              if (!pass) joined.findings.push({ kind: 'required-readings', measurement: name, values });
+            }
           } catch (error) {
             if (cellContext.state === 'default') baseline.delete(name);
             errors.push(`${name}: ${firstLine(error)}`);
@@ -274,7 +320,13 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
       },
     });
     if (!sweep.measured.includes('default')) baseline.clear();
-    compareWithDefault(sweep.findings, (finding) => baseline.has(finding.measurement));
+    compareWithDefault(sweep.findings, ({ state, measurement, kind }) => {
+      if (!baseline.has(measurement)) return false;
+      if (kind !== 'required-readings') return true;
+      const baseCheck = expected.get(cellKey(width, 'default', measurement));
+      const check = expected.get(cellKey(width, state, measurement));
+      return !!check && baseCheck?.accept === check.accept && JSON.stringify(baseCheck.fields) === JSON.stringify(check.fields);
+    });
     for (const [state, measure] of declared) {
       const reason = failures.get(state) ?? sweep.unmeasured.find((entry) => entry.state === state)?.reason;
       if (reason) unmeasured.push({ state, reason, width });
@@ -285,5 +337,5 @@ export async function sweepMatrix(page, { context, matrix: input, load, measurem
     inconclusive.push(...sweep.inconclusive.map((entry) => ({ ...entry, width })));
   }
   return { context: base, pass: !unmeasured.length && !findings.length && !inconclusive.length,
-    cells, findings, inconclusive, unmeasured };
+    cells, findings, inconclusive, unmeasured, ...(required === undefined ? {} : { checks }) };
 }

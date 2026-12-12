@@ -36,6 +36,46 @@ can miss frames. It does not prove smoothness, capture every frame or replace a
 recording when that is required. The 600-sample ceiling is a resource guard, not
 a UI-performance requirement. The helpers never disable motion or set focus.
 
+## Check delayed text
+
+Use `checkVisibleEffect` from `evidence.mjs` to check a **newly rendered
+phrase**. Pick a stable selector for its visible host. A role count can
+include a hidden description or miss the host. For example, on a list
+where only truncated labels expand:
+
+```js
+const report = await checkVisibleEffect(page, {
+  context: cell, selector: '.hint', text: shortTitle, expect: 'absent',
+  trial: {
+    trigger: (p) => p.locator('#short').hover({ timeout: 1000 }),
+    active: '#short:hover',
+    ready: '#short[data-hint-resolved]',
+  },
+  control: {
+    reset: (p) => loadOrders(p),
+    trigger: (p) => p.locator('#long').hover({ timeout: 1000 }),
+    active: '#long:hover', text: longTitle,
+  },
+});
+```
+
+Arm the observer before the trigger. Active and ready are top-document CSS
+selectors that start unmatched. Choose a product signal that follows the
+opportunity to render **for this trigger**, including its delay. The example
+assumes the app already signals resolution. Without one, omit `ready`.
+Observed text can still establish presence or refute absence. A conclusion
+that the words never appeared needs both readiness and a successful positive
+control. Missing evidence, a lost interaction or a timeout leaves it unverified.
+
+`expect` takes `present` or `absent`. `status` describes that expectation as
+`observed`, `refuted` or `unverified`. Return the report directly from a
+matrix measurement. It acts and the control resets the view, so give it a
+separate state or run it last. Bound the action itself: the observation
+budget (`timeoutMs`, default 1500 per trial) cannot cancel a caller's action.
+The probe samples DOM text, normalizes whitespace and checks range geometry
+and ordinary clipping. It cannot certify contrast, stacking or every frame.
+To judge placement or occlusion inspect the painted view separately.
+
 ## Scan an actually open state
 
 ```js
@@ -233,6 +273,52 @@ A host timer bounds the wait even if page timers stop.
 On timeout, `settle` returns `false`, `enterState` rejects and the sweeps skip
 measurement of the unsettled state. This deadline covers settling only.
 Keep separate timeouts for loading, actions and measurement callbacks.
+
+### Require the actual comparison
+
+Pin an outcome from the brief independently of the cells selected by the
+matrix. For example, a list should use the available space up to its content
+height. Scrolling and sorting could work in a frame that wastes most of it.
+
+```js
+const result = await sweepMatrix(page, {
+  context, load, matrix, // the product declares 'orders' at this width
+  measurements: {
+    orders: async (page) => page.locator('#orders').evaluate((list) => {
+      const available = list.parentElement.getBoundingClientRect().bottom
+        - list.getBoundingClientRect().top;
+      if (!list.clientHeight || available <= 0 || !list.children.length)
+        return { inconclusive: [{ reason: 'populated orders not visible' }] };
+      return { findings: [], readings: {
+        visible: list.clientHeight, available, content: list.scrollHeight,
+      } };
+    }),
+  },
+  required: [{
+    width: 900, state: 'default', measurement: 'orders',
+    fields: ['visible', 'available', 'content'],
+    accept: ({ visible, available, content }) =>
+      Math.abs(visible - Math.min(available, content)) <= 1,
+  }],
+});
+expect(result.pass, JSON.stringify(result)).toBe(true);
+```
+
+Here the list is the last child with no reserved space below it. Use the
+actual usable boundary in your layout. Run against a cramped frame, a long
+list that fills its space and a short list. Check the same relationship in
+the product's existing test directly when that test already owns it.
+
+The optional `required` list names a single comparison per width, state and
+measurement. A missing selection or duplicate check fails before navigation.
+Each named field must be an own finite number, boolean or nonblank string.
+The comparison receives only those fields and must return a boolean. A false
+comparison yields a finding with values. A missing reading or failed comparison
+function leaves the cell unmeasured. An inconclusive observation stays open.
+`result.checks` retains values and verdicts for completed comparisons. Use the
+same fields and comparison function in the default state to distinguish a
+state-specific finding. Ordinary callbacks without a required comparison keep
+their existing findings contract.
 
 ## Qualification and sources
 
