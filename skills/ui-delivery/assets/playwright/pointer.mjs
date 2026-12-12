@@ -3,6 +3,87 @@ import { evidenceContext } from './evidence.mjs';
 const MAX_SAMPLES = 401;
 const FRAME_TIMEOUT_MS = 1000;
 
+/** Suggest viewport coordinates only. Nothing here moves the pointer or decides
+ * what should appear. Recheck the state and the receiving surface before use. */
+export async function inspectBoundaries(page, scope) {
+  return page.evaluate((selector) => {
+    const roots = document.querySelectorAll(selector);
+    if (roots.length !== 1) throw new Error(`Expected one target: ${selector}; got ${roots.length}`);
+    const root = roots[0];
+    const paths = [], groups = new Map();
+    let flatControls = 0, omitted = 0;
+    const inView = (r) => r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+    const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const control = 'button,[role=button],[role=img][tabindex],[tabindex][aria-label]';
+    const figure = 'figure,[role=figure],[role=graphics-document]';
+    const unit = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const mark of root.querySelectorAll(control)) {
+      const chart = mark.closest(figure);
+      if (!chart || !root.contains(chart) || !shown(mark)) continue;
+      const r = mark.getBoundingClientRect();
+      if (!inView(r) || !(r.width || r.height)) continue;
+      if (!r.width || !r.height) { flatControls++; continue; }
+      const parent = mark.parentElement;
+      if (!groups.has(parent)) groups.set(parent, { chart, marks: [] });
+      groups.get(parent).marks.push({ mark, r });
+    }
+
+    const middle = (a, b) => Math.max(Math.ceil(a), Math.floor((a + b) / 2));
+    const hit = (p) => document.elementFromPoint(p.x, p.y);
+    const add = (kind, from, to) => {
+      if (paths.length < 12) paths.push({ kind, from, to });
+      else omitted++;
+    };
+    for (const [parent, { chart, marks }] of groups) {
+      const frame = parent.getBoundingClientRect();
+      for (const [near, far, cross, end, point] of [
+        ['top', 'bottom', 'left', 'right', (y, x) => ({ x, y })],
+        ['left', 'right', 'top', 'bottom', (x, y) => ({ x, y })],
+      ]) {
+        // Prefer the narrowest reachable gap in each direction. The first
+        // boundary can skip a small but independently actionable segment.
+        let best;
+        marks.sort((a, b) => a.r[near] - b.r[near]);
+        for (const [i, a] of marks.entries()) {
+          // Consecutive entries in a sorted grid can be diagonal neighbors.
+          for (let j = i + 1; j < marks.length; j++) {
+            const b = marks[j], gap = b.r[near] - a.r[far];
+            if (gap > Math.min(12, unit) || (best && gap >= best.gap)) break;
+            const start = Math.max(a.r[cross], b.r[cross]), stop = Math.min(a.r[end], b.r[end]);
+            if (gap < 0 || stop - start < 1) continue;
+            const line = middle(start, stop);
+            const first = Math.max(Math.ceil(a.r[near]), Math.floor(a.r[far] - 1));
+            const last = Math.min(Math.ceil(b.r[far]) - 1, Math.ceil(b.r[near] + 1));
+            if (!gap || first >= a.r[far] || last < b.r[near]) break;
+            const from = point(first, line), to = point(last, line);
+            if (a.mark.contains(hit(from)) && b.mark.contains(hit(to))) best = { gap, from, to };
+            break;
+          }
+        }
+        if (best) add('gap', best.from, best.to);
+        // A painted dot can be distinct from its interactive sibling. Probe
+        // across the frame edge while staying inside the same small mark.
+        for (const child of parent.children) {
+          if (child.childElementCount || !shown(child)) continue;
+          const r = child.getBoundingClientRect();
+          if (Math.min(r.width, r.height) < 3 || Math.max(r.width, r.height) > Math.min(32, 2 * unit)) continue;
+          const edge = [frame[far], frame[near]].find((at) => r[near] < at && at < r[far]);
+          const start = Math.max(r[cross], frame[cross]), stop = Math.min(r[end], frame[end]);
+          if (edge === undefined || stop - start < 1) continue;
+          const line = middle(start, stop);
+          const first = middle(r[near], edge), last = middle(edge, r[far]);
+          if (first >= edge || last >= r[far]) continue;
+          const from = point(first, line), to = point(last, line);
+          if (!chart.contains(hit(from)) || !chart.contains(hit(to))) continue;
+          add('edge', from, to);
+          break;
+        }
+      }
+    }
+    return { paths, flatControls, omitted };
+  }, scope);
+}
+
 async function surfaceIssue(page, point, selector, capture) {
   let deadline;
   try {

@@ -47,6 +47,23 @@ test('preserves the shift from a visible SVG instance and distinguishes its disp
   } finally { await page.close(); }
 });
 
+test('pointer-transparent rows outside the clipping ancestor become visible only after scrolling', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`${style}${sprite}<style>body{height:100vh}
+      section{height:28px;overflow:hidden} .row{pointer-events:none}</style>
+      <section>${row()}${row('low')}</section>`);
+    const read = async () => (await readInlineMarks(page)).review;
+    const initial = await read();
+    assert.equal(initial.length, 1);
+    await page.locator('section').evaluate((box) => { box.scrollTop = 28; });
+    const after = await read();
+    assert.equal(after.length, 1);
+    assert.notEqual(after[0].mark, initial[0].mark);
+    assert.equal(Number((after[0].boxOffsetPx.cap - initial[0].boxOffsetPx.cap).toFixed(2)), 6);
+  } finally { await page.close(); }
+});
+
 test('reports the scaled separation at the visible size inside a translated preview', async () => {
   const page = await browser.newPage();
   try {

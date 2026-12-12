@@ -72,7 +72,10 @@ missing relationships directly. In a review leave the product untouched.
 | Feedback, reveal or live change | Hold the pointer still. Compare the target and surrounding layout before, during and after the change with short and long content. Check whether the original point still reaches the intended action. |
 
 For continuous interaction, use [`walkPointer`](../assets/playwright/README.md#walk-across-a-boundary)
-or an equivalent short trace. Report the visible response from an interior
+or an equivalent short trace. Start with the relevant `pointer-paths` in
+the current reading. Check the endpoints against the actual marks. Use a
+dedicated page and keep any movements within the authorized test scope.
+Report the visible response from an interior
 through the boundary to the next interior and back. On a vertical scale
 include a path across the outermost painted mark and the plot floor.
 When a point touches an edge of the view, check

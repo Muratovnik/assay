@@ -7,6 +7,14 @@ folder, fault variants or assertions to an executor in a supposedly blind trial.
 
 ## What is implemented
 
+The first-view checks also exercise the allocation of space across nested
+frames, the gap between panels when a row stacks, and the same icon beside
+text in different views. `inline-marks.test.mjs` distinguishes geometry
+from an optical judgment, including a transparent control stretched over
+the label. `pointer.test.mjs` uses coordinates proposed without interacting,
+then walks them in both directions. A single-pixel change of the readout
+and a failed hit on the outer half of a dot have separate controls.
+
 | Source distinction | Executable slice | Limit |
 | --- | --- | --- |
 | C105/C106; P9 | Replaced-object Cancel, lost-object and Clear-only faults; inline Cancel; two explicit empty-workspace policies | Synthetic single-screen state, not the historical product run or every departure |

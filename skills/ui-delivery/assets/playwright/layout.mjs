@@ -4,6 +4,7 @@
  */
 import { evidenceContext } from './evidence.mjs';
 import { readInlineMarks } from './inline-marks.mjs';
+import { inspectBoundaries } from './pointer.mjs';
 
 const INDICATOR_PROPERTIES = [
   'outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'boxShadow',
@@ -87,6 +88,11 @@ async function completeSurface(page, view, scope, snapshot) {
       question: 'Do the marks sit consistently beside their letters across views? Compare offsets below H and x, then inspect the artwork.',
       groups: [...groups.values()] });
   }
+  const { paths, flatControls, omitted } = await inspectBoundaries(page, scope);
+  view.omitted += omitted;
+  if (paths.length || flatControls) view.review.push({ kind: 'pointer-paths',
+    question: 'Follow the response across a gap or the outer mark and back. Which controls have no area? Check against the data.',
+    paths, flatControls });
   let probes = 0;
   for (const [index, port] of view.scrollports.entries()) {
     if (!port.maskOnScrollBox) continue;

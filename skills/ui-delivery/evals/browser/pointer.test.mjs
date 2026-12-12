@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { walkPointer } from '../../assets/playwright/pointer.mjs';
+import { readSurface } from '../../assets/playwright/layout.mjs';
 
 const context = { build: 'fixture', scenario: 'pointer trail', state: 'shown', data: 'fixed' };
 const point = (x, y = 22) => ({ x, y });
@@ -18,6 +19,96 @@ async function readHint(page) {
   const hint = page.getByRole('tooltip');
   return await hint.isVisible() ? await hint.innerText() : null;
 }
+
+test('a passive inspection finds a narrow gap and a flat control before walking the real targets', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`<style>
+    figure { position: relative; margin: 0; width: 90px; height: 40px }
+    button { position: absolute; top: 10px; height: 16px; width: 20px; padding: 0; border: 0 }
+  </style>
+  <figure><button aria-label="Private A" style="left:0"></button>
+    <button aria-label="Private B" style="left:21px"></button>
+    <button aria-label="Private C" style="left:45px;height:0"></button>
+    <button hidden style="left:65px"></button></figure>
+  <output role="tooltip" hidden></output>
+  <script>
+    window.moves = 0;
+    document.addEventListener('pointermove', ({target}) => {
+      window.moves++;
+      const tip = document.querySelector('output');
+      tip.hidden = false;
+      tip.textContent = target.getAttribute("aria-label") || "group";
+    });
+  </script>`);
+  const report = await readSurface(page, { context });
+  const prompts = report.review.find((item) => item.kind === 'pointer-paths');
+  assert.equal(prompts.flatControls, 1);
+  assert.equal(prompts.paths.length, 1);
+  assert.equal(await page.evaluate(() => window.moves), 0);
+  assert.doesNotMatch(JSON.stringify(report), /Private/);
+  const [path] = prompts.paths;
+  assert.equal(path.kind, 'gap');
+  assert.ok(path.from.x < 28 && path.to.x >= 29);
+  const result = await walkPointer(page, { context, ...path, surface: 'figure', read: readHint });
+  assert.deepEqual(result.runs.map((r) => r.value), ['Private A', 'group', 'Private B', 'group', 'Private A']);
+  await page.addStyleTag({ content: 'figure {display:none}' });
+  assert.equal((await readSurface(page, { context })).review.some((q) => q.kind === 'pointer-paths'), false);
+});
+
+test('a square grid yields two real neighbors even when the sorted order also includes diagonals', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`<style>figure {display:grid; margin:0; width:41px; gap:1px; grid-template-columns:repeat(2,20px)}
+    button {height:16px; padding:0; border:0}</style>
+    <figure>${'<button></button>'.repeat(4)}</figure>
+    <script>window.moves = 0; document.addEventListener('pointermove', () => window.moves++)</script>`);
+  const { review } = await readSurface(page, { context });
+  const gaps = review.find((q) => q.kind === 'pointer-paths')?.paths ?? [];
+  assert.equal(gaps.length, 2);
+  assert.ok(gaps.some(({ from, to }) => from.y === to.y && from.x < 28 && to.x >= 29));
+  assert.ok(gaps.some(({ from, to }) => from.x === to.x && from.y < 24 && to.y >= 25));
+  assert.equal(await page.evaluate(() => window.moves), 0);
+});
+
+test('a later one-pixel row beside a narrower gap takes priority over an easier first boundary', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`<style>figure {position:relative; margin:0; width:80px; height:75px}
+    button {position:absolute; left:5px; width:24px; padding:0; border:0}</style>
+    <figure>
+      <button style="top:32.25px;height:20px"></button>
+      <button style="top:29.25px;height:1px"></button>
+      <button style="top:5.25px;height:20px"></button>
+    </figure>`);
+  const report = await readSurface(page, { context });
+  const { paths } = report.review.find((item) => item.kind === 'pointer-paths');
+  assert.equal(paths.length, 1);
+  assert.equal(paths[0].from.y, 38);
+  assert.ok(paths[0].to.y >= 41);
+});
+
+test('the path across an edge samples both halves of a dot and stays on the requested figure', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`<style>
+    figure {position:relative; margin:0; width:95px; height:50px}
+    .field {position:absolute; left:10px; top:5px; width:74px; height:32px}
+    i {position:absolute; background:green; border-radius:50%; left:-4px; bottom:-4px; width:8px; height:8px}
+    [role=img] {position:absolute; inset:0}
+  </style>
+  <figure id="chart"><div class="field"><i></i><span role="img" tabindex="0" aria-label="low"></span></div></figure>
+  <figure id="other"></figure>`);
+  const read = async (scope) => (await readSurface(page, { context, scope })).review.find((q) => q.kind === 'pointer-paths');
+  assert.equal(await read('#other'), undefined);
+  const edge = (await read('#chart')).paths.find((p) => p.kind === 'edge' && p.from.y !== p.to.y);
+  assert.ok(edge.from.y >= 41 && edge.from.y < 45 && edge.to.y >= 45 && edge.to.y < 49);
+  assert.ok(edge.from.x >= 18 && edge.from.x < 22 && edge.from.x === edge.to.x);
+  const result = await walkPointer(page, { context, ...edge, surface: '#chart',
+    read: (p, { x, y }) => p.evaluate(([x, y]) =>
+      document.elementFromPoint(x, y)?.matches('[role=img]') ? 'low' : null, [x, y]) });
+  assert.deepEqual(result.runs.map((r) => r.value), ['low', null, 'low']);
+  // Both 45.25 and 45.5 sit between the same two whole CSS pixels.
+  await page.addStyleTag({ content: '.field {top:5.25px} i {bottom:-0.25px}' });
+  const narrow = await read('#chart');
+  assert.ok(!narrow?.paths.some((p) => p.kind === 'edge' && p.from.y !== p.to.y));
+});
 
 async function loadTrack(page, continuous) {
   await page.setContent(`

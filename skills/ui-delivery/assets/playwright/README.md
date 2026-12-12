@@ -84,8 +84,12 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   are width/height pairs. Gutter estimates exclude borders. A mask on the
   same scrolling element can affect its scrollbar. Check actual paint in the
   affected area. An effect on a child or overlay needs separate inspection.
+- `pointer-paths` suggests short walks across a gap between controls or a
+  small mark crossing its container edge. `flatControls` counts candidates
+  with one zero dimension. Compare those with the data, including any
+  legitimate zero values. The inspection never moves the pointer.
 - `omitted` counts excess candidates or results at the limits of 40 landmarks,
-  24 scrollports, 64 panels, eight adjacent pairs and 32 inline marks. Narrow
+  24 scrollports, 64 panels, eight adjacent pairs, 32 inline marks and 12 paths. Narrow
   the scope to inspect the rest. The inventory excludes offscreen boxes and does
   not enter frames or shadow roots. Overlapping layers can conceal content.
 
@@ -117,6 +121,17 @@ paint test for custom scrollbars, transformed elements or moving content.
 Use a dedicated page with no concurrent input, the product fixture's real
 points and the visible readout. A move straight
 to the next target can jump over a one-pixel change of state.
+
+When `view.review` includes `pointer-paths`, check the proposed `from` and
+`to` on the current plot before using them below. Recompute after any
+scroll, resize or state change. The helper samples interactive figures.
+It prefers the narrowest positive gap it can reach between adjacent sibling
+controls, up to 12 CSS pixels or one root font size, whichever is smaller.
+It also looks for small leaf boxes extending beyond the group's bounds.
+It takes at most one path of each kind per group and direction. A sample
+can miss a different boundary, an overlapping target or a custom canvas.
+Use actual painted geometry for any remaining cases. A proposed path alone
+cannot show that a mark is visible or that a user can act on it.
 
 ```js
 import { walkPointer } from './pointer.mjs';
@@ -451,6 +466,7 @@ than pointing production assertions at these fixtures.
 - [Playwright accessibility integration and limitations](https://playwright.dev/docs/accessibility-testing)
 - [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots)
 - [Playwright input and action behavior](https://playwright.dev/docs/input)
+- [Playwright mouse movement and intermediate events](https://playwright.dev/docs/api/class-mouse#mouse-move)
 - [Font metrics for rendered text](https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics)
 
 The examples are original glue, not a vendored detector engine. They reuse the

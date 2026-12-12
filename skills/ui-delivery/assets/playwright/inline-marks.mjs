@@ -31,8 +31,8 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
     }
 
     function visibilityAt(element, rect) {
-      const left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right);
-      const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
+      let left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right);
+      let top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
       if (right <= left || bottom <= top) return null;
       if (getComputedStyle(element).visibility !== 'visible') return null;
       let box = element;
@@ -45,8 +45,25 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
           const style = getComputedStyle(ancestor);
           if (style.clip !== 'auto' || style.clipPath !== 'none') return null;
           const boxed = style.display !== 'inline' && style.display !== 'contents';
-          if (boxed && ((style.overflowX !== 'visible' && ancestor.clientWidth <= 2)
-              || (style.overflowY !== 'visible' && ancestor.clientHeight <= 2))) return null;
+          if (!boxed || (style.overflowX === 'visible' && style.overflowY === 'visible')) continue;
+          // A hit on a common ancestor does not imply a pointer-transparent
+          // child survived clipping. Intersect the actual sampling area.
+          const bounds = ancestor.getBoundingClientRect();
+          if (style.overflowX !== 'visible') {
+            if (ancestor.clientWidth <= 2) return null;
+            const sx = ancestor.offsetWidth ? bounds.width / ancestor.offsetWidth : 1;
+            const x = bounds.left + ancestor.clientLeft * sx;
+            left = Math.max(left, x);
+            right = Math.min(right, x + ancestor.clientWidth * sx);
+          }
+          if (style.overflowY !== 'visible') {
+            if (ancestor.clientHeight <= 2) return null;
+            const sy = ancestor.offsetHeight ? bounds.height / ancestor.offsetHeight : 1;
+            const y = bounds.top + ancestor.clientTop * sy;
+            top = Math.max(top, y);
+            bottom = Math.min(bottom, y + ancestor.clientHeight * sy);
+          }
+          if (right <= left || bottom <= top) return null;
         }
       }
       // Hit-test small samples to exclude covered or clipped copies without changing scroll.
