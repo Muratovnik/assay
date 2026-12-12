@@ -298,16 +298,35 @@ function watchVisibleEffect({ selector, text, active, ready, timeoutMs }) {
   const renderedText = () => {
     let uncertain = false;
     for (const element of document.querySelectorAll(selector)) {
-      const bounds = element.getBoundingClientRect();
-      if (bounds.width <= 1 || bounds.height <= 1) continue;
+      const rendered = normalize(element.innerText ?? '');
+      if (!rendered.includes(expected)) continue;
 
       const nodes = [];
       let source = '';
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (node.parentElement.closest('script, style, template, noscript')) continue;
-        nodes.push({ node, start: source.length });
-        source += node.data;
+      // innerText accounts for the browser's composition. Reconstruct offsets only where
+      // DOM ranges can be aligned with it. An element can render text without a box of its own.
+      const collect = (element, style) => {
+        for (const child of element.childNodes) {
+          if (child.nodeType === Node.TEXT_NODE && style.visibility === 'visible') {
+            nodes.push({ node: child, start: source.length });
+            source += child.data;
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE || child.matches('script, style, template, noscript')) continue;
+          const css = getComputedStyle(child);
+          if (css.display === 'none' || css.contentVisibility === 'hidden') continue;
+          if (child.tagName === 'BR' && css.visibility === 'visible') source += ' ';
+          const block = ['block', 'flow-root', 'list-item', 'table', 'table-row', 'table-cell', 'flex', 'grid'].includes(css.display);
+          if (block) source += ' ';
+          collect(child, css);
+          if (block) source += ' ';
+        }
+      };
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.contentVisibility === 'hidden') continue;
+      collect(element, style);
+      if (normalize(source) !== rendered) {
+        uncertain = true;
+        continue;
       }
       // Preserve source offsets across runs of collapsible whitespace and nested inline text.
       const phrase = [...source.matchAll(/\s+|[^\s]/gu)];
@@ -355,7 +374,7 @@ function watchVisibleEffect({ selector, text, active, ready, timeoutMs }) {
         ambiguous ||= visible === null;
         readinessFrames = ready && document.querySelector(ready) ? readinessFrames + 1 : 0;
         if (readinessFrames === 2) {
-          return ambiguous ? complete('incomplete', 'expected text had ambiguous geometry') : complete('ready');
+          return ambiguous ? complete('incomplete', 'could not confirm the rendered characters and geometry') : complete('ready');
         }
       }
       frame = requestAnimationFrame(sample);
