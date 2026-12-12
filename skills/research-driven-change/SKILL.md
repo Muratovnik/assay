@@ -37,12 +37,12 @@ criteria inside it rather than starting a competing process.
 
 ## Connect results, not ritual stages
 
-Use [stage handoffs](references/stage-handoffs.md) for a multi-stage request or a
-return from an existing result. Before each consequential transition establish
-its sufficient input, authorized effect and observable output. Accept a stage's
-actual result, evidence and remaining gaps, not its completion label alone.
-Keep one chain from need through evidence, decision, plan unit, change, check and
-delivery; [evidence to change](references/evidence-to-change.md) defines those links.
+At each transition carry the decision, evidence pointer, remaining gap and
+authorized next effect. Reuse an accepted result while its inputs and scope
+hold. Recheck affected claims and any checks the owner requires. Consult the
+matching [stage handoff](references/stage-handoffs.md) for an unclear transition
+and [evidence to change](references/evidence-to-change.md) when tracing a
+decision through implementation and delivery.
 
 Select only methods whose decisions matter:
 
@@ -59,11 +59,9 @@ Select only methods whose decisions matter:
 | Test design or a claim about an existing check | [Test writing](../test-writing/SKILL.md) / [test audit](../test-audit/SKILL.md) |
 | A requested audit conclusion | [Independent audit](../independent-audit/SKILL.md) |
 
-These are criteria owners, not assignments to invoke every skill or launch agents.
-Keep a selected method's existing scope; return its result to this owning work
-without recursively starting the lifecycle again. Reuse unchanged criteria already
-in context. Editing prose in a Git repository does not by itself require code
-maintenance. Ordinary authoring remains available for prose-only changes.
+Use the relevant section once for the pending decision. A link alone starts
+no new workflow. Reuse unchanged criteria in context. A prose edit in a Git
+repository can stay a prose edit.
 Delegation is optional; only after it is authorized use the existing
 [route-subagents](../route-subagents/SKILL.md) policy and available client tools.
 An unavailable optional method is an evidence limit, not permission to install it.

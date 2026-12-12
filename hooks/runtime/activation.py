@@ -238,14 +238,13 @@ def context(rule_ids, rules, *, restored=False):
     names = ", ".join(r["skill"].split("/", 1)[1] for r in selected)
     prefix = "Previous request suggested" if restored else "The request suggests"
     delegation = (
-        " For already-authorized delegation, select useful outcomes and launch timing before substantial solo work; "
-        "revisit ready dependencies and material verification, not just an already-chosen launch."
+        " For already-authorized delegation, choose outcomes and timing before substantial solo work. "
+        "Revisit ready dependencies and material verification."
         if any(rule["skill"] == DELEGATION_SKILL for rule in selected) else ""
     )
-    return (f"Assay: {prefix} {names}. Read the matching installed SKILL.md before the applicable stage; "
-            "reuse sufficient existing research and plans. This is a hint, not evidence of loading or compliance. "
-            "Preserve the user's scope, explicit choices and read-only restrictions. Do not install missing "
-            "skills, assume unavailable tools, or delegate because of this hint. Recheck relevance to the current task."
+    return (f"Assay: {prefix} {names}. Recheck relevance, scope, explicit choices and read-only limits. "
+            "Use the installed SKILL.md before its stage. Reuse sufficient research and plans. "
+            "This hint proves no load, compliance or tool access and grants no install or delegation rights."
             + delegation)[:MAX_CONTEXT]
 
 
@@ -268,15 +267,14 @@ def skill_check(rules, *, client=None, loaded=()):
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
     already = f" Already loaded in this session: {', '.join(loaded)}." if loaded else ""
-    return ("Assay skill check: decide from the task itself, not from the tools you have now, which Assay "
-            "skills apply; a missing tool does not make a skill inapplicable. When you start applying a skill "
-            "not yet in use here, or the set changes, open that message with one short sentence in the user's "
-            "language naming each skill in backticks and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Then, "
-            "before any other tool call, load each one not yet loaded (skill tool or its SKILL.md), even if it "
-            "needs a tool you lack, and say what is missing. Say nothing about skills when none applies or those in use still fit, and do not restate "
-            "the sentence later. If you skip a skill the task obviously calls for, say why briefly, without "
-            "backticks. Omit the sentence when the request fixes an exact output format. This check grants no "
-            "authority beyond the request."
+    return ("Assay skill check: choose by task. A missing tool does not make a skill inapplicable. "
+            "On first use or a change of skills, open with one short sentence in the user's language naming each "
+            "skill in backticks and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for exact output formats. "
+            "Before any other tool call, load each applicable skill absent from context (skill tool or SKILL.md) "
+            "even if it needs a tool you lack. Report missing access. Reuse unchanged guidance in context. "
+            "Say nothing about skills when "
+            "none applies or the set still fits. Never repeat the announcement. If you skip an obvious match, "
+            "briefly say why without backticks. This check grants no authority beyond the request."
             + (CODEX_NOTE if client == "codex" else "") + already + " Skills: " + _entries(rules) + ".")
 
 
@@ -284,13 +282,11 @@ def subagent_check(rules, *, client=None):
     """The skill check for a subagent, which never receives the per-request check."""
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
-    return ("Assay skill check for this subagent: the Assay skills your packet names apply; add any other "
-            "Assay skill the assigned work needs, judged from the work itself. Before the work, load each chosen "
-            "skill (skill tool, or read <name>/SKILL.md under " + rules.skills_root + "); if you can do neither, "
-            "say what is missing. Open your first message with one short sentence naming each skill in backticks "
-            "and its purpose, e.g. \"Using `assay:code-change` to patch the parser.\" Name nothing when none "
-            "applies, and do not restate it in your report or when the packet fixes an exact output format. "
-            "When the work changes code, your report carries its checks as a table `Status | Check | Result`, "
+    return ("Assay skill check for this subagent: the skills your packet names apply. Add only those your work "
+            "needs. Before work, load each via the skill tool or <name>/SKILL.md under " + rules.skills_root +
+            ". Report missing access. Open your first message with one short sentence naming each skill in backticks "
+            "and its purpose. Omit it for no skills or an exact format and do not restate it in your report. "
+            "For code changes, your report carries its checks as a table `Status | Check | Result`, "
             "verified rows first. This check grants no authority beyond the packet."
             + (CODEX_NOTE if client == "codex" else "") + " Skills: " + _entries(rules) + ".")
 

@@ -71,11 +71,11 @@ worker gets `code-change`, a reviewer `independent-audit`, a test writer
 [below](#packets-for-interface-work). A worker starts with none of the
 primary's loaded skills or its per-request skill check, so a packet without them
 leaves the method to chance.
-The worker loads each named skill before the work, may add another its work
-needs, and names each Assay skill it loaded on the first line of its report, for
-example: Used `assay:code-change`. The worker does not read this skill, so the
-packet states the instruction with that example. An exact output format the
-packet fixes, such as a structured result, takes precedence over the line.
+The worker loads the named skills and any others its assignment needs. Where
+the start hook is absent, give the worker the same instruction in the packet.
+Open the first message with one sentence such as “Using `assay:code-change`
+to patch the parser.” Omit it for an exact output format or when no skill
+applies. Do not repeat it in the report.
 
 Record model and effort with the launch even when inheritance implements the
 selection; no model matrix is needed. Explain ordered implementation steps only

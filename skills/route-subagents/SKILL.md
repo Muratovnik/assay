@@ -71,9 +71,9 @@ Read the actual owner instructions and target state before assigning work.
 Define the outcome, the premises it stands on with their sources, source
 identity, smallest sufficient read scope, write ownership, dependencies,
 exclusions and evidence required for completion.
-Name the Assay skills the packet's work needs; the worker loads them before the
-work and names them on the first line of its report, see
-[packet examples](references/packet-contracts.md).
+Name the skills the work needs. The worker loads them before the work and
+announces them once in its first message unless the packet fixes an exact
+format. See [packet examples](references/packet-contracts.md).
 Include failure and escalation conditions when relevant. When the worker will
 wait for a long run, the packet says how it waits, as the
 [packet examples](references/packet-contracts.md) describe: each event it waits
