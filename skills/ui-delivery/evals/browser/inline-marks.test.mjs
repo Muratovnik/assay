@@ -107,6 +107,25 @@ test('reports uncertain visibility below a transparent hit target and excludes a
   } finally { await page.close(); }
 });
 
+test('handles a labeled control whose generated hit area extends beyond its own box', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`${style}${sprite}<style>
+      section { position:relative; width:350px }
+      button { background:transparent; border:0 }
+      button::after { content:""; position:absolute; inset:0 }
+      .opaque button::after { background:#333 }
+    </style><section id="transparent">${row('low')}<button><strong>Open details</strong></button></section>
+    <section class="opaque" id="opaque">${row('low')}<button><strong>Open details</strong></button></section>`);
+    assert.equal(await page.evaluate(() => document.elementFromPoint(10, 15).tagName), 'BUTTON');
+    const { review } = await readInlineMarks(page);
+    assert.equal(review.length, 1);
+    assert.ok(review[0].boxOffsetPx);
+    assert.match(review[0].gaps.join(), /transparent hit target/i);
+    assert.deepEqual((await readInlineMarks(page, { scope: '#opaque' })).review, []);
+  } finally { await page.close(); }
+});
+
 test('gives gaps for ambiguous, wrapped, transformed and image evidence, and ignores a chart', async () => {
   const page = await browser.newPage();
   try {

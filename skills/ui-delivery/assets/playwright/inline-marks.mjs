@@ -13,10 +13,20 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
     const middle = (rect) => (rect.top + rect.bottom) / 2;
     const rounded = (value) => Number(value.toFixed(2));
 
-    function emptyHitTarget(element) {
-      if (!element.matches(controls) || element.childElementCount || element.textContent.trim()) return false;
-      const style = getComputedStyle(element);
-      return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none';
+    function transparentHitTarget(element, x, y) {
+      if (!element.matches(controls)) return false;
+      const clear = (style) => style.backgroundColor === 'rgba(0, 0, 0, 0)'
+        && style.backgroundImage === 'none' && style.boxShadow === 'none';
+      if (!clear(getComputedStyle(element))) return false;
+      const pseudo = ['::before', '::after'].map((part) => getComputedStyle(element, part))
+        .filter((style) => style.content !== 'none' && style.content !== 'normal' && style.display !== 'none'
+          && style.visibility === 'visible');
+      if (pseudo.some((style) => style.content !== '""' || !clear(style)
+          || ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(style[`border${side}Width`]) > 0))) return false;
+      if (!element.childElementCount && !element.textContent.trim()) return true;
+      const box = element.getBoundingClientRect();
+      const outside = x < box.left || x >= box.right || y < box.top || y >= box.bottom;
+      return outside && pseudo.some((style) => style.position === 'absolute' || style.position === 'fixed');
     }
 
     function visibilityAt(element, rect) {
@@ -45,13 +55,13 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
         const x = left + (right - left) * fraction, y = (top + bottom) / 2;
         const hit = document.elementFromPoint(x, y);
         if (hit && belongs(hit)) return 'direct';
-        if (!hit || !emptyHitTarget(hit)) continue;
+        if (!hit || !transparentHitTarget(hit, x, y)) continue;
         for (const candidate of document.elementsFromPoint(x, y)) {
           if (belongs(candidate)) {
             behindHitTarget = true;
             break;
           }
-          if (!emptyHitTarget(candidate)) break;
+          if (!transparentHitTarget(candidate, x, y)) break;
         }
       }
       return behindHitTarget ? 'behind-hit-target' : null;
