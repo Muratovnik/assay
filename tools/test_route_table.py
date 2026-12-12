@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -306,7 +307,7 @@ class RouteTableTests(unittest.TestCase):
         path = self.config(routes=CLAUDE_TABLE)
         parser = argparse.ArgumentParser(); add_options(parser)
         args = parser.parse_args(['--config', str(path), '--cache-dir', str(self.root / 'cache'), '--offline'])
-        with patch.dict('os.environ', {'ASSAY_ROUTING_CONFIG': str(path)}):
+        with patch.object(os, 'environ', dict(os.environ, ASSAY_ROUTING_CONFIG=str(path))):
             service = make_service(args)
         self.assertEqual(set(service.status()['routes']['classes']), {'gather', 'code'})
 

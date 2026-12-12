@@ -88,10 +88,12 @@ class ReleaseCheckInterpreter(unittest.TestCase):
                 return mock.Mock(returncode=0, stdout=version + "\n", stderr="")
             return mock.Mock(returncode=pip_returncode, stdout="", stderr=pip_output)
 
-        variables = {rc.PYTHON_VARIABLE: named} if named else {}
-        with mock.patch.dict(rc.os.environ, variables), mock.patch.object(rc.subprocess, "run", side_effect=run):
-            if named is None:
-                rc.os.environ.pop(rc.PYTHON_VARIABLE, None)
+        variables = rc.os.environ.copy()
+        if named is None:
+            variables.pop(rc.PYTHON_VARIABLE, None)
+        else:
+            variables[rc.PYTHON_VARIABLE] = named
+        with mock.patch.object(rc.os, "environ", variables), mock.patch.object(rc.subprocess, "run", side_effect=run):
             rc.provision(self.environment, "digest")
 
     def test_every_requirements_file_is_installed(self):

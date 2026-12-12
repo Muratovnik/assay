@@ -329,7 +329,7 @@ class InvalidValueTests(Fixture):
                                          'claude', {'ASSAY_ROUTING_CONFIG': str(config)})
                 self.assertIn(message, session['hookSpecificOutput']['additionalContext'])
                 errors = io.StringIO()
-                with patch.dict(os.environ, {'ASSAY_ROUTING_CONFIG': str(config)}), \
+                with patch.object(os, 'environ', dict(os.environ, ASSAY_ROUTING_CONFIG=str(config))), \
                         patch.object(sys, 'stderr', errors), redirect_stdout(io.StringIO()):
                     self.assertEqual(2, cli.main(['doctor', '--client', 'claude']))
                 self.assertEqual('Assay: ' + message, errors.getvalue().strip())

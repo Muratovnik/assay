@@ -201,7 +201,9 @@ class HookCommandTests(unittest.TestCase):
             path = Path(temporary) / "input.json"
             path.write_text(raw, encoding="utf-8")
             stdout, stderr = io.StringIO(), io.StringIO()
-            with patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            # Clearing the process environment loses empty values for later
+            # child processes on Windows, even after patch.dict restores them.
+            with patch.object(os, "environ", {}), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
                 code = self.cli.main([command, "--client", "codex", "--input", str(path)])
             self.assertEqual(raw, path.read_text(encoding="utf-8"))
             return code, stdout.getvalue(), stderr.getvalue()

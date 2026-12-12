@@ -59,7 +59,7 @@ class HookOptionsTests(unittest.TestCase):
             self.assertIn("feedback_capture, record_events", error)
             with self.assertRaises(cli.RemovedOptions):
                 cli.doctor("codex", environment)
-            with patch.dict(os.environ, environment), patch("sys.stderr", io.StringIO()) as stderr:
+            with patch.object(os, "environ", {**os.environ, **environment}), patch("sys.stderr", io.StringIO()) as stderr:
                 self.assertEqual(2, cli.main(["doctor", "--client", "codex"]))
             self.assertIn("feedback_capture, record_events", stderr.getvalue())
 
