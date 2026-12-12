@@ -150,8 +150,14 @@ test('visible effect requires the expected phrase, an active trial and decisive 
   await page.locator(selector).waitFor({ state: 'detached' });
   assert.equal((await run('transient', { trial: { trigger, active: '#subject:not(:hover)' } })).status, 'unverified');
   assert.equal((await run('interrupted', { expect: 'absent', control: control('control', 25) })).status, 'unverified');
+  const unsupportedRefutation = await run('wrong');
+  assert.equal(unsupportedRefutation.status, 'unverified');
+  assert.equal(unsupportedRefutation.evidence.trial.outcome, 'ready');
+  assert.deepEqual(unsupportedRefutation.findings, []);
+  const brokenControl = await run('wrong', { control: control('wrong', 25) });
+  assert.equal(brokenControl.status, 'unverified');
   for (const mode of ['wrong', 'sr', 'clipped', 'offscreen', 'transparent']) {
-    const result = await run(mode);
+    const result = await run(mode, { control: control('control', 25) });
     assert.equal(result.status, 'refuted', `${mode} ${JSON.stringify(result)}`);
   }
   assert.equal((await run('masked')).status, 'unverified');

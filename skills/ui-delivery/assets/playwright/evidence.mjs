@@ -184,8 +184,7 @@ export async function checkVisibleEffect(page, {
     return expect === 'present' ? report('observed') : report('refuted', 'unexpected rendered text appeared');
   }
   if (result.outcome !== 'ready') return report('unverified', result.reason);
-  if (expect === 'present') return report('refuted', 'expected rendered text did not appear before confirmed readiness');
-  if (!control) return report('unverified', 'absence requires a positive control');
+  if (!control) return report('unverified', 'a conclusion of absence requires a positive control');
 
   try {
     await control.reset(page);
@@ -193,8 +192,11 @@ export async function checkVisibleEffect(page, {
     return report('unverified', 'could not prepare the positive control');
   }
   evidence.control = await runEffectTrial(page, { selector, text: control.text ?? text, timeoutMs }, control);
-  return evidence.control.outcome === 'seen'
-    ? report('observed') : report('unverified', 'positive control did not show its expected rendered text');
+  if (evidence.control.outcome !== 'seen') {
+    return report('unverified', 'positive control did not show its expected rendered text');
+  }
+  return expect === 'present'
+    ? report('refuted', 'expected rendered text did not appear before confirmed readiness') : report('observed');
 }
 
 function validateEffectTrial(trial) {
