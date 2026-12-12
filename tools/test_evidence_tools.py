@@ -129,12 +129,71 @@ class ReceiptTests(unittest.TestCase):
 
 
 class NativeEventTests(unittest.TestCase):
-    def trace(self, *, error: bool = False, terminal: bool = True) -> str:
-        events = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "id": "call-1", "input": {"skill": "test-audit"}}]}},
+    def trace(self, *, error: bool = False, terminal: bool = True, skill: str = "test-audit") -> str:
+        events = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "id": "call-1", "input": {"skill": skill}}]}},
                   {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "call-1", "is_error": error, "content": "result"}]}}]
         if terminal:
             events.append({"type": "result", "is_error": False})
         return "\n".join(json.dumps(e) for e in events)
+
+    def test_claude_events_must_belong_to_one_session(self) -> None:
+        for index in (0, 1, 2):
+            for session in ("session-b", None, "", " ", 3):
+                with self.subTest(index=index, session=session), self.assertRaisesRegex(
+                        ValueError, "session_id"):
+                    events = [dict(json.loads(line), session_id="session-a")
+                              for line in self.trace().splitlines()]
+                    events[index]["session_id"] = session
+                    ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                      required=("test-audit",))
+
+        events = [dict(json.loads(line), session_id="session-a", parent_tool_use_id=None)
+                  for line in self.trace().splitlines()]
+        del events[1]["session_id"]
+        observed = ns.inspect_events("\n".join(map(json.dumps, events)), client="claude",
+                                     required=("test-audit",))
+        self.assertEqual("observed-loader-contract", observed["status"])
+
+    def test_child_cannot_supply_a_root_loader_result_or_terminal_success(self) -> None:
+        for child_records, outcome, terminal_observed in (
+                ((0,), "attempted", True), ((1,), "attempted", True),
+                ((2,), "succeeded", False), ((0, 1), "succeeded", True)):
+            with self.subTest(child_records=child_records):
+                events = [json.loads(line) for line in self.trace().splitlines()]
+                for index in child_records:
+                    events[index]["parent_tool_use_id"] = "child"
+                stream = "\n".join(map(json.dumps, events))
+                observed = ns.inspect_events(stream, client="claude", required=("test-audit",))
+                self.assertEqual("unverified", observed["status"])
+                self.assertEqual(terminal_observed, observed["terminal_observed"])
+                self.assertEqual([outcome], [call["outcome"] for call in observed["calls"]])
+                prohibited = ns.inspect_events(stream, client="claude", forbidden=("test-audit",))
+                self.assertEqual("refuted", prohibited["status"])
+
+    def test_tool_ids_are_paired_within_the_same_agent(self) -> None:
+        call, reply, terminal = self.trace().splitlines()
+        child_call = json.loads(call)
+        child_call["parent_tool_use_id"] = "child"
+        child_call["message"]["content"][0]["input"]["skill"] = "test-writing"
+        child_reply = dict(json.loads(reply), parent_tool_use_id="child")
+        del child_reply["message"]["content"][0]["is_error"]
+        child_reply["message"]["content"][0]["status"] = "failed"
+        stream = "\n".join((call, json.dumps(child_call), reply, terminal, json.dumps(child_reply)))
+        observed = ns.inspect_events(stream, client="claude", required=("test-audit",))
+        self.assertEqual("observed-loader-contract", observed["status"])
+        self.assertEqual(["test-writing"], [call["skill"] for call in observed["adverse_calls"]])
+
+    def test_duplicate_keys_cannot_replace_loader_or_terminal_evidence(self) -> None:
+        call, reply, terminal = self.trace().splitlines()
+        duplicate_call = call.replace('"skill":', '"skill": "test-writing", "skill":')
+        duplicate_reply = reply.replace('"is_error":', '"is_error": true, "is_error":')
+        duplicate_terminal = terminal.replace('"is_error":', '"is_error": true, "is_error":')
+        for lines, line in (((duplicate_call, reply, terminal), 1),
+                            ((call, duplicate_reply, terminal), 2),
+                            ((call, reply, duplicate_terminal), 3)):
+            with self.subTest(line=line), self.assertRaisesRegex(
+                    ValueError, f"line {line}.*duplicate JSON key"):
+                ns.inspect_events("\n".join(lines), client="claude", required=("test-audit",))
 
     def test_requires_successful_loader_event_not_model_statement(self) -> None:
         self.assertEqual("observed-loader-contract", ns.inspect_events(self.trace(), client="claude", required=("test-audit",))["status"])
@@ -147,6 +206,42 @@ class NativeEventTests(unittest.TestCase):
         result = ns.inspect_events(self.trace(error=True), client="claude", forbidden=("test-audit",))
         self.assertEqual("refuted", result["status"])
         self.assertEqual(["test-audit"], result["prohibited_attempts"])
+
+    def test_skill_conditions_match_only_the_selected_spellings(self) -> None:
+        for selector, exact, spellings in (
+                ("test-audit", False, {"test-audit", "assay:test-audit"}),
+                ("test-audit", True, {"test-audit"}),
+                ("assay:test-audit", False, {"assay:test-audit"}),
+                ("other:test-audit", False, {"other:test-audit"})):
+            for skill in ("test-audit", "assay:test-audit", "other:test-audit"):
+                with self.subTest(selector=selector, exact=exact, skill=skill):
+                    match = skill in spellings
+                    observed = ns.inspect_events(self.trace(skill=skill), client="claude",
+                                                 required=(selector,), exact_skill_names=exact)
+                    self.assertEqual("observed-loader-contract" if match else "unverified",
+                                     observed["status"])
+                    self.assertEqual([] if match else [selector], observed["missing_loader_success"])
+                    forbidden = ns.inspect_events(self.trace(skill=skill, error=True), client="claude",
+                                                  forbidden=(selector,), exact_skill_names=exact)
+                    self.assertEqual("refuted" if match else "observed-loader-contract",
+                                     forbidden["status"])
+                    self.assertEqual([skill] if match else [], forbidden["prohibited_attempts"])
+
+    def test_overlapping_skill_conditions_require_exact_disambiguation(self) -> None:
+        for required, forbidden in (("test-audit", "assay:test-audit"),
+                                    ("assay:test-audit", "test-audit")):
+            with self.subTest(required=required, forbidden=forbidden), self.assertRaisesRegex(
+                    ValueError, "overlap"):
+                ns.inspect_events(self.trace(), client="claude", required=(required,),
+                                  forbidden=(forbidden,))
+        for exact, forbidden in ((False, "other:test-audit"), (True, "assay:test-audit")):
+            with self.subTest(exact=exact, forbidden=forbidden):
+                observed = ns.inspect_events(self.trace(), client="claude", required=("test-audit",),
+                                             forbidden=(forbidden,), exact_skill_names=exact)
+                self.assertEqual("observed-loader-contract", observed["status"])
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            ns.inspect_events(self.trace(), client="claude", required=("test-audit",),
+                              forbidden=("test-audit",), exact_skill_names=True)
 
     def test_loader_success_needs_a_named_condition(self) -> None:
         with self.subTest(condition="none"):
