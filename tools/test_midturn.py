@@ -248,6 +248,10 @@ class NoteTests(unittest.TestCase):
         self.now = 1000.0
         self.names = {row.skill for row in midturn.ROWS}
 
+    def fresh_data(self):
+        # The test owns the directory. A subtest borrows only the data path.
+        return patch.object(self, "data", Path(tempfile.mkdtemp(dir=self.directory)))
+
     def environment(self, **options):
         if not options:
             return {"CLAUDE_PLUGIN_DATA": str(self.data)}
@@ -307,8 +311,7 @@ class NoteTests(unittest.TestCase):
                 "type": "attachment", "attachment": {"type": "invoked_skills", "skills": [{"name": "test-writing"}]}},
                 prompt("continue")],
         }.items():
-            with self.subTest(label), tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
+            with self.subTest(label), self.fresh_data():
                 path = self.transcript(*entries, name="resumed.jsonl")
                 self.assertEqual({}, self.run_event(self.pre(transcript_path=path, session_id="resumed")))
                 # The records now hold the load, so an unreadable transcript no longer matters.
@@ -322,8 +325,7 @@ class NoteTests(unittest.TestCase):
 
     def test_an_unreadable_transcript_leaves_the_records_as_the_only_evidence(self):
         for path in (None, "", str(self.directory / "gone.jsonl"), 7):
-            with self.subTest(path=path), tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
+            with self.subTest(path=path), self.fresh_data():
                 self.assertIn("assay:test-writing", self.note(self.run_event(self.pre(transcript_path=path))))
 
     def test_one_note_per_skill_request_and_agent(self):
@@ -394,8 +396,7 @@ class NoteTests(unittest.TestCase):
         asked = {"questions": [{"question": "Which approach?", "header": "Approach", "multiSelect": False,
                                 "options": [{"label": "A", "description": "a"}, {"label": "B", "description": "b"}]}]}
         for options in ({}, {"skill_note_form": "deny"}):
-            with self.subTest(options=options), tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
+            with self.subTest(options=options), self.fresh_data():
                 # The source check refuses a question on its own terms; see test_source_checks.
                 environment = self.environment(disabled_rules=["question-sources"], **options)
                 output = self.run_event(self.pre("AskUserQuestion", asked), environment)["hookSpecificOutput"]
@@ -411,8 +412,7 @@ class NoteTests(unittest.TestCase):
                 # The other rows keep the note form unless the option says deny.
                 result = self.run_event(self.pre(prompt_id="p3"), environment)["hookSpecificOutput"]
                 self.assertEqual("deny" if options else None, result.get("permissionDecision"))
-        with tempfile.TemporaryDirectory() as scratch:
-            self.data = Path(scratch)
+        with self.fresh_data():
             environment = self.environment(disabled_rules=["midturn-critical-discussion", "question-sources"])
             self.assertEqual({}, self.run_event(self.pre("AskUserQuestion", asked), environment))
 
@@ -426,8 +426,7 @@ class NoteTests(unittest.TestCase):
         self.assertEqual("note", cli.options({})["skill_note_form"])
         self.assertEqual("deny", cli.options({"ASSAY_HOOK_CONFIG": self._config(skill_note_form="deny")})["skill_note_form"])
         note = self.note(self.run_event(self.pre()))
-        with tempfile.TemporaryDirectory() as scratch:
-            self.data = Path(scratch)
+        with self.fresh_data():
             reason = self.run_event(self.pre(), self.environment(skill_note_form="deny"))["hookSpecificOutput"][
                 "permissionDecisionReason"]
         self.assertTrue(reason.startswith("Assay: " + note))
@@ -455,8 +454,7 @@ class NoteTests(unittest.TestCase):
     def test_rules_skills_and_the_skill_check_turn_the_note_off(self):
         for options in ({"disabled_rules": ["midturn-test-writing"]}, {"disabled_skills": ["skill/test-writing"]},
                         {"disabled_rules": ["skill-check"]}):
-            with self.subTest(options=options), tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
+            with self.subTest(options=options), self.fresh_data():
                 self.assertEqual({}, self.run_event(self.pre(), self.environment(**options)))
         # A disabled row leaves the others alone.
         environment = self.environment(disabled_rules=["midturn-test-writing"])
@@ -502,8 +500,7 @@ class NoteTests(unittest.TestCase):
         self.assertEqual([{}, {}], first[1:])
         # The repeat of the refused fetch passes.
         self.assertEqual({}, self.run_event(chain[0]))
-        with tempfile.TemporaryDirectory() as scratch:
-            self.data = Path(scratch)
+        with self.fresh_data():
             self.run_event(self.pre("Skill", {"skill": "assay:evidence-research"}))
             self.assertEqual([{}, {}, {}], [self.run_event(event) for event in chain])
 
@@ -541,9 +538,8 @@ class NoteTests(unittest.TestCase):
         # No configuration, one without a table and one with a table: the launch carries no class either way.
         for environment in (None, self.routed(None), self.routed(table)):
             with self.subTest(routing=environment and "ASSAY_ROUTING_CONFIG" in environment), \
-                    tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
-                environment = environment and {**environment, "CLAUDE_PLUGIN_DATA": scratch}
+                    self.fresh_data():
+                environment = environment and {**environment, "CLAUDE_PLUGIN_DATA": str(self.data)}
                 output = self.run_event(self.launch(), environment)["hookSpecificOutput"]
                 self.assertEqual("deny", output["permissionDecision"])
                 self.assertIn("assay:evidence-research", output["permissionDecisionReason"])
@@ -551,8 +547,7 @@ class NoteTests(unittest.TestCase):
                 # The repeat runs with no routing note or launch reminder: web-fetch stands in for a tool.
                 self.assertEqual({}, self.run_event(self.launch(), environment))
         # With the skill loaded the first launch passes too.
-        with tempfile.TemporaryDirectory() as scratch:
-            self.data = Path(scratch)
+        with self.fresh_data():
             self.run_event(self.pre("Skill", {"skill": "assay:evidence-research"}))
             self.assertEqual({}, self.run_event(self.launch()))
 

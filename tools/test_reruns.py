@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
@@ -186,8 +187,7 @@ class NoteTests(unittest.TestCase):
         for label, entries in {"a Read": read(), "a shell read": [call(
                 "Get-Content C:/cache/assay/skills/code-change/references/diagnostic-reproducer.md", "g1"),
                 result("g1", "text")]}.items():
-            with self.subTest(label), tempfile.TemporaryDirectory() as scratch:
-                self.data = Path(scratch)
+            with self.subTest(label), patch.object(self, "data", self.directory / label):
                 path = self.transcript(entries, owner(), runs(1, 4), current(5))
                 self.assertEqual({}, self.run_event(self.pre(path)))
         path = self.transcript(owner(), read(), runs(1, 2), *summary(), runs(3, 4), current(5))
