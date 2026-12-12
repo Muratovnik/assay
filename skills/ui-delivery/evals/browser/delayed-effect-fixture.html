@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { margin: 20px; font: 16px sans-serif; }
+  button { display: block; width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .effect { position: absolute; left: 20px; top: 65px; padding: 5px;
+    background: white; pointer-events: none; }
+  .sr { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  .offscreen { left: -500px; }
+  .clipped { width: 40px; padding: 0; overflow: hidden; white-space: nowrap; }
+  .transparent { opacity: 0; }
+  .masked { mask-image: linear-gradient(transparent, transparent); }
+</style>
+<button id="subject">Long clipping label</button>
+<script>
+(() => {
+    const subject = document.querySelector('#subject');
+    if (window.variant === 'short') subject.textContent = 'Fits';
+    subject.onmouseenter = () => {
+      if (window.variant === 'interrupted') setTimeout(() => subject.remove(), 30);
+      setTimeout(() => {
+        if (!subject.matches(':hover')) return;
+        const hint = document.createElement('span');
+        hint.className = 'effect';
+        hint.setAttribute('role', 'tooltip');
+        hint.innerHTML = 'Cache <b>write</b> 35.3m';
+        if (window.variant === 'control') hint.textContent = 'Long control description';
+        if (window.variant === 'wrong') hint.innerHTML = 'Wrong <b>description</b><span hidden>Cache write 35.3m</span>';
+        const hiddenStyles = { sr: 'sr', clipped: 'clipped', offscreen: 'offscreen',
+          transparent: 'transparent', masked: 'masked' };
+        if (hiddenStyles[window.variant]) hint.classList.add(hiddenStyles[window.variant]);
+        if (window.variant !== 'short') document.body.append(hint);
+        if (window.variant === 'transient') setTimeout(() => hint.remove(), 100);
+        if (window.variant !== 'no-ready' && window.variant !== 'transient') subject.dataset.resolved = '';
+      }, window.variant === 'interrupted' ? window.delay + 100 : window.delay);
+    };
+})();
+</script>
