@@ -66,6 +66,11 @@ plan-only request grants no implementation authority.
 
 ## Choose verification before adding tests
 
+When comparing execution times, use the same workload and pair runs of both
+versions, alternating which runs first. Separate cold starts from warmed runs.
+Report the paired differences, their spread and competing load. If the noise
+could explain the difference, leave the speedup unconfirmed.
+
 Identify the affected guarantee and what observation would distinguish a correct
 change from a plausible defect. Reuse sufficient existing coverage; add or repair
 tests for a meaningful gap or an explicit testing requirement, not because code

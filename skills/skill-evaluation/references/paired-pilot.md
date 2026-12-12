@@ -60,6 +60,12 @@ future inputs. Authorized work copies and frozen evidence packets serve differen
 purposes; use existing isolation controls without claiming a fresh context alone
 isolates the filesystem.
 
+Before cleanup, check suspected cross-run reads against the tool result and
+the file version each run wrote. A shared filename alone proves nothing.
+A refusal that returned no data shows only an attempt. A run can read its own output.
+If a run read another run's output, flag the affected comparison and retain
+the evidence. If the writer or read result is unclear, record that uncertainty.
+
 An executor that runs with a shell installs no packages or browsers and runs no
 `git`: say so in its packet and deny those commands in its tool permissions. Keep
 each run's working directory in the project's ignored scratch directory.
