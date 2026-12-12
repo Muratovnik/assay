@@ -60,8 +60,11 @@ missing relationships directly. In a review leave the product untouched.
 | A scale, edge target or extreme value | Try the visible extremes and both sides of their hit area, including at the frame boundary. Compare the actual readout and action against the source at that coordinate. A nearby hit can silently select a different value. |
 | Feedback, reveal or live change | Hold the pointer still. Compare the target and surrounding layout before, during and after the change with short and long content. Check whether the original point still reaches the intended action. |
 
-For continuous interaction, compare an interior, the boundary, the next
-interior and the return. When a point touches an edge of the view, check
+For continuous interaction, use [`walkPointer`](../assets/playwright/README.md#walk-across-a-boundary)
+or an equivalent short trace. Report the visible response from an interior
+through the boundary to the next interior and back. On a vertical scale
+include a path across the outermost painted mark and the plot floor.
+When a point touches an edge of the view, check
 that the coordinates are inside the viewport and that a real element
 received the input. A null hit cannot confirm which element was targeted.
 

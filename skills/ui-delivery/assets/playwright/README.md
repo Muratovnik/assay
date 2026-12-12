@@ -84,6 +84,42 @@ style overrode the probe. Hidden scrollbars, incomplete strips, unstable
 captures and unsampled axes leave open questions. Use the product's own
 paint test for custom scrollbars, transformed elements or moving content.
 
+## Walk across a boundary
+
+Use the product fixture's real points and visible readout. A move straight
+to the next target can jump over a one-pixel change of state.
+
+```js
+import { walkPointer } from './pointer.mjs';
+const trace = await walkPointer(page, {
+  context, surface: '#plot', from: insideA, to: insideB,
+  read: async (page) => {
+    const active = page.locator('#hint .current:visible');
+    const count = await active.count();
+    if (count === 0) return null;
+    if (count === 1) return active.innerText({ timeout: 500 });
+  },
+});
+console.table(trace.runs);
+```
+
+Use non-sensitive values that uniquely identify what the user sees, such as
+the highlighted row, or map them to stable aliases. In a populated hint
+several names may always be present. Explicit `null` records no response
+at that sample on a valid surface. An empty or ambiguous reading, lost
+target, or offscreen point is unmeasured. Supply the receiving surface's
+CSS selector to check the hit belongs to it. For delayed responses, supply
+a bounded `ready(page, point)` that waits for the relevant state or returns
+`false`. A sampled absence alone cannot prove a delayed effect never appeared.
+
+The walk positions the pointer at `from`, then follows a straight line in
+main-frame viewport coordinates to `to` and back, at most one CSS pixel
+per step, up to 401 samples including the return. Keep walks short. The
+helper waits for paint opportunities and groups consecutive equal readings.
+It can miss intermediate frames. Check the surrounding stable regions,
+the boundary and the return. A legitimate change of owner should be visible
+in the adjacent data and the action it selects.
+
 ## Check delayed text
 
 Use `checkVisibleEffect` from `evidence.mjs` to check a **newly rendered
