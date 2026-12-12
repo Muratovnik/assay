@@ -7,6 +7,43 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.52.0](https://github.com/Muratovnik/assay/compare/v0.51.2...v0.52.0) (2026-12-12)
+
+Assay now supports a focused review of the premises behind a decision.
+The release also tightens the evidence needed to confirm a skill load or
+compare interface states. If you use `native_smoke.py`, check any short
+skill names in your scripts. Use `--exact-skill-names` to keep literal matching.
+
+The evaluation guide separates the contribution of the installed collection
+from the effect of an edit. The changes to skill guidance and reminders in
+this release have no new model comparison behind them.
+
+### Features
+
+* **review:** use `premise_review` for up to three observations about the assumptions behind a proposal. Each observation cites a source and asks one question. The review can return no observations and gives no overall verdict. ([983dec5](https://github.com/Muratovnik/assay/commit/983dec58e5974cc26042e7f7f3fd3e6256d3ce05))
+* **hooks:** the first question to the user in Claude Code and Codex prompts a check of the facts behind each option. A retry passes. The check also covers questions sent through planning tools. ([0187bfd](https://github.com/Muratovnik/assay/commit/0187bfdaae6f4808fbcc055aa2a762c22411805b))
+* **skill-evaluation:** compare ordinary work without Assay, the current collection and a candidate on matched tasks. Record whether the changed guidance reached the executor separately from its use, the delivered result and total cost. ([cac4e27](https://github.com/Muratovnik/assay/commit/cac4e277bf092cad5d0aed44c7274f6a6078b5b6))
+
+### Bug Fixes
+
+* **evidence:** require a completed trace and unchanged controls. Running or failed tool calls cannot establish a successful load. Reject duplicate results in a message and check the terminal outcome. ([c1e1b9e](https://github.com/Muratovnik/assay/commit/c1e1b9efff1a28e0cae864a065b7cc589078a330)) ([b1aeec8](https://github.com/Muratovnik/assay/commit/b1aeec8d856ca065e340b406e9d9e53d0aad2b15)) ([b75975f](https://github.com/Muratovnik/assay/commit/b75975fa9c4199d482bebff7c1a8ac93e892bdd0)) ([e5a2b2d](https://github.com/Muratovnik/assay/commit/e5a2b2d321addec404b26940d27b0a3a192acb12))
+* **evidence:** reject duplicate JSON keys and conflicting session IDs. Pair calls and results within one agent. Only the root agent can satisfy a required load, while a forbidden attempt in a child still counts. ([f5f3846](https://github.com/Muratovnik/assay/commit/f5f38462c0a2c8d5c8bacbcbd21e6da20af55467))
+* **evidence:** a short name such as `test-audit` now matches both the bare name and `assay:test-audit`. Qualified names stay exact, and overlapping requirements and prohibitions are rejected. ([678b3f5](https://github.com/Muratovnik/assay/commit/678b3f57f26d28b8f2a82e32048998b3acb71d9a))
+* **ui-delivery:** wait for a settled interface before measuring it. Compare each measurement against the matching baseline and distinguish accessibility findings by rule and target. ([1ceb876](https://github.com/Muratovnik/assay/commit/1ceb87680aa9658bebb8d5d678fc29355efb3f58)) ([615c4ea](https://github.com/Muratovnik/assay/commit/615c4ea9c4e669eabc05eb53739643961c53cf6a))
+* **validation:** use the published file set for direct reads as well as directory walks, report circular Markdown links on Python 3.11 and 3.12 and hash the same source bytes used to build an evaluation packet. ([e42fc12](https://github.com/Muratovnik/assay/commit/e42fc125ff7487248a6caa1f80cd0306e402e323)) ([a6e5c5f](https://github.com/Muratovnik/assay/commit/a6e5c5fae9181033083c1a5fa707a7b696ae71fd)) ([a61494d](https://github.com/Muratovnik/assay/commit/a61494df3d3853b9eace4549a8de7889250225b0))
+* **skills:** check totals against the metric definition, preserve link targets during copyedits and compare a known failure with a valid case before weakening a check. Ordinary repository searches with `rg` omit evaluation data. ([9ff3f1e](https://github.com/Muratovnik/assay/commit/9ff3f1e0c1ee1ce516615f65ad1baafd3c9ed046)) ([eaee5d6](https://github.com/Muratovnik/assay/commit/eaee5d628b7759b5345dfce46f2cfd1a9dbae20c))
+* **route-subagents:** refresh Terminal-Bench 4.0 and 4.1 from separate boards and read public benchmark results over HTTP. ([21258e5](https://github.com/Muratovnik/assay/commit/21258e5a99fb4ddbf3b957ef1c9ab407316dafc1))
+* **tests:** preserve empty environment values for Git subprocesses when testing hooks, routing and release checks on Windows. ([41632d6](https://github.com/Muratovnik/assay/commit/41632d6ab0a797567cb589fe05b81e7f33d59ffe))
+
+### Performance Improvements
+
+* **hooks:** shorten reminders while keeping every enabled skill visible. Both start messages show the same qualified skill names. Reuse applicable evidence across stages. ([72bd91c](https://github.com/Muratovnik/assay/commit/72bd91c7f1614ad62c076e2d991939046baa8715)) ([a47ec30](https://github.com/Muratovnik/assay/commit/a47ec30ff962dc341b0ed0be8e5c66c647394543))
+
+### Documentation
+
+* **critical-discussion:** record the comparison of advice based on current project work and distinguish grading advice from discovering the user's intent. ([cc3c721](https://github.com/Muratovnik/assay/commit/cc3c721311424bad349eea3396af04774741e74a)) ([a002c6b](https://github.com/Muratovnik/assay/commit/a002c6bdb7aff269e90c0a193a1f10bdb490acaa)) ([b64b9f4](https://github.com/Muratovnik/assay/commit/b64b9f4710ae0c9b2adb3c8766283bb69ea39869))
+* **release:** document the move to the pinned Rust Release Kit and how the wrapper finds Python. ([4eb65ad](https://github.com/Muratovnik/assay/commit/4eb65ad4a547efcffd5c5709cb06990cae7bf8bf))
+
 ## [0.51.2](https://github.com/Muratovnik/assay/compare/v0.51.1...v0.51.2) (2026-11-29)
 
 Where a project names check levels in a "Checks" section of its instructions,
