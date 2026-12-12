@@ -178,6 +178,8 @@ to settle, then runs the cell's measurements.
 Return `{ findings: [] }` for a clean measurement. Report defects in `findings`
 and unresolved observations in `inconclusive`, both arrays. A callback with
 only unresolved observations can return `{ inconclusive: [observation] }`.
+You can return the `scanAccessibility` report directly from a measurement in
+`sweepMatrix` or `sweepStates`.
 For the `compareRow` example above, include the names of the compared targets
 so different rows stay distinct across states.
 
@@ -202,8 +204,10 @@ still report their observations if the state was entered and settled. `cells`
 lists each cell's measurement names, whether it was measured and its finding count.
 
 `onlyInState` is true when the same measurement ran conclusively in the default
-state at this width and found no matching class, kind and targets. If that
-measurement was absent, failed or was inconclusive, the flag stays false.
+state at this width and found no match. The comparison uses `class`, `kind` and
+`targets` for layout findings, and also checks `rule` and `target` when present,
+as in accessibility findings. If the default measurement was absent, failed or
+was inconclusive, the flag stays false.
 Another measurement's failure does not invalidate a completed comparison.
 
 `parseMatrix` refuses a file without `launch.ignoreDefaultArgs: ['--hide-scrollbars']`

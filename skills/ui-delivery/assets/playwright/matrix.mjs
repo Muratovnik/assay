@@ -91,7 +91,8 @@ export async function enterState(page, state) {
   if (!await settle(page)) throw new Error(`page did not settle within ${SETTLE_MS} ms`);
 }
 
-const findingKey = (finding) => JSON.stringify([finding.measurement, finding.class, finding.kind, finding.targets]);
+const findingKey = ({ measurement, class: findingClass, kind, targets, rule, target }) =>
+  JSON.stringify([measurement, findingClass, kind, targets, rule, target]);
 const firstLine = (error) => {
   try {
     return String(error?.message ?? error).split('\n')[0];
