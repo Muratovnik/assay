@@ -76,6 +76,8 @@ class ReminderTests(unittest.TestCase):
                 "hookSpecificOutput"]["additionalContext"]
         self.assertTrue(text.startswith("Assay is installed."))
         self.assertIn("Before every authorized subagent launch", text)
+        self.assertIn("`description`", text)
+        self.assertIn("`<class>: <name> — <task>`", text)
         self.assertEqual(1, text.count("before substantial solo work"))
         self.assertIn("does not authorize delegation", text)
         self.assertLess(len(text), 1000)

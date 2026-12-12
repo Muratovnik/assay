@@ -363,7 +363,7 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         # A tool agent such as web-fetch stands in for a tool, so the launch reminder is not for it.
         if (not protected and event["hook_event_name"] in {"SessionStart", "PreToolUse"}
                 and not (client == "claude" and tool_agent(event.get("tool_input")))):
-            legacy = reminder(event, environment, **session_routing(event, client, environment))
+            legacy = reminder(event, environment, client=client, **session_routing(event, client, environment))
         settings = options(environment)
         rules, fingerprint = load_rules(root, disabled_rules=settings["disabled_rules"], disabled_skills=settings["disabled_skills"])
         loaded = []

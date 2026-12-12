@@ -26,12 +26,16 @@ SESSION_REMINDER = (
 # configured, through ASSAY_ROUTING_CONFIG or the plugin's routing binding;
 # otherwise it arrives before every launch, and the base reminder keeps
 # pointing at the skill that owns it.
+ROUTING_LAUNCH_LABEL = {
+    "claude": "`description` as `<class>: <name> — <task>`",
+    "codex": "`task_name` as `<class>_<name>_<task>` using lowercase ASCII letters, digits and underscores",
+}
 ROUTING_SESSION_REMINDER = (
     " Before every authorized subagent launch, including replacements and "
     "reviewers, apply route-subagents (or assay:route-subagents). "
-    "Start the description with a route-table class and the child's name, the "
-    "task's subject: `<class>: <name> — <task>`; pass exactly that class's model and effort; "
-    "choose the class that fits the work, the less demanding one when two fit. "
+    "Write the route-table class, the child's name and the task in {label}. "
+    "Pass exactly that class's model and effort. "
+    "Choose the class that fits the work, the less demanding one when two fit. "
     "The table is shown by routing_status and listed in a refusal, which says "
     "what to correct; if routing itself is rejected or unavailable, read "
     "route-subagents/references/routing-failure.md before any launch. "
@@ -54,7 +58,8 @@ DELEGATION_REMINDER = (
 MAX_INPUT_BYTES = 1024 * 1024
 
 
-def reminder(event: dict, environ=None, *, routing: bool | None = None, problem: str | None = None) -> dict:
+def reminder(event: dict, environ=None, *, client: str = "claude",
+             routing: bool | None = None, problem: str | None = None) -> dict:
     """The reminder for one event.
 
     `routing` is the hook handler's own resolution of the routing configuration
@@ -67,7 +72,9 @@ def reminder(event: dict, environ=None, *, routing: bool | None = None, problem:
     ):
         if routing is None:
             routing = bool((os.environ if environ is None else environ).get("ASSAY_ROUTING_CONFIG"))
-        context = SESSION_REMINDER + (ROUTING_SESSION_REMINDER if routing else "")
+        context = SESSION_REMINDER
+        if routing:
+            context += ROUTING_SESSION_REMINDER.format(label=ROUTING_LAUNCH_LABEL[client])
         if routing and problem:
             context += ROUTING_PROBLEM + problem.rstrip(".") + "."
     elif name == "PreToolUse" and event.get("tool_name") in (

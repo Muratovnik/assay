@@ -71,9 +71,9 @@ class SessionChecklistTests(Fixture):
     """The routing checklist appears at session start whenever the launch check would find a configuration."""
     CHECKLIST = 'Before every authorized subagent launch'
 
-    def start(self, environment, source='startup'):
+    def start(self, environment, source='startup', *, client='claude'):
         result, error = cli.process({'hook_event_name': 'SessionStart', 'source': source, 'session_id': 's'},
-                                    'claude', environment)
+                                    client, environment)
         self.assertIsNone(error)
         return result['hookSpecificOutput']['additionalContext']
 
@@ -104,6 +104,29 @@ class SessionChecklistTests(Fixture):
         text = self.start({'ASSAY_ROUTING_CONFIG': str(self.config())})
         self.assertIn(self.CHECKLIST, text)
         self.assertNotIn('routing configuration is refused', text)
+
+    def test_each_client_receives_its_native_launch_syntax(self):
+        codex = {'schema_version': 5, 'client': 'codex', 'routes': TABLE}
+        for client, config, field, template, other_field, launch in (
+            ('claude', self.config(), 'description', '<class>: <name> — <task>', 'task_name', self.launch),
+            ('codex', self.config(codex, name='codex.json'), 'task_name', '<class>_<name>_<task>',
+             'description', self.spawn),
+        ):
+            with self.subTest(client=client):
+                environment = self.bind(config)
+                text = self.start(environment, client=client)
+                self.assertIn(f'`{field}`', text)
+                self.assertIn(f'`{template}`', text)
+                self.assertNotIn(f'`{other_field}`', text)
+                label = template.replace('<class>', 'gather').replace('<name>', 'survey').replace('<task>', 'logs')
+                pair = ({'model': 'haiku', 'effort': 'medium'} if client == 'claude' else
+                        {'model': 'haiku', 'reasoning_effort': 'medium', 'fork_turns': 'none'})
+                decision, context, error = self.decide(launch(**pair, **{field: label}), environment, client)
+                self.assertEqual((decision, error), ('allow', None))
+                self.assertIn('admitted as class `gather`', context)
+                decision, reason, error = self.decide(launch(**pair, **{other_field: label}), environment, client)
+                self.assertEqual((decision, error), ('deny', None))
+                self.assertIn(f'`{field}`', reason)
 
     def test_without_a_variable_or_binding_there_is_no_checklist(self):
         for environment in ({}, {'PLUGIN_DATA': str(self.data)}):
