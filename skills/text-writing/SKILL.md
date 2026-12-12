@@ -108,7 +108,8 @@ Read a reference only for the decision that needs it:
 [editorial core](references/editorial-core.md), [Russian](references/ru.md),
 [English](references/en.md), [Simplified Chinese](references/zh-cn.md),
 [product copy](references/product-copy.md), or a supplied [author profile](references/author-profile.md).
-Preserve identifiers and commands in their original form in every language.
+Preserve identifiers, commands, addresses and link targets in every language
+unless the requested change covers them. Check destinations after editing labels.
 
 For `draft/edit`, return one finished text, or a short summary after an authorized
 file edit. Add an explanation only when requested or a material unresolved choice

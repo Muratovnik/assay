@@ -82,6 +82,7 @@ chain; do not load the whole directory or evaluation corpus.
 | Tables/grids, composite keyboard behavior, assistive access | [Accessibility and composites](references/accessibility-and-composites.md) |
 | Shared screens, navigation state, panels, size owners, supported environments; headers, edges or panels that differ between screens | [Workspace](references/workspace-consistency.md) |
 | Computed results, async refresh, writes/retries, invalidation; a list or value that blinks or blanks while refreshing | [Data lifecycle](references/data-lifecycle.md) |
+| Totals, rates or a metric repeated across views | [Recompute from the metric definition](references/content-and-recovery.md#verify-what-the-presentation-implies). Sum only additive parts that cover the range without overlap. Mark a total unverified if the inputs cannot establish it. |
 | Labels, status meanings, recovery guidance; repeated words, facts or default values | [Content](references/content-and-recovery.md) |
 | Acceptance/regression checks, evidence after the last write, realistic load | [Acceptance](references/scenario-testing.md) |
 | A user's remark on a delivered interface, before acting on it; a defect fixed only where it was reported | [User remarks](references/user-remarks.md) |

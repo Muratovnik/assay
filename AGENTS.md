@@ -35,6 +35,11 @@ an improvement supported by comparable task execution.
   and `examples/` from `SKILL.md` itself with the condition for reading it, and
   open a reference over 100 lines with a `## Contents` list; the source check
   enforces both.
+- Put the decision that must survive a missed reference in `SKILL.md` where
+  the reader acts. Name its trigger and the minimum action or stop condition.
+  Keep the procedure and examples in the linked section. Enforce an objective
+  invariant in an existing check or hook when it can observe the relevant
+  inputs. Test both a violation and a legitimate case.
 - Link to a rule another skill owns instead of restating it. The linking skill
   says when to use that method and what stays with itself; the owner keeps the
   rule, so it changes in one place.
@@ -52,7 +57,10 @@ an improvement supported by comparable task execution.
 - Keep client-specific facts — model aliases, tool names, permission metadata —
   in adapters or routed client references, never in neutral prose.
 - Evaluation data lives in `evals/` and is never read while performing a user's
-  task. A method that reads its own grading key stops being measured.
+  task. Ordinary `rg` searches omit it via `.rgignore`. Explicit paths and
+  include globs can override this default. Scope searches to working files
+  or add `-g '!**/evals/**'` last. Give evaluation subjects only permitted
+  inputs. An ignore file cannot isolate a subject from its grading key.
 - Scripts belong inside the skill that uses them. Declare their dependencies in
   a requirements file beside them, never install into a user's environment, and
   never hardcode a path from the machine you wrote them on.

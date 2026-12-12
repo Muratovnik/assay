@@ -71,10 +71,12 @@ trace of what was loaded and applied, the layer stays `unknown`.
 
 Write proposals by [proposals and tracking](references/proposals-and-tracking.md):
 evidence, layer, destination chosen by the owner's own routing instructions, the
-exact change, how to undo it and what it could cost in quality or safety. Weaken
-a gate only with evidence that it catches no real failures. Present them for a
-decision per item — accept,
-defer or reject. Apply an accepted item only through the owner's normal tools and
+exact change, how to undo it and what it could cost in quality or safety. Before
+weakening a gate, compare a known failure and a nearby valid case under both
+rules, including when each runs. Keep the gate if it catches real failures in
+scope or the evidence is uncertain. False alarms alone cannot settle this.
+Ask the user to accept, defer or reject each proposal.
+Apply an accepted item only through the owner's normal tools and
 gates, one item at a time; a rejected or deferred item changes nothing. Record the
 decisions where the owner keeps planning records so the next review can check
 them. Save only confirmed lessons to memory, never raw signals.
