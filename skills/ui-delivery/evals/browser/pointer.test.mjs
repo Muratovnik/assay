@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { walkPointer } from '../../assets/playwright/pointer.mjs';
+
+const context = { build: 'fixture', scenario: 'pointer trail', state: 'shown', data: 'fixed' };
+const point = (x, y = 22) => ({ x, y });
+
+async function openPage(t) {
+  const executablePath = process.env.UI_TEST_CHROMIUM;
+  const browser = await chromium.launch({ executablePath });
+  t.after(() => browser.close());
+  t.diagnostic(`Browser ${browser.version()}`);
+  return browser.newPage({ viewport: { width: 120, height: 100 } });
+}
+
+async function readHint(page) {
+  const hint = page.getByRole('tooltip');
+  return await hint.isVisible() ? await hint.innerText() : null;
+}
+
+async function loadTrack(page, continuous) {
+  await page.setContent(`
+    <style>
+      #track { position: absolute; left: 20px; top: 20px; width: 5px; height: 6px; background: green }
+    </style>
+    <div id="track"></div>
+    <output role="tooltip" hidden></output>
+    <script>
+      {
+        const hint = document.querySelector('output');
+        document.querySelector('#track').addEventListener('pointermove', ({ clientX }) => {
+          requestAnimationFrame(() => {
+            hint.hidden = false;
+            hint.textContent = ${continuous} || clientX === 22 ? 'day' : clientX < 22 ? 'A' : 'B';
+          });
+        });
+      }
+    </script>`);
+}
+
+test('endpoint moves miss a one-pixel hint change on a single receiving mark', async (t) => {
+  const page = await openPage(t);
+  const options = { context, from: point(20), to: point(24), surface: '#track', read: readHint };
+  await loadTrack(page, false);
+
+  const endpoints = [];
+  for (const x of [20, 24, 20]) {
+    await page.mouse.move(x, 22);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    endpoints.push(await readHint(page));
+  }
+  assert.deepEqual(endpoints, ['A', 'B', 'A']);
+
+  const fault = await walkPointer(page, options);
+  assert.equal(fault.samples, 9);
+  assert.deepEqual(fault.runs, [
+    { direction: 'out', from: point(20), to: point(21), samples: 2, value: 'A' },
+    { direction: 'out', from: point(22), to: point(22), samples: 1, value: 'day' },
+    { direction: 'both', from: point(23), to: point(23), samples: 3, value: 'B' },
+    { direction: 'back', from: point(22), to: point(22), samples: 1, value: 'day' },
+    { direction: 'back', from: point(21), to: point(20), samples: 2, value: 'A' },
+  ]);
+  assert.deepEqual(fault.context, context);
+
+  await loadTrack(page, true);
+  const stable = await walkPointer(page, options);
+  assert.deepEqual(stable.runs, [
+    { direction: 'both', from: point(20), to: point(20), samples: 9, value: 'day' },
+  ]);
+});
+
+test('a 0% hint hit, an on-screen absence and an offscreen point are distinct', async (t) => {
+  const page = await openPage(t);
+  await page.setContent(`
+    <style>
+      #edge { position: absolute; left: 0; top: 20px; width: 1px; height: 8px; background: green }
+    </style>
+    <div id="edge"></div>
+    <output role="tooltip" hidden>0%</output>
+    <script>
+      const hint = document.querySelector('output');
+      document.querySelector('#edge').onpointermove = (event) => hint.hidden = event.clientY >= 24;
+    </script>`);
+  let reads = 0;
+  const sample = async (position, overrides = {}) => {
+    const report = await walkPointer(page, {
+      context, from: position, to: position, surface: '#edge',
+      read: async (target) => {
+        reads++;
+        return readHint(target);
+      },
+      ...overrides,
+    });
+    assert.equal(report.runs.length, 1);
+    return report.runs[0];
+  };
+
+  assert.equal((await sample(point(0))).value, '0%');
+  const absent = await sample(point(0, 25));
+  assert.equal(absent.value, null);
+  assert.equal(absent.unmeasured, undefined);
+  const offscreen = await sample(point(-1));
+  assert.equal(await page.evaluate(() => document.elementFromPoint(-1, 22)), null);
+  assert.equal(offscreen.unmeasured, 'outside-viewport');
+  assert.equal(Object.hasOwn(offscreen, 'value'), false);
+  assert.equal((await sample(point(1))).unmeasured, 'missing-surface');
+  assert.equal((await sample(point(0), { ready: () => false })).unmeasured, 'not-ready');
+  assert.equal((await sample(point(0), { read: () => ' ' })).unmeasured, 'unreadable');
+  assert.equal(reads, 2);
+});
+
+test('invalid coordinates and overlong walks are rejected before moving', async () => {
+  const inputs = { context, from: point(0), read: readHint };
+  await assert.rejects(walkPointer(null, { ...inputs, to: point(NaN) }), /finite CSS pixel coordinates/);
+  await assert.rejects(walkPointer(null, { ...inputs, to: point(201) }), /limited to 401 samples/);
+});
