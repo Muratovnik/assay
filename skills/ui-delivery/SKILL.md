@@ -15,9 +15,9 @@ language, supported journeys and authoritative state through the last write.
 Read the whole view against the user's task before DESIGN.md, code or commentary.
 Give the visible answer and ambiguity. Say if already briefed.
 In a browser, start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-Run `readSurface` from [layout.mjs](assets/playwright/layout.mjs) or equivalent
-before exploring. Account for each affected group of starts, scroll box and
-interaction boundary with a measured conclusion, valid control or explicit gap.
+Run `readSurface` from [layout.mjs](assets/playwright/layout.mjs) or equivalent.
+Use `probeMasks: true` on isolated, scroll-safe fixtures. Address **each**
+`view.review` question in the report with a finding, a control or an explicit gap.
 
 ## Scope and mode
 

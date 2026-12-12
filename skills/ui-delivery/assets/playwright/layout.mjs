@@ -1,5 +1,5 @@
 /** Optional layout measurements for an existing Playwright harness; no runner or policy installation.
- * Synchronous DOM reads: the helpers never scroll, click, focus, blur or wait. Top-document CSS
+ * Synchronous DOM reads except for the opt-in scrollbar paint probe. Top-document CSS
  * selectors only. Geometry and computed styles are returned; no text contents, field values or HTML.
  */
 import { evidenceContext } from './evidence.mjs';
@@ -63,8 +63,24 @@ export async function measureText(page, { context, targets, declared = false } =
 
 /** Before interacting, put visible frame/text starts and the space available to scrollable
  * regions side by side. These are leads for comparison in the current view, never a verdict. */
-export async function readSurface(page, { context, scope = 'body' } = {}) {
-  return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') });
+export async function readSurface(page, { context, scope = 'body', probeMasks = false } = {}) {
+  if (typeof probeMasks !== 'boolean') throw new TypeError('probeMasks must be a boolean');
+  const view = await readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') });
+  let probes = 0;
+  for (const port of view.scrollports) {
+    if (!port.maskOnScrollBox) continue;
+    for (const [axis, gap] of [['x', port.horizontalGutter], ['y', port.verticalGutter]]) {
+      if (gap === undefined) continue;
+      const observation = { question: 'Does the mask change the scrollbar strip?', target: port.target,
+        axis, gap, paint: 'unmeasured' };
+      view.review.push(observation);
+      if (!probeMasks || gap < 2 || probes >= 3) continue;
+      probes++;
+      const { compareStrip } = await import('./scrollbar.mjs');
+      Object.assign(observation, await compareStrip(page, port.selector, axis));
+    }
+  }
+  return view;
 }
 
 async function readLayout(page, provenance, options) {
@@ -210,6 +226,14 @@ async function readLayout(page, provenance, options) {
     }
 
     const root = one(scope);
+    // Generate a text-free path without interpolating classes or a caller selector into CSS.
+    const path = (element) => {
+      const parts = [];
+      for (let e = element; e.parentElement; e = e.parentElement) {
+        parts.unshift(':nth-child(' + (Array.prototype.indexOf.call(e.parentElement.children, e) + 1) + ')');
+      }
+      return ':root > ' + parts.join(' > ');
+    };
     const edges = [], scrollports = [];
     let omitted = 0;
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
@@ -234,8 +258,10 @@ async function readLayout(page, provenance, options) {
       const start = { target, top: number(rect.top), left: number(rect.left), right: number(rect.right) };
       if (landmark) {
         if (edges.length < 40) {
-          const first = measure(element).firstLine;
-          edges.push({ ...start, textLeft: first ? number(first.x) : null });
+          const first = measure(element).lines[0];
+          edges.push({ ...start, textLeft: first ? number(first.x) : null,
+            ...(style.direction === 'rtl' && { textRight: first ? number(first.x + first.width) : null }),
+            ...(style.writingMode !== 'horizontal-tb' && { vertical: true }) });
         } else omitted++;
       }
       const x = wide && ['auto', 'scroll'].includes(style.overflowX);
@@ -250,10 +276,29 @@ async function readLayout(page, provenance, options) {
         frame: [element.clientWidth, element.clientHeight], content: [element.scrollWidth, element.scrollHeight],
         parentHeight: element.parentElement?.clientHeight, bottom: number(rect.bottom),
         ...(x && { horizontalGutter: horizontal }), ...(y && { verticalGutter: vertical }),
-        ...(mask && mask !== 'none' && { maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
+        ...(mask && mask !== 'none' && { selector: path(element),
+          maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
       });
     }
-    return { viewport, edges, scrollports, omitted };
+    // Proximity suggests which frames to compare. It cannot tell intended hierarchy.
+    const review = [];
+    const nearby = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    for (const side of ['left', 'right']) {
+      const rtl = side === 'right';
+      const candidates = edges.filter((e) => !e.vertical && Object.hasOwn(e, 'textRight') === rtl)
+        .sort((a, b) => a[side] - b[side]);
+      while (candidates.length) {
+        const group = [candidates.shift()];
+        while (candidates.length && candidates[0][side] - group[0][side] <= nearby) group.push(candidates.shift());
+        const spread = number(group.at(-1)[side] - group[0][side]);
+        if (spread <= 1) continue;
+        group.sort((a, b) => a.top - b.top);
+        review.push({ question: 'Staggered frame starts. Do they convey a hierarchy or break a shared column?',
+          side, spread, targets: group.map((e) => e.target), frames: group.map((e) => e[side]),
+          text: group.map((e) => rtl ? e.textRight : e.textLeft) });
+      }
+    }
+    return { viewport, review, edges, scrollports, omitted };
   }, options);
   return { context: provenance, ...observed };
 }

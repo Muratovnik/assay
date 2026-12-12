@@ -54,6 +54,29 @@ test('the first-view inventory uses on-screen lines at every heading level', asy
   } finally { await page.close(); }
 });
 
+test('one staggered column remains visible beside aligned columns and inset text', async () => {
+  const page = await browser.newPage();
+  try {
+    for (const dir of ['ltr', 'rtl']) {
+      await page.setContent(`<style>body, h1, h2 { margin: 0 }
+        main { width: 400px } div { padding-inline-start: 9px }
+        h1 { margin-inline-start: 8px } [role=toolbar] { margin-inline-start: 20px }
+        section { margin-inline-start: 200px }</style>
+        <main dir="${dir}"><h1>Period</h1><div role="toolbar">Month</div>
+        <div aria-current="true">Details</div>
+        <section><h2>Items</h2><div role="tablist">Total</div></section></main>`);
+      const { review } = await readSurface(page, { context });
+      assert.equal(review.length, 1);
+      assert.equal(review[0].side, dir === 'rtl' ? 'right' : 'left');
+      assert.equal(review[0].spread, 20);
+      assert.deepEqual(review[0].frames, dir === 'rtl' ? [392, 380, 400] : [8, 20, 0]);
+      assert.deepEqual(review[0].text, dir === 'rtl' ? [392, 371, 391] : [8, 29, 9]);
+      await page.addStyleTag({ content: 'main > * { margin-inline-start: 0 !important }' });
+      assert.deepEqual((await readSurface(page, { context })).review, []);
+    }
+  } finally { await page.close(); }
+});
+
 async function withPage(scenario, variant, run) {
   const session = await browser.newContext({ viewport: { width: 900, height: 650 } });
   try {

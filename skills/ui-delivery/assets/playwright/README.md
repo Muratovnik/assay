@@ -43,6 +43,12 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 `scope`, a unique top-document CSS selector. Context has four string fields:
 `build`, `scenario`, `state` and `data`. Take a fresh reading for a new state.
 
+- `review` puts possible conflicts first. It groups horizontal writing by
+  direction and nearby frame starts (within two root font sizes of the first,
+  spread over one CSS pixel). These are search limits. They neither set a
+  design tolerance nor establish that a group belongs together. Compare the
+  proposed group with the whole view and check any missing peers directly.
+
 - `edges` gives the frame and first visible text start of headings, captions,
   grouped controls and selected items. Compare peers in the same visual column
   and account for intentional insets. The label is a tag and first class for
@@ -58,6 +64,25 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 No automatic verdict is assigned. An empty inventory is a reason to identify
 targets from the actual UI. Use `measureText` for custom components and
 specific selectors, or use equivalent measurements already in the product.
+
+### Probe a mask over a scrollbar
+
+On an isolated, scroll-safe fixture only, opt in with
+`readSurface(page, { context, probeMasks: true })`. It reads the initial
+geometry first. For up to three masked axes with reserved scrollbar space
+it compares the native strip with its mask temporarily disabled by Playwright
+screenshot styling. It samples the current position and, if needed, 10% and
+90% of travel. At each position it checks both captures for repeatability.
+The images stay in memory. The helper restores the scroll offset in a
+`finally` block. Scrolling can load data or change other state. Reload your
+fixture if that matters. The default does no scrolling or capture.
+
+A changed strip locates the effect to inspect. Look at that offset with
+visible scrollbars to distinguish the thumb, track, background and overlays.
+An unchanged sample says nothing about other offsets or whether a competing
+style overrode the probe. Hidden scrollbars, incomplete strips, unstable
+captures and unsampled axes leave open questions. Use the product's own
+paint test for custom scrollbars, transformed elements or moving content.
 
 ## Check delayed text
 
@@ -197,8 +222,8 @@ These are observations at the conditions the caller sets up: the widths, states,
 fonts and data of that run. A pass is not a design approval and says nothing
 about widths or states that were not measured. Decide groups, offsets and
 tolerances from the design before measuring; an exception declared after a
-failure only hides the finding. The helpers never scroll, click, focus, blur or
-wait, return no text contents, field values or HTML, and require each selector
+failure only hides the finding. The text and focus measurements never scroll,
+click, focus, blur or wait, return no text contents, field values or HTML, and require each selector
 to match exactly one top-document element. Shadow-root and frame traversal are
 not implemented.
 
