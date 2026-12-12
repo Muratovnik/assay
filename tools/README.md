@@ -112,14 +112,19 @@ python tools/native_smoke.py --client claude --receipt <command-packet> --manife
 ```
 
 Name at least one condition with `--require` or `--forbid`. With neither, the
-inspector reports `unverified` (exit 2). For Claude, it pairs assistant `Skill`
-calls with user tool results by ID and requires terminal success after the
-last assistant or user message. A [terminal result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage)
+inspector reports `unverified` (exit 2). For Claude, all explicit `session_id`
+values must identify one session. Message records may omit the ID. Duplicate
+JSON keys invalidate the trace. The inspector pairs assistant `Skill` calls
+with user tool results by tool-use ID within the same `parent_tool_use_id`.
+A required load and terminal success must come from the root agent, where
+`parent_tool_use_id` is absent or null. Terminal success must follow the last
+root assistant or user message. A [terminal result](https://code.claude.com/docs/en/agent-sdk/typescript#sdkresultmessage)
 needs `is_error: false` and, if present, `subtype: "success"`.
 If a [tool result carries a status](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls),
 `running` leaves the call open and `failed` records failure. Neither counts
-as a successful load. It retains other observed tool calls including
-errors and forbidden attempts even when they failed. Model prose saying it used a skill
+as a successful load. The report retains tool calls from the root and child
+agents, including errors and forbidden attempts even when they failed. Child
+calls carry their `parent_tool_use_id` in the report. Model prose saying it used a skill
 is not a loader receipt. `observed-loader-contract` means only that the named
 loader-event conditions held in the captured stream, not that the task, sandbox
 or complete selection policy passed. Inspect `adverse_calls` separately.
