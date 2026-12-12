@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools import manifest_copy as mc
 
@@ -33,6 +37,7 @@ class ManifestCopyTests(unittest.TestCase):
         self.repository = base / "repository"
         self.installed = base / "cache" / "1.0.0"
         self.output = base / "snapshot"
+        self.restored = base / "restored"
         for root in (self.repository, self.installed):
             for relative, data in TRACKED.items():
                 path = root / relative
@@ -52,7 +57,26 @@ class ManifestCopyTests(unittest.TestCase):
         tree = self.output / mc.TREE
         return {path.relative_to(tree).as_posix() for path in tree.rglob("*") if path.is_file()}
 
-    def test_only_the_revision_files_are_copied_from_a_tree_holding_a_checkout(self):
+    def remove_fixture_blob(self):
+        oid = subprocess.check_output(["git", "-C", str(self.repository), "rev-parse", "HEAD:AGENTS.md"])
+        name = oid.decode().strip()
+        blob = self.repository / ".git" / "objects" / name[:2] / name[2:]
+        blob.rename(self.repository / "absent-blob")
+
+    def restore_cli(self, repository: Path) -> int:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return mc.main(["--restore", str(self.output), "--repository", str(repository),
+                            "--output", str(self.restored)])
+
+    def make_link(self, path: Path, target: str | Path, *, directory: bool = False):
+        try:
+            path.symlink_to(target, target_is_directory=directory)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("creating a symbolic link requires Windows developer mode")
+            raise
+
+    def test_clean_checkout_restores_from_git_without_copying_files_or_foreign_trees(self):
         # A cache that points at a checkout carries its Git metadata and its
         # ignored evidence, earlier snapshots with their own .git included.
         self.add(".git/HEAD", b"ref: refs/heads/main\n")
@@ -64,9 +88,13 @@ class ManifestCopyTests(unittest.TestCase):
 
         report = mc.copy_by_manifest(self.repository, "v1.0.0", self.installed, self.output)
 
-        self.assertEqual(set(TRACKED), self.copied())
+        self.assertEqual(set(), self.copied())
+        self.assertEqual("git", report["storage"])
+        mc.restore_snapshot(self.repository, self.output, self.restored)
+        self.assertEqual(set(TRACKED), {p.relative_to(self.restored).as_posix()
+                                       for p in self.restored.rglob("*") if p.is_file()})
         for relative, data in TRACKED.items():
-            self.assertEqual(data, (self.output / mc.TREE / relative).read_bytes())
+            self.assertEqual(data, (self.restored / relative).read_bytes())
         self.assertEqual({"same"}, {entry["status"] for entry in report["files"]})
         self.assertEqual(
             [(".git/", 2), (".in_use/", 1), (".private/", 2), ("skills/demo/references/draft.md", 1)],
@@ -87,7 +115,129 @@ class ManifestCopyTests(unittest.TestCase):
         self.assertEqual("changed", status["AGENTS.md"])
         self.assertEqual("missing", status["tools/run.py"])
         self.assertEqual(b"# Edited by hand\n", (self.output / mc.TREE / "AGENTS.md").read_bytes())
-        self.assertNotIn("tools/run.py", self.copied())
+        self.assertEqual({"AGENTS.md"}, self.copied())
+        self.add("AGENTS.md", b"later edit\n")
+        mc.restore_snapshot(self.repository, self.output, self.restored)
+        self.assertFalse((self.restored / "tools/run.py").exists())
+        self.assertEqual(b"# Edited by hand\n", (self.restored / "AGENTS.md").read_bytes())
+        self.assertEqual(b"later edit\n", (self.installed / "AGENTS.md").read_bytes())
+        self.assertFalse((self.restored / ".git").exists())
+
+    def test_mode_only_change_and_dangling_link_round_trip_without_payload(self):
+        path = self.installed / "tools/run.py"
+        path.chmod(0o444 if os.name == "nt" else 0o751)
+        link = self.installed / "AGENTS.md"
+        link.unlink()
+        self.make_link(link, "missing-target")
+
+        mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.assertEqual(set(), self.copied())
+        self.assertEqual(0, self.restore_cli(self.repository))
+        self.assertEqual("missing-target", os.readlink(self.restored / "AGENTS.md"))
+        self.assertEqual(stat.S_IMODE(path.stat().st_mode),
+                         stat.S_IMODE((self.restored / "tools/run.py").stat().st_mode))
+
+    def test_pins_are_independent_and_release_cannot_remove_a_replacement(self):
+        first = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        other = self.output.with_name("second")
+        second = mc.copy_by_manifest(self.repository, "HEAD", self.installed, other)
+        self.assertNotEqual(first["pin"], second["pin"])
+        git(self.repository, "commit", "-q", "--allow-empty", "-m", "next")
+        git(self.repository, "tag", "-f", "v1.0.0")
+        git(self.repository, "update-ref", second["pin"], "HEAD")
+        with self.assertRaises(mc.UnusableInput):
+            mc.release_pin(self.repository, other)
+        git(self.repository, "show-ref", "--verify", second["pin"])
+        self.assertEqual(0, self.restore_cli(self.repository))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(0, mc.main(["--release-pin", str(self.output), "--repository", str(self.repository)]))
+        refs = subprocess.check_output(["git", "-C", str(self.repository), "for-each-ref", "--format=%(refname)"])
+        self.assertNotIn(first["pin"], refs.decode().splitlines())
+        self.assertIn(second["pin"], refs.decode().splitlines())
+
+    def test_missing_blob_before_capture_produces_a_self_contained_snapshot(self):
+        self.remove_fixture_blob()
+        report = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.assertEqual("standalone", report["storage"])
+        self.assertIn("fallback", report)
+        self.assertEqual(set(TRACKED), self.copied())
+        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+        self.assertEqual(TRACKED["AGENTS.md"], (self.restored / "AGENTS.md").read_bytes())
+
+    def test_repository_inside_the_replaced_tree_cannot_keep_a_pin(self):
+        report = mc.copy_by_manifest(self.repository, "HEAD", self.repository, self.output)
+        self.assertEqual("standalone", report["storage"])
+        self.assertIn("inside", report["fallback"])
+        self.assertEqual(set(TRACKED), self.copied())
+        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+
+    def test_hook_environment_cannot_redirect_a_pin(self):
+        env = dict(os.environ, GIT_DIR=str(self.output / "not-git"),
+                   GIT_OBJECT_DIRECTORY=str(self.output / "wrong-objects"))
+        with patch.object(os, "environ", env):
+            report = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        git(self.repository, "show-ref", "--verify", report["pin"])
+        self.assertEqual(0, self.restore_cli(self.repository))
+
+    def test_failed_publication_leaves_no_ref_or_tree(self):
+        with patch.object(Path, "rename", side_effect=PermissionError("blocked publication")):
+            with self.assertRaises(PermissionError):
+                mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        refs = subprocess.check_output(["git", "-C", str(self.repository), "for-each-ref", "refs/assay/"])
+        self.assertEqual(b"", refs)
+        self.assertFalse(self.output.exists())
+
+    def test_directory_link_in_place_of_a_package_is_never_followed(self):
+        package = self.installed / "skills"
+        outside = self.installed.parent / "other-package"
+        package.rename(outside)
+        self.make_link(package, outside, directory=True)
+        with self.assertRaisesRegex(mc.UnusableInput, "linked directory"):
+            mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_missing_blob_after_capture_stops_before_publishing_a_tree(self):
+        mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.remove_fixture_blob()
+        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assertFalse(self.restored.exists())
+
+    def test_old_full_copy_needs_no_repository(self):
+        # A pre-versioned manifest has neither a storage field nor per-file permissions.
+        data = b"old local bytes\n"
+        saved = self.output / "tree/AGENTS.md"
+        saved.parent.mkdir(parents=True)
+        saved.write_bytes(data)
+        old = {"revision": "b" * 40, "files": [
+            {"path": "AGENTS.md", "status": "changed", "expected": "c" * 40,
+             "actual": hashlib.sha1(b"blob 16\0" + data).hexdigest()},
+            {"path": "tools/run.py", "status": "missing", "expected": "a" * 40}],
+            "links": {}, "unlisted": []}
+        (self.output / "manifest.json").write_text(json.dumps(old), "utf-8")
+        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+        self.assertEqual(data, (self.restored / "AGENTS.md").read_bytes())
+        self.assertFalse((self.restored / "tools/run.py").exists())
+
+    def test_bad_payload_and_unsafe_manifest_never_publish_or_overwrite(self):
+        self.add("tools/run.py", b"different")
+        report = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output, standalone=True)
+        saved = self.output / "tree/tools/run.py"
+        saved.write_bytes(b"corrupt")
+        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assertFalse(self.restored.exists())
+        saved.write_bytes(b"different")
+        report["links"]["../escape"] = "elsewhere"
+        (self.output / "manifest.json").write_text(json.dumps(report), "utf-8")
+        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assertFalse(os.path.lexists(self.output.parent / "escape"))
+        self.assertFalse(self.restored.exists())
+
+    def test_existing_restore_destination_keeps_its_local_edits(self):
+        mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.restored = self.installed
+        self.add("AGENTS.md", b"intervening edit")
+        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assertEqual(b"intervening edit", (self.installed / "AGENTS.md").read_bytes())
 
     def test_unusable_inputs_are_refused_with_their_own_exit_code(self):
         cases = {
