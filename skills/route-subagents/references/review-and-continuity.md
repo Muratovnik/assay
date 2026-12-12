@@ -122,9 +122,13 @@ the report that reads them.
 
 ## Review an interface change
 
-A launch that did not make a rendered interface change reviews it, before users
-see any non-wording change (install, release, check build): author's screenshots
-and verdict are claims to test, not evidence. The packet names `ui-delivery`, the
+Before users see a non-wording change, including in a preview or gallery,
+have a non-author review it within the authorized delegation. Lead with the task
+and the whole rendered view. Keep captions, the proposed interpretation and
+the author's verdict separate for the
+[first reading](../../ui-delivery/references/visual-judgment.md#read-the-whole-view-before-the-explanation).
+Then check the original examples against the data and measurement receipts.
+The packet names `ui-delivery`, the
 defect classes the change can produce, taken from the symptoms in its
 [routing table](../../ui-delivery/SKILL.md#select-a-thematic-procedure), and the
 [measurement](../../ui-delivery/references/visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot)
@@ -135,11 +139,11 @@ same classes beyond them, as the skill's
 A checked-off remark list is not the boundary of the review.
 
 A product rule the reviewer judges by, such as a line of the project's design
-document, is a premise of the review: the packet gives its source, the owner's
-decision or `written by an agent, not confirmed by the owner`. Conformance to an
-unconfirmed rule does not close an owner's remark: the reviewer returns the
-conflict as a question for the owner. In one project four remarks closed on such
-a rule came back from the owner.
+document, is a premise. Give its source and scope, or mark it unconfirmed.
+Check the rule itself against the user's outcome, including cases where a
+test repeats it. Resolve contradictions from recorded decisions and return
+unsettled product choices to the owner. Matching an unconfirmed rule cannot
+close a complaint.
 
 Measuring starts a browser, which a reviewer does not run. Either the primary
 supplies measurement receipts bound to the reviewed snapshot, values with their

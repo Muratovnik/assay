@@ -155,14 +155,21 @@ by writing it:
   "data": { "command": "npm run seed:worst-case" },
   "measure": ["row-edges", "text-cut"],
   "states": [
-    { "name": "filters-open", "enter": [{ "action": "click", "selector": "#filters" }] },
+    { "name": "filters-open", "visible": "#filters-menu", "enter": [
+      { "action": "click", "selector": "#filters" },
+      { "action": "wait", "selector": "#filters-menu" }] },
     { "name": "timeline-end", "enter": [{ "action": "press", "selector": "#timeline", "key": "End" }],
       "measure": ["text-cut"] } ] }
 ```
 
 A cell is one width and one state. Each starts from a fresh load and enters its
 state through the real steps, never from what the previous cell left; a state
-that cannot be entered is unmeasured, not passed. Each measurement is the
+that cannot be entered is unmeasured, not passed. Confirm the intended state
+at measurement time. Use the optional `visible` selector for a unique visible
+target after settling, or check the distinguishing fact in the product harness.
+An empty collection needs its own positive signal such as a completed query
+and an empty view. A loop over zero matches cannot establish success.
+Each measurement is the
 product's: what to measure stays with
 [Visual judgment](visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot),
 and the values are reported with their cell. The

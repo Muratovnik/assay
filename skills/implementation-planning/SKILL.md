@@ -34,11 +34,11 @@ agreed decision without new evidence.
 
 ## Build the minimum sufficient plan
 
-Describe outcome-sized units: result, requirement or necessary prerequisite,
-dependencies, affected parts, approach/constraints and observable acceptance.
-Preserve shared interfaces and project-wide constraints across units. Give durable
-units stable identifiers; a reordered unit keeps its identity. Separate completed
-changes from verified results and name blocked or unavailable checks.
+For each unit give its outcome, purpose, dependencies, affected parts, approach
+and observable acceptance. Preserve shared contracts and stable identifiers
+across reordering. When grouping requests, keep a distinguishing check for each
+distinct outcome. Separate completed changes from verified results and blocked
+checks.
 
 A plan written to a file has a section headed `What already exists` (a localized
 heading such as `Что уже есть` serves the same): the project and platform

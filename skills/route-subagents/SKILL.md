@@ -67,15 +67,14 @@ not merely permission to consider it. Explain a genuine no-benefit or capability
 limit instead of a ceremonial launch. If delegation is required, a later local
 fallback in this skill does not override that requirement.
 
-Read the actual owner instructions and target state before assigning work.
-Define the outcome, the premises it stands on with their sources, source
-identity, smallest sufficient read scope, write ownership, dependencies,
-exclusions and evidence required for completion.
+Read owner instructions and target state first. Give the outcome, sourced
+premises, revision, minimum read scope, write ownership, dependencies and
+exclusions. Preserve each distinct outcome's check through handoff.
 Name the skills the work needs. The worker loads them before the work and
 announces them once in its first message unless the packet fixes an exact
 format. See [packet examples](references/packet-contracts.md).
-Include failure and escalation conditions when relevant. When the worker will
-wait for a long run, the packet says how it waits, as the
+Include failure and escalation conditions when relevant. Specify how to wait
+for long runs, as the
 [packet examples](references/packet-contracts.md) describe: each event it waits
 through can wake the primary. A verified no-op may
 be useful; distinguish it from an unperformed required change.

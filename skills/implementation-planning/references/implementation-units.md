@@ -76,6 +76,14 @@ No mandatory two-minute steps, TDD sequence or per-unit Git operation follows.
 
 Trace every material requirement to a unit and a discriminating observation.
 Trace each unit back to an agreed requirement or necessary enabling result.
+When grouping reports, keep the source, triggering state and observable
+difference together in the unit or a directly linked example. Try a partial
+fix. If one complaint could survive while the shared check passes, preserve
+its own check through handoff. Repeated reports with the same cause and
+observable outcome can share one. A list of source IDs alone loses this
+distinction. For example, opening the right record verifies navigation but
+leaves open whether the status beside it describes that record.
+
 Account for integration and applicable failure, compatibility, accessibility,
 recovery, migration and operational constraints, not just the happy path. Do not
 turn this into a feature checklist irrelevant to the project.

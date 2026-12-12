@@ -154,16 +154,18 @@ unchanged authority and contracts.
 
 ## Packets for interface work
 
-A packet that changes a rendered interface names `ui-delivery`, quotes the
-owner's complaint verbatim, since a paraphrase into a fix such as
-"move the dot 4 px left" drops the symptom the worker routes by, and fills in
-every key of this block:
+A packet that changes a rendered interface names `ui-delivery` and fills in
+every key below. Quote reported symptoms verbatim. Keep each distinct
+[outcome and example](../../ui-delivery/references/user-remarks.md#preserve-the-observation)
+with its check, even when assigning a group. For new work, start from the
+user's task. Include the relevant evidence or a precise accessible pointer.
 
 ```text
 UI check:
 - procedures: <rows of the ui-delivery routing table this work needs>
 - matrix: <path to the product's measurement matrix file> | widths <…>; states <…>; data <worst-case source>
 - class: <defect class and the consumers it reaches> | new screen
+- outcome: <state, what the user must distinguish, how a partial fix would fail>
 ```
 
 - `procedures`: the
@@ -184,7 +186,10 @@ UI check:
   named ones: the widths between them, each locale, pointer and keyboard,
   long and short content.
 
-The worker's test must fail on the base. In one owner's week, 12 of 21
+- `outcome`: repeat for distinct outcomes. For example, staying within the
+  viewport can pass while a warning appears to describe the wrong row.
+
+The worker's regression test must fail on the base. In one owner's week, 12 of 21
 failed first reviews rested on a defect the worker's own check could not see;
 the failing share was 13 of 18 before packets asked for such a test and 8 of 27
 after: an uncontrolled association, not a measured effect.

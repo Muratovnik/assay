@@ -85,7 +85,7 @@ chain; do not load the whole directory or evaluation corpus.
 | Totals, rates or a metric repeated across views | [Recompute from the metric definition](references/content-and-recovery.md#verify-what-the-presentation-implies). Sum only additive parts that cover the range without overlap. Mark a total unverified if the inputs cannot establish it. |
 | Labels, status meanings, recovery guidance; repeated words, facts or default values | [Content](references/content-and-recovery.md) |
 | Acceptance/regression checks, evidence after the last write, realistic load | [Acceptance](references/scenario-testing.md) |
-| A user's remark on a delivered interface, before acting on it; a defect fixed only where it was reported | [User remarks](references/user-remarks.md) |
+| User feedback, including previews. Preserve each distinct symptom before grouping or assignment | [User remarks](references/user-remarks.md) |
 | Composed result, sources of truth, tokens/fonts/theme, geometry depth, library readability, assets; misaligned edges or rows, unintended wrap or clipping | [Visual judgment](references/visual-judgment.md) |
 | Transferring an interface, selecting its target-system basis, structural replacement or migration | [Design transfer](references/design-transfer.md) |
 | Any read or write through the Figwright adapter | [Figwright](references/figwright.md), before the first operation |
@@ -93,10 +93,9 @@ chain; do not load the whole directory or evaluation corpus.
 | Playwright actions, readiness waits or screenshot baselines | [Browser checks](references/browser-checks.md) |
 | A confirmed source-discovery or stale-byte problem that needs an extra source check | [UI source identity](references/ui-source-context.md) |
 
-A symptom after the semicolon in a row is a reason to open that procedure even
-when the task's own row did not select it: when a complaint names the symptom or a
-rendered result shows it, read the owning procedure before the fix. A change
-with no such symptom, such as a label edit, needs only its own row.
+Before a fix, open the rows for the task and for each reported or visible
+symptom listed after a semicolon. A label edit without another symptom needs
+only its own row.
 
 When implementation changes component responsibilities, shared code or reactive
 ownership, use [code-change](../code-change/SKILL.md) for those decisions,
@@ -145,9 +144,10 @@ When an authorized multi-step mutation resumes after interruption, reconcile it
 with the available [continuation procedure](../implementation-planning/references/continuation.md)
 before the next write.
 
-Whenever a rendered or drawn result exists, use Visual judgment for the composed
-artifact after the last write and show a useful preview; this applies to
-creation, implementation and transfer, not only to an explicit critique. After a
+Before showing any rendered or drawn result, including a preview, use Visual
+judgment on the whole view after the last write. Read what belongs together
+before the explanation, then compare with the task and data. Show a useful
+preview. After a
 change that affects rendering, measure the changed screens as its
 [measurement section](references/visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot)
 says, in every cell of the product's [measurement matrix](references/browser-checks.md#walk-the-measurement-matrix); a screenshot judged by its author does not establish alignment. When the change touches

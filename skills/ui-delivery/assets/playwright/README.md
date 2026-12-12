@@ -173,7 +173,13 @@ the launch. It is a harness, not a detector: it finds nothing itself. For each
 width it sets the viewport; for the default state and each declared state it
 calls `load`, runs the entry steps with Playwright's waiting locators (`click`,
 `hover`, `focus`, `fill`, `press`, `wait`), waits for animations and smooth scrolling
-to settle, then runs the cell's measurements.
+to settle, then runs the cell's measurements. For a state identified by a
+visible element, declare its selector as `visible`, for example
+`"visible": "#filters[aria-expanded=true] + [role=menu]"`. Use a `wait` step
+for asynchronous loading. After settling, the helper checks visibility once
+without retrying. A missing, hidden or ambiguous target leaves the cell
+unmeasured. Use a product measurement for other conditions, such as the
+identity of the selected record, the displayed time range or an empty result.
 
 Return `{ findings: [] }` for a clean measurement. Report defects in `findings`
 and unresolved observations in `inconclusive`, both arrays. A callback with

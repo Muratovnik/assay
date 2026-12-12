@@ -10,11 +10,26 @@ defect that had already been named.
 
 ## Contents
 
+- [Preserve the observation](#preserve-the-observation)
 - [Classify the remark](#classify-the-remark)
 - [Against a written rule](#against-a-written-rule)
 - [Regression](#regression)
 - [New requirement](#new-requirement)
 - [Close the defect class](#close-the-defect-class)
+
+## Preserve the observation
+
+Before grouping feedback from a preview or a delivered build, retain the
+original words or a precise pointer to the example in the existing work record.
+Keep the state, the distinction the user needs to make and a check that would
+fail while the symptom remains. A crop locates the symptom. Recover the whole
+view for context. Keep private captures in their authorized location.
+
+Try a partial repair. Opening the correct session can still leave an idle
+session looking active. Preserve both outcomes through assignment and review.
+Repeated sightings can share a check when the same cause and observation
+cover them. For a new surface derive the distinction from the task before
+showing it, without inventing a user report.
 
 ## Classify the remark
 
@@ -27,22 +42,28 @@ the remark is worded:
 - **requirement**: no written rule covers it; the user is stating a new one.
 
 A regression that also breaks a written rule takes both procedures and is
-recorded as a regression. When no source settles whether a rule exists, the
-remark is a requirement: an unwritten rule is not yet an oracle.
+recorded as a regression. Where the history or applicable rule is still
+unknown, keep the observation unclassified (`remark:`) until checked. A
+missing history does not establish a new requirement.
 
-The record of each remark, the tracker step, checklist line or note where the
-work tracks it, starts with its kind word and a colon, in the form of the review
-[verdict lines](../../route-subagents/references/review-and-continuity.md#state-the-verdict-on-its-own-lines):
+Start the existing tracker step, checklist line or note with the kind and a
+colon. Record who found it (`[owner]` for user feedback or `[self]` for an
+internal finding) and where (`[preview]` or `[installed]`) when known.
+Keep unknowns visible and separate from confirmed counts. A correction
+caught internally before showing the work is not a user report.
 
 ```text
-rule: section header text starts 6 px right of the row labels at 390 px
-regression: the filter menu closes on the first keystroke again
-requirement: long project names wrap instead of being cut
+rule: [self] [preview] section header starts 6 px right of the row labels at 390 px
+regression: [owner] [installed] the filter menu closes on the first keystroke again
+requirement: [owner] [preview] long project names should wrap
+remark: [owner] the open session looks active even when idle
 ```
 
 ## Against a written rule
 
-The rule existed, so a check either did not run or ran and missed it. Find why:
+First [check the rule itself](visual-judgment.md#establish-which-source-governs-each-decision).
+If it encodes the disputed behavior, correct the premise and the check together
+where the intended outcome is established. Otherwise find what the check missed:
 the property it did not measure, the state it did not enter (an open panel or
 menu, a table view, a window near the end of its span) or the data it did not
 use (real long names, a full list, a scrollbar the test browser hid). Fix the

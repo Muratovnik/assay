@@ -15,6 +15,33 @@ const matrix = {
 const load = async () => {};
 const clean = () => ({ findings: [] });
 
+test('a panel that closes while settling leaves its cell unmeasured, even after a successful wait', async () => {
+  const measured = [];
+  let visible = false;
+  const browser = {
+    ...page(),
+    locator(selector) {
+      assert.equal(selector, '#panel');
+      return { waitFor: async () => { visible = true; }, isVisible: async () => visible };
+    },
+    evaluate: async () => { visible = false; return true; },
+  };
+  const panel = { name: 'open', enter: [{ action: 'wait', selector: '#panel' }], visible: '#panel' };
+  const report = await sweepMatrix(browser, {
+    context, load, matrix: { ...matrix, states: [panel, { name: 'next', enter: [] }] },
+    measurements: { title: (_, cell) => { measured.push(cell.state); return clean(); } },
+  });
+  assert.equal(report.pass, false);
+  assert.deepEqual(measured, ['default', 'next']);
+  assert.equal(report.unmeasured.length, 1);
+  assert.match(report.unmeasured[0].reason, /#panel/);
+  const stable = await sweepStates({ ...browser, ...page() }, { context, states: [panel], load, measure: clean });
+  assert.equal(stable.pass, true);
+  for (const invalid of ['', ' ', null, false, []]) {
+    assert.throws(() => parseMatrix({ ...matrix, states: [{ ...panel, visible: invalid }] }), /visible/);
+  }
+});
+
 test('the host bounds settlement even if the page delivers no frames or timers', async () => {
   const stalled = { evaluate: () => new Promise(() => {}) };
   let guard;

@@ -74,6 +74,7 @@ const checkState = (state) => {
   if (!state || typeof state.name !== 'string' || !state.name.trim() || !Array.isArray(state.enter)) {
     throw new TypeError('a state needs a name and an enter array');
   }
+  if (Object.hasOwn(state, 'visible')) nonEmpty(state.visible, 'visible selector');
   for (const step of state.enter) {
     if (typeof step?.action !== 'string' || !Object.hasOwn(ACTIONS, step.action)) {
       throw new TypeError(`unknown state action: ${String(step?.action)}`);
@@ -83,12 +84,16 @@ const checkState = (state) => {
 
 /** Enters a declared state (acts): runs its steps with Playwright's strict, waiting locators, then
  * settles. Steps: { action: 'click' | 'hover' | 'focus' | 'wait', selector },
- * { action: 'fill', selector, value } or { action: 'press', key, selector? }. Rejects on timeout.
+ * { action: 'fill', selector, value } or { action: 'press', key, selector? }. A state's optional
+ * visible selector must still identify a visible element when the measurement starts.
  */
 export async function enterState(page, state) {
   checkState(state);
   for (const step of state.enter) await ACTIONS[step.action](page, step);
   if (!await settle(page)) throw new Error(`page did not settle within ${SETTLE_MS} ms`);
+  if (Object.hasOwn(state, 'visible') && !await page.locator(state.visible).isVisible()) {
+    throw new Error(`expected a visible target after settling: ${state.visible}`);
+  }
 }
 
 const findingKey = ({ measurement, class: findingClass, kind, targets, rule, target }) =>
@@ -215,6 +220,7 @@ export function parseMatrix(input) {
       throw new TypeError(`state ${state.name}: widths must be a non-empty subset of the matrix widths`);
     }
     return { name: state.name, enter: state.enter.map((step) => ({ ...step })), widths: [...only],
+      ...(Object.hasOwn(state, 'visible') ? { visible: state.visible } : {}),
       measure: state.measure === undefined ? names(measure, 'measure') : names(state.measure, `state ${state.name} measure`) };
   });
   return { widths: [...widths], height, launch: { ...launch }, data: { [sources[0]]: data[sources[0]] },

@@ -46,6 +46,14 @@ late save can reveal gaps that isolated complaint cases miss.
 
 ## Choose distinguishing checks
 
+Try a result that is correct in one respect and wrong in another. Navigation
+can work while the action looks attached to a different row. Totals can
+balance while periods are indistinguishable. For each material distinction,
+check the consumer outcome separately and include a valid neighboring case.
+Use the [whole view](visual-judgment.md#read-the-whole-view-before-the-explanation)
+for perceived relationships, the source record for meaning and the rendered
+elements for dimensions. Reuse an existing check where it separates the cases.
+
 For material changes cover successful completion, consequential boundary/failure,
 recovery and risky intermediate states. Choose input classes by their effect on
 the outcome; combine conditions only where their interaction matters. Reuse

@@ -57,6 +57,7 @@ If the design already serves the task well, a clean assessment is valid.
 
 ## Contents
 
+- [Read the whole view before the explanation](#read-the-whole-view-before-the-explanation)
 - [Judge information displays by their question](#judge-information-displays-by-their-question)
 - [Establish which source governs each decision](#establish-which-source-governs-each-decision)
 - [Check tokens, fonts and theme through the composition](#check-tokens-fonts-and-theme-through-the-composition)
@@ -65,6 +66,28 @@ If the design already serves the task well, a clean assessment is valid.
 - [Keep asset provenance](#keep-asset-provenance)
 - [Optional composition pilot for new surfaces](#optional-composition-pilot-for-new-surfaces)
 - [Preserve meaning across display modes](#preserve-meaning-across-display-modes)
+
+## Read the whole view before the explanation
+
+Start with the task and the complete view at its intended size, including a
+gallery entry before it goes to the user. Leave in-product labels visible.
+Before consulting the author's caption or rationale, say which item a
+changed value, status or action appears to belong to, what it means and what
+is ambiguous. Use a fresh reading where available. If already briefed, say
+what else the layout could plausibly imply. Never claim a blind reading then.
+
+Compare that reading with the underlying record and a neighboring state that
+separates the interpretations. For instance, change only the account nearing
+its limit. Does the warning follow that account? Do the label, value and
+reset time still read as one group? Two views can agree on the same unclear
+code. Check what it denotes. Preserve genuinely unknown values.
+
+Measure the disputed relationship on the rendered example, such as separation
+within and between groups, alignment across a wrap or the action's position
+relative to its recipient. A page can fit and still crowd unrelated groups
+together. Compare a legitimate case such as an intentional child indent or
+a wrapped name that stays with its value. Avoid a universal spacing cutoff.
+Record a mismatch or unresolved reading with the existing evidence.
 
 ## Judge information displays by their question
 
@@ -104,6 +127,15 @@ repair need not inventory unrelated screens, and an audit still returns findings
 without editing the product.
 
 ## Establish which source governs each decision
+
+When relying on a design rule or reviewing a design document, locate the
+decision behind it and its scope. Separate current behavior, future intent
+and illustrative examples. Test the rule against an affected journey, a
+boundary state and the actual data definitions. Check other sections, shared
+consumers and tests for contradictory instructions. A test copied from the
+rule cannot validate the premise. Preserve confirmed exceptions and flag
+unresolved product choices. Correct dependent examples and checks together
+when authorized.
 
 When several sources exist, assign authority by question: the product's behavior
 contract answers what a control does, the current library or API answers what
