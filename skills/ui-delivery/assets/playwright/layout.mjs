@@ -1,8 +1,9 @@
 /** Optional layout measurements for an existing Playwright harness; no runner or policy installation.
- * Synchronous DOM reads except for the opt-in scrollbar paint probe. Top-document CSS
+ * Passive DOM reads except for the opt-in scrollbar paint probe. Top-document CSS
  * selectors only. Geometry and computed styles are returned; no text contents, field values or HTML.
  */
 import { evidenceContext } from './evidence.mjs';
+import { readInlineMarks } from './inline-marks.mjs';
 
 const INDICATOR_PROPERTIES = [
   'outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'boxShadow',
@@ -68,7 +69,24 @@ export async function readSurface(page, { context, scope = 'body', probeMasks = 
   return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope'), probeMasks });
 }
 
-async function reviewMasks(page, view, snapshot) {
+async function completeSurface(page, view, scope, snapshot) {
+  // Compare before any active probe. Group equal readings in the question but
+  // retain each mark and label locator so a reviewer can check every pairing.
+  const marks = await readInlineMarks(page, { scope });
+  view.inlineMarks = marks.review;
+  view.omitted += marks.omitted;
+  if (marks.review.length) {
+    const groups = new Map();
+    for (const { atPx, boxOffsetPx, artworkOffsetPx, gaps } of marks.review) {
+      const evidence = { boxOffsetPx, artworkOffsetPx, gaps };
+      const key = JSON.stringify(evidence);
+      if (!groups.has(key)) groups.set(key, { ...evidence, atPx: [] });
+      groups.get(key).atPx.push(atPx);
+    }
+    view.review.push({ kind: 'inline-marks',
+      question: 'Do the marks sit consistently beside their letters across views? Compare offsets below H and x, then inspect the artwork.',
+      groups: [...groups.values()] });
+  }
   let probes = 0;
   for (const [index, port] of view.scrollports.entries()) {
     if (!port.maskOnScrollBox) continue;
@@ -261,11 +279,23 @@ async function readLayout(page, provenance, options) {
         const x = (Math.max(0, frame.left, r.left) + Math.min(innerWidth, frame.right, r.right)) / 2;
         if ([r.top + 1, r.bottom - 1].every((y) => item.contains(document.elementFromPoint(x, y)))) rows.inReach++;
       }
-      if (rows.measured) review.push({ question: 'Does the initial frame give these rows enough space for the task?',
+      if (!rows.measured) return;
+      // The immediately enclosing box can be a short wrapper around the list itself.
+      // Include the larger frames where other panes compete for the same height.
+      const frameHeightsPx = [element.clientHeight];
+      for (const outer of ancestors(element)) {
+        if (!root.contains(outer) || frameHeightsPx.length === 5) break;
+        if (outer.clientHeight > frameHeightsPx.at(-1)) frameHeightsPx.push(outer.clientHeight);
+      }
+      review.push({ question: 'How much of the surrounding panel is available to these rows on entry? What takes the rest?',
         target, rows, frameHeight: element.clientHeight, contentHeight: element.scrollHeight,
-        parentHeight: element.parentElement?.clientHeight });
+        parentHeight: element.parentElement?.clientHeight, frameHeightsPx });
     };
     let omitted = 0;
+    const siblings = new Map();
+    let panelCount = 0;
+    const panel = 'section,article,figure,[role=region],[role=figure]';
+    const titleOrChart = 'h1,h2,h3,h4,h5,h6,[role=heading],figcaption,figure,canvas,table';
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
     const number = (value) => Math.round(value * 100) / 100;
@@ -277,14 +307,21 @@ async function readLayout(page, provenance, options) {
     for (const element of candidates()) {
       if (!(element instanceof HTMLElement)) continue;
       const landmark = element.matches(landmarks);
+      const peer = element !== root && element.matches(panel) && element.querySelector(titleOrChart);
       const wide = element.scrollWidth > element.clientWidth;
       const tall = element.scrollHeight > element.clientHeight;
-      if (!landmark && !wide && !tall) continue;
+      if (!landmark && !wide && !tall && !peer) continue;
       const rect = element.getBoundingClientRect();
       if (rect.width <= 2 || rect.height <= 2 || !inView(rect) || clippedAway(rect, element)) continue;
       const style = getComputedStyle(element);
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
       const target = element.localName + (element.classList[0] ? '.' + element.classList[0] : '');
+      if (peer && panelCount++ >= 64) omitted++;
+      else if (peer) {
+        const parent = element.parentElement;
+        if (!siblings.has(parent)) siblings.set(parent, []);
+        siblings.get(parent).push({ target, rect, style });
+      }
       const start = { target, top: number(rect.top), left: number(rect.left), right: number(rect.right) };
       if (landmark) {
         if (edges.length < 40) {
@@ -312,6 +349,30 @@ async function readLayout(page, provenance, options) {
           maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
       });
     }
+    // Measure physical neighbors. A box edge alone says nothing about a label's
+    // owner or a separator painted by a pseudo-element.
+    let pairs = 0;
+    for (const panels of siblings.values()) {
+      for (const [axis, near, far, cross, end, first, last] of [
+        ['x', 'left', 'right', 'top', 'bottom', 'Left', 'Right'],
+        ['y', 'top', 'bottom', 'left', 'right', 'Top', 'Bottom'],
+      ]) {
+        panels.sort((a, b) => a.rect[near] - b.rect[near]);
+        for (const [index, a] of panels.entries()) {
+          const b = panels.find(({ rect }, i) => i > index && rect[near] >= a.rect[far]
+            && Math.min(a.rect[end], rect[end]) > Math.max(a.rect[cross], rect[cross]));
+          if (!b) continue;
+          if (pairs++ >= 8) { omitted++; continue; }
+          const facing = (prefix, suffix) => [parseFloat(a.style[prefix + last + suffix]),
+            parseFloat(b.style[prefix + first + suffix])].map(number);
+          review.push({ kind: 'neighbors', axis,
+            question: 'Which panel owns each label or action near the gap? Compare stacking and side-by-side placement.',
+            targets: [a.target, b.target], fromPx: number(a.rect[far]), toPx: number(b.rect[near]),
+            gapPx: number(b.rect[near] - a.rect[far]), facingBordersPx: facing('border', 'Width'),
+            facingPaddingPx: facing('padding', '') });
+        }
+      }
+    }
     // Proximity suggests which frames to compare. It cannot tell intended hierarchy.
     const nearby = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
     for (const side of ['left', 'right']) {
@@ -334,14 +395,14 @@ async function readLayout(page, provenance, options) {
   };
   if (!options.probeMasks) {
     const view = { context: provenance, ...await page.evaluate(inspect, options) };
-    return options.scope ? reviewMasks(page, view) : view;
+    return options.scope ? completeSurface(page, view, options.scope) : view;
   }
   // A scroll can insert another element at a later panel's path. Keep the original
   // receivers with their geometry until all probes finish, even if a panel moves.
   const snapshot = await page.evaluateHandle(inspect, options);
   try {
     const view = await snapshot.evaluate(({ boxes, ...data }) => data);
-    return await reviewMasks(page, { context: provenance, ...view }, snapshot);
+    return await completeSurface(page, { context: provenance, ...view }, options.scope, snapshot);
   } finally { await snapshot.dispose(); }
 }
 

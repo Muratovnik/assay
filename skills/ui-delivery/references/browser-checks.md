@@ -44,8 +44,12 @@ text inset inside that frame.
 
 For each scrolling box compare its frame with its parent and content.
 When only a few rows are in reach, identify competing panes and fixed
-siblings. Compare the usable space for the primary task before and after
+siblings along the chain of larger frames. Compare the usable space before and after
 expansion. An optional expansion leaves the initial allocation unchanged.
+For neighboring panels, trace the labels across the gap and check the same
+group when it stacks. For marks beside text, compare the offsets from the
+letters in each presentation, including popups. Run `readSurface` again with
+the new `scope` after the view changes. Confirm the pairing on screen.
 When the mask changes the scrollbar strip, inspect the thumb and track
 at the reported position. A draggable thumb can still disappear under a fade.
 Keep an unobserved effect open. Include the conclusion in the report.

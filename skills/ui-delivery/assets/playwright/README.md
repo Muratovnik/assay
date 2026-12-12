@@ -55,8 +55,27 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   at the center of the visible width. Sticky headers and footers can
   intercept those hits. Check the paint and remaining groups directly,
   especially for virtual lists, disabled rows or transparent overlays.
-  The parent may itself be constrained by another region.
-
+  `frameHeightsPx` starts with the scroller and follows up to four larger
+  enclosing frames within the scope. Check which of these frames represents
+  the available space and what else shares it.
+- `neighbors` compares the edges of visible sibling sections, articles and
+  figures that contain a heading, figure, caption, canvas or table. It gives
+  their physical order, gap, facing borders and padding, horizontally (`x`)
+  or vertically (`y`). Check the labels and any divider on screen. Borders
+  of zero width cannot rule out a divider painted another way.
+- `inline-marks` groups similar measurements by their signed vertical offsets
+  in CSS pixels. Positive is below the estimated middle of a capital H or
+  lowercase x in the neighboring font. `atPx` lists the top-left positions.
+  `inlineMarks` preserves each pair of structural selectors and any gaps.
+  Compare the same mark in the other affected views. Choose the reference
+  letters from the product's typography. For other scripts, use appropriate
+  local glyphs and check their shapes directly.
+  [Inline measurements](inline-marks.mjs) use a text range and font metrics,
+  the icon box and, for SVG, the transformed geometry. These estimates cannot
+  establish optical centering or final paint. Verify ambiguous pairings,
+  transparent targets, strokes, clipping and effects visually. The search
+  samples small SVGs and images near single-line labels. It can miss custom
+  drawing, long groups and marks several wrappers from their text.
 - `edges` gives the frame and first visible text start of headings, captions,
   grouped controls and selected items. Compare peers in the same visual column
   and account for intentional insets. The label is a tag and first class for
@@ -65,8 +84,9 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   are width/height pairs. Gutter estimates exclude borders. A mask on the
   same scrolling element can affect its scrollbar. Check actual paint in the
   affected area. An effect on a child or overlay needs separate inspection.
-- `omitted` counts results beyond 40 landmarks and 24 scrollports. Narrow the
-  scope to inspect the rest. The inventory excludes offscreen boxes and does
+- `omitted` counts excess candidates or results at the limits of 40 landmarks,
+  24 scrollports, 64 panels, eight adjacent pairs and 32 inline marks. Narrow
+  the scope to inspect the rest. The inventory excludes offscreen boxes and does
   not enter frames or shadow roots. Overlapping layers can conceal content.
 
 No automatic verdict is assigned. An empty inventory is a reason to identify
@@ -431,6 +451,7 @@ than pointing production assertions at these fixtures.
 - [Playwright accessibility integration and limitations](https://playwright.dev/docs/accessibility-testing)
 - [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots)
 - [Playwright input and action behavior](https://playwright.dev/docs/input)
+- [Font metrics for rendered text](https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics)
 
 The examples are original glue, not a vendored detector engine. They reuse the
 pattern of scoped findings, deduplication and reasoned exceptions described by

@@ -1,8 +1,9 @@
 /** Review nearby rendered labels and small graphics in the current viewport. */
 export async function readInlineMarks(page, { scope = 'body' } = {}) {
   return page.evaluate((selector) => {
-    const root = document.querySelector(selector);
-    if (!root) return { review: [], omitted: 0 };
+    const matches = document.querySelectorAll(selector);
+    if (matches.length !== 1) throw new Error(`Expected one target: ${selector}; got ${matches.length}`);
+    const root = matches[0];
 
     const graphics = 'svg:not(svg *), img:not(svg *)';
     const controls = 'button, a[href], [role="button"], [role="link"]';

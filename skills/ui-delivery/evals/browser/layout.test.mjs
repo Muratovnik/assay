@@ -78,6 +78,78 @@ test('one staggered column remains visible beside aligned columns and inset text
   } finally { await page.close(); }
 });
 
+test('paired panels expose the actual seam, facing edges and a stacked control', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  try {
+    await page.setContent(`<style>body { margin: 0 }
+      main { display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px 16px }
+      section { padding: 8px; height: 150px } h4 { margin: 0 }
+      @media(max-width: 640px) {main { grid-template-columns: 1fr }}</style>
+      <main>
+        <section><h4>Private A</h4><figure></figure></section>
+        <section hidden><h4>Old panel</h4></section>
+        <section><h4>Private B</h4><figure></figure></section>
+      </main>`);
+    const pairs = async () => (await readSurface(page, { context, scope: 'main' })).review
+      .filter((item) => item.kind === 'neighbors');
+    const wide = await pairs();
+    assert.equal(wide.length, 1);
+    assert.equal(wide[0].axis, 'x');
+    assert.equal(wide[0].gapPx, 16);
+    assert.deepEqual(wide[0].facingBordersPx, [0, 0]);
+    assert.deepEqual(wide[0].facingPaddingPx, [8, 8]);
+    assert.doesNotMatch(JSON.stringify(wide), /Private|Old panel/);
+    await page.addStyleTag({ content: 'main { direction: rtl; column-gap:32px } section:first-child { border-left: 2px solid }' });
+    const mirrored = await pairs();
+    assert.equal(mirrored[0].gapPx, 32);
+    assert.deepEqual(mirrored[0].facingBordersPx, [0, 2]);
+    await page.setViewportSize({ width: 560, height: 650 });
+    const stacked = await pairs();
+    assert.equal(stacked[0].axis, 'y');
+    assert.equal(stacked[0].gapPx, 30);
+    assert.deepEqual(stacked[0].facingBordersPx, [0, 0]);
+    await page.addStyleTag({ content: 'main { height: 175px; overflow: hidden }' });
+    assert.deepEqual(await pairs(), []);
+  } finally { await page.close(); }
+});
+
+test('an allocation includes enclosing panels beyond the short table wrapper, up to the review scope', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  try {
+    await page.setContent(`<style>body{margin:0} main{height:600px} article{height:450px}
+      header{height:280px} section{height:170px} ul{height:90px; overflow:auto; margin:0}
+      li{height:30px}</style>
+      <main><article><header></header><section><ul>${'<li>Sample</li>'.repeat(10)}</ul></section></article></main>`);
+    const rows = async (scope) => (await readSurface(page, { context, scope })).review.find((q) => q.rows);
+    const entry = await rows('main');
+    assert.deepEqual(entry.rows, { measured: 10, inReach: 3 });
+    assert.deepEqual(entry.frameHeightsPx, [90, 170, 450, 600]);
+    assert.deepEqual((await rows('article')).frameHeightsPx, [90, 170, 450]);
+    await page.locator('ul').evaluate((ul) => { ul.style.height = '150px'; });
+    assert.equal((await rows('article')).rows.inReach, 5);
+  } finally { await page.close(); }
+});
+
+test('the first review compares repeated marks with their letters and preserves every location', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  try {
+    const row = `<p><svg width="16" height="16"><rect width="16" height="16"/></svg>
+      <span>Private word</span></p>`;
+    await page.setContent(`<style>p { display: flex; align-items: center; gap:4px; font:16px/24px Arial }
+      p:last-of-type svg { transform: translateY(-4px) }</style><main>${row.repeat(3)}</main><aside>${row}</aside>`);
+    const report = await readSurface(page, { context, scope: 'main' });
+    const groups = report.review.find((item) => item.kind === 'inline-marks').groups;
+    assert.equal(report.inlineMarks.length, 3);
+    assert.equal(groups.length, 2);
+    const shifted = groups.find((group) => group.atPx.length === 1);
+    const regular = groups.find((group) => group.atPx.length === 2);
+    assert.equal(regular.boxOffsetPx.cap - shifted.boxOffsetPx.cap, 4);
+    assert.deepEqual(groups.flatMap((group) => group.atPx).sort(), report.inlineMarks.map((row) => row.atPx).sort());
+    assert.doesNotMatch(JSON.stringify(report), /Private word/);
+    assert.equal(report.omitted, 0);
+  } finally { await page.close(); }
+});
+
 test('a nested list reports the rows in reach before scrolling, including a covering footer', async () => {
   const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
   try {
