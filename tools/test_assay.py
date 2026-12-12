@@ -290,6 +290,14 @@ class AgentAssetsTests(unittest.TestCase):
             self.assertEqual([], sorted(set(files) & set(ignored)))
             self.assertIn(skill / "SKILL.md", files)
 
+            with (skill / "SKILL.md").open("ab") as definition:
+                definition.write(b"\n[Private](references/notes.local.md#draft)\n")
+            private = skill / "references/notes.local.md"
+            problems = aa.check(root)
+            self.assertIn("broken or out-of-root link 'references/notes.local.md#draft'", "\n".join(problems))
+            private.unlink()
+            self.assertEqual(problems, aa.check(root))
+
             visible = skill / "references/notes.md"
             visible.write_bytes(bad)
             self.assertIn("skills/route-subagents/references/notes.md: invalid UTF-8 at byte 0",
@@ -325,6 +333,45 @@ class AgentAssetsTests(unittest.TestCase):
             (root / ".gitattributes").write_bytes(b"* -text\n")
             (root / "note.txt").write_bytes(b"bad\r\n")
             self.assertEqual(["note.txt: CR characters are forbidden; use LF"], aa.check(root))
+
+    @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
+    def test_only_published_activation_rules_affect_the_source_check(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_fixture(root)
+            aa.write_rendered(root)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            rules = "hooks/activation-rules.toml"
+            (root / ".gitignore").write_bytes(f"{rules}\n".encode())
+            (root / rules).write_bytes(b"bad = [\n")
+            self.assertEqual([], aa.check(root))
+            subprocess.run(["git", "-C", str(root), "add", "-f", "--", rules], check=True)
+            self.assertTrue(any(error.startswith(f"{rules}:") for error in aa.check(root)))
+
+    @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
+    def test_missing_render_inputs_are_reported_without_reading_ignored_copies(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_fixture(root)
+            aa.write_rendered(root)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            paths = ["VERSION", "profiles/evidence-reviewer.json", "skills/route-subagents/SKILL.md", "CLAUDE.md"]
+            (root / ".gitignore").write_bytes(("\n".join(paths) + "\n").encode())
+            for name in paths:
+                (root / name).write_bytes(b"\xff")
+            problems = aa.check(root)
+            for missing in (
+                "VERSION: required source file is missing",
+                "missing canonical assets: profiles/evidence-reviewer.json",
+                "skills/route-subagents: missing SKILL.md",
+                "CLAUDE.md: required source file is missing",
+            ):
+                self.assertIn(missing, "\n".join(problems))
+            for name in paths:
+                (root / name).unlink()
+            self.assertEqual(problems, aa.check(root))
+            (root / ".gitignore").write_bytes(b"catalog.toml\n")
+            self.assertEqual(["catalog.toml: required source file is missing"], aa.check(root))
 
     @unittest.skipUnless(shutil.which("git"), "needs Git to build a checkout")
     def test_a_tree_inside_another_checkout_is_walked_on_disk(self) -> None:

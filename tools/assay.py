@@ -833,17 +833,14 @@ def cue_term_problems(
 
 def check(root: Path = ROOT) -> list[str]:
     problems: list[str] = []
+    # Direct reads and directory walks must see the same inputs.
+    published = published_tree(root)
+    if published is not None and "catalog.toml" not in published.files:
+        return ["catalog.toml: required source file is missing"]
     try:
         catalog = load_catalog(root)
     except ContractError as error:
         return [str(error)]
-    try:
-        parse_version(root)
-    except ContractError as error:
-        problems.append(str(error))
-    # One file set for every walk below: what Git would publish in a
-    # checkout, everything outside generated paths in a Git-free tree.
-    published = published_tree(root)
     files, path_problems = source_paths(root, catalog, published)
     problems.extend(path_problems)
     known = {path.relative_to(root).as_posix() for path in files}
@@ -907,9 +904,9 @@ def check(root: Path = ROOT) -> list[str]:
                 problems.append(f"{asset.path}: missing SKILL.md")
             else:
                 problems.extend(skill_problems(definition, asset, root))
+                problems.extend(unreachable_problems(source, root, published))
             for markdown in tree_paths(source, "*.md", published):
-                problems.extend(markdown_problems(markdown, root))
-            problems.extend(unreachable_problems(source, root, published))
+                problems.extend(markdown_problems(markdown, root, published))
             problems.extend(contents_problems(source, root, published))
             adapter = source / "agents" / "openai.yaml"
             if f"{asset.path}/agents/openai.yaml" in known:
@@ -924,7 +921,7 @@ def check(root: Path = ROOT) -> list[str]:
                     "its Codex interface"
                 )
         else:
-            if source.is_file():
+            if asset.path in known:
                 try:
                     profile_document(source.read_bytes(), asset)
                 except ContractError as error:
@@ -939,10 +936,10 @@ def check(root: Path = ROOT) -> list[str]:
         problems.extend(distribution_problems(skill_sources, published))
 
     bridge = root / "CLAUDE.md"
-    if bridge.is_file() and bridge.read_bytes() != b"@AGENTS.md\n":
+    if "CLAUDE.md" in known and bridge.read_bytes() != b"@AGENTS.md\n":
         problems.append("CLAUDE.md: expected the one-line @AGENTS.md bridge")
-    rule_path = root / "hooks/activation-rules.toml"
-    if rule_path.exists():
+    definitions_ready = all(f"{asset.path}/SKILL.md" in known for asset in skill_assets(catalog))
+    if ACTIVATION_RULES in known and definitions_ready:
         import importlib.util
         spec = importlib.util.spec_from_file_location("assay_activation_check", ROOT / "hooks/runtime/activation.py")
         assert spec is not None and spec.loader is not None
@@ -954,7 +951,16 @@ def check(root: Path = ROOT) -> list[str]:
             problems.append(f"hooks/activation-rules.toml: {error}")
         else:
             problems.extend(cue_term_problems(root, catalog))
-    problems.extend(render_drift(root, known))
+    # The renderer reads VERSION, every profile and every skill definition.
+    # Report missing inputs above, without using a private copy to fill a gap.
+    if "VERSION" in known:
+        try:
+            if definitions_ready and all(asset.path in known for asset in profile_assets(catalog)):
+                problems.extend(render_drift(root, known))
+            else:
+                parse_version(root)
+        except ContractError as error:
+            problems.append(str(error))
     return sorted(set(problems))
 
 

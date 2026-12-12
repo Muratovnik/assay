@@ -196,7 +196,8 @@ def local_target(target: str) -> str | None:
     return raw or None
 
 
-def markdown_problems(path: Path, root: Path) -> list[str]:
+def markdown_problems(path: Path, root: Path,
+                      published: PublishedTree | None = None) -> list[str]:
     problems: list[str] = []
     label = path.relative_to(root).as_posix()
     try:
@@ -210,7 +211,9 @@ def markdown_problems(path: Path, root: Path) -> list[str]:
             parsed = urlsplit(target)
             if raw is not None:
                 resolved = (path.parent / raw).resolve(strict=True)
-                resolved.relative_to(root.resolve(strict=True))
+                relative = resolved.relative_to(root.resolve(strict=True))
+                if published is not None and root / relative not in published:
+                    raise ValueError("unpublished link target")
             elif parsed.fragment and not parsed.scheme and not parsed.netloc:
                 resolved = path.resolve(strict=True)
             else:
