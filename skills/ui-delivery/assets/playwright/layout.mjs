@@ -240,7 +240,31 @@ async function readLayout(page, provenance, options) {
       }
       return ':root > ' + parts.join(' > ');
     };
-    const edges = [], scrollports = [], boxes = [];
+    const edges = [], scrollports = [], boxes = [], review = [];
+    // Measure a row group in its own scroller. A sticky header or a summary can
+    // cover the last row even when its rectangle fits exactly inside the box.
+    const inspectRows = (element, target) => {
+      const row = 'tbody > tr,ul > li,ol > li,[role=row],[role=listitem],[role=option]';
+      const group = element.querySelector(row)?.parentElement;
+      if (!group) return;
+      for (let e = group; e !== element; e = e.parentElement) {
+        if (e.scrollHeight > e.clientHeight && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)) return;
+      }
+      const frame = clientBox(element);
+      const rows = { measured: 0, inReach: 0 };
+      for (const item of group.children) {
+        if (!item.matches(row) || !item.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const r = item.getBoundingClientRect();
+        if (r.height < 2 || r.width < 1) continue;
+        rows.measured++;
+        if (r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) continue;
+        const x = (Math.max(0, frame.left, r.left) + Math.min(innerWidth, frame.right, r.right)) / 2;
+        if ([r.top + 1, r.bottom - 1].every((y) => item.contains(document.elementFromPoint(x, y)))) rows.inReach++;
+      }
+      if (rows.measured) review.push({ question: 'Does the initial frame give these rows enough space for the task?',
+        target, rows, frameHeight: element.clientHeight, contentHeight: element.scrollHeight,
+        parentHeight: element.parentElement?.clientHeight });
+    };
     let omitted = 0;
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
@@ -278,6 +302,7 @@ async function readLayout(page, provenance, options) {
       const horizontal = gutter(element.offsetHeight - element.clientHeight, style.borderTopWidth, style.borderBottomWidth);
       const vertical = gutter(element.offsetWidth - element.clientWidth, style.borderLeftWidth, style.borderRightWidth);
       const mask = style.maskImage;
+      if (y) inspectRows(element, target);
       if (probeMasks) boxes.push(element);
       scrollports.push({ ...start,
         frame: [element.clientWidth, element.clientHeight], content: [element.scrollWidth, element.scrollHeight],
@@ -288,7 +313,6 @@ async function readLayout(page, provenance, options) {
       });
     }
     // Proximity suggests which frames to compare. It cannot tell intended hierarchy.
-    const review = [];
     const nearby = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
     for (const side of ['left', 'right']) {
       const rtl = side === 'right';
@@ -300,8 +324,9 @@ async function readLayout(page, provenance, options) {
         const spread = number(group.at(-1)[side] - group[0][side]);
         if (spread <= 1) continue;
         group.sort((a, b) => a.top - b.top);
-        review.push({ question: 'Staggered frame starts. Do they convey a hierarchy or break a shared column?',
+        review.push({ question: 'Uneven frame starts. What visible hierarchy or confirmed rule explains each displacement?',
           side, spread, targets: group.map((e) => e.target), frames: group.map((e) => e[side]),
+          offsets: group.map((e) => number(e[side] - group[0][side])),
           text: group.map((e) => rtl ? e.textRight : e.textLeft) });
       }
     }

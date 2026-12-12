@@ -35,10 +35,17 @@ console.table(view.scrollports);
 
 Use real build, task, state and dataset labels. Answer each question in
 `review` alongside the evidence for that group, including the surrounding
-title and controls. For staggered frames, what hierarchy explains each step?
-If peers share a reading edge and the shifts have no such cue, report the
-broken alignment. Account separately for padding inside a control.
+title and controls. Trace the offsets from the top frame down the view.
+Different wrappers and their padding explain how a step arose. To dismiss
+it, show the hierarchy it communicates, a matching control or an existing
+product decision. Otherwise report the unexplained shift with the numbers
+and its visual effect. Separate a frame projecting out of a column from
+text inset inside that frame.
+
 For each scrolling box compare its frame with its parent and content.
+When only a few rows are in reach, identify competing panes and fixed
+siblings. Compare the usable space for the primary task before and after
+expansion. An optional expansion leaves the initial allocation unchanged.
 When the mask changes the scrollbar strip, inspect the thumb and track
 at the reported position. A draggable thumb can still disappear under a fade.
 Keep an unobserved effect open. Include the conclusion in the report.

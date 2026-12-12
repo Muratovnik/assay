@@ -69,11 +69,34 @@ test('one staggered column remains visible beside aligned columns and inset text
       assert.equal(review.length, 1);
       assert.equal(review[0].side, dir === 'rtl' ? 'right' : 'left');
       assert.equal(review[0].spread, 20);
+      assert.deepEqual(review[0].offsets, dir === 'rtl' ? [0, -12, 8] : [0, 12, -8]);
       assert.deepEqual(review[0].frames, dir === 'rtl' ? [392, 380, 400] : [8, 20, 0]);
       assert.deepEqual(review[0].text, dir === 'rtl' ? [392, 371, 391] : [8, 29, 9]);
       await page.addStyleTag({ content: 'main > * { margin-inline-start: 0 !important }' });
       assert.deepEqual((await readSurface(page, { context })).review, []);
     }
+  } finally { await page.close(); }
+});
+
+test('a nested list reports the rows in reach before scrolling, including a covering footer', async () => {
+  const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
+  try {
+    await page.setContent(`<style>main { position: relative; height: 450px }
+      ol { height: 100px; overflow: auto; margin: 0 }
+      li { height: 25px } footer { position:absolute; top:75px; width:100%; height:25px; background:white }</style>
+      <main><ol>${'<li>Private entry</li>'.repeat(20)}<li hidden>Hidden</li></ol><footer>Summary</footer></main>`);
+    const read = () => readSurface(page, { context });
+    const before = await read();
+    assert.equal(before.review.length, 1);
+    assert.deepEqual(before.review[0].rows, { measured: 20, inReach: 3 });
+    assert.equal(before.review[0].frameHeight, 100);
+    assert.equal(before.review[0].contentHeight, 500);
+    assert.equal(before.review[0].parentHeight, 450);
+    assert.ok(!JSON.stringify(before).includes('Private'));
+    await page.locator('footer').evaluate((node) => node.remove());
+    assert.equal((await read()).review[0].rows.inReach, 4);
+    await page.addStyleTag({ content: 'ol { height:auto }' });
+    assert.deepEqual((await read()).review, []);
   } finally { await page.close(); }
 });
 

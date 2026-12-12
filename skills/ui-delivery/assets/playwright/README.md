@@ -48,6 +48,14 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   spread over one CSS pixel). These are search limits. They neither set a
   design tolerance nor establish that a group belongs together. Compare the
   proposed group with the whole view and check any missing peers directly.
+  Offsets are signed physical distances from the top frame of the group.
+- For a vertically scrolling table or list, `review` samples the first
+  semantic row group. `measured` counts laid-out rows in that group.
+  `inReach` counts rows fitting vertically whose top and bottom hit the row
+  at the center of the visible width. Sticky headers and footers can
+  intercept those hits. Check the paint and remaining groups directly,
+  especially for virtual lists, disabled rows or transparent overlays.
+  The parent may itself be constrained by another region.
 
 - `edges` gives the frame and first visible text start of headings, captions,
   grouped controls and selected items. Compare peers in the same visual column
@@ -86,7 +94,8 @@ paint test for custom scrollbars, transformed elements or moving content.
 
 ## Walk across a boundary
 
-Use the product fixture's real points and visible readout. A move straight
+Use a dedicated page with no concurrent input, the product fixture's real
+points and the visible readout. A move straight
 to the next target can jump over a one-pixel change of state.
 
 ```js
@@ -107,7 +116,8 @@ Use non-sensitive values that uniquely identify what the user sees, such as
 the highlighted row, or map them to stable aliases. In a populated hint
 several names may always be present. Explicit `null` records no response
 at that sample on a valid surface. An empty or ambiguous reading, lost
-target, or offscreen point is unmeasured. Supply the receiving surface's
+target, missing or misdirected pointer event, or offscreen point is
+unmeasured. Supply the receiving surface's
 CSS selector to check the hit belongs to it. For delayed responses, supply
 a bounded `ready(page, point)` that waits for the relevant state or returns
 `false`. A sampled absence alone cannot prove a delayed effect never appeared.
