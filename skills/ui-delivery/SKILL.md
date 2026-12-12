@@ -8,10 +8,16 @@ metadata:
 
 # UI delivery
 
-Make the next action apparent and its effect predictable, and make the artifact
-that promises it hold up: a screen, mockup, component library or its code that
-stays accurate, complete, editable and consistent after the last write.
-Preserve the product's language, supported journeys and authoritative state.
+Make the next action apparent and its effect predictable. Preserve the product's
+language, supported journeys and authoritative state through the last write.
+
+**Reviewing a rendered screen, including your own?** Start with the user's task.
+Before opening DESIGN.md, code or the author's explanation for the review, see
+the whole view and record what answers the task and what is ambiguous. Follow
+required setup and access instructions first. If already briefed, say so.
+Then run the [checks for what is on screen](references/browser-checks.md#choose-checks-from-the-rendered-surface),
+even during a read-only review. Compare the original layout, boundaries and
+intermediate states. A list of screens visited leaves those checks open.
 
 ## Scope and mode
 
@@ -36,10 +42,9 @@ does not need approval again.
   already authorized subagents. Otherwise keep the review in the primary task
   and do not describe it as independent.
 
-Use owner instructions and existing primitives. Material dependencies need a
-concrete gap and proportionate comparison. This skill grants no unrelated backend,
-data, installation, hook or client-configuration changes, no writes during a
-review-only request and no expansion of product scope.
+Follow owner instructions. Prefer existing primitives. Justify material dependencies
+against alternatives. No unrelated backend, data, installation, hook, client or
+scope changes and no product writes during review.
 
 ## Common contract
 
@@ -144,13 +149,12 @@ When an authorized multi-step mutation resumes after interruption, reconcile it
 with the available [continuation procedure](../implementation-planning/references/continuation.md)
 before the next write.
 
-Before showing any rendered or drawn result, including a preview, use Visual
-judgment on the whole view after the last write. Read what belongs together
-before the explanation, then compare with the task and data. Show a useful
-preview. After a
-change that affects rendering, measure the changed screens as its
+Before showing a rendered or drawn result, even a preview, check the whole
+view after the last write against the task and data. Show a useful preview.
+For rendering changes follow Visual judgment's
 [measurement section](references/visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot)
-says, in every cell of the product's [measurement matrix](references/browser-checks.md#walk-the-measurement-matrix); a screenshot judged by its author does not establish alignment. When the change touches
+in every cell of the product's [measurement matrix](references/browser-checks.md#walk-the-measurement-matrix).
+A screenshot alone cannot establish alignment. When the change touches
 loading, refresh, hover, scrolling, a screen or object switch or a disclosure,
 also inspect the frames between the endpoints with
 [Motion](references/motion-and-transitions.md#inspect-motion-between-its-endpoints).
@@ -163,13 +167,9 @@ checking), run a separate contrarian pass on the exact tested artifact,
 challenging at least one stale, failed or recovery state. With delegation
 authorized, a non-author reviewer runs it; otherwise the primary runs it directly.
 
-Report the operator outcome, relevant criterion → evidence or gap, actual
-automated and visual checks, unresolved risks and owned runtime cleanup. After
-editing interface files, state checks and gaps in code-change's
-[verification report](../code-change/SKILL.md#inspect-the-final-structure). A clean
-detector, skill read, existing test, successful import or matching defaults are
-not evidence of a complete transfer, a working journey, an editable system or a
-usable library; user approval is separate from verification. Keep reporting in
-the existing task, without a mandatory new document. When changing this
-skill's behavior, use [skill evaluation](../skill-evaluation/SKILL.md) if
-available. Keep evaluation data out of the task.
+Report the operator outcome, each criterion's evidence or gap, actual automated
+and visual checks, residual risks and runtime cleanup in the existing task. For
+edits use code-change's [verification report](../code-change/SKILL.md#inspect-the-final-structure).
+Check transfer, journeys, editability and reuse directly. User approval is separate.
+For method changes use available [skill evaluation](../skill-evaluation/SKILL.md).
+Keep evaluation data out of the task.

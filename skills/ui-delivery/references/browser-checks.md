@@ -5,6 +5,7 @@ owns scenario design and evidence levels.
 
 ## Contents
 
+- [Choose checks from the rendered surface](#choose-checks-from-the-rendered-surface)
 - [Playwright actions](#playwright-actions)
 - [Establish capture readiness](#establish-capture-readiness)
 - [State-specific evidence](#state-specific-evidence)
@@ -12,6 +13,36 @@ owns scenario design and evidence levels.
 - [Walk the measurement matrix](#walk-the-measurement-matrix)
 - [Screenshot baselines](#screenshot-baselines)
 - [Sources](#sources)
+
+## Choose checks from the rendered surface
+
+Start from the whole view and the task, including a preview or an audit with
+no reported symptoms. Answer the operator's question from visible cues first.
+Then compare the answer with the data, design decisions and a neighboring case.
+For a static image, mark interactions and unseen states unverified.
+
+For each applicable row below, take a measurement on the affected surface.
+Use the project's targeted browser tests when they exercise that relationship
+on this build. Check the actual assertions and which ran. A matrix names
+conditions to reach. For missing checks, observe the same view directly using
+the existing browser harness. In a review leave the product untouched.
+
+| What the user sees | What to compare |
+| --- | --- |
+| A shared column, rail or toolbar | Trace the reading edge down the view. Compare the starts of headings, control groups, selected backgrounds and content in the same column. Separate frame edges, text edges and deliberate child insets. |
+| An icon or control beside text | Compare visible centers with the text's first line and the same pair on related surfaces, including transient ones. Check the ink when equal CSS boxes hide different baselines, font metrics or empty space in an asset. |
+| A long list, table or pane | Before expanding, scrolling or focusing, measure visible rows, frame and usable parent space after fixed siblings. Check what consumes the rest. Compare a short case. Scrolling can work in a needlessly cramped frame. |
+| Scrollable content with an overlay, clipped edge or fade | Show real scrollbars. At both ends and mid-scroll check what reaches the track, thumb, labels and last action. Compare the actual pixels or hit targets with the effect isolated. Overflow alone cannot show an obstruction. |
+| Repeated sections or plots | Compare separation within a group and across neighbors, including intervening axes, labels, dividers and wrapping. Can the reader assign each label or action to its owner? Allow a clear boundary made by space alone. |
+| Adjacent interactive parts or marks | Walk the pointer through interiors, seams, empty space and the neighboring item in small steps. Observe the target, highlighted value, hint identity, content and position along the path. Separate a legitimate change of owner from flicker within one item. |
+| A scale, edge target or extreme value | Try the visible extremes and both sides of their hit area, including at the frame boundary. Compare the actual readout and action against the source at that coordinate. A nearby hit can silently select a different value. |
+| Feedback, reveal or live change | Hold the pointer still. Compare the target and surrounding layout before, during and after the change with short and long content. Check whether the original point still reaches the intended action. |
+
+Use the matched control or a product decision to interpret differences. Give
+numbers and the visible consequence for a defect, including one the design
+document never mentions. Avoid inferring a universal spacing limit. Keep the
+other applicable checks open after the first finding. Report any that could
+not be exercised and what prevented them.
 
 ## Playwright actions
 
@@ -35,6 +66,12 @@ Be precise about what an action or assertion establishes:
 - Forced clicks, dispatched events and direct URLs may bypass the failing path.
   Use them only where that path is not the assertion's subject; they do not
   establish ordinary pointer operability or navigation reachability.
+- A direct mouse move can skip intermediate targets. Sample the path with
+  real moves and read the intervening frames. A single role count after hover
+  cannot exclude delayed content. Verify the visible words and placement
+  while the trigger is active. To conclude absence, confirm that the reaction
+  finished and the same probe detects a known positive in that view. Otherwise
+  leave absence unverified.
 
 Example: Add at the top of a long list silently appends an editor below the fold.
 A test that clicks Add and then the appended field can pass because the second
@@ -192,6 +229,8 @@ the reviewed baseline while retaining behavior checks.
 
 - [Assertions](https://playwright.dev/docs/test-assertions)
 - [Input](https://playwright.dev/docs/input)
+- [Mouse movement and intermediate events](https://playwright.dev/docs/api/class-mouse#mouse-move)
+- [Setting realistic tasks without giving away the answer](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing)
 - [Visual comparisons](https://playwright.dev/docs/test-snapshots)
 - [Test Agents](https://playwright.dev/docs/test-agents)
 - [Accessibility testing and its limits](https://playwright.dev/docs/accessibility-testing)
