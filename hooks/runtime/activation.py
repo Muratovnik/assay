@@ -285,7 +285,8 @@ def subagent_check(rules, *, client=None):
     return ("Assay skill check for this subagent: the skills your packet names apply. Add only those your work "
             "needs. Before work, load each via the skill tool or <name>/SKILL.md under " + rules.skills_root +
             ". Report missing access. Open your first message with one short sentence naming each skill in backticks "
-            "and its purpose. Omit it for no skills or an exact format and do not restate it in your report. "
+            "and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for no skills or an exact format "
+            "and do not restate it in your report. "
             "For code changes, your report carries its checks as a table `Status | Check | Result`, "
             "verified rows first. This check grants no authority beyond the packet."
             + (CODEX_NOTE if client == "codex" else "") + " Skills: " + _entries(rules) + ".")

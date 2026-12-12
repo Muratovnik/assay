@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'hooks'))
 sys.path.insert(0, str(ROOT / 'skills/route-subagents/scripts'))
-from runtime import activation, events, state
+from runtime import activation, events, skill_gate, state
 from runtime import cli
 from route_evidence.client_capabilities import contract, claude_overrides, codex_route_check, host_settings
 from route_evidence.core import EvidenceError
@@ -101,6 +101,14 @@ class ActivationTests(unittest.TestCase):
                 context = activation.evaluate({'hook_event_name':'UserPromptSubmit','prompt':prompt}, self.rules)['context']
                 self.assertEqual(1, context.count(CHECK))
                 self.assertTrue(context.endswith(check))
+
+    def test_both_start_messages_model_an_announcement_the_gate_recognizes(self):
+        names = {rule['skill'].split('/', 1)[1] for rule in self.rules}
+        example = activation.ANNOUNCE_EXAMPLE
+        self.assertEqual(['code-change', 'test-writing'], skill_gate.declared(example, names))
+        for render in (activation.skill_check, activation.subagent_check):
+            with self.subTest(render=render.__name__):
+                self.assertIn(example, render(self.rules))
 
     def test_skill_check_leaves_room_for_one_more_skill(self):
         # A new skill adds its entry and its name in the loaded list. Without
