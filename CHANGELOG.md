@@ -7,6 +7,26 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.53.0](https://github.com/Muratovnik/assay/compare/v0.52.0...v0.53.0) (2026-12-13)
+
+When reviewing an interface, you can now trace what happens as the pointer crosses
+a boundary and check which element received the event. For plugin upgrades,
+Assay adds a smaller rollback snapshot and a way to check hook readiness.
+
+### Features
+
+* **ui-delivery:** follow short pointer paths in both directions across a gap or an edge. Compare the response on each side and at the boundary. ([3c7b97f](https://github.com/Muratovnik/assay/commit/3c7b97fad3acd1c4344cc0ec8cce4c95736b33b1)) ([9a57c04](https://github.com/Muratovnik/assay/commit/9a57c0427bd8bf3bd85b3f83cd3677a19e851887)) ([7bb55c8](https://github.com/Muratovnik/assay/commit/7bb55c83228b220ff5c2da5e3b5ad4d265f5f0b1))
+* **ui-delivery:** compare text and frame alignment on the first screen, measure inline marks against letters and locate repeated phrases in local PNG images with Windows OCR. ([ecb147c](https://github.com/Muratovnik/assay/commit/ecb147c155afaeed1ae55599adfa50bac27bb2c4)) ([de3a1e3](https://github.com/Muratovnik/assay/commit/de3a1e3b0ba4bf0608b37b84f47fa998d72d3a3a)) ([7e44f97](https://github.com/Muratovnik/assay/commit/7e44f97763a2b9d85f50455ef5c448db838ce65d))
+* **tools:** run `tools/check_codex_hooks.py` after a plugin change to check the hook inventory reported by Codex. A successful inventory check alone cannot confirm that a hook ran. ([e196160](https://github.com/Muratovnik/assay/commit/e196160f353d41ae120571b1ed021334b2d7abd6)) ([5654845](https://github.com/Muratovnik/assay/commit/5654845783ecec2869bbf80974778bf20dd6ac24))
+* **release:** use `tools/manifest_copy.py` to pin the installed revision locally and save differences from Git. Keep the pin and the snapshot together until the rollback window closes. ([07e77d8](https://github.com/Muratovnik/assay/commit/07e77d843ddb44bf5c96bc81020044cb6cd900a6))
+
+### Bug Fixes
+
+* **ui-delivery:** verify the event receiver and reject apparent pointer responses caused by an overlay disappearing. ([4cb6e39](https://github.com/Muratovnik/assay/commit/4cb6e3969444d60d8d89d7c16b7f7840eddd536f)) ([25b7ee9](https://github.com/Muratovnik/assay/commit/25b7ee9086a166f3119375ec8fbab07d85f6bad5))
+* **ui-delivery:** check how visible text fragments combine before reporting a missing phrase. Require controls for delayed effects and claims that something is absent. ([e1ac326](https://github.com/Muratovnik/assay/commit/e1ac3266b4db47159bb405a9287976c9dd4bc270)) ([95c7ab9](https://github.com/Muratovnik/assay/commit/95c7ab936963261e807e69415f6adb9ece8cf611)) ([3840413](https://github.com/Muratovnik/assay/commit/3840413786c5fd347244699d46b500c4d840b313))
+* **hooks:** show the launch syntax for the current client and limit browser reminders to the inline program being executed. ([8d542c4](https://github.com/Muratovnik/assay/commit/8d542c41824fcdb6c398bdd0d20f99aab0c6bc3a)) ([0a4c200](https://github.com/Muratovnik/assay/commit/0a4c20073e758768f9352bb927cc8e2c652d235a))
+* **tools:** reject ambiguous hook reports, late replies and failed client exits. ([768b3b8](https://github.com/Muratovnik/assay/commit/768b3b8ac3173f323dd2f40fa25387258e034136)) ([d19b12a](https://github.com/Muratovnik/assay/commit/d19b12ae22989b3548cd584b4f4acc2687018d50))
+
 ## [0.52.0](https://github.com/Muratovnik/assay/compare/v0.51.2...v0.52.0) (2026-12-12)
 
 Assay now supports a focused review of the premises behind a decision.
