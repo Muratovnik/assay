@@ -2,6 +2,7 @@ import asyncio
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
@@ -34,6 +35,8 @@ class CodexHookCheck(unittest.TestCase):
 
     def run_check(self, code, *args, hang=False):
         process = Mock(returncode=None)
+        process.stdout.read = AsyncMock(return_value=b"")
+        process.stdin.wait_closed = AsyncMock()
         process.wait = AsyncMock(side_effect=[TimeoutError(), 0] if hang else [0])
         replies = [json.dumps(frame).encode() + b"\n" for frame in self.frames]
         process.stdout.readline = AsyncMock(side_effect=asyncio.Event().wait if hang else replies)
@@ -68,6 +71,38 @@ class CodexHookCheck(unittest.TestCase):
         self.assertEqual([msg["method"] for msg in self.sent], ["initialize", "initialized", "hooks/list"])
         self.assertEqual(self.sent[0]["params"]["capabilities"], {"experimentalApi": True})
         self.assertEqual(self.sent[2]["params"], {"cwds": [str(self.cwd)]})
+
+    def test_child_exit_and_pipes_after_reply(self):
+        child = """
+import sys
+input()
+print('{"id":1,"result":{"userAgent":"synthetic"}}', flush=True)
+input()
+input()
+print('{"id":2,"result":{"data":[]}}', flush=True)
+assert not sys.stdin.read()
+print("trailing notification")
+sys.exit(int(sys.argv[1]))
+"""
+        launch = asyncio.create_subprocess_exec
+
+        async def substitute(*args, **kwargs):
+            nonlocal process
+            process = await launch(sys.executable, "-I", "-B", "-c", child, str(code), **kwargs)
+            return process
+
+        for code in (0, 7):
+            process = None
+            with self.subTest(code=code), patch.object(asyncio, "create_subprocess_exec", substitute):
+                result = check.query(sys.executable, self.cwd)
+                if code:
+                    with self.assertRaises(OSError):
+                        asyncio.run(result)
+                else:
+                    self.assertEqual(asyncio.run(result), {"data": []})
+                self.assertEqual(process.returncode, code)
+                self.assertTrue(process.stdout.at_eof())
+                self.assertTrue(process.stdin.is_closing())
 
     def test_windows_refuses_shell_wrapper_before_launch(self):
         with (

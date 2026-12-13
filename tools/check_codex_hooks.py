@@ -98,6 +98,16 @@ async def reply(stream, request_id):
         return message["result"]
 
 
+async def finish(process):
+    # Process exit can precede pipe closure. Keep the loop alive for both.
+    while await process.stdout.read(65536):
+        pass
+    code = await process.wait()
+    await process.stdin.wait_closed()
+    if code:
+        raise OSError
+
+
 async def query(executable, cwd):
     if sys.platform == "win32":
         binary = shutil.which(executable)
@@ -128,11 +138,11 @@ async def query(executable, cwd):
     finally:
         process.stdin.close()
         try:
-            await asyncio.wait_for(process.wait(), 2)
+            await asyncio.wait_for(finish(process), 2)
         except TimeoutError:
             with suppress(ProcessLookupError):
                 process.kill()
-            await asyncio.wait_for(process.wait(), 2)
+            await asyncio.wait_for(finish(process), 2)
             raise
 
 
