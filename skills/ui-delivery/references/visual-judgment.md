@@ -89,6 +89,25 @@ together. Compare a legitimate case such as an intentional child indent or
 a wrapped name that stays with its value. Avoid a universal spacing cutoff.
 Record a mismatch or unresolved reading with the existing evidence.
 
+On a static capture read neighboring labels and secondary lines together.
+Test a possible omission against visible counts and qualifiers. For a suspected
+repeat, identify the two fragments, what each adds and which comparison gets
+harder. The same words in different rows can be useful.
+
+On Windows, for a text-heavy local PNG within scope, run the optional
+[image check](../scripts/ui_image.py) with the installed recognition language,
+for example `python -B scripts/ui_image.py --language en-US panel.png` from the
+skill folder with the actual image path. It uses Windows PowerShell 5.1 and
+local Windows OCR. It returns up to 20 candidate rectangles in image pixels,
+without recognized text, for adjacent phrases of two to twelve words.
+Verify them in the image. Recognition can change letters, combine columns
+or miss wrapped words. The check cannot grade meaning or prove absence.
+Successful observation exits 0 even with candidates. Unsupported input,
+unavailable recognition or no readable words exits 2. Use direct comparison
+if this check is unavailable. It accepts a local PNG up to 16 MiB and
+16,777,216 pixels within the system recognizer's dimensions. The recognition
+budget is 20 seconds and 8,192 words or tokens.
+
 ## Judge information displays by their question
 
 For a dashboard, chart, metric group or operational table, identify the user's

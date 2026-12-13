@@ -292,10 +292,10 @@ async function readLayout(page, provenance, options) {
       cutText: 'Can you tell the alternatives apart with this much text visible?',
       readings: 'Do the units, marks and warnings agree with the source, including unknowns?',
       choices: 'Does the selection match the scope of the operation?',
-      fields: 'Which input survives a failed attempt or departure?',
+      fields: 'What input survives failure? After each safe exit, reopen the same item before typing. What returned?',
       actions: 'What should change on which object, and what must stay put?',
       links: 'Where do you land and what is restored on return?',
-      feedback: 'Does the summary match each local result during work and after recovery?',
+      feedback: 'Can the user tell the action was accepted? Does the summary match each result during work and after recovery?',
     };
     const clippedText = (element, style) => {
       const exceeds = textBoundary(element, style, false);
@@ -425,6 +425,11 @@ async function readLayout(page, provenance, options) {
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
       if ((signal || amount) && !concealed(element)) {
         if (signal) note(signal, rect);
+        if (signal === 'feedback') {
+          // A live region may reserve space before there is anything to read.
+          const feedback = signals.feedback;
+          feedback.withText = (feedback.withText ?? 0) + Number(!visibleText(element).next().done);
+        }
         if (amount) note('readings', rect);
       }
       if (mayClip && !element.isContentEditable && !element.matches('input,textarea,select')

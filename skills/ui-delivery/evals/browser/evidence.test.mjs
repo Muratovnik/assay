@@ -62,7 +62,7 @@ test('adapter propagates analyzer failure; invisible or missing scope is not a p
 });
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { checkVisibleEffect } from '../../assets/playwright/evidence.mjs';
+import { checkEditReturn, checkVisibleEffect } from '../../assets/playwright/evidence.mjs';
 import { sweepMatrix } from '../../assets/playwright/matrix.mjs';
 
 const fixture = await readFile(new URL('./delayed-effect-fixture.html', import.meta.url), 'utf8');
@@ -72,6 +72,61 @@ const active = '#subject:hover';
 const ready = '#subject[data-resolved]';
 const selector = '.effect';
 const launch = { ignoreDefaultArgs: ['--hide-scrollbars'] };
+
+test('edit outcome depends on both the source and the first value on return', async (t) => {
+  const executablePath = process.env.UI_TEST_CHROMIUM;
+  const browser = await chromium.launch({ ...launch, ...(executablePath ? { executablePath } : {}) });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const editor = page.getByRole('dialog', { name: 'Edit label' });
+  const box = editor.getByRole('textbox');
+  const controls = {
+    context, editor,
+    readSource: () => page.locator('output').innerText(),
+    open: () => page.getByText('Edit', { exact: true }).click(),
+    readDraft: () => box.inputValue(),
+    change: () => box.fill('private edit'),
+    leave: async () => {
+      await page.keyboard.press('Escape');
+      await editor.waitFor({ state: 'hidden' });
+    },
+    expect: 'discard',
+  };
+  async function check(overrides = {}) {
+    await page.setContent(`<output>private original</output>
+      <button onclick="document.querySelector('dialog').showModal()">Edit</button>
+      <dialog aria-label="Edit label"><input value="private original">
+        <button onclick="this.parentNode.querySelector('input').value = document.querySelector('output').textContent; this.parentNode.close()">Discard</button>
+        <button onclick="document.querySelector('output').textContent = this.parentNode.querySelector('input').value; this.parentNode.close()">Save</button>
+      </dialog>`);
+    const report = await checkEditReturn(page, { ...controls, ...overrides });
+    assert.doesNotMatch(JSON.stringify(report), /private/);
+    return report;
+  }
+  const exit = name => () => editor.getByRole('button', { name }).click();
+  const lost = await check();
+  assert.equal(lost.status, 'refuted');
+  assert.deepEqual(lost.evidence, { source: 'original', reopened: 'edited' });
+  assert.equal(lost.findings.length, 1);
+  assert.equal((await check({ leave: exit('Discard') })).status, 'verified');
+  assert.equal((await check({ expect: 'resume' })).status, 'verified');
+  assert.equal((await check({ expect: 'commit', leave: exit('Save') })).status, 'verified');
+  assert.equal((await check({ expect: 'commit' })).status, 'refuted');
+  assert.equal((await check({ leave: exit('Save') })).status, 'refuted');
+  for (const gap of [{ change: () => {} }, { leave: () => {} }, { readSource: () => null },
+    { open: () => {} }, { readDraft: () => false }, { readSource: () => 'different' }]) {
+    const report = await check(gap);
+    assert.equal(report.status, 'unverified');
+    assert.equal(report.findings.length, 0);
+    assert.equal(report.inconclusive.length, 1);
+  }
+  const blocked = await check({ open: (page, step) => step === 'initial' && controls.open() });
+  assert.equal(blocked.status, 'unverified');
+  const empty = await check({ change: () => box.fill(''), leave: exit('Discard') });
+  assert.equal(empty.status, 'verified');
+  await assert.rejects(check({ expect: 'ignore' }), TypeError);
+  await assert.rejects(check({ change: undefined }), TypeError);
+});
 
 async function loadEffect(page, variant, delay) {
   await page.mouse.move(0, 0);

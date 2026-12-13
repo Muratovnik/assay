@@ -79,6 +79,9 @@ FULL = [
     ("Bash", {"command": "pytest -q tools"}), ("Bash", {"command": "uv run python tools/check.py"}),
     ("PowerShell", {"command": "pwsh -NoProfile -File tmp/e2e/run.ps1"}),
     ("PowerShell", {"command": "Invoke-WebRequest https://pypi.org/simple/x"}),
+    ("PowerShell", {"command": "node -e 'await page.screenshot()'"}),
+    ("mcp__playwright__browser_snapshot", {}),
+    ("mcp__node_repl__js", {"code": "await page.locator('body').ariaSnapshot()"}),
 ]
 
 
@@ -369,6 +372,57 @@ class EntryTests(unittest.TestCase):
         code, stdout, errors, _ = self.run_entry(payload, client="codex")
         self.assertEqual((0, []), (code, errors))
         return json.loads(stdout)
+
+    def test_browser_observation_reaches_both_clients_once_without_echoing_input(self):
+        private = "private-user-record.png"
+        capture = {"command": f"node -e 'await page.screenshot({{path: \"{private}\"}})'"}
+        for client, tool in (("codex", "Bash"), ("claude", "PowerShell")):
+            with self.subTest(client=client):
+                payload = raw(event(tool, capture, turn_id="first", prompt_id="first"))
+                code, stdout, errors, _ = self.run_entry(payload, client)
+                self.assertEqual((0, []), (code, errors))
+                output = json.loads(stdout)["hookSpecificOutput"]
+                self.assertEqual({"hookEventName", "additionalContext"}, set(output))
+                self.assertEqual("PreToolUse", output["hookEventName"])
+                self.assertIn("readSurface", output["additionalContext"])
+                self.assertIn("reopen", output["additionalContext"])
+                self.assertNotIn(private, output["additionalContext"])
+                repeated = raw(event("mcp__playwright__browser_snapshot", turn_id="first", prompt_id="first"))
+                self.assertEqual({}, json.loads(self.run_entry(repeated, client)[1]))
+        for path in Path(self.environment["PLUGIN_DATA"]).rglob("*"):
+            if path.is_file():
+                self.assertNotIn(private.encode(), path.read_bytes())
+
+    def test_browser_cue_is_bounded_by_turn_and_not_repeated_after_an_explicit_reading(self):
+        check = {"code": "const view = await readSurface(page, {context}); await page.screenshot()"}
+        self.assertEqual({}, self.codex_tool_call("mcp__node_repl__js", check))
+        capture = {"command": "node -e 'await page.locator(\"main\").ariaSnapshot()'"}
+        self.assertEqual({}, self.codex_tool_call("Bash", capture))
+        for identity in ({"turn_id": "turn-2"}, {"agent_id": "worker"}):
+            with self.subTest(identity=identity):
+                note = self.codex_tool_call("Bash", capture, **identity)
+                self.assertIn("readSurface", note["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual({}, self.codex_tool_call("Bash", capture, turn_id=None))
+
+    def test_ui_note_does_not_make_an_image_or_a_file_search_a_browser_review(self):
+        for command in ["rg 'await page.screenshot()' src", "echo 'await page.ariaSnapshot()'",
+                        "node check.js", "python -c 'pyautogui.screenshot()'", "npm run test:browser",
+                        "cat ./skills/ui-delivery/assets/playwright/layout.mjs", None, 1]:
+            with self.subTest(command=command):
+                self.assertEqual({}, self.codex_tool_call("Bash", {"command": command}))
+        self.assertEqual({}, self.codex_tool_call("view_image", {"path": "portrait.png"}))
+        self.assertEqual({}, self.codex_tool_call("mcp__test__browser_click"))
+        self.assertIn("additionalContext", self.codex_tool_call(
+            "mcp__other_name__browser_take_screenshot")["hookSpecificOutput"])
+
+    def test_browser_note_respects_disabled_skill_rule_and_store(self):
+        config = Path(self.environment["PLUGIN_DATA"]) / "hooks.json"
+        self.environment["ASSAY_HOOK_CONFIG"] = str(config)
+        for i, options in enumerate(({"disabled_rules": ["ui-rendered-review"]},
+                                     {"disabled_skills": ["skill/ui-delivery"]}, {"state_dir": None})):
+            with self.subTest(options=options):
+                config.write_text(json.dumps(options), encoding="utf-8")
+                self.assertEqual({}, self.codex_tool_call("mcp__playwright__browser_snapshot", turn_id=f"t{i}"))
 
     def assert_source_refusal(self, result):
         output = result["hookSpecificOutput"]

@@ -57,7 +57,10 @@ siblings along the chain of larger frames. Compare the usable space before and a
 expansion. An optional expansion leaves the initial allocation unchanged.
 For neighboring panels, trace the labels across the gap and check the same
 group when it stacks. For marks beside text, compare the offsets from the
-letters in each presentation, including popups. Run `readSurface` again with
+letters in each presentation, including popups. Compare how full-width pictures
+meet the inside of the frame on neighboring items and at the next width.
+For an editable surface, [check the value on return](../assets/playwright/README.md#check-an-edit-on-return)
+through each relevant exit. Run `readSurface` again with
 the new `scope` after the view changes. Confirm the pairing on screen.
 When the mask changes the scrollbar strip, inspect the thumb and track
 at the reported position. A draggable thumb can still disappear under a fade.

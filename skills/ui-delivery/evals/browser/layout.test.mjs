@@ -39,6 +39,25 @@ test('the first view pairs label insets with frames and keeps paint on a scroll 
   } finally { await page.close(); }
 });
 
+test('an empty feedback host is not evidence that the action was acknowledged', async () => {
+  const page = await browser.newPage({ viewport: { width: 400, height: 300 } });
+  try {
+    await page.setContent(`<style>[role=status] {min-height: 32px}</style>
+      <button onclick="document.querySelector('[role=status]').innerHTML='<b>Private reply</b>'">Send</button>
+      <div role="status"><span hidden>Private prior reply</span></div>
+      <div role="status" hidden>Private result</div>`);
+    const status = async () => (await readSurface(page, { context })).review.find(q => q.kind === 'task');
+    const before = await status();
+    assert.equal(before.signals.feedback.count, 1);
+    assert.equal(before.signals.feedback.withText, 0);
+    assert.match(before.question, /accepted/i);
+    await page.getByRole('button').click();
+    const after = await status();
+    assert.equal(after.signals.feedback.withText, 1);
+    assert.doesNotMatch(JSON.stringify([before, after]), /Private/);
+  } finally { await page.close(); }
+});
+
 test('one task question follows what is on screen before and after a choice', async () => {
   const page = await browser.newPage();
   try {
@@ -59,6 +78,7 @@ test('one task question follows what is on screen before and after a choice', as
     assert.equal(before.signals.actions.count, 1);
     assert.match(before.question, /scope/i);
     assert.match(before.question, /input/i);
+    assert.match(before.question, /reopen/i);
     assert.equal(await page.evaluate(() => document.activeElement.tagName), 'BODY');
     assert.equal(await page.evaluate(() => scrollY), 0);
     await page.locator('button:has-text("Save")').click();

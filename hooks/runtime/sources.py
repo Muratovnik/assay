@@ -1,7 +1,8 @@
-"""Point a Claude agent at the text behind a fetched summary, at what a search only found, at a contradicted
-full-read claim and at the sources of a question to the owner.
+"""Direct attention to sources at the point where they can change a decision.
 
-Four notes, none a block, all stated as facts:
+Both clients can see one nonblocking reminder on an observable browser capture.
+The first explicit surface reading consumes that reminder silently. Four more
+notes apply in Claude Code:
 
 - After a WebFetch, once per request and agent: the result is usually an answer
   a model wrote about the page, not the page's text, unless the site returned
@@ -24,7 +25,7 @@ marked as an assumption; the retry passes.
 The claim check fires only on positive evidence. A file the transcript shows no
 Read of, for example one printed with a shell command, leaves it silent, and so
 does a URL that a shell command also names. It reads the transcript tail the
-skill gate reads and stores nothing; the fetch, search and question checks each
+skill gate reads and stores nothing; the browser, fetch, search and question checks each
 store one hashed key per request and agent, the note on a cut page one per page too.
 """
 from __future__ import annotations
@@ -36,7 +37,7 @@ import re
 import time
 from urllib.parse import urlsplit, urlunsplit
 
-from .predicates import owner_question, page_reader
+from .predicates import browser_observation, owner_question, page_reader
 from .skill_gate import HANDBACK, _lines, _prompt
 
 TTL = 86_400
@@ -94,6 +95,14 @@ QUESTION_NOTE = ("Assay source check: the owner decides on what this question st
                  "it, make them before asking and update every option that depends on the result. If the fact remains "
                  "unknown, state the condition under which the option makes sense. This call was not run; "
                  "the same call, or the corrected one, passes when repeated. This check comes once per request.")
+
+
+UI_REVIEW_NOTE = (
+    "When reviewing UI, compare adjacent options, small print and picture edges. In an existing fixture use "
+    "readSurface(page, {context}) from ui-delivery/assets/playwright/layout.mjs or check those relations directly. "
+    "What can the user decide while waiting and at completion? For authorized test edits try different exits, "
+    "then reopen the same item before typing. Check a working neighbor before reporting a defect."
+)
 
 
 def _key(*parts):
@@ -208,6 +217,16 @@ def cut(event, directory, *, clock=time.time):
             "answer per part. To read or search the whole page, download its text once with a shell command and "
             "search the file. " + where)
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": note}}
+
+
+def browser_review(event, directory, *, client="claude", clock=time.time):
+    """One prompt at a rendered source. An explicit surface call consumes the same slot silently."""
+    observation = browser_observation(event.get("tool_name"), event.get("tool_input"))
+    if not observation or not _first(event, directory, "ui-review", clock, client=client):
+        return {}
+    if observation == "surface":
+        return {}
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": UI_REVIEW_NOTE}}
 
 
 def asked(event, directory, *, client="claude", clock=time.time):

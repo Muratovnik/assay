@@ -59,7 +59,10 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
     drawings and split labels that can escape this sample.
   - `choices`, `actions`, `fields`, `links` and `feedback` use native elements
     and common accessibility attributes. Follow the actual task and look for
-    missing feedback too. Compare safe cases before and after the action.
+    missing feedback too. `feedback.withText` counts sampled feedback regions
+    with text geometry in view. An empty region may be waiting for an update.
+    A nonempty one may still show an earlier result. Check the actual message,
+    its timing and any nontext cues. Compare safe cases before and after the action.
     No label, number from the content, field value or URL goes into these signals.
 - The frame comparison groups horizontal writing by
   direction and nearby frame starts (within two root font sizes of the first,
@@ -191,6 +194,59 @@ helper waits for paint opportunities and groups consecutive equal readings.
 It can miss intermediate frames. Check the surrounding stable regions,
 the boundary and the return. A legitimate change of owner should be visible
 in the adjacent data and the action it selects.
+
+## Check an edit on return
+
+For an authorized, disposable scenario, take one field through a real change,
+exit and return. Check the same record outside the editor and again on entry,
+before typing or resetting anything. For example, on a fresh fixture:
+
+```js
+import { checkEditReturn } from './evidence.mjs';
+
+const editor = page.getByRole('dialog', { name: 'Edit delivery' });
+const field = editor.getByRole('textbox', { name: 'Reference' });
+const report = await checkEditReturn(page, {
+  context, editor, expect: 'discard',
+  readSource: () => page.getByTestId('delivery-reference').innerText(),
+  open: async () => {
+    await page.getByRole('button', { name: 'Edit delivery' }).click();
+    await field.waitFor({ state: 'visible' });
+  },
+  readDraft: () => field.inputValue(),
+  change: () => field.fill('test reference'),
+  leave: async () => {
+    await page.keyboard.press('Escape');
+    await editor.waitFor({ state: 'hidden' });
+  },
+});
+```
+
+Name the route in `context.state`. Repeat from clean data with the product's
+other exits, such as a close icon or navigation. Assert `report.status`, or
+return the report to a matrix measurement. A working comparison uses the
+same field, starting value and changed input. The product sets the expectation.
+
+| `expect` | Value outside | Value on reopening |
+| --- | --- | --- |
+| `discard` | original | original |
+| `resume` | original | edited |
+| `commit` | edited | edited |
+
+Use a unique, stable editor locator. Supply callbacks that await the product's
+readiness for each step, including asynchronous commits and rehydration.
+Both readers must return the same kind of scalar (string, boolean or finite
+number) with the same units and formatting. Normalize a formatted value in
+the reader. For an operation that replaces the record, changes its identity
+or transforms the value beyond recognition, use the product's own assertion.
+
+The report retains the provided context and comparisons, with no field
+contents. `verified` and `refuted` require a distinct edit, a close and a
+return. Missing readings, different initial values or an unobserved transition
+yield `unverified`. A failed action or a thrown reader error fails the caller.
+If the outside reader is another UI view, the comparison establishes agreement
+between views. To establish durability, also verify the authoritative record.
+The caller owns cleanup, including the reopened editor.
 
 ## Check delayed text
 

@@ -152,6 +152,60 @@ export function triageFindings(report, waivers = [], today = new Date().toISOStr
   return { context: report.context, active, needsReview, waived,
     unusedWaivers: waivers.filter((_, index) => !used.has(index)) };
 }
+
+/** Exercise one product-owned way out of a disposable editor. The callbacks identify the
+ * same record and wait for real readiness. Retain the relations, never the entered values.
+ */
+export async function checkEditReturn(page, {
+  context, editor, readSource, open, readDraft, change, leave, expect,
+} = {}) {
+  const identity = evidenceContext(context);
+  const outcomes = { discard: ['original', 'original'], resume: ['original', 'edited'], commit: ['edited', 'edited'] };
+  if (typeof expect !== 'string' || !Object.hasOwn(outcomes, expect)) {
+    throw new TypeError('expect must be discard, resume or commit');
+  }
+  if (typeof editor?.isVisible !== 'function') throw new TypeError('editor must be a locator');
+  for (const [name, callback] of Object.entries({ readSource, open, readDraft, change, leave })) {
+    if (typeof callback !== 'function') throw new TypeError(`${name} must be a function`);
+  }
+  const observable = value => typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value);
+  const evidence = {};
+  const report = (status, reason) => {
+    const entry = { kind: 'edit-return', expect, reason };
+    return {
+      context: identity, status, evidence,
+      findings: status === 'refuted' ? [entry] : [],
+      inconclusive: status === 'unverified' ? [entry] : [],
+    };
+  };
+  if (await editor.isVisible()) return report('unverified', 'editor already open');
+  const original = await readSource(page);
+  if (!observable(original)) return report('unverified', 'missing original value');
+  await open(page, 'initial');
+  if (!await editor.isVisible()) return report('unverified', 'editor did not open');
+  if (await readDraft(page) !== original) return report('unverified', 'starting values differ');
+  await change(page);
+  if (!await editor.isVisible()) return report('unverified', 'edit closed the editor');
+  const edited = await readDraft(page);
+  const comparable = value => observable(value) && typeof value === typeof original;
+  if (!comparable(edited) || edited === original) return report('unverified', 'no distinct edit observed');
+
+  await leave(page);
+  if (await editor.isVisible()) return report('unverified', 'editor did not close');
+  const relation = value => value === original ? 'original' : value === edited ? 'edited' : 'other';
+  const source = await readSource(page);
+  if (!comparable(source)) return report('unverified', 'missing result outside editor');
+  evidence.source = relation(source);
+  await open(page, 'return');
+  if (!await editor.isVisible()) return report('unverified', 'editor did not reopen');
+  const reopened = await readDraft(page);
+  if (!comparable(reopened)) return report('unverified', 'missing value on return');
+  evidence.reopened = relation(reopened);
+  const [outside, inside] = outcomes[expect];
+  return evidence.source === outside && evidence.reopened === inside
+    ? report('verified') : report('refuted', 'unexpected value outside or on return');
+}
+
 /** Check for newly rendered DOM text across a real interaction. An absence requires an active
  * trial through its product-owned readiness marker and a separate run that shows the effect.
  * The application supplies the selectors, action, and a fresh setup for the control. The supplied

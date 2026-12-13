@@ -20,15 +20,20 @@ and content out of the first frame. Compare the closest alternatives side by
 side. Which words, marks or values distinguish them? What repeats, disappears,
 contradicts a neighbor or gets more prominence than the decision? Keep each
 distinct consequence, even a small one, before grouping related findings.
+Before calling a fact missing, read its qualifiers and counters. On a static
+capture check the exact words inside each option. For text-heavy images see
+[local repeat candidates](references/visual-judgment.md#read-the-whole-view-before-the-explanation).
 
 For an action, predict the target, scope and what must stay unchanged. Compare
 with the actual outcome during the change, at completion and on return. Try
-a relevant interruption or recovery on safe data. Check input, selection and
-focus where they matter. With images alone leave behavior open.
+a relevant interruption or recovery on safe data. Compare equivalent exits
+with changed input. Reopen the same item and read it **before typing again**.
+Check selection and focus where they matter. With images alone leave behavior open.
 
 In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-Use `readSurface` from [layout.mjs](assets/playwright/layout.mjs) in the existing
-harness. Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
+In the existing harness, call `readSurface(page, {context})` from
+[layout.mjs](assets/playwright/layout.mjs) before the next action.
+Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
 or already covered, check the same relationships directly. Address each
 `view.review` question with evidence, a valid comparison or an explicit gap.
 An empty result still calls for the second reading.
@@ -109,7 +114,7 @@ chain; do not load the whole directory or evaluation corpus.
 | Transferring an interface, selecting its target-system basis, structural replacement or migration | [Design transfer](references/design-transfer.md) |
 | Any read or write through the Figwright adapter | [Figwright](references/figwright.md), before the first operation |
 | Figma-specific design-system structure through Figwright: published components, cross-file libraries, properties and slots | [Figwright design-system mechanics](references/figwright-design-system.md), with Figwright |
-| Playwright actions, readiness waits or screenshot baselines | [Browser checks](references/browser-checks.md) |
+| Playwright actions, readiness waits or screenshot baselines | [Browser checks](references/browser-checks.md). For edits [compare the value on return](assets/playwright/README.md#check-an-edit-on-return). |
 | A confirmed source-discovery or stale-byte problem that needs an extra source check | [UI source identity](references/ui-source-context.md) |
 
 Before a fix, open the rows for the task and for each reported or visible

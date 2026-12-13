@@ -33,6 +33,35 @@ PLANNING_QUESTION = re.compile(r"^mcp__.+__(create_work_item_request|apply_work_
 MAX_PATH = 4_096
 MAX_COMMAND = 65_536
 
+# A visible Playwright call in a local script, not a guess based on a test or file name.
+_BROWSER_TOOL = re.compile(r"mcp__.+__browser_(?:snapshot|take_screenshot)")
+_SCRIPT = re.compile(r"(?:^|[;&|\r\n])\s*(?:node(?:\.exe)?|python(?:3(?:\.\d+)?)?|py|bun|deno)\s", re.I)
+_CAPTURE = re.compile(r"(?:\bpage\s*\.\s*screenshot|\.\s*(?:ariaSnapshot|aria_snapshot))\s*\(")
+_SURFACE = re.compile(r"\bawait\s+(?:\w+\.)?readSurface\s*\(")
+
+
+def browser_observation(tool, data):
+    """Return 'capture' or 'surface' for an observable call, otherwise None. Never run the script."""
+    if not isinstance(tool, str) or not isinstance(data, dict):
+        return None
+    if _BROWSER_TOOL.fullmatch(tool):
+        return "capture"
+    if tool in SHELLS:
+        command = data.get("command")
+        if not isinstance(command, str) or not _SCRIPT.search(command[:MAX_COMMAND]):
+            return None
+    elif tool == "mcp__node_repl__js":
+        command = data.get("code")
+        if not isinstance(command, str):
+            return None
+    else:
+        return None
+    script = command[:MAX_COMMAND]
+    if _SURFACE.search(script):
+        return "surface"
+    return "capture" if _CAPTURE.search(script) else None
+
+
 # A Read of this file loads the skill it names, as the Skill tool does.
 LOADED_SKILL = re.compile(r"[\\/]skills[\\/]([a-z][a-z0-9-]{0,63})[\\/]SKILL\.md$")
 

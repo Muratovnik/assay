@@ -486,6 +486,27 @@ available for the next owner question.
 `disabled_rules: ["question-sources"]` turns off this check independently in
 both clients.
 
+### Browser review in Claude Code and Codex
+
+The existing `PreToolUse` hook can point to the rendered UI while it is still
+available. It looks for a page screenshot or accessibility snapshot in an
+inline script in a shell call, in the Node REPL tool, or in a browser MCP
+snapshot tool. The note suggests comparing adjacent details, the waiting
+state and the outcome on return. It neither runs the script nor reads images
+or the browser. It never refuses or rewrites a call.
+
+The first recognizable capture gets one note per request and agent. An
+observable `await readSurface(...)` before or alongside that capture takes
+the same slot silently. This is a sign in a proposed tool call. It cannot
+prove that a measurement succeeded. A command that only names a test file
+or a tool outside the client's hook coverage can leave no sign. Quoted code
+in a script may look like an invocation. A higher-priority hook reply wins.
+
+The note uses the same hashed request identity and limits as the question
+source check. Without the required identity or state directory it stays
+silent. Disable the note alone with `disabled_rules: ["ui-rendered-review"]`.
+Disabling `skill-check` or `skill/ui-delivery` also turns it off.
+
 ### Branch check in Claude Code
 
 A skill routes conditional depth into `references/`, and its `SKILL.md` names when
@@ -790,7 +811,8 @@ explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
 `"fetch-note"`, `"truncation-note"`, `"search-note"` and `"read-claims"` the Claude
-source checks, `"question-sources"` the question check in both clients, `"handback-hold"`
+source checks, `"question-sources"` the question check in both clients,
+`"ui-rendered-review"` the browser note, `"handback-hold"`
 the refusal of a subagent's first hand-back, `"report-form"` the report language and
 budget a subagent is told at its start, `"wait-form"` how a Claude Code subagent is
 told to wait for a long run, and each
