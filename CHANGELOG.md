@@ -7,6 +7,16 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.54.0](https://github.com/Muratovnik/assay/compare/v0.53.0...v0.54.0) (2026-12-14)
+
+Assay now helps you spot choices that look alike across a screen and
+check what each one does. Reviewers first see the task and the whole view
+before reading the expected answer or the list of known problems.
+
+### Features
+
+* **ui-delivery:** use `readSurface` to locate matching icons, labels that lose their distinguishing text, similar control groups and repeated results. Use `reviewSurface` to compare predicted and observed outcomes and keep unanswered questions visible in the report. ([fe4bbb5](https://github.com/Muratovnik/assay/commit/fe4bbb563eeff5785e9e1cc33cfdde1ef0939a0d))
+
 ## [0.53.0](https://github.com/Muratovnik/assay/compare/v0.52.0...v0.53.0) (2026-12-13)
 
 When reviewing an interface, you can now trace what happens as the pointer crosses
