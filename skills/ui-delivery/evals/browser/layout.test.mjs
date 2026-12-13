@@ -83,14 +83,18 @@ test('the first reading distinguishes clipped labels from scrollable or fitting 
       <div class="short"><span>Private East</span></div>
       <div class="short" dir="rtl">تفاصيل المكتب</div>
       <div class="short full">Private West</div>
-      <div class="short" style="overflow:auto">Private South</div>
-      <div class="short">OK<img width="180" alt=""></div>
+      <div class="short" style="overflow:auto;text-overflow:clip">Private South</div>
+      <div class="short" id="next" style="font:16px monospace">Open<img width="180" alt=""></div>
+      <div class="short" id="room" style="font:16px monospace">OK<img width="180" alt=""></div>
       <div class="short" hidden>Private North</div>
     </main>`);
     const read = async () => (await readSurface(page, { context })).review.find(q => q.kind === 'task');
     const task = await read();
-    assert.equal(task.signals.cutText.count, 2);
-    assert.equal(task.signals.cutText.atPx.length, 2);
+    assert.equal(task.signals.cutText.count, 3);
+    assert.equal(task.signals.cutText.atPx.length, 3);
+    const { targets } = await measureText(page, { context, targets: { next: '#next', room: '#room' } });
+    assert.equal(targets.next.clipped.ellipsis, true, 'the ellipsis for the image takes a letter');
+    assert.equal(targets.room.clipped.ellipsis, false, 'these letters still fit beside the ellipsis');
     assert.match(task.question, /apart/i);
     assert.doesNotMatch(JSON.stringify(task), /Private|تفاصيل/);
     await page.addStyleTag({ content: '.short { width: 40ch }' });
@@ -112,11 +116,67 @@ test('a fraction of a pixel can trigger an ellipsis even at equal integer widths
       return [box.clientWidth, box.scrollWidth];
     });
     assert.equal(sizes[0], sizes[1], 'both widths round to the same CSS pixel');
+    const ink = await page.locator('#short').screenshot();
     const { targets } = await measureText(page, { context, targets: { short: '#short', fit: '#fit' } });
     assert.equal(targets.short.clipped.ellipsis, true);
     assert.equal(targets.fit.clipped.ellipsis, false);
     const { review } = await readSurface(page, { context });
     assert.equal(review.find(q => q.kind === 'task').signals.cutText.count, 1);
+    await page.addStyleTag({ content: '#short { text-overflow: clip }' });
+    assert.ok(!ink.equals(await page.locator('#short').screenshot()), 'a real ellipsis changes the paint');
+  } finally { await page.close(); }
+});
+
+test('fitting labels keep their ink with fractional padding, indents, scaling and RTL', async () => {
+  const page = await browser.newPage({ viewport: { width: 400, height: 250 } });
+  try {
+    await page.setContent(`<style>div { font: 16px monospace; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; width: 260px; padding: 0 12.1px }</style>
+      <div id="fraction">Overnight</div>
+      <div id="end" dir="rtl">Overnight</div>
+      <div id="scale" style="transform:scale(.8);padding:0 12px">Overnight</div>
+      <div id="indent" style="text-indent:-3px">Overnight</div>`);
+    const before = await page.screenshot();
+    const { targets } = await measureText(page, { context, targets: {
+      fraction: '#fraction', end: '#end', scale: '#scale', indent: '#indent',
+    } });
+    const { review } = await readSurface(page, { context });
+    await page.addStyleTag({ content: 'div {overflow:visible}' });
+    assert.ok(before.equals(await page.screenshot()), 'all four paint the same without clipping');
+    for (const [name, value] of Object.entries(targets)) assert.equal(value.clipped.overflow, false, name);
+    assert.deepEqual(review, []);
+  } finally { await page.close(); }
+});
+
+test('visible amounts in an action or feedback keep both clues, concealed amounts add none', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<style>.short { font:16px monospace; width:7ch; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis }</style>
+      <main><button>91%</button><output>€10</output><meter value=".5">50%</meter></main>
+      <aside><div class="short">Public name 12345%</div><div class="short">Public name $1000</div>
+        <div class="short">Public name <span>99%</span></div>
+        <div style="position:absolute;white-space:pre">Public name${'\n'.repeat(60)}100%</div></aside>
+      <section><input value="75%"><textarea>65%</textarea><div contenteditable>55%</div></section>`);
+    const cues = async (scope) => (await readSurface(page, { context, scope })).review[0].signals;
+    const amounts = await cues('main');
+    assert.equal(amounts.actions.count, 1);
+    assert.equal(amounts.feedback.count, 1);
+    assert.equal(amounts.readings.count, 3);
+    assert.deepEqual(Object.keys(await cues('aside')), ['cutText']);
+    assert.deepEqual(Object.keys(await cues('section')), ['fields']);
+  } finally { await page.close(); }
+});
+
+test('a concealment clip hides the control as well as a clipped wrapper', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<style>.clipped { clip-path: inset(50%) }
+      .zero { position:absolute;clip:rect(0,0,0,0) }</style>
+      <button class="clipped">One</button><button class="zero">Two</button>
+      <div class="clipped"><button>Three</button></div><button>Four</button>`);
+    const task = (await readSurface(page, { context })).review.find(q => q.kind === 'task');
+    assert.equal(task.signals.actions.count, 1);
   } finally { await page.close(); }
 });
 

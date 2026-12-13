@@ -121,8 +121,9 @@ async function readLayout(page, provenance, options) {
       if (matches.length !== 1) throw new Error(`Expected one target: ${selector}; got ${matches.length}`);
       return matches[0];
     };
-    const ancestors = function* (node) {
-      for (let element = node.parentElement; element && element !== document.documentElement;
+    const ancestors = function* (node, includeSelf = false) {
+      const first = includeSelf && node instanceof Element ? node : node.parentElement;
+      for (let element = first; element && element !== document.documentElement;
         element = element.parentElement) yield element;
     };
     const hidesX = (style) => style.overflowX !== 'visible';
@@ -145,7 +146,7 @@ async function readLayout(page, provenance, options) {
     };
     // The screen-reader-only pattern and collapsed clip boxes hide the whole node.
     const concealed = (node) => {
-      for (const element of ancestors(node)) {
+      for (const element of ancestors(node, true)) {
         const style = getComputedStyle(element);
         if (zeroClip(style) || style.clipPath === 'inset(50%)') return true;
         if (boxed(style) && ((hidesX(style) && element.clientWidth <= 2)
@@ -161,10 +162,10 @@ async function readLayout(page, provenance, options) {
       while (box && getComputedStyle(box).display === 'contents') box = box.parentElement;
       return !!box && box.checkVisibility({ opacityProperty: true }) && !concealed(node);
     };
-    const textRects = (node) => {
+    const textRects = (node, start = node.data.search(/\S/), end = node.data.trimEnd().length) => {
       const range = document.createRange();
-      range.setStart(node, node.data.search(/\S/));
-      range.setEnd(node, node.data.trimEnd().length);
+      range.setStart(node, start);
+      range.setEnd(node, end);
       return Array.from(range.getClientRects()).filter((rect) => rect.width > 0.5 && rect.height > 0.5);
     };
     const clippedAway = (rect, node) => {
@@ -177,29 +178,27 @@ async function readLayout(page, provenance, options) {
       }
       return false;
     };
-    // Text is cut when a box on its path hides overflow on an axis, has more content than room
-    // on that axis, and this text extends past its padding box there. A scroll container whose
-    // other content overflows does not count against text that is fully inside it.
+    // At fractional overflow integer widths can agree. Chromium exposes the
+    // original run followed by the shorter fragment left beside the ellipsis.
+    // Use this positive evidence in viewport coordinates. Computed padding is
+    // in layout coordinates and can differ even on a perfectly fitting label.
+    const shortened = (rects) => rects.some((full, i) => {
+      const part = rects[i + 1];
+      return part && part.top === full.top && part.bottom === full.bottom && part.width < full.width
+        && (part.left === full.left || part.right === full.right);
+    });
     const textBoundary = (element, style, includeScrolling) => {
       if (!boxed(style)) return;
       const clips = (value) => value === 'hidden' || value === 'clip';
       const x = includeScrolling ? hidesX(style) : clips(style.overflowX);
       const y = includeScrolling ? hidesY(style) : clips(style.overflowY);
-      // Ellipsis uses the fractional content box. The two integer widths can
-      // agree even when the browser has removed several letters to fit the dots.
       const ellipsis = x && style.textOverflow === 'ellipsis' && style.writingMode === 'horizontal-tb';
       const wide = x && element.scrollWidth > element.clientWidth + 1;
       const tall = y && element.scrollHeight > element.clientHeight + 1;
       if (!ellipsis && !wide && !tall) return;
       const box = clientBox(element);
-      let left = box.left - 1, right = box.right + 1;
-      if (ellipsis) {
-        const rect = element.getBoundingClientRect();
-        left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
-        right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
-      }
-      return (rects) => rects.some((r) =>
-        ((wide || ellipsis) && (r.left < left || r.right > right)) ||
+      return (rects) => (ellipsis && shortened(rects)) || rects.some((r) =>
+        (wide && (r.left < box.left - 1 || r.right > box.right + 1)) ||
         (tall && (r.top < box.top - 1 || r.bottom > box.bottom + 1)));
     };
     const cut = (node, rects) => {
@@ -306,15 +305,22 @@ async function readLayout(page, provenance, options) {
       }
       return false;
     };
-    const reading = /\p{Nd}\s*[%％٪\p{Sc}]|\p{Sc}\s*\p{Nd}/u;
-    const signalFor = (element) => {
-      const role = roles.find(([, selector]) => element.matches(selector));
-      if (role) return role[0];
-      if (element.isContentEditable || element.matches('option,script,style,noscript,template')) return;
+    const reading = /\p{Nd}\s*[%％٪\p{Sc}]|\p{Sc}\s*\p{Nd}/gu;
+    const hasReading = (element) => {
+      if (element.isContentEditable || element.matches('input,textarea,option,script,style,noscript,template')) return false;
       for (const child of element.childNodes) {
-        if (child.nodeType === Node.TEXT_NODE && reading.test(child.data) && rendered(child)
-          && textRects(child).some((r) => inView(r) && !clippedAway(r, child))) return 'readings';
+        if (child.nodeType !== Node.TEXT_NODE) continue;
+        // A visible prefix does not establish that the amount is visible.
+        // Leave ambiguous clipped runs to cutText, even if the DOM has the value.
+        let checked = false;
+        for (const match of child.data.matchAll(reading)) {
+          if (!checked && (!rendered(child) || cut(child, textRects(child)))) break;
+          checked = true;
+          const parts = textRects(child, match.index, match.index + match[0].length);
+          if (parts.length && parts.every((r) => inView(r) && !clippedAway(r, child))) return true;
+        }
       }
+      return false;
     };
     // Generate a text-free path without interpolating classes or a caller selector into CSS.
     const path = (element) => {
@@ -380,10 +386,14 @@ async function readLayout(page, provenance, options) {
       const tall = element.scrollHeight > element.clientHeight;
       const style = getComputedStyle(element);
       const mayClip = wide || tall || style.textOverflow === 'ellipsis';
-      const signal = signalFor(element);
-      if (!landmark && !mayClip && !peer && !signal) continue;
+      const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
+      const amount = signal !== 'readings' && hasReading(element);
+      if (!landmark && !mayClip && !peer && !signal && !amount) continue;
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
-      if (signal && !concealed(element)) note(signal, rect);
+      if ((signal || amount) && !concealed(element)) {
+        if (signal) note(signal, rect);
+        if (amount) note('readings', rect);
+      }
       if (mayClip && !element.isContentEditable && !element.matches('input,textarea,select')
         && clippedText(element, style)) note('cutText', rect);
       const target = element.localName + (element.classList[0] ? '.' + element.classList[0] : '');

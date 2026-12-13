@@ -53,8 +53,10 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
     them. A deliberate abbreviation can work.
   - `readings` samples meters, progress indicators and direct text with
     percent or currency signs. Check units, freshness and the marks against
-    the relevant data. Plain counts, custom drawings and split labels can
-    escape this sample.
+    the relevant data. A button or status can also supply a reading.
+    Clipped text nodes are deliberately excluded to avoid inferring a
+    hidden amount. Inspect them visually, along with plain counts, custom
+    drawings and split labels that can escape this sample.
   - `choices`, `actions`, `fields`, `links` and `feedback` use native elements
     and common accessibility attributes. Follow the actual task and look for
     missing feedback too. Compare safe cases before and after the action.
@@ -301,10 +303,14 @@ rendered text, so padding, markers and wrappers that move the text are measured;
 an element's own box is not its text edge. `firstLine` is `null` when nothing is
 visible: hidden, transparent, collapsed and screen-reader-only text does not count,
 and `compareEdges` reports such a target as `missing` rather than passing it.
-`clipped` reports only text that is actually cut: `overflow` when a box that
+`clipped` reports evidence of a cut. It sets `overflow` when a box that
 hides overflow cuts it, and `ellipsis`, `nowrap` or `lineClamp` when that style is
 in effect on the cut text. A style that cuts nothing at this width is not
-reported. This default changed: earlier, the three style flags were set whenever
+reported. Chromium can return both the full text run and its shorter visible
+fragment at an ellipsis even when integer widths match. Engines that omit
+the second rectangle can miss that case. Verify close calls on the rendered
+view, especially with transforms or nested clipping.
+This default changed: earlier, the three style flags were set whenever
 the style was in effect, and on one product's live screens that gave 110 flags
 among 127 elements in open states where nothing was cut. Pass `declared: true`
 to also get `declared`, the same three styles wherever they are in effect, cut or
