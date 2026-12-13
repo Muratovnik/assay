@@ -35,9 +35,30 @@ MAX_COMMAND = 65_536
 
 # A visible Playwright call in a local script, not a guess based on a test or file name.
 _BROWSER_TOOL = re.compile(r"mcp__.+__browser_(?:snapshot|take_screenshot)")
-_SCRIPT = re.compile(r"(?:^|[;&|\r\n])\s*(?:node(?:\.exe)?|python(?:3(?:\.\d+)?)?|py|bun|deno)\s", re.I)
+_SCRIPT = re.compile(r"(?:^|[;&|\r\n])[ \t]*(?:node(?:\.exe)?|python(?:3(?:\.\d+)?)?|py|bun|deno)(?=[ \t\r\n]|$)", re.I)
+_EVAL = re.compile(r"""(?:-[ec]|--eval)[ \t]+(\\?["'])""")
 _CAPTURE = re.compile(r"(?:\bpage\s*\.\s*screenshot|\.\s*(?:ariaSnapshot|aria_snapshot))\s*\(")
 _SURFACE = re.compile(r"\bawait\s+(?:\w+\.)?readSurface\s*\(")
+
+
+def _browser_script(command):
+    """Only sample the program argument or body. A separate search can quote the same code."""
+    invocation = _SCRIPT.search(command)
+    if not invocation:
+        return ""
+    # A PowerShell here-string piped to an interpreter, directly or via a script file.
+    for quote in ("'", '"'):
+        start = command.find("@" + quote)
+        end = command.find("\n" + quote + "@", start + 2)
+        if 0 <= start < end <= invocation.start():
+            return command[start + 2:end]
+    tail = command[invocation.end():].lstrip(" \t")
+    if tail.startswith(("<<", "- <<")):
+        first, _, body = tail.partition("\n")
+        marker = first.split("<<", 1)[1].strip().strip("'\"")
+        return body.partition("\n" + marker)[0] if marker else ""
+    inline = _EVAL.match(tail)
+    return tail[inline.end():].partition(inline[1])[0] if inline else ""
 
 
 def browser_observation(tool, data):
@@ -48,7 +69,7 @@ def browser_observation(tool, data):
         return "capture"
     if tool in SHELLS:
         command = data.get("command")
-        if not isinstance(command, str) or not _SCRIPT.search(command[:MAX_COMMAND]):
+        if not isinstance(command, str):
             return None
     elif tool == "mcp__node_repl__js":
         command = data.get("code")
@@ -57,6 +78,10 @@ def browser_observation(tool, data):
     else:
         return None
     script = command[:MAX_COMMAND]
+    if tool in SHELLS:
+        if not any(term in script for term in ("screenshot", "ariaSnapshot", "aria_snapshot", "readSurface")):
+            return None
+        script = _browser_script(script)
     if _SURFACE.search(script):
         return "surface"
     return "capture" if _CAPTURE.search(script) else None

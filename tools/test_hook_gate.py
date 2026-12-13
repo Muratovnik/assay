@@ -86,6 +86,24 @@ FULL = [
 
 
 class PredicateTests(unittest.TestCase):
+    def test_browser_capture_belongs_to_the_script(self):
+        def classify(command):
+            return predicates.browser_observation("Bash", {"command": command})
+
+        for search in ['node --version; rg -F "page.screenshot(" docs',
+                       'python read.py && echo "await page.ariaSnapshot()"',
+                       'node -e "console.log(1)"; rg -F "page.screenshot(" docs']:
+            with self.subTest(search=search):
+                self.assertIsNone(classify(search))
+        for script in ['node -e "await ready(); await page.screenshot()"',
+                       "python -c 'page.screenshot()'",
+                       "python - <<'PY'\npage.aria_snapshot()\nPY",
+                       "@'\nawait page.screenshot()\n'@ | node --input-type=module",
+                       "@'\nawait page.screenshot()\n'@ | Set-Content shot.cjs\nnode shot.cjs",
+                       "echo ok;" + "\n" * 26_000 + "node -e 'await page.screenshot()'"]:
+            with self.subTest(script=script):
+                self.assertEqual("capture", classify(script))
+
     def test_the_checks_use_the_predicates_the_gate_reads(self):
         # One definition each, so the gate and the checks cannot drift apart.
         self.assertIs(predicates.classify, midturn.classify)
