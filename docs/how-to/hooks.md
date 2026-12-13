@@ -68,6 +68,39 @@ generated in an earlier release; delete them yourself, see
 [upgrade from 0.28](../../skills/route-subagents/references/route-table.md#upgrade-from-028).
 Persistent plugin data has its own lifetime and is not an install-state database.
 
+### Check the Codex plugin after installation
+
+After installing, updating or rolling back `assay@assay`, use the source
+checkout with the same hook manifest as the installed revision. Check a
+representative project in the environment where the hooks will run.
+
+```text
+python -B tools/check_codex_hooks.py --cwd <project>
+```
+
+By default this uses `codex` on PATH and the current directory. Supply
+`--codex <executable>` to check a different binary, such as the one bundled
+with a desktop client. On Windows choose the executable itself. Repeat for
+clients or projects with different installations or settings.
+
+The check starts a temporary [app server](https://developers.openai.com/codex/app-server/)
+and asks for `hooks/list`. It does not start a conversation, invoke handlers
+or change approvals. It checks the bundled command definitions against the
+checkout. Verify the installed files separately.
+
+| Exit | What the client reported | Next step |
+|---|---|---|
+| 0 | All expected hooks match, are enabled and have status `trusted`. | Use a real occurrence of the relevant event to verify execution. |
+| 1 | The inventory differs, or a handler is disabled or lacks approval. | Inspect the listed events, package and [hook settings](https://developers.openai.com/codex/hooks/). |
+| 2 | The inventory could not be verified. | Check the binary, working directory and protocol support. |
+
+With `modified`, review the installed package before deciding whether to
+trust it in `/hooks`. Even when the commands match, an update can change
+the content they run. Reinstalling the same revision can also change the
+[cached Git metadata](https://github.com/openai/codex/issues/63133)
+used in the content check. Recheck after review. An already open session
+may still have an earlier configuration.
+
 ## Input language and model-facing language
 
 All Assay-authored hook instructions, restored reminders and diagnostics are in

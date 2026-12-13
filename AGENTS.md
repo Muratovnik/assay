@@ -212,3 +212,10 @@ Check the result before replacing anything. Preserve intervening local edits.
 Keep the repository and pin for the rollback window. When retiring a snapshot,
 run `python -B tools/manifest_copy.py --release-pin <snapshot>` in the same
 checkout before discarding it. This releases only its local Git reference.
+
+For a full Codex plugin installation, update, or rollback, verify the files
+and run `python -B tools/check_codex_hooks.py --cwd <project>` from the
+source checkout against each target client (`--codex <executable>`).
+Report missing, disabled or changed hooks before relying on them. Keep
+trust decisions with the user. Reinstalling identical files can invalidate
+trust again. An accepted inventory alone cannot prove execution.

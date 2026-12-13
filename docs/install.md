@@ -45,7 +45,8 @@ the client's usual way; nothing else needs installing to continue.
   do not intend to use, through its owning route.
 - **Hooks.** `python -I -B hooks/runtime/cli.py doctor --client claude` (or
   `codex`) reports the hook configuration it can read, not trust, permissions or
-  native execution.
+  native execution. For the full Codex plugin, also
+  [check the client's hook inventory](how-to/hooks.md#check-the-codex-plugin-after-installation).
 - **Missing peers.** A link to a skill that is not installed marks that part of a
   method as unavailable. Continue with the available part and say what is
   missing; do not install a peer in the middle of a task.
