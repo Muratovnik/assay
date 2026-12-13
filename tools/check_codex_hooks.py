@@ -1,0 +1,157 @@
+"""Compare Codex's reported Assay hook configuration with this checkout."""
+
+import argparse
+import asyncio
+import json
+from contextlib import suppress
+from pathlib import Path
+import sys
+
+
+MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
+TIMEOUT = 15
+
+
+def expected_hooks():
+    definitions = json.loads(MANIFEST.read_text(encoding="utf-8"))["hooks"]
+    expected = {}
+    for name, groups in definitions.items():
+        group, = groups
+        handler, = group["hooks"]
+        if handler["type"] != "command" or not handler["command"]:
+            raise ValueError
+        expected[name[0].lower() + name[1:]] = {
+            "handlerType": "command", "command": handler["command"],
+            "timeoutSec": handler["timeout"], "matcher": group.get("matcher"),
+            "async": handler.get("async", False),
+        }
+    if not expected or len(expected) != len(definitions):
+        raise ValueError
+    return expected
+
+
+def problems(result, cwd, expected):
+    entries = result["data"]
+    if not isinstance(entries, list) or len(entries) != 1:
+        raise ValueError
+    entry = entries[0]
+    if Path(entry["cwd"]) != cwd or entry["errors"] != [] or not isinstance(entry["hooks"], list):
+        raise ValueError
+    found = {}
+    paths = set()
+    for hook in entry["hooks"]:
+        if hook["pluginId"] != "assay@assay":
+            continue
+        path = Path(hook["sourcePath"])
+        if (not path.is_absolute() or (path.drive.startswith("\\\\") and not path.drive.endswith(":"))
+                or path.parts[-2:] != ("hooks", "codex.json") or ".." in path.parts):
+            raise ValueError
+        paths.add(path)
+        found.setdefault(hook["eventName"], []).append(hook)
+
+    issues = []
+    if len(paths) > 1:
+        issues.append("multiple Assay manifests")
+    if found.keys() - expected.keys():
+        issues.append("unexpected Assay handler")
+    for event, definition in expected.items():
+        matches = found.get(event, [])
+        if len(matches) != 1:
+            issues.append(f"{event} missing" if not matches else f"{event} duplicated")
+            continue
+        hook = matches[0]
+        if hook["source"] != "plugin" or type(hook["enabled"]) is not bool:
+            raise ValueError
+        if not hook["enabled"]:
+            issues.append(f"{event} disabled")
+        trust = hook["trustStatus"]
+        if trust not in ("trusted", "modified", "untrusted", "managed"):
+            raise ValueError
+        if trust != "trusted":
+            issues.append(f"{event} {trust}")
+        if hook["handlerType"] != "command":
+            issues.append(f"{event} handler changed")
+        else:
+            for field, value in definition.items():
+                actual = hook[field]
+                if field == "matcher":
+                    if actual is not None and not isinstance(actual, str):
+                        raise ValueError
+                elif type(actual) is not type(value):
+                    raise ValueError
+                if actual != value:
+                    issues.append(f"{event} {field} changed")
+    return issues
+
+
+async def reply(stream, request_id):
+    while True:
+        message = json.loads((await stream.readline()).decode("utf-8"))
+        if not isinstance(message, dict) or "error" in message:
+            raise ValueError
+        if "id" not in message and isinstance(message.get("method"), str):
+            continue
+        if type(message["id"]) is not int or message["id"] != request_id:
+            raise ValueError
+        if "method" in message or not isinstance(message["result"], dict):
+            raise ValueError
+        return message["result"]
+
+
+async def query(executable, cwd):
+    if Path(executable).suffix.lower() in (".bat", ".cmd"):
+        raise ValueError
+    process = await asyncio.create_subprocess_exec(
+        executable, "app-server", cwd=cwd, stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        limit=4 * 1024 * 1024,
+    )
+
+    def send(message):
+        process.stdin.write((json.dumps(message) + "\n").encode())
+
+    try:
+        async with asyncio.timeout(TIMEOUT):
+            send({"id": 1, "method": "initialize", "params": {
+                "clientInfo": {"name": "assay_hook_check", "version": "1"},
+                "capabilities": {"experimentalApi": True},
+            }})
+            hello = await reply(process.stdout, 1)
+            if not isinstance(hello["userAgent"], str):
+                raise ValueError
+            send({"method": "initialized", "params": {}})
+            send({"id": 2, "method": "hooks/list", "params": {"cwds": [str(cwd)]}})
+            return await reply(process.stdout, 2)
+    finally:
+        process.stdin.close()
+        if process.returncode is None:
+            with suppress(ProcessLookupError):
+                process.kill()
+        await asyncio.wait_for(process.wait(), 3)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--codex", default="codex")
+    parser.add_argument("--cwd", type=Path, default=Path("."))
+    args = parser.parse_args(argv)
+    try:
+        cwd = args.cwd.resolve(strict=True)
+        expected = expected_hooks()
+        issues = problems(asyncio.run(query(args.codex, cwd)), cwd, expected)
+    except TimeoutError:
+        print("Assay hook check timed out.", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError):
+        print("Cannot verify Assay hooks. Check the executable, directory and hooks/list support.",
+              file=sys.stderr)
+        return 2
+    if issues:
+        print(*issues, sep="\n", file=sys.stderr)
+        return 1
+    print("Codex reports all declared Assay hooks enabled and trusted. Execution was not tested.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

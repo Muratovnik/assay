@@ -1,0 +1,109 @@
+import asyncio
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import AsyncMock, Mock, patch
+
+import check_codex_hooks as check
+
+
+class CodexHookCheck(unittest.TestCase):
+    def setUp(self):
+        self.cwd = Path.cwd().resolve()
+        source = self.cwd / "private" / "hooks/codex.json"
+        manifest = json.loads(check.MANIFEST.read_text(encoding="utf-8"))
+        command = manifest["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+        self.hooks = [
+            dict(pluginId="assay@assay", source="plugin", sourcePath=str(source),
+                 enabled=True, trustStatus="trusted", eventName=name, matcher=matcher,
+                 timeoutSec=timeout, handlerType="command", command=command, **{"async": False})
+            for name, matcher, timeout in [
+                ("preToolUse", ".*", 5), ("userPromptSubmit", None, 5),
+                ("postCompact", None, 5), ("sessionStart", "^(startup|resume|clear|compact)$", 5),
+                ("sessionEnd", None, 3), ("subagentStart", ".*", 5),
+            ]
+        ]
+        self.entry = dict(cwd=str(self.cwd), hooks=self.hooks, warnings=[], errors=[])
+        self.frames = [
+            {"id": 1, "result": {"userAgent": "private"}},
+            {"method": "warning", "params": {"message": "private"}},
+            {"id": 2, "result": {"data": [self.entry]}},
+        ]
+
+    def run_check(self, code, *args, hang=False):
+        process = Mock(returncode=None)
+        process.wait = AsyncMock()
+        replies = [json.dumps(frame).encode() + b"\n" for frame in self.frames]
+        process.stdout.readline = AsyncMock(side_effect=asyncio.Event().wait if hang else replies)
+        output = StringIO()
+        with patch.object(asyncio, "create_subprocess_exec", return_value=process) as start, \
+                redirect_stdout(output), redirect_stderr(output):
+            self.assertEqual(check.main(args), code)
+        process.kill.assert_called_once_with()
+        process.wait.assert_awaited_once()
+        self.assertNotIn("private", output.getvalue())
+        self.assertNotIn("runpy", output.getvalue())
+        self.assertNotIn(str(self.cwd), output.getvalue())
+        self.sent = [json.loads(call.args[0]) for call in process.stdin.write.call_args_list]
+        self.start = start
+        return output.getvalue()
+
+    def test_only_inventory_rpc_and_no_execution_claim(self):
+        self.hooks.append(dict(self.hooks[0], pluginId="other", command="private", enabled=False))
+        output = self.run_check(0, "--codex", "local executable", "--cwd", ".")
+        self.assertIn("Execution was not tested", output)
+        self.assertEqual(self.start.call_args.args, ("local executable", "app-server"))
+        self.assertEqual(self.start.call_args.kwargs["stderr"], asyncio.subprocess.DEVNULL)
+        self.assertEqual([msg["method"] for msg in self.sent], ["initialize", "initialized", "hooks/list"])
+        self.assertEqual(self.sent[0]["params"]["capabilities"], {"experimentalApi": True})
+        self.assertEqual(self.sent[2]["params"], {"cwds": [str(self.cwd)]})
+
+    def test_changed_declaration_or_state(self):
+        original = self.hooks[0]
+        for field, value in (("matcher", None), ("command", "private"), ("timeoutSec", 1),
+                             ("async", True), ("enabled", False), ("trustStatus", "modified"),
+                             ("trustStatus", "untrusted"), ("handlerType", "agent")):
+            with self.subTest(field=field, value=value):
+                self.hooks[0] = dict(original, **{field: value})
+                self.assertIn("preToolUse", self.run_check(1))
+
+    def test_duplicate_and_foreign_replacement(self):
+        self.hooks.append(self.hooks[0])
+        self.assertIn("duplicated", self.run_check(1))
+        self.hooks.pop()
+        self.hooks[0]["pluginId"] = "assay@other"
+        self.assertIn("preToolUse missing", self.run_check(1))
+        self.hooks.clear()
+        self.run_check(1)
+
+    def test_incomplete_or_ambiguous_evidence(self):
+        original = self.hooks[0]
+        for change in ({"sourcePath": "hooks/codex.json"}, {"source": "project"},
+                       {"enabled": 1}, {"trustStatus": "private"}, {"timeoutSec": True}):
+            with self.subTest(change=change):
+                self.hooks[0] = dict(original, **change)
+                self.run_check(2)
+        self.hooks[0] = original
+        self.entry["cwd"] = str(self.cwd / "other")
+        self.run_check(2)
+        self.entry["cwd"] = str(self.cwd)
+        self.entry["errors"] = [{"message": "private"}]
+        self.run_check(2)
+        self.entry["errors"] = []
+        del original["command"]
+        self.run_check(2)
+
+    def test_unsupported_protocol_and_timeout(self):
+        self.frames[-1] = {"id": 2, "error": {"message": "private"}}
+        self.run_check(2)
+        self.frames[0] = {"id": 2, "result": {}}
+        self.run_check(2)
+        self.assertEqual(len(self.sent), 1)
+        with patch.object(check, "TIMEOUT", 0):
+            self.assertIn("timed out", self.run_check(2, hang=True))
+
+
+if __name__ == "__main__":
+    unittest.main()
