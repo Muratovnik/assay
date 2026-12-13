@@ -34,15 +34,23 @@ class CodexHookCheck(unittest.TestCase):
 
     def run_check(self, code, *args, hang=False):
         process = Mock(returncode=None)
-        process.wait = AsyncMock()
+        process.wait = AsyncMock(side_effect=[TimeoutError(), 0] if hang else [0])
         replies = [json.dumps(frame).encode() + b"\n" for frame in self.frames]
         process.stdout.readline = AsyncMock(side_effect=asyncio.Event().wait if hang else replies)
         output = StringIO()
-        with patch.object(asyncio, "create_subprocess_exec", return_value=process) as start, \
-                redirect_stdout(output), redirect_stderr(output):
+        with (
+            patch.object(asyncio, "create_subprocess_exec", return_value=process) as start,
+            patch.object(check.shutil, "which", return_value="local executable.exe"),
+            redirect_stdout(output), redirect_stderr(output),
+        ):
             self.assertEqual(check.main(args), code)
-        process.kill.assert_called_once_with()
-        process.wait.assert_awaited_once()
+        process.stdin.close.assert_called_once_with()
+        if hang:
+            process.kill.assert_called_once_with()
+            self.assertEqual(process.wait.await_count, 2)
+        else:
+            process.kill.assert_not_called()
+            process.wait.assert_awaited_once()
         self.assertNotIn("private", output.getvalue())
         self.assertNotIn("runpy", output.getvalue())
         self.assertNotIn(str(self.cwd), output.getvalue())
@@ -52,13 +60,24 @@ class CodexHookCheck(unittest.TestCase):
 
     def test_only_inventory_rpc_and_no_execution_claim(self):
         self.hooks.append(dict(self.hooks[0], pluginId="other", command="private", enabled=False))
-        output = self.run_check(0, "--codex", "local executable", "--cwd", ".")
+        with patch.object(check.sys, "platform", "win32"):
+            output = self.run_check(0, "--codex", "local executable", "--cwd", ".")
         self.assertIn("Execution was not tested", output)
-        self.assertEqual(self.start.call_args.args, ("local executable", "app-server"))
+        self.assertEqual(self.start.call_args.args, (str(self.cwd / "local executable.exe"), "app-server"))
         self.assertEqual(self.start.call_args.kwargs["stderr"], asyncio.subprocess.DEVNULL)
         self.assertEqual([msg["method"] for msg in self.sent], ["initialize", "initialized", "hooks/list"])
         self.assertEqual(self.sent[0]["params"]["capabilities"], {"experimentalApi": True})
         self.assertEqual(self.sent[2]["params"], {"cwds": [str(self.cwd)]})
+
+    def test_windows_refuses_shell_wrapper_before_launch(self):
+        with (
+            patch.object(check.sys, "platform", "win32"),
+            patch.object(check.shutil, "which", return_value="codex.cmd"),
+            patch.object(asyncio, "create_subprocess_exec") as start,
+            redirect_stderr(StringIO()),
+        ):
+            self.assertEqual(check.main([]), 2)
+            start.assert_not_called()
 
     def test_changed_declaration_or_state(self):
         original = self.hooks[0]

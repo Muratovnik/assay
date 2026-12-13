@@ -5,6 +5,7 @@ import asyncio
 import json
 from contextlib import suppress
 from pathlib import Path
+import shutil
 import sys
 
 
@@ -43,8 +44,7 @@ def problems(result, cwd, expected):
         if hook["pluginId"] != "assay@assay":
             continue
         path = Path(hook["sourcePath"])
-        if (not path.is_absolute() or (path.drive.startswith("\\\\") and not path.drive.endswith(":"))
-                or path.parts[-2:] != ("hooks", "codex.json") or ".." in path.parts):
+        if not path.is_absolute() or path.parts[-2:] != ("hooks", "codex.json") or ".." in path.parts:
             raise ValueError
         paths.add(path)
         found.setdefault(hook["eventName"], []).append(hook)
@@ -99,8 +99,11 @@ async def reply(stream, request_id):
 
 
 async def query(executable, cwd):
-    if Path(executable).suffix.lower() in (".bat", ".cmd"):
-        raise ValueError
+    if sys.platform == "win32":
+        binary = shutil.which(executable)
+        if not binary or Path(binary).suffix.lower() != ".exe":
+            raise ValueError
+        executable = str(Path(binary).absolute())
     process = await asyncio.create_subprocess_exec(
         executable, "app-server", cwd=cwd, stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
@@ -124,10 +127,13 @@ async def query(executable, cwd):
             return await reply(process.stdout, 2)
     finally:
         process.stdin.close()
-        if process.returncode is None:
+        try:
+            await asyncio.wait_for(process.wait(), 2)
+        except TimeoutError:
             with suppress(ProcessLookupError):
                 process.kill()
-        await asyncio.wait_for(process.wait(), 3)
+            await asyncio.wait_for(process.wait(), 2)
+            raise
 
 
 def main(argv=None):
