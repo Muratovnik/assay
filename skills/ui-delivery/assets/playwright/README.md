@@ -67,6 +67,15 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   design tolerance nor establish that a group belongs together. Compare the
   proposed group with the whole view and check any missing peers directly.
   Offsets are signed physical distances from the top frame of the group.
+- `artwork-edges` pairs a full-width picture that reaches the inner bottom
+  border with one that stops short. Match frame origins (`atPx`) to
+  `bottomGapsPx` in document order. Compare the painted result at another
+  width before deciding whether the strip belongs there. This samples up to
+  64 clipping frames with children in the viewport and reports up to eight
+  pairs. It checks the last child (a loaded image or a background, including
+  decorative color blocks) in matching sibling structures with at most one
+  wrapper. It measures boxes with one CSS pixel of rounding tolerance.
+  Check transformed frames, overlays and transparent areas visually.
 - For a vertically scrolling table or list, `review` samples the first
   semantic row group. `measured` counts laid-out rows in that group.
   `inReach` counts rows fitting vertically whose top and bottom hit the row

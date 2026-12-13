@@ -240,6 +240,42 @@ test('one staggered column remains visible beside aligned columns and inset text
   } finally { await page.close(); }
 });
 
+test('artwork edges compare inner frame bottoms within each visible family', async () => {
+  const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+  try {
+    const card = (tag, art) => `<${tag} class="private-frame"><h3>Private title</h3>${art}</${tag}>`;
+    const drawing = card('a', '<div aria-hidden="true" class="private-art"><i></i></div>');
+    const photo = card('article', '<img alt="" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\'%3E%3Crect width=\'20\' height=\'20\'/%3E%3C/svg%3E">');
+    await page.setContent(`<style>
+      body,ul,h3 { margin:0; padding:0 } ul,main { display:flex } li { list-style:none }
+      a,article { display:block; overflow:hidden; width:160px; height:120px; border:4px solid; background:coral }
+      h3 { height:30px } div,img { display:block; width:100%; height:90px; background:teal }
+      li:first-child a { width:230px; height:140px } article:last-child { padding-bottom:12px }
+      @media(max-width:500px) { li:first-child a { height:120.5px } }
+    </style><ul><li>${drawing}</li><li>${drawing}</li></ul><main>${photo}${photo}</main>`);
+    const read = async (scope) => (await readSurface(page, { context, scope })).review
+      .filter(q => q.kind === 'artwork-edges');
+    const before = () => page.evaluate(() => [document.body.innerHTML, scrollX, scrollY]);
+    const initial = await before();
+    const found = await read();
+    assert.deepEqual(await before(), initial);
+    assert.deepEqual(found.map(q => q.bottomGapsPx), [[20, 0], [0, 12]]);
+    assert.deepEqual(found[0].atPx, [[0, 0], [238, 0]]);
+    assert.doesNotMatch(JSON.stringify(found), /private|data:image/i);
+    await page.setViewportSize({ width: 480, height: 600 });
+    assert.deepEqual(await read('ul'), []);
+    await page.setViewportSize({ width: 800, height: 600 });
+    for (const rule of ['li:first-child div { margin:8px; width:calc(100% - 16px) }',
+      'li:first-child div { opacity:0 }', 'li:last-child a { height:140px }',
+      'li:last-child div { background:none }']) {
+      const style = await page.addStyleTag({ content: rule });
+      assert.deepEqual(await read('ul'), [], rule);
+      await style.evaluate(node => node.remove());
+    }
+    assert.equal((await read('ul')).length, 1);
+  } finally { await page.close(); }
+});
+
 test('paired panels expose the actual seam, facing edges and a stacked control', async () => {
   const page = await browser.newPage({ viewport: { width: 900, height: 650 } });
   try {

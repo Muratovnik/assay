@@ -371,6 +371,38 @@ async function readLayout(page, provenance, options) {
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
     const number = (value) => Math.round(value * 100) / 100;
+    const artwork = new Map();
+    let sampledFrames = 0;
+    const inspectArtwork = (frame, rect, style) => {
+      const art = frame.lastElementChild;
+      if (!art || frame === root || !['hidden', 'clip'].includes(style.overflowY)
+        || !['hidden', 'clip'].includes(style.overflowX) || !boxed(style)) return;
+      if (sampledFrames++ >= 64) { omitted++; return; }
+      const paint = getComputedStyle(art);
+      const drawing = paint.backgroundImage !== 'none' || (art.matches('[aria-hidden=true],[role=img]')
+        && paint.backgroundColor !== 'rgba(0, 0, 0, 0)');
+      if (!(drawing || (art instanceof HTMLImageElement && art.naturalWidth))) return;
+      const image = art.getBoundingClientRect();
+      const bottom = rect.bottom - parseFloat(style.borderBottomWidth);
+      if (image.height <= 2 || !inView(image) || bottom > innerHeight || bottom <= 0
+        || Math.abs(image.left - rect.left - parseFloat(style.borderLeftWidth)) > 1
+        || Math.abs(rect.right - parseFloat(style.borderRightWidth) - image.right) > 1
+        || !art.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+        || concealed(art) || clippedAway(image, art)
+        || clippedAway({ left: rect.left, right: rect.right, top: bottom - 1, bottom }, frame)) return;
+      const parent = frame.parentElement;
+      const wrapped = parent !== root && parent.childElementCount === 1;
+      const container = wrapped ? parent.parentElement : parent;
+      const shape = [wrapped ? parent.localName : '', frame.localName, art.localName].join('/');
+      if (!artwork.has(container)) artwork.set(container, new Map());
+      const families = artwork.get(container);
+      if (!families.has(shape)) families.set(shape, []);
+      const family = families.get(shape);
+      const gap = Math.max(0, bottom - image.bottom);
+      if (!family.length || (family.length === 1 && (family[0].gap <= 1) !== (gap <= 1))) {
+        family.push({ gap, at: [number(rect.left), number(rect.top)] });
+      }
+    };
     const candidates = function* () {
       yield root;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
@@ -385,6 +417,7 @@ async function readLayout(page, provenance, options) {
       const wide = element.scrollWidth > element.clientWidth;
       const tall = element.scrollHeight > element.clientHeight;
       const style = getComputedStyle(element);
+      inspectArtwork(element, rect, style);
       const mayClip = wide || tall || style.textOverflow === 'ellipsis';
       const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
       const amount = signal !== 'readings' && hasReading(element);
@@ -429,6 +462,16 @@ async function readLayout(page, provenance, options) {
         ...(mask && mask !== 'none' && { selector: path(element),
           maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
       });
+    }
+    let artworkPairs = 0;
+    for (const families of artwork.values()) {
+      for (const pair of families.values()) {
+        if (pair.length < 2) continue;
+        if (artworkPairs++ >= 8) { omitted++; continue; }
+        review.push({ kind: 'artwork-edges',
+          question: 'Where should each full-width picture end? Compare the strip below it with its peer and at another width.',
+          atPx: pair.map(p => p.at), bottomGapsPx: pair.map(p => number(p.gap)) });
+      }
     }
     // Measure physical neighbors. A box edge alone says nothing about a label's
     // owner or a separator painted by a pseudo-element.
