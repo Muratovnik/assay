@@ -64,6 +64,27 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
     A nonempty one may still show an earlier result. Check the actual message,
     its timing and any nontext cues. Compare safe cases before and after the action.
     No label, number from the content, field value or URL goes into these signals.
+- Look at both `atPx` positions of each proposed comparison. Words, values
+  and drawing keys stay in the page. A shared cue can work when the row,
+  heading or surrounding state visibly identifies the target.
+  - `competing-controls` pairs equal labels, matching icon-only images or
+    SVG shapes, or two clipped single text runs whose first difference
+    falls outside both boxes. Native radio and checkbox labels count.
+    Compare choices and separate regions across the viewport. Within one
+    region the search otherwise spans six root font sizes in each direction.
+    Separate labeled list or table rows can explain repeated actions.
+  - `similar-groups` compares nearby navigation, tabs, toolbars and radio
+    groups with matching sets of font, color, background and corner styles.
+    Predict which area changes before trying each set.
+  - `repeated-feedback` pairs matching status text. Change just one object
+    and check both responses. `repeated-readings` samples equal bare numbers
+    in a table column or description list, one pair of plain text cells per
+    table or list. Check headings, units and source
+    data before deciding whether the repetition matters.
+  - These are partial comparisons. They can miss custom drawings, visually
+    similar words, distinctions lost to low contrast and different drawings
+    of the same symbol. The label check discounts ink matching a solid RGB
+    background. It cannot establish how the pixels look. Read the actual view.
 - The frame comparison groups horizontal writing by
   direction and nearby frame starts (within two root font sizes of the first,
   spread over one CSS pixel). These are search limits. They neither set a
@@ -118,7 +139,8 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   small mark crossing its container edge. `flatControls` counts candidates
   with one zero dimension. Compare those with the data, including any
   legitimate zero values. The inspection never moves the pointer.
-- `omitted` counts excess candidates or results at the limits of 40 landmarks,
+- `omitted` counts excess candidates or results at the limits of 96 controls
+  or feedback regions, eight proposed comparisons, 40 landmarks,
   24 scrollports, 64 panels, eight adjacent pairs, 32 inline marks and 12 paths. Narrow
   the scope to inspect the rest. The inventory excludes offscreen boxes and does
   not enter frames or shadow roots. Overlapping layers can conceal content.
@@ -126,6 +148,38 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 No automatic verdict is assigned. An empty inventory is a reason to identify
 targets from the actual UI. Use `measureText` for custom components and
 specific selectors, or use equivalent measurements already in the product.
+
+### Account for the first reading
+
+Use the existing report or `reviewSurface` from `layout.mjs`. Start with the
+reader's own questions, including doubts outside the samples. Keep them on
+the original view even after a later action changes the screen.
+
+```js
+const concerns = [{ question: 'Does leaving also discard the draft in the other pane?' }];
+const open = reviewSurface(view, undefined, concerns);
+console.log(open.inconclusive);
+// After checking both panes on a disposable fixture, use the same question objects.
+const answers = new Map();
+answers.set(concerns[0], {
+  decision: 'explained', cue: 'The exit is inside the named pane',
+  predicted: 'one-draft', observed: remainingDrafts === 1 ? 'one-draft' : 'other',
+  comparison: 'Closing the other pane instead kept the first draft on reopen',
+});
+const report = reviewSurface(view, question => answers.get(question), concerns);
+```
+
+Return the report to `sweepStates` or `sweepMatrix` as a measurement.
+The synchronous callback also receives each original `view.review` entry,
+a whole-task question even when the scan found nothing, and a coverage
+question when candidates were omitted. The example answers just one concern.
+Use nonprivate labels for the predicted and observed outcomes on the same
+scale. Establish the prediction first and get the observation independently.
+A mismatch or `{ decision: 'defect', evidence: '…' }` goes to `findings`.
+Unanswered, ambiguous, deferred or incomplete entries stay `inconclusive`.
+Both prevent a pass. Inspect `explained` for the supported comparisons.
+The helper checks supplied answers for completeness and consistency.
+It cannot establish their truth or recover a doubt the reader never supplied.
 
 ### Probe a mask over a scrollbar
 

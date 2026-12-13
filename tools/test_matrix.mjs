@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { scanAccessibility } from '../skills/ui-delivery/assets/playwright/evidence.mjs';
+import { reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
 import { enterState, parseMatrix, settle, sweepMatrix, sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
 // Stub only the browser boundary. The harness must interpret the actual settle result
@@ -14,6 +15,41 @@ const matrix = {
 };
 const load = async () => {};
 const clean = () => ({ findings: [] });
+
+test('a surface review keeps the whole task, each pair and doubts raised outside the scan', async () => {
+  const pair = { kind: 'competing-controls', question: 'Which record?', atPx: [[0, 0], [30, 0]] };
+  const view = { context, review: [pair], omitted: 0 };
+  const answer = { decision: 'explained', cue: 'row heading', predicted: 'second', observed: 'second',
+    comparison: 'The other row changed only the first record' };
+  const assess = (reply, concerns) => sweepStates(page(), { context, load,
+    measure: () => reviewSurface(view, q => q.kind === 'task' ? answer : reply, concerns) });
+  for (const reply of [undefined, { note: 'probably fine' }, { ...answer, decision: 'deferred' },
+    { ...answer, decision: 'ambiguous' }, { ...answer, comparison: ' ' }, { ...answer, observed: null },
+    { ...answer, cue: '' }, { ...answer, predicted: undefined }]) {
+    const report = await assess(reply);
+    assert.equal(report.pass, false);
+    assert.deepEqual(report.inconclusive[0].atPx, pair.atPx);
+  }
+  const concern = { question: 'Which draft returned?' };
+  const unresolved = reviewSurface(view, q => q === concern ? undefined : answer, [concern]);
+  assert.equal(unresolved.pass, false);
+  assert.equal(unresolved.inconclusive[0].question, concern.question);
+  const wrong = await assess({ ...answer, observed: 'both' });
+  assert.equal(wrong.pass, false);
+  assert.equal(wrong.findings[0].kind, pair.kind);
+  assert.equal((await assess({ decision: 'defect', evidence: 'both records changed' })).findings.length, 1);
+  assert.equal((await assess(answer)).pass, true);
+});
+
+test('no detected options still needs a first reading, and missing coverage stays visible', () => {
+  const view = { context, review: [], omitted: 0 };
+  const report = reviewSurface(view);
+  assert.equal(report.pass, false);
+  assert.equal(report.inconclusive[0].kind, 'task');
+  const limited = reviewSurface({ ...view, omitted: 2, review: [{ kind: 'task', question: 'Which?' }] });
+  assert.deepEqual(limited.inconclusive.map(q => q.kind), ['task', 'omitted']);
+  assert.throws(() => reviewSurface({ context }), /surface/i);
+});
 
 // Keep the expected outcome independent of the list of states the product actually walks.
 const table = { width: 390, state: 'default', measurement: 'rows',

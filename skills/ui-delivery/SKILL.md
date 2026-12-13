@@ -11,9 +11,16 @@ metadata:
 Make the next action apparent and its effect predictable. Preserve the product's
 language, supported journeys and authoritative state through the last write.
 
+**Before splitting work across parts of one view**, walk one task through the
+assembled view or a rough sketch. When a component changes context, compare
+the actions, navigation and feedback it brings with those already there.
+Which can the user do without? Agree what each affects and what stays put
+[across the boundary](references/workspace-consistency.md#follow-consumers-and-entry-paths).
+
 **Rendered review, including your own work.** Follow access and setup rules.
 Read the whole view against the user's task before DESIGN.md, code or commentary.
-Give the visible answer and ambiguity. Say if already briefed.
+Choose the most plausible wrong alternative yourself before opening the list
+of known problems. Give the visible answer, cue and uncertainty. Say if already briefed.
 
 Then read the affected regions again, including secondary controls, small print
 and content out of the first frame. Compare the closest alternatives side by
@@ -34,8 +41,9 @@ In a browser start with [the first view](references/browser-checks.md#choose-che
 In the existing harness, call `readSurface(page, {context})` from
 [layout.mjs](assets/playwright/layout.mjs) before the next action.
 Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
-or already covered, check the same relationships directly. Address each
-`view.review` question with evidence, a valid comparison or an explicit gap.
+or already covered, check the same relationships directly. Inspect `view.review`
+and look beyond its samples. Use [reviewSurface](assets/playwright/README.md#account-for-the-first-reading)
+or the existing report to account for each question and the reader's own doubts.
 An empty result still calls for the second reading.
 
 ## Scope and mode
@@ -185,6 +193,9 @@ Before showing users a non-wording interface change (install, release, build for
 checking), run a separate contrarian pass on the exact tested artifact,
 challenging at least one stale, failed or recovery state. With delegation
 authorized, a non-author reviewer runs it; otherwise the primary runs it directly.
+Reconcile every uncertain reading that affects the task, even in a favorable
+review. Show the distinguishing cue and a checked neighboring case, repair
+and recheck, or keep the claim inconclusive. Record any agreed deferral separately.
 
 Report the operator outcome, each criterion's evidence or gap, actual automated
 and visual checks, residual risks and runtime cleanup in the existing task. For

@@ -413,7 +413,10 @@ class EntryTests(unittest.TestCase):
 
     def test_browser_cue_is_bounded_by_turn_and_not_repeated_after_an_explicit_reading(self):
         check = {"code": "const view = await readSurface(page, {context}); await page.screenshot()"}
-        self.assertEqual({}, self.codex_tool_call("mcp__node_repl__js", check))
+        first = self.codex_tool_call("mcp__node_repl__js", check)["hookSpecificOutput"]
+        self.assertEqual({"hookEventName", "additionalContext"}, set(first))
+        self.assertIn("view.review", first["additionalContext"])
+        self.assertIn("inconclusive", first["additionalContext"])
         capture = {"command": "node -e 'await page.locator(\"main\").ariaSnapshot()'"}
         self.assertEqual({}, self.codex_tool_call("Bash", capture))
         for identity in ({"turn_id": "turn-2"}, {"agent_id": "worker"}):

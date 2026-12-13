@@ -154,6 +154,13 @@ unchanged authority and contracts.
 
 ## Packets for interface work
 
+Before assigning separate parts, the primary walks one task through the
+[combined view](../../ui-delivery/references/workspace-consistency.md#follow-consumers-and-entry-paths).
+Give affected implementers the same outcome across the boundary, including
+what each action leaves unchanged. The primary checks it on the assembled
+result. For a reviewer, hold the expected answer and known examples until
+after the [first reading](review-and-continuity.md#review-an-interface-change).
+
 A packet that changes a rendered interface names `ui-delivery` and fills in
 every key below. Quote reported symptoms verbatim. Keep each distinct
 [outcome and example](../../ui-delivery/references/user-remarks.md#preserve-the-observation)

@@ -46,7 +46,8 @@ Within already-authorized delegation:
 
 1. Identify a checkable outcome and how the primary will use it, not a persona,
    file count or an arbitrary fraction of the task. The primary retains
-   acceptance, shared decisions and integration.
+   acceptance, shared decisions and integration. Before dividing a rendered
+   view, settle the [shared outcome](references/packet-contracts.md#packets-for-interface-work).
 2. Compare the benefit of independent progress, specialist evidence, context
    isolation or independent verification with briefing, coordination and repair.
    A sequential worker can be useful; parallelism is a separate decision.

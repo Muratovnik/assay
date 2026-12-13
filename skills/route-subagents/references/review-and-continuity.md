@@ -127,7 +127,9 @@ have a non-author review it within the authorized delegation. Lead with the
 task and the whole rendered view, including its own labels. Ask the questions
 that bring a user to that view. For example, “Which request does this status
 describe? Which request can I process next? What on screen tells you?”
-Put captions, the expected answer, design rules and implementation evidence
+Ask the reader to choose the closest competing interpretation and point to
+what on screen rules it out. Put known defects, scan results, captions,
+the expected answer, design rules and implementation evidence
 in a separate reference to open after the
 [first reading](../../ui-delivery/references/visual-judgment.md#read-the-whole-view-before-the-explanation).
 
@@ -137,7 +139,7 @@ changes. Report a wrong or ambiguous reading even when all geometry checks
 pass. Separate a deliberately unknown answer from missing information the
 task needs. If the answer was already disclosed, mark that limitation.
 Then check the original examples against the data and measurement receipts.
-The packet names `ui-delivery`, the
+The packet names `ui-delivery`. The follow-up material names the
 defect classes the change can produce, taken from the symptoms in its
 [routing table](../../ui-delivery/SKILL.md#select-a-thematic-procedure), and the
 [measurement](../../ui-delivery/references/visual-judgment.md#measure-alignment-instead-of-judging-a-screenshot)
@@ -146,6 +148,11 @@ are the known defect inventory: the reviewer confirms each and looks for the
 same classes beyond them, as the skill's
 [class closure](../../ui-delivery/references/user-remarks.md#close-the-defect-class) does.
 A checked-off remark list is not the boundary of the review.
+
+The primary keeps each task-relevant doubt even when the summary calls it
+minor. Reconcile it as [ui-delivery](../../ui-delivery/SKILL.md#common-execution-and-finish)
+requires before accepting that claim. An unresolved required distinction
+makes acceptance inconclusive in the absence of an established failure.
 
 A product rule the reviewer judges by, such as a line of the project's design
 document, is a premise. Give its source and scope, or mark it unconfirmed.

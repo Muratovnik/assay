@@ -1,7 +1,7 @@
 """Direct attention to sources at the point where they can change a decision.
 
-Both clients can see one nonblocking reminder on an observable browser capture.
-The first explicit surface reading consumes that reminder silently. Four more
+Both clients can see one nonblocking reminder on an observable browser capture
+or surface reading, whichever comes first. Four more
 notes apply in Claude Code:
 
 - After a WebFetch, once per request and agent: the result is usually an answer
@@ -98,10 +98,16 @@ QUESTION_NOTE = ("Assay source check: the owner decides on what this question st
 
 
 UI_REVIEW_NOTE = (
-    "When reviewing UI, compare adjacent options, small print and picture edges. In an existing fixture use "
-    "readSurface(page, {context}) from ui-delivery/assets/playwright/layout.mjs or check those relations directly. "
-    "What can the user decide while waiting and at completion? For authorized test edits try different exits, "
-    "then reopen the same item before typing. Check a working neighbor before reporting a defect."
+    "Read the whole UI against the task before explanations. Pick the closest competing options yourself. "
+    "Predict each target and what stays unchanged. In an existing fixture use readSurface(page, {context}) "
+    "from ui-delivery/assets/playwright/layout.mjs and inspect view.review, or compare directly. "
+    "Check small print, picture edges and the outcome against a working neighbor. After authorized edits reopen before typing. "
+    "Keep unanswered questions inconclusive."
+)
+SURFACE_NOTE = (
+    "Inspect view.review before the next action. Compare the closest competing options on the whole screen, "
+    "including any the scan missed. Check predicted targets against outcomes. Use reviewSurface or keep "
+    "unanswered questions inconclusive in the existing report."
 )
 
 
@@ -220,13 +226,12 @@ def cut(event, directory, *, clock=time.time):
 
 
 def browser_review(event, directory, *, client="claude", clock=time.time):
-    """One prompt at a rendered source. An explicit surface call consumes the same slot silently."""
+    """One prompt at the first rendered source, including explicit surface reads."""
     observation = browser_observation(event.get("tool_name"), event.get("tool_input"))
     if not observation or not _first(event, directory, "ui-review", clock, client=client):
         return {}
-    if observation == "surface":
-        return {}
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": UI_REVIEW_NOTE}}
+    note = SURFACE_NOTE if observation == "surface" else UI_REVIEW_NOTE
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}
 
 
 def asked(event, directory, *, client="claude", clock=time.time):

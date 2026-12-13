@@ -26,9 +26,9 @@ local scrolling and screenshots are safe, use this in the existing Playwright
 script (adjust the import path). For a passive reading omit `probeMasks`.
 
 ```js
-const { readSurface } = await import('./assets/playwright/layout.mjs');
+const { readSurface, reviewSurface } = await import('./assets/playwright/layout.mjs');
 const view = await readSurface(page, { context: { build, scenario, state, data }, probeMasks: true });
-console.log(JSON.stringify(view.review));
+console.log(JSON.stringify(reviewSurface(view).inconclusive));
 console.table(view.edges);
 console.table(view.scrollports);
 ```
@@ -41,8 +41,17 @@ have stayed put, including other objects. Check transient feedback before
 waiting for the final state. A collapsed control, an unmarked status or text
 below the fold can matter even when absent from the sample.
 
-Answer the questions in `review` with evidence for each group. Include the
-surrounding title and controls. Combine repeated observations when the effect
+For paired positions, try to distinguish the alternatives without tooltips,
+internal names or implementation knowledge. For each, change just one thing
+on safe data and check which object actually changed. Test a nearby case
+where the right answer differs. Include the surrounding title and controls.
+Keep the first reading and each doubt in the existing report or
+[reviewSurface](../assets/playwright/README.md#account-for-the-first-reading).
+Record what the scan missed. Testing a known repair answers a different
+question from discovering the problem without a hint.
+
+Answer the questions in `review` with evidence for each group.
+Combine repeated observations when the effect
 is the same. Identify the specific choice or action each difference affects.
 Trace the offsets from the top frame down the view.
 Different wrappers and their padding explain how a step arose. To dismiss

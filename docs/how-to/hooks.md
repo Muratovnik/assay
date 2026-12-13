@@ -524,13 +524,13 @@ both clients.
 The existing `PreToolUse` hook can point to the rendered UI while it is still
 available. It looks for a page screenshot or accessibility snapshot in an
 inline script in a shell call, in the Node REPL tool, or in a browser MCP
-snapshot tool. The note suggests comparing adjacent details, the waiting
-state and the outcome on return. It neither runs the script nor reads images
+snapshot tool. The note suggests predicting the effect of competing actions
+and comparing outcomes on return. It neither runs the script nor reads images
 or the browser. It never refuses or rewrites a call.
 
-The first recognizable capture gets one note per request and agent. An
-observable `await readSurface(...)` before or alongside that capture takes
-the same slot silently. This is a sign in a proposed tool call. It cannot
+The first recognizable capture or `await readSurface(...)` gets one note per
+request and agent. An explicit surface call gets a shorter note to inspect
+`view.review` and retain inconclusive results. Seeing the proposed call cannot
 prove that a measurement succeeded. A command that only names a test file
 or a tool outside the client's hook coverage can leave no sign. Quoted code
 in a script may look like an invocation. A higher-priority hook reply wins.

@@ -18,6 +18,15 @@ Scope the affected family; a distinct task need not adopt identical layout.
 
 ## Follow consumers and entry paths
 
+When moving or combining views, start at their shared boundary. Imagine
+each repeated control or message absent in turn. Which task loses a way
+in, an exit, evidence of completion or a way back? Keep needed distinctions
+visible. Preserve required paths and seek agreement before retiring one.
+For example, a control that cancels a whole batch can sit next to one
+that stops a single job. On the compact view can a reader tell which one
+leaves the other jobs running? Test both from the same starting state.
+Have whoever assembles the parts check that outcome across them.
+
 Map changed components, styles and state owners to actual screens and compare
 equivalent work: identity, actions, selection, disclosure, save/cancel and recovery.
 A shared table does not unify its surrounding create/edit forms. Include affected

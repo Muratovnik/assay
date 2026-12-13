@@ -70,6 +70,33 @@ export async function readSurface(page, { context, scope = 'body', probeMasks = 
   return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope'), probeMasks });
 }
 
+/** Reconcile the original view with the reader's own questions and completed
+ * observations. Without answers this produces the open questions for review.
+ * The caller supplies evidence, including the same outcome vocabulary on both sides. */
+export function reviewSurface(view, answer = () => undefined, concerns = []) {
+  if (!Array.isArray(view?.review) || !Number.isSafeInteger(view.omitted) || view.omitted < 0
+    || !Array.isArray(concerns)) throw new TypeError('expected a surface reading and an array of concerns');
+  const context = evidenceContext(view.context);
+  const questions = [...view.review, ...concerns];
+  if (!view.review.some(q => q.kind === 'task')) questions.unshift({ kind: 'task',
+    question: 'From the whole view, what can the user decide? Test the closest alternative.' });
+  if (view.omitted) questions.push({ kind: 'omitted', count: view.omitted,
+    question: 'What did a narrower or direct inspection of the remaining candidates establish?' });
+  const findings = [], inconclusive = [], explained = [];
+  const present = value => typeof value === 'string' && value.trim().length > 0;
+  for (const question of questions) {
+    if (!present(question?.question)) throw new TypeError('each surface question needs text');
+    const reply = answer(question, context);
+    const record = { ...question, reply };
+    if (reply?.decision === 'defect' && present(reply.evidence)) findings.push(record);
+    else if (reply?.decision === 'explained' && [reply.cue, reply.predicted, reply.observed, reply.comparison].every(present)) {
+      if (reply.predicted === reply.observed) explained.push(record);
+      else findings.push(record);
+    } else inconclusive.push(record);
+  }
+  return { context, pass: !findings.length && !inconclusive.length, findings, inconclusive, explained };
+}
+
 async function completeSurface(page, view, scope, snapshot) {
   // Compare before any active probe. Group equal readings in the question but
   // retain each mark and label locator so a reviewer can check every pairing.
@@ -371,6 +398,146 @@ async function readLayout(page, provenance, options) {
     const landmarks = 'h1,h2,h3,h4,h5,h6,[role=heading],[role=toolbar],[role=radiogroup],[role=tablist],' +
       '[aria-current]:not([aria-current=false]),[aria-selected=true],legend,figcaption,caption';
     const number = (value) => Math.round(value * 100) / 100;
+    // Compare the face of each option before consulting its accessible name or
+    // destination. Keep all words and artwork keys inside this page evaluation.
+    const peers = [], switchers = new Map();
+    const region = 'header,footer,main,aside,nav,section,article,form,dialog,fieldset,[role=region],' +
+      '[role=dialog],[role=toolbar],[role=tablist],[role=listbox],[role=radiogroup],[role=navigation]';
+    const reach = 6 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const near = (a, b) => Math.max(a.left - b.right, b.left - a.right,
+      a.top - b.bottom, b.top - a.bottom) <= reach;
+    const position = r => [number(r.left), number(r.top)];
+    let comparisons = 0;
+    const askPair = (kind, basis, a, b, question) => {
+      if (comparisons++ >= 8) { omitted++; return; }
+      review.push({ kind, basis, atPx: [position(a), position(b)], question });
+    };
+    const drawing = element => {
+      const parts = [];
+      for (const mark of element.querySelectorAll('img,svg :is(path,use,line,polyline,polygon,circle,rect,ellipse)')) {
+        const style = getComputedStyle(mark);
+        const r = mark.getBoundingClientRect();
+        if (style.visibility !== 'visible' || !mark.checkVisibility({ opacityProperty: true })
+          || !inView(r) || concealed(mark) || mark.closest('defs,clipPath,mask,symbol')) continue;
+        const shape = mark.currentSrc || mark.href?.baseVal || (mark.localName === 'path' && style.d) ||
+          mark.getAttribute('points') || ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height']
+            .map(key => mark.getAttribute(key));
+        parts.push([mark.localName, shape, style.transform]);
+      }
+      return parts.length ? JSON.stringify(parts) : '';
+    };
+    // Two single-run names can differ only outside both clipping boxes.
+    const hiddenDifference = (a, b) => {
+      if (!a.run || !b.run) return false;
+      let i = 0;
+      while (i < a.run.length && a.run.data[i] === b.run.data[i]) i++;
+      return i > 0 && [a.run, b.run].every(node => i < node.length && cut(node, textRects(node, i, i + 1)));
+    };
+    // Exempt the usual row action only when the row actually supplies a
+    // separate visible label. A list can itself be the set of options.
+    const rowOf = element => {
+      const row = element.closest('li,tr,[role=row],[role=listitem]');
+      if (row && row !== element) {
+        for (const { node } of visibleText(row)) if (!element.contains(node)) return row;
+      }
+    };
+    // A range can have geometry while its ink matches the solid background.
+    // Leave images, translucent layers and effects for a painted comparison.
+    const sameInk = ({ node }) => {
+      const ink = getComputedStyle(node.parentElement);
+      if (ink.textShadow !== 'none' || ink.color !== ink.webkitTextFillColor) return false;
+      for (const box of ancestors(node)) {
+        const style = getComputedStyle(box);
+        if (style.backgroundImage !== 'none') return false;
+        if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+          return style.backgroundColor.startsWith('rgb(') && ink.color === style.backgroundColor;
+        }
+      }
+      return false;
+    };
+    const compareOption = (element, rect, signal, style) => {
+      if (element.closest(':disabled,[inert],[aria-disabled=true]') || element.isContentEditable) return;
+      if (peers.length >= 96) { omitted++; return; }
+      const feedback = signal === 'feedback';
+      const content = [...visibleText(element)];
+      if (!content.length && element.matches('input:is([type=radio],[type=checkbox])')) {
+        for (const caption of element.labels) content.push(...visibleText(caption));
+      }
+      const runs = content.filter(run => !sameInk(run));
+      const label = runs.map(({ node }) => node.data).join('').replace(/\s+/gu, ' ').trim();
+      const icon = feedback || label ? '' : drawing(element);
+      if (!feedback) {
+        const group = element.closest('nav,[role=navigation],[role=tablist],[role=toolbar],[role=radiogroup]');
+        if (group && root.contains(group)) {
+          if (!switchers.has(group)) switchers.set(group, []);
+          switchers.get(group).push([style.font, style.color, style.backgroundColor, style.borderRadius]);
+        }
+      }
+      const row = (signal === 'links' || signal === 'actions') && rowOf(element);
+      const run = runs.length === 1 && cut(runs[0].node, runs[0].rects) ? runs[0].node : null;
+      const owner = element.closest(region);
+      const choice = signal === 'choices';
+      const current = { element, rect, feedback, label, icon, row, run, owner, choice };
+      if (label || icon) {
+        for (let i = peers.length - 1; i >= 0; i--) {
+          const other = peers[i];
+          if (other.feedback !== feedback || other.element.contains(element)) continue;
+          // Separate parts of a view can compete across the full viewport.
+          if (other.owner === owner && !(choice && other.choice) && !near(other.rect, rect)) continue;
+          if (!feedback && row && other.row && other.row !== row && other.row.parentElement === row.parentElement) continue;
+          let basis;
+          if (label && label === other.label) basis = 'label';
+          else if (icon && icon === other.icon) basis = 'artwork';
+          else if (hiddenDifference(other, current)) basis = 'clipped';
+          if (!basis) continue;
+          if (feedback) askPair('repeated-feedback', basis, other.rect, rect,
+            'Which result belongs to which object? Change just one and compare both messages.');
+          else askPair('competing-controls', basis, other.rect, rect,
+            'How can you tell these apart? Predict and check each target, result and what stays in place.');
+          break;
+        }
+      }
+      peers.push(current);
+    };
+    // Repeated bare numbers need context even when no unit is present to
+    // trigger the amount detector. Sample one pair per table or term list.
+    const values = new Map();
+    const compareValues = element => {
+      const group = element.closest('table,dl,[role=table],[role=grid]');
+      if (!group || values.get(group) === null || element.childNodes.length !== 1) return;
+      const node = element.firstChild;
+      if (node.nodeType !== Node.TEXT_NODE) return;
+      const value = node.data.trim();
+      if (!/^[+−-]?\p{Nd}+(?:[.,\s]\p{Nd}+)*$/u.test(value)) return;
+      const column = element.cellIndex ?? element.getAttribute('aria-colindex') ?? element.localName;
+      if (!values.has(group)) values.set(group, new Map());
+      const columns = values.get(group);
+      if (!columns.has(column)) columns.set(column, new Map());
+      const samples = columns.get(column);
+      const first = samples.get(value);
+      samples.set(value, node);
+      // Check paint geometry only after the text comparison found a pair.
+      if (!first || ![first, node].every(n => {
+        if (!rendered(n)) return false;
+        const rects = textRects(n);
+        return rects.some(r => inView(r) && !clippedAway(r, n)) && !cut(n, rects);
+      })) return;
+      askPair('repeated-readings', 'number', first.parentElement.getBoundingClientRect(), element.getBoundingClientRect(),
+        'What does each number measure? Check units and ownership in the headings and against the source.');
+      values.set(group, null);
+    };
+    const compareSwitchers = () => {
+      const previous = [];
+      for (const [group, styles] of switchers) {
+        if (styles.length < 2) continue;
+        const rect = group.getBoundingClientRect();
+        const key = JSON.stringify([...new Set(styles.map(s => JSON.stringify(s)))].sort());
+        const other = previous.find(p => p.key === key && near(p.rect, rect) && !p.group.contains(group));
+        if (other) askPair('similar-groups', 'style', other.rect, rect,
+          'Which area does each set of options change? What distinguishes navigation from a local change?');
+        previous.push({ group, rect, key });
+      }
+    };
     const artwork = new Map();
     let sampledFrames = 0;
     const inspectArtwork = (frame, rect, style) => {
@@ -421,10 +588,12 @@ async function readLayout(page, provenance, options) {
       const mayClip = wide || tall || style.textOverflow === 'ellipsis';
       const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
       const amount = signal !== 'readings' && hasReading(element);
+      if (!amount && element.matches('td,dd,[role=cell],[role=gridcell]')) compareValues(element);
       if (!landmark && !mayClip && !peer && !signal && !amount) continue;
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
       if ((signal || amount) && !concealed(element)) {
         if (signal) note(signal, rect);
+        if (['links', 'actions', 'choices', 'feedback'].includes(signal)) compareOption(element, rect, signal, style);
         if (signal === 'feedback') {
           // A live region may reserve space before there is anything to read.
           const feedback = signals.feedback;
@@ -520,6 +689,7 @@ async function readLayout(page, provenance, options) {
           text: group.map((e) => rtl ? e.textRight : e.textLeft) });
       }
     }
+    compareSwitchers();
     if (Object.keys(signals).length) {
       const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
       review.unshift({ kind: 'task', question, signals });
