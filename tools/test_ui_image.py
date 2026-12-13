@@ -45,8 +45,9 @@ class ImageTests(unittest.TestCase):
     def invoke(self, payload=b'', failure=None):
         out, err = io.StringIO(), io.StringIO()
         main = self.module['main']
+        # Clearing the real environment loses empty values for later Windows children.
         with patch.dict(main.__globals__, read_png=lambda path: b'png'), \
-                patch.dict('os.environ', SystemRoot='C:/Windows'), \
+                patch('os.environ', {'SystemRoot': 'C:/Windows'}), \
                 patch('subprocess.run', side_effect=failure, return_value=subprocess.CompletedProcess([], 0, payload)), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             result = main(['--language', 'ru', 'private.png'])
