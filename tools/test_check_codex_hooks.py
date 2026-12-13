@@ -38,8 +38,16 @@ class CodexHookCheck(unittest.TestCase):
         process.stdout.read = AsyncMock(return_value=b"")
         process.stdin.wait_closed = AsyncMock()
         process.wait = AsyncMock(side_effect=[TimeoutError(), 0] if hang else [0])
-        replies = [json.dumps(frame).encode() + b"\n" for frame in self.frames]
-        process.stdout.readline = AsyncMock(side_effect=asyncio.Event().wait if hang else replies)
+        replies = iter((frame if isinstance(frame, bytes) else json.dumps(frame).encode()) + b"\n"
+                       for frame in self.frames)
+        async def receive():
+            if hang:
+                if process.stdin.close.called:
+                    return b""
+                await asyncio.Event().wait()
+            return next(replies, b"")
+
+        process.stdout.readline = AsyncMock(side_effect=receive)
         output = StringIO()
         with (
             patch.object(asyncio, "create_subprocess_exec", return_value=process) as start,
@@ -81,7 +89,7 @@ input()
 input()
 print('{"id":2,"result":{"data":[]}}', flush=True)
 assert not sys.stdin.read()
-print("trailing notification")
+print('{"method":"warning","params":{"message":"private"}}')
 sys.exit(int(sys.argv[1]))
 """
         launch = asyncio.create_subprocess_exec
@@ -103,6 +111,30 @@ sys.exit(int(sys.argv[1]))
                 self.assertEqual(process.returncode, code)
                 self.assertTrue(process.stdout.at_eof())
                 self.assertTrue(process.stdin.is_closing())
+
+    def test_repeated_keys_and_invalid_paths(self):
+        raw = json.dumps(self.frames[-1]).encode()
+        for key, duplicate in ((b'"enabled": true', b'"enabled": false'),
+                               (b'"errors": []', b'"errors": ["private"]')):
+            with self.subTest(key=key):
+                self.frames[-1] = raw.replace(key, duplicate + b", " + key, 1)
+                self.run_check(2)
+        self.frames[-1] = {"id": 2, "result": {"data": [self.entry]}}
+        for hook in self.hooks:
+            hook["sourcePath"] = hook["sourcePath"].replace("private", "private\0")
+        self.run_check(2)
+
+    def test_repeated_manifest_key(self):
+        manifest = check.MANIFEST.read_text(encoding="utf-8")
+        with patch.object(Path, "read_text", return_value='{"hooks": {},' + manifest[1:]):
+            with self.assertRaises(ValueError):
+                check.expected_hooks()
+
+    def test_late_notification_and_contradictory_response(self):
+        self.frames.append({"method": "warning", "params": {"message": "private"}})
+        self.run_check(0)
+        self.frames.append({"id": 2, "error": {"message": "private"}})
+        self.run_check(2)
 
     def test_windows_refuses_shell_wrapper_before_launch(self):
         with (

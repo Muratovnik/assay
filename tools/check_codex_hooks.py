@@ -13,8 +13,15 @@ MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
 TIMEOUT = 15
 
 
+def unique_object(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError
+    return fields
+
+
 def expected_hooks():
-    definitions = json.loads(MANIFEST.read_text(encoding="utf-8"))["hooks"]
+    definitions = json.loads(MANIFEST.read_text(encoding="utf-8"), object_pairs_hook=unique_object)["hooks"]
     expected = {}
     for name, groups in definitions.items():
         group, = groups
@@ -43,6 +50,8 @@ def problems(result, cwd, expected):
     for hook in entry["hooks"]:
         if hook["pluginId"] != "assay@assay":
             continue
+        if "\0" in hook["sourcePath"]:
+            raise ValueError
         path = Path(hook["sourcePath"])
         if not path.is_absolute() or path.parts[-2:] != ("hooks", "codex.json") or ".." in path.parts:
             raise ValueError
@@ -85,27 +94,37 @@ def problems(result, cwd, expected):
 
 
 async def reply(stream, request_id):
-    while True:
-        message = json.loads((await stream.readline()).decode("utf-8"))
+    while line := await stream.readline():
+        message = json.loads(line.decode("utf-8"), object_pairs_hook=unique_object)
         if not isinstance(message, dict) or "error" in message:
             raise ValueError
-        if "id" not in message and isinstance(message.get("method"), str):
+        if "id" not in message and "result" not in message and isinstance(message.get("method"), str):
             continue
         if type(message["id"]) is not int or message["id"] != request_id:
             raise ValueError
         if "method" in message or not isinstance(message["result"], dict):
             raise ValueError
         return message["result"]
+    if request_id is not None:
+        raise ValueError
 
 
 async def finish(process):
     # Process exit can precede pipe closure. Keep the loop alive for both.
-    while await process.stdout.read(65536):
-        pass
+    try:
+        await reply(process.stdout, None)
+    except (ValueError, KeyError, RecursionError):
+        invalid = True
+        while await process.stdout.read(65536):
+            pass
+    else:
+        invalid = False
     code = await process.wait()
     await process.stdin.wait_closed()
     if code:
         raise OSError
+    if invalid:
+        raise ValueError
 
 
 async def query(executable, cwd):
