@@ -46,6 +46,28 @@ late save can reveal gaps that isolated complaint cases miss.
 
 ## Choose distinguishing checks
 
+Give the goal and starting view without the click path. Record the first
+choice, the cue for it and any detour or help needed. Why take this step now?
+What shows progress? A different successful route can be valid. A script that
+already knows where to click cannot establish discoverability.
+
+For a risky outcome, derive a second path from a rule of the product. Name
+what can vary, what should follow it and what must stay put. Replay from the
+same conditions on disposable data. Verify that the variation actually took
+effect. Compare visible feedback and source state independently on both paths.
+Reuse setup up to the choice, never the transition under test. In Playwright
+see [paired paths](../assets/playwright/README.md#vary-one-condition).
+
+- Reorder before saving. Did the edit follow the selected record? A visible
+  deselection that prevents a write can be correct.
+- Deliver a late response around a retry. Check the number of committed orders
+  and whether a further attempt still looks necessary. A successful write can
+  leave the screen silent.
+- Reorder a gallery before reopening a copied link in a fresh session. Check
+  whether the link promises a particular work or the collection.
+- Change an input at its domain limit. Check whether the endpoint is included
+  and which result updated. A shared filter may legitimately change both panes.
+
 Try a result that is correct in one respect and wrong in another. Navigation
 can work while the action looks attached to a different row. Totals can
 balance while periods are indistinguishable. For each material distinction,
@@ -114,14 +136,20 @@ a successful readback of a stored value does not hide a missing visible effect.
 Classify each claim as verified, defective, unverified or inapplicable with a
 brief basis.
 
-Keep scenario/criterion → assertion → execution evidence or gap in the existing
-task/test record. Separate specified, automated, executed, visually inspected and
+Keep the goal, first choice, reached transitions, observed result and any
+stop with its reason in the existing record alongside the criterion and
+assertion. Preserve the failed path when turning a confirmed issue into a
+repeatable check. Separate specified, automated, executed, visually inspected and
 user-approved results. Test count, an existing suite or missing runtime access
 does not establish a pass. Distinguish harness evidence from the production path.
 For visual baselines, the browser reference below owns review/update safeguards.
 
 ## Method references
 
+- [GOV.UK on setting tasks without hints](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing#design-the-tasks)
+- [GenderMag on action and feedback](https://gendermag.org/Docs/GM_Form_v3_Action.pdf)
+- [Genie on varying independent actions and the limits of that assumption](https://doi.org/10.1145/3485533)
+- [Kea on checking application properties](https://xyiheng.github.io/files/Property_Based_Testing_for_Android_Apps.pdf)
 - [Test design: input classes and transitions](https://github.com/stellarlinkco/myclaude/blob/f2e75c1263a2d5f09cdc4bb3dfe3635c635ff296/skills/test-cases/references/testing-principles.md)
 - [Playwright: user-visible tests](https://playwright.dev/docs/best-practices)
 - [Browser action and baseline checks](browser-checks.md)

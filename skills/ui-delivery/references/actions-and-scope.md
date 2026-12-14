@@ -21,6 +21,12 @@ reference, a local override or a copy. Similar presentation does not make those
 operations interchangeable. If current evidence cannot resolve the intended
 meaning, ask about that effect rather than silently choosing a data model.
 
+Where two exits compete, try each from the same changed state. If they
+close different layers, identify the visible owner of each. If they close
+the same layer, check whether scrolling or another input method makes the
+repeat useful. Preserve any unexplained duplicate as a question. Identical
+icons in separately titled rows can make the scope clearer.
+
 - Failure: editing an embedded list changes other configurations without any
   indication that the source is shared.
 - Decision: expose the actual scope at the decision point and distinguish

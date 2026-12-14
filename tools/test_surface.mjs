@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
+import { comparePaths, reviewLine, reviewTask } from '../skills/ui-delivery/assets/playwright/journey.mjs';
 import { readSurface, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
 import { sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
@@ -18,6 +19,97 @@ const read = async html => {
   return view.review.filter(item =>
     ['competing-controls', 'repeated-feedback', 'similar-groups', 'repeated-readings'].includes(item.kind));
 };
+
+test('capture the original choice before showing candidates, even when both exits work', async () => {
+  const load = () => page.setContent(`<main>Draft <button onclick="this.parentNode.remove()">×</button>
+    <input value="private-draft"><aside>File <button onclick="this.parentNode.remove()">×</button></aside></main>`);
+  const calls = [];
+  const inspect = async (choice, stop, question) => {
+    await load();
+    return reviewTask(page, {
+      context, mode: 'phone-390',
+      first: (...args) => {
+        assert.deepEqual(args, [page]);
+        calls.push('choose');
+        return { choice, cue: 'near file', predicted: 'draft', concerns: question ? [{ question }] : [] };
+      },
+      exercise: async (page, picked) => {
+        calls.push('exercise');
+        if (stop) throw new Error('private-error');
+        const leave = async name => {
+          await page.getByRole('button').nth(name === 'outer' ? 0 : 1).click();
+          return await page.locator('input').isVisible() &&
+            await page.locator('input').inputValue() === 'private-draft' ? 'draft' : 'gone';
+        };
+        const observed = await leave(picked);
+        await load();
+        return { observed, comparison: await leave(picked === 'outer' ? 'inner' : 'outer') };
+      },
+      answer(q, evidence) {
+        calls.push(q.kind);
+        if (q.kind === 'competing-controls' && evidence) {
+          return { decision: 'explained', cue: 'panel heading', predicted: 'draft', ...evidence };
+        }
+      },
+    });
+  };
+  const label = { ...context, mode: 'phone-390' };
+  const status = (report, override) => JSON.parse(reviewLine({ ...label, ...override }, report)
+    .slice('ASSAY_UI_REVIEW '.length)).status;
+  const open = await inspect('inner', false, 'Can I tell which level stays open?');
+  assert.deepEqual(calls, ['choose', 'exercise', 'competing-controls', 'first-reading']);
+  assert.equal(open.initial.choice, 'inner');
+  assert.equal(open.inconclusive[0].kind, 'first-reading');
+  assert.equal(status(open), 'unresolved');
+  const good = await inspect('inner');
+  assert.equal(status(good), 'checked');
+  for (const key of Object.keys(label)) assert.equal(status(good, { [key]: 'other' }), 'unresolved');
+  assert.equal(status(undefined), 'unresolved');
+  assert.throws(() => reviewLine({ ...label, mode: 'line\nbreak' }, good), /mode/);
+  const wrong = await inspect('outer');
+  assert.equal(status(wrong), 'defect');
+  assert.ok(wrong.findings.some(q => q.kind === 'task'));
+  const gap = await inspect('inner', true, 'What is saved?');
+  assert.equal(status(gap), 'unresolved');
+  assert.deepEqual(gap.initial.concerns, ['What is saved?']);
+  assert.doesNotMatch(JSON.stringify(gap) + reviewLine(label, open), /private-|which level/);
+});
+
+test('only the view order changes, the saved record and the feedback must follow the selection', async () => {
+  const expected = { selected: 'saved', neighbor: 'open', feedback: 'north' };
+  const flow = (wrong, silent) => comparePaths(page, { context, expected,
+    setup: async p => {
+      await p.setContent(`<button id="sort" onclick="list.prepend(list.lastElementChild)">Sort</button>
+        <ol id="list"><li id="north" aria-selected="true">open</li><li id="south">open</li></ol>
+        <button id="save">Save</button><output></output>
+        <script>
+          document.querySelector('#save').onclick = () => {
+            const row = document.querySelector('${wrong ? 'li' : '[aria-selected]'}');
+            row.textContent = 'saved';
+            if (!${silent}) document.querySelector('output').textContent = row.id;
+          };
+        </script>`);
+      return p.locator('[aria-selected]').getAttribute('id');
+    },
+    condition: p => p.locator('li').first().getAttribute('id'),
+    vary: p => p.getByText('Sort').click(),
+    act: p => p.getByText('Save').click(),
+    observe: async p => ({
+      selected: await p.locator('#north').innerText(),
+      neighbor: await p.locator('#south').innerText(),
+      feedback: await p.locator('output').innerText() || 'none',
+    }),
+  });
+  const clean = await flow(false, false);
+  assert.deepEqual(clean.visited, ['baseline', 'variant']);
+  assert.ok(clean.pass);
+  const moved = await flow(true, false);
+  assert.deepEqual(moved.inconclusive, []);
+  assert.deepEqual(moved.findings.map(f => [f.path, f.field]),
+    [['variant', 'selected'], ['variant', 'neighbor'], ['variant', 'feedback']]);
+  const silent = await flow(false, true);
+  assert.deepEqual(silent.findings.map(f => f.field), ['feedback', 'feedback']);
+});
 
 test('look across containers and ignore names that cannot distinguish visible artwork', async () => {
   const icon = (name, path) => `<button aria-label="secret-${name}"><svg width="20" height="20">

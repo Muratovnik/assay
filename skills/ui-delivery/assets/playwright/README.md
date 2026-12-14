@@ -200,6 +200,79 @@ style overrode the probe. Hidden scrollbars, incomplete strips, unstable
 captures and unsampled axes leave open questions. Use the product's own
 paint test for custom scrollbars, transformed elements or moving content.
 
+## Check a choice before revealing hints
+
+For a consequential choice, wire [journey.mjs](journey.mjs) into the existing
+scenario at the first whole view. It runs `readSurface` itself. For example,
+on a disposable draft with product-specific callbacks:
+
+```js
+import { reviewTask, reviewLine } from './journey.mjs';
+
+const report = await reviewTask(page, {
+  context, mode: 'phone-390',
+  first: readChoiceFromWholeView,
+  exercise: async (page, choice) => {
+    const observed = await leaveAndReadDraft(page, choice);
+    await restoreDraft(page);
+    const comparison = await leaveAndReadDraft(page, otherExit(choice));
+    return { observed, comparison };
+  },
+  answer: explainCandidate,
+});
+console.log(reviewLine(expectedCase, report));
+if (!report.pass) await attachForReview(report);
+```
+
+- `first(page)` gets no detector output. Supply the actual initial reading,
+  for example `{ choice: 'inner', cue: 'next to file', predicted: 'draft-kept', concerns: [{ question: 'Does the outer exit discard the draft?' }] }`.
+  Replaying an old choice tests regression, not fresh discovery.
+- `exercise(page, choice)` performs the authorized action and comparison.
+  Read the same record before typing again. Return nonempty outcome labels
+  on the prediction's scale. An interrupted attempt stays inconclusive.
+- `answer(question, outcome)` is synchronous and runs after the attempt for
+  each detector question and each concern. Follow the [reply format](#account-for-the-first-reading).
+  The helper compares the initial prediction for the whole task itself.
+- Derive `expectedCase` independently from the current plan. Use `build`,
+  `scenario`, `state`, `data` and `mode` (include the relevant width or
+  input mode). Use nonprivate labels of 1–64 ASCII letters, digits, dots,
+  underscores, colons or hyphens. Refresh the build label after edits.
+  Use an opaque fixture label instead of a path. Missing or stale results
+  yield `unresolved`. The console line signals activity without the answers.
+  Assert case identity and the report in the test. A log alone cannot prove
+  coverage.
+
+## Vary one condition
+
+Use `comparePaths` from [journey.mjs](journey.mjs) on disposable data when
+the same task can reveal a hidden dependency. For example:
+
+```js
+import { comparePaths } from './journey.mjs';
+
+const result = await comparePaths(page, {
+  context,
+  setup: resetAndEditNorth,
+  condition: readFirstVisibleSite,
+  vary: page => page.getByRole('button', { name: 'Reverse order' }).click(),
+  act: page => page.getByRole('button', { name: 'Save' }).click(),
+  observe: readSavedSitesAndNotice,
+  expected: { northChanged: true, southChanged: false, notice: 'north' },
+});
+```
+
+`setup(page)` prepares each path and returns a key read from the initial
+state. Use a value that would differ if the reset failed. `condition(page)`
+must agree at both starts and differ after `vary(page)`. The helper calls
+`act(page)` on each path, then compares each named field from `observe(page)`
+with its expected value. Check the actual records and visible feedback.
+Supply `changed` with the same fields when the product requires a different
+outcome on the second path. Values must be nonempty strings, finite numbers
+or booleans. Missing readings, incomplete resets and failed interventions
+stay inconclusive. Keep runner diagnostics for exceptions. The result names
+fields and paths without storing the raw values. Return the result to the
+state sweep or assert `result.pass` directly.
+
 ## Walk across a boundary
 
 Use a dedicated page with no concurrent input, the product fixture's real

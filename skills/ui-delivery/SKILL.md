@@ -18,9 +18,10 @@ Which can the user do without? Agree what each affects and what stays put
 [across the boundary](references/workspace-consistency.md#follow-consumers-and-entry-paths).
 
 **Rendered review, including your own work.** Follow access and setup rules.
-Read the whole view against the user's task before DESIGN.md, code or commentary.
-Choose the most plausible wrong alternative yourself before opening the list
-of known problems. Give the visible answer, cue and uncertainty. Say if already briefed.
+Give the goal without a route. Read the whole view before DESIGN.md, code,
+known problems or scan results. Keep the first choice, visible cue, closest
+competing interpretation and uncertainty, even after finding another path.
+Say if already briefed. A reader's difficulty is a lead to verify.
 
 Then read the affected regions again, including secondary controls, small print
 and content out of the first frame. Compare the closest alternatives side by
@@ -32,14 +33,16 @@ capture check the exact words inside each option. For text-heavy images see
 [local repeat candidates](references/visual-judgment.md#read-the-whole-view-before-the-explanation).
 
 For an action, predict the target, scope and what must stay unchanged. Compare
-with the actual outcome during the change, at completion and on return. Try
-a relevant interruption or recovery on safe data. Compare equivalent exits
+the visible result and actual data during the change, at completion and on return.
+On safe data [vary one condition](references/scenario-testing.md#choose-distinguishing-checks)
+that could expose a wrong result, such as a late reply. Compare equivalent exits
 with changed input. Reopen the same item and read it **before typing again**.
 Check selection and focus where they matter. With images alone leave behavior open.
 
 In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-In the existing harness, call `readSurface(page, {context})` from
-[layout.mjs](assets/playwright/layout.mjs) before the next action.
+In the existing harness [capture the choice and outcome](assets/playwright/README.md#check-a-choice-before-revealing-hints)
+or call `readSurface(page, {context})` from [layout.mjs](assets/playwright/layout.mjs)
+before the next action. Reveal the candidates only after the first choice.
 Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
 or already covered, check the same relationships directly. Inspect `view.review`
 and look beyond its samples. Use [reviewSurface](assets/playwright/README.md#account-for-the-first-reading)
@@ -54,7 +57,7 @@ The mode sets what establishes quality and which check applies:
 | --- | --- |
 | Review/audit | Apply the same criteria to the available evidence; keep the artifact unchanged and mark missing evidence as unverified. |
 | Repair / local edit | The changed contract, its dependencies and affected consumers; a shared base widens the check to its uses. |
-| New design / redesign | The user's task, product constraints and agreed system; check composition, required states and adaptation. Do not demand similarity to the old screen when change is allowed. |
+| New design / redesign | [Set the intended hierarchy](references/visual-judgment.md#set-the-intended-hierarchy) from the task, constraints and agreed system. Check required states and adaptation. Do not demand similarity to the old screen when change is allowed. |
 | Implementation in code | The reference and the behavior contract; check real components, semantics, actions and render in the application. A static capture does not prove interaction. |
 | Transfer | The given source and allowed delta; check preserved essential look, behavior and required editability. Do not hide a redesign inside a fidelity claim. |
 | Sketch / raster mockup | Meaning, composition and required states at the ordered fidelity. Do not demand instances, a working DOM or a finished library from a picture. |
@@ -193,7 +196,8 @@ Before showing users a non-wording interface change (install, release, build for
 checking), run a separate contrarian pass on the exact tested artifact,
 challenging at least one stale, failed or recovery state. With delegation
 authorized, a non-author reviewer runs it; otherwise the primary runs it directly.
-Reconcile every uncertain reading that affects the task, even in a favorable
+Compare what the reader and the checks each missed. Reconcile every
+uncertain reading that affects the task, even in a favorable
 review. Show the distinguishing cue and a checked neighboring case, repair
 and recheck, or keep the claim inconclusive. Record any agreed deferral separately.
 

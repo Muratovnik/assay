@@ -3,6 +3,7 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { scanAccessibility } from '../skills/ui-delivery/assets/playwright/evidence.mjs';
 import { reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
+import { comparePaths } from '../skills/ui-delivery/assets/playwright/journey.mjs';
 import { enterState, parseMatrix, settle, sweepMatrix, sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
 // Stub only the browser boundary. The harness must interpret the actual settle result
@@ -15,6 +16,31 @@ const matrix = {
 };
 const load = async () => {};
 const clean = () => ({ findings: [] });
+
+test('a second run needs the same starting state and a real intervention', async () => {
+  const trial = options => comparePaths({ key: 'customer-secret', order: 0 }, {
+    context, setup: page => page.key, condition: page => page.order, vary: page => page.order++,
+    act: page => { page.selected = page.order === 0; },
+    observe: page => ({ selected: page.selected }),
+    expected: { selected: true }, changed: { selected: false }, ...options,
+  });
+  assert.equal((await trial()).pass, true); // A change can legitimately clear the selection.
+  await assert.rejects(trial({ expected: {}, changed: {} }), /nonempty/);
+  for (const [options, step] of [
+    [{ setup: page => page.key += 'x' }, 'setup'],
+    [{ vary: () => {} }, 'intervention'],
+    [{ act: () => { throw new Error('customer-secret'); } }, 'action'],
+  ]) {
+    const report = await trial(options);
+    assert.equal(report.pass, false);
+    assert.deepEqual(report.findings, []);
+    assert.equal(report.inconclusive[0].step, step);
+    assert.doesNotMatch(JSON.stringify(report), /customer-secret/);
+  }
+  const unseen = await trial({ observe: () => ({}) });
+  assert.deepEqual(unseen.inconclusive.map(entry => entry.field), ['selected', 'selected']);
+  assert.equal(unseen.pass, false);
+});
 
 test('a surface review keeps the whole task, each pair and doubts raised outside the scan', async () => {
   const pair = { kind: 'competing-controls', question: 'Which record?', atPx: [[0, 0], [30, 0]] };
