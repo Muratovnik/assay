@@ -86,6 +86,16 @@ off, and confirm from the run's per-model usage that no unnamed model was called
 A tool can call a model of its own, as a web search does: attribute that usage
 to the tool's calls before treating it as an unnamed model.
 
+Before spending a session, exercise the critical tool chain from the
+subject's directory with its actual profile and restrictions. For browser
+work use a disposable page. Launch through the test runner, perform a real
+action, read its result and verify the screenshot reached the workspace.
+A successful host launch or a zero exit alone cannot establish that path.
+Keep probe logs out of the application. If a capability is missing, fix
+the setup or use a supported equivalent with the same limits on both sides.
+Do not silently substitute static images for an interactive comparison.
+Check the traces separately for use of the tool on the actual task.
+
 A cost limit passed to the client is shown to the subject, and a subject can
 name it as its reason to skip a check. Enforce the limit from the cost each run
 reports instead, or hold it equal across conditions and say that it was visible.
