@@ -123,8 +123,10 @@ the report that reads them.
 ## Review an interface change
 
 Before users see a non-wording change, including in a preview or gallery,
-have a non-author review it within the authorized delegation. Lead with the
-task and the whole rendered view, including its own labels. Ask the questions
+have a non-author review it within the authorized delegation. Where the
+ordinary route uses self-review, follow the same evidence order and identify
+it as self-review. Lead with the task and the whole rendered view, including
+its own labels. Ask the questions
 that bring a user to that view. For example, “Which request does this status
 describe? Which request can I process next? What on screen tells you?”
 Ask the reader to choose the closest competing interpretation and point to
@@ -149,8 +151,10 @@ same classes beyond them, as the skill's
 [class closure](../../ui-delivery/references/user-remarks.md#close-the-defect-class) does.
 A checked-off remark list is not the boundary of the review.
 
-The primary keeps each task-relevant doubt even when the summary calls it
-minor. Reconcile it as [ui-delivery](../../ui-delivery/SKILL.md#common-execution-and-finish)
+Keep task-reading findings, technical findings and observations prompted by
+late examples distinguishable when handing them back. The primary keeps each
+task-relevant doubt even when the summary calls it minor. Reconcile it as
+[ui-delivery](../../ui-delivery/SKILL.md#common-execution-and-finish)
 requires before accepting that claim. An unresolved required distinction
 makes acceptance inconclusive in the absence of an established failure.
 

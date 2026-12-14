@@ -64,6 +64,7 @@ If the design already serves the task well, a clean assessment is valid.
 - [Inspect geometry at the affected depth](#inspect-geometry-at-the-affected-depth)
 - [Measure alignment instead of judging a screenshot](#measure-alignment-instead-of-judging-a-screenshot)
 - [Keep asset provenance](#keep-asset-provenance)
+- [Set the intended hierarchy](#set-the-intended-hierarchy)
 - [Optional composition pilot for new surfaces](#optional-composition-pilot-for-new-surfaces)
 - [Preserve meaning across display modes](#preserve-meaning-across-display-modes)
 
@@ -71,16 +72,28 @@ If the design already serves the task well, a clean assessment is valid.
 
 Start with the task and the complete view at its intended size, including a
 gallery entry before it goes to the user. Leave in-product labels visible.
-Before consulting the author's caption or rationale, say which item a
-changed value, status or action appears to belong to, what it means and what
-is ambiguous. Use a fresh reading where available. If already briefed, say
-what else the layout could plausibly imply. Never claim a blind reading then.
+Record what draws attention first, which item a changed value, status or action
+appears to belong to, what the person would do next and what remains ambiguous.
+Get this answer before opening remarks, code, captions, expected answers,
+examples or measurement results. When reviewing your own work or already
+briefed, mark that limitation and test the most plausible competing reading.
+
+On a reduced or blurred copy, inspect grouping and the order of attention.
+Compare the observed hierarchy with the [intended hierarchy](#set-the-intended-hierarchy).
+Return to the original to check labels, spacing and the prominence of exceptions,
+then walk the actual task to its outcome where interaction is available. For
+example, a dashboard can fit cleanly while routine counters hide an urgent fault.
 
 Compare that reading with the underlying record and a neighboring state that
 separates the interpretations. For instance, change only the account nearing
 its limit. Does the warning follow that account? Do the label, value and
 reset time still read as one group? Two views can agree on the same unclear
-code. Check what it denotes. Preserve genuinely unknown values.
+code. Check what it denotes, using accepted design and known remarks where
+relevant. Preserve genuinely unknown values and doubts about a required
+distinction even when the overall assessment is favorable. Follow
+[observation handling](user-remarks.md#preserve-the-observation) to reconcile
+findings and retain their sources. A disputed relationship can also use the
+optional [analogue pilot](reference-discovery.md#optional-analogue-pilot-after-review).
 
 Measure the disputed relationship on the rendered example, such as separation
 within and between groups, alignment across a wrap or the action's position
@@ -262,20 +275,25 @@ under which a borrowed asset may be used follow the
 [borrowing procedure](../../evidence-research/references/component-evidence.md#borrow-a-specific-resource);
 this section keeps the variant and lifecycle checks.
 
+## Set the intended hierarchy
+
+For a new screen or substantial layout change, state the person's task and what
+comes immediately before and after it. Working, reading, learning the product
+and browsing a gallery call for different emphasis. Derive density from what
+must be compared together. Name the leading signal, the information it needs
+nearby, the groups and what happens as space shrinks.
+
+When plausible layouts serve the task differently, compare simple sketches on
+the same hard state and name the observation that would change the choice.
+Keep accepted choices with the existing product decision. Routine local repairs
+use the established layout.
+
 ## Optional composition pilot for new surfaces
 
-For an authorized new screen or open-ended redesign, a short synthesis pass may
-help: identify the main operation and its required nearby information, choose
-workspace regions, then implement a representative working slice using actual
-content and an important non-happy state. Judge the whole composition before
-propagating it to other screens. A dense row, failed form or editor with a panel
-is more informative than an isolated decorative card.
-
-This is an opt-in pilot, not a new approval gate or mandatory planning document.
-Do not apply it to a local repair, generate a fixed number of concepts, choose a
-style randomly, or replace accepted tokens. Its incremental benefit over this
-procedure is unmeasured; qualify it with the existing skill-evaluation method
-before making it a default. Record accepted choices in the existing product owner.
+When the composition will spread to other views, build a representative working
+slice first. Use real content in a hard state, such as a dense table, failed form
+or editor with a panel. Compare its visible hierarchy with the stated intent
+and follow the task through before propagating it.
 
 When repeated source-discovery failures justify it, the optional
 [UI source fingerprint command](ui-source-context.md) can verify explicitly named

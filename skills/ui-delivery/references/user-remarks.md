@@ -25,6 +25,16 @@ Keep the state, the distinction the user needs to make and a check that would
 fail while the symptom remains. A crop locates the symptom. Recover the whole
 view for context. Keep private captures in their authorized location.
 
+When reconciling observations after the
+[initial reading](visual-judgment.md#read-the-whole-view-before-the-explanation),
+retain findings from the task reading alone, from technical checks alone and
+from both. Record observations prompted by a later example separately, and
+keep each distinct consequence even when findings share a cause. A clean
+technical report cannot settle an ambiguous action owner, and a correct first
+answer cannot settle a missing label at another width. Use the original view,
+data or neighboring state to confirm the disputed distinction. Keep it open
+when evidence is insufficient.
+
 Try a partial repair. Opening the correct session can still leave an idle
 session looking active. Preserve both outcomes through assignment and review.
 Repeated sightings can share a check when the same cause and observation

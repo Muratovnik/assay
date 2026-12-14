@@ -47,3 +47,17 @@ for selecting and integrating existing mechanics. This procedure retains the
 reference question and UI adaptation; visual judgment, component contracts and
 journey acceptance remain with their existing procedures. Research alone does
 not authorize installing services, copying a catalog or expanding the product.
+
+## Optional analogue pilot after review
+
+After recording the [initial reading](visual-judgment.md#read-the-whole-view-before-the-explanation),
+try a permitted local example from another project only if it matches the task
+and composition closely enough to explain a disputed relationship. Pair a case
+where the relationship misleads with one where it works. Skip the pilot if a
+suitable pair is unavailable.
+
+Mark the disputed area on a copy of the frame and return to the original for
+confirmation. Record what the example prompted separately from the initial
+answer and measurements. Drop an example from reuse if it prompts a false alarm
+on the working case. Keep private captures in their authorized location and
+keep private examples and grading keys out of published guidance.

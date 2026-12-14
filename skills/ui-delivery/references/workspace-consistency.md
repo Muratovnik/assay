@@ -27,6 +27,15 @@ that stops a single job. On the compact view can a reader tell which one
 leaves the other jobs running? Test both from the same starting state.
 Have whoever assembles the parts check that outcome across them.
 
+Walk the task across regions and into the next state. Identify which decisions
+the person must make together, what details they must remember, where they
+switch contexts and whether comparable actions behave alike. For example, an
+editor can open the correct record yet leave the person relying on memory to
+identify the selected row. Compare a neighboring screen that serves the same
+task. A dense table can make comparisons easier, and independent primary actions
+can each be prominent in their own regions. Judge how much the work requires
+the person to hold in mind or infer.
+
 Map changed components, styles and state owners to actual screens and compare
 equivalent work: identity, actions, selection, disclosure, save/cancel and recovery.
 A shared table does not unify its surrounding create/edit forms. Include affected
