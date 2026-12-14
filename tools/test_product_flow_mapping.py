@@ -6,10 +6,10 @@ to the compatibility fixture.
 from __future__ import annotations
 
 from pathlib import Path
-import re
 import unittest
 
 from tools import eval_assets as ea
+from tools.skill_resources import linked_files, markdown_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "product-flow-mapping"
@@ -31,18 +31,11 @@ class ProductFlowMethodTests(unittest.TestCase):
         # Link presence is publication wiring, not proof of a successful handoff.
         for relative in CONSUMERS:
             with self.subTest(consumer=relative):
-                text = (ROOT / relative).read_text(encoding="utf-8")
-                self.assertIn("product-flow-mapping/SKILL.md", text)
+                self.assertIn((SKILL / "SKILL.md").resolve(), linked_files(ROOT / relative))
 
     def test_runtime_links_resolve_outside_evaluation_data(self) -> None:
         for path in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
-            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
-                if target.startswith(("https://", "http://", "#")):
-                    continue
-                linked = (path.parent / target.split("#", 1)[0]).resolve()
-                with self.subTest(source=path.name, target=target):
-                    self.assertTrue(linked.is_file())
-                    self.assertNotIn("evals", linked.relative_to(ROOT.resolve()).parts)
+            self.assertEqual([], markdown_problems(path, ROOT, require="runtime"))
 
 
 if __name__ == "__main__":

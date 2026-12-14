@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import re
 import shutil
 import subprocess
 import sys
@@ -17,7 +16,7 @@ import unittest
 
 from tools import assay as aa
 from tools import eval_assets as ea
-from tools.skill_resources import markdown_targets
+from tools.skill_resources import markdown_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "research-driven-change"
@@ -130,22 +129,7 @@ class ResearchChangeIntegrationTests(unittest.TestCase):
 
     def assert_links_resolve(self, paths: list[Path], *, runtime: bool) -> None:
         for path in paths:
-            for target in markdown_targets(path.read_text(encoding="utf-8")):
-                if target.startswith(("https://", "http://", "mailto:")):
-                    continue
-                relative, _, fragment = target.partition("#")
-                linked = (path.parent / relative).resolve() if relative else path
-                linked.relative_to(ROOT)
-                self.assertTrue(linked.is_file(), f"{path.name}: {target}")
-                if runtime:
-                    self.assertNotIn("evals", linked.relative_to(ROOT).parts)
-                if fragment:
-                    # Linked headings are ASCII, unique and punctuation-free here.
-                    headings = re.findall(r"^#{1,6}\s+(.+)$",
-                                          linked.read_text(encoding="utf-8"), re.MULTILINE)
-                    anchors = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
-                               for h in headings}
-                    self.assertIn(fragment, anchors, f"{path.name}: {target}")
+            self.assertEqual([], markdown_problems(path, ROOT, require="runtime" if runtime else "file"))
 
     def test_transition_owner_states_what_each_stage_returns(self) -> None:
         # The receiving workflow owns the return contract once; the methods it

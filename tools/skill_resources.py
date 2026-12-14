@@ -15,6 +15,7 @@ import unicodedata
 from collections.abc import Iterable
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
+from typing import Literal
 from urllib.parse import unquote, urlsplit
 
 if __package__:
@@ -196,8 +197,16 @@ def local_target(target: str) -> str | None:
     return raw or None
 
 
+def linked_files(path: Path) -> set[Path]:
+    """Local destinations a reader can follow, excluding embedded resources."""
+    links = _targets(_parse(path.read_text(encoding="utf-8")), links_only=True)
+    return {(path.parent / raw).resolve() for target in links
+            if (raw := local_target(target)) is not None}
+
+
 def markdown_problems(path: Path, root: Path,
-                      published: PublishedTree | None = None) -> list[str]:
+                      published: PublishedTree | None = None, *,
+                      require: Literal["resource", "file", "runtime"] = "resource") -> list[str]:
     problems: list[str] = []
     label = path.relative_to(root).as_posix()
     try:
@@ -212,6 +221,12 @@ def markdown_problems(path: Path, root: Path,
             if raw is not None:
                 resolved = (path.parent / raw).resolve(strict=True)
                 relative = resolved.relative_to(root.resolve(strict=True))
+                if require == "runtime" and ("evals" in relative.parts or not resolved.is_file()):
+                    problems.append(f"{label}: not a runtime file {target!r}")
+                    continue
+                if require == "file" and not resolved.is_file():
+                    problems.append(f"{label}: not a file {target!r}")
+                    continue
                 if published is not None and root / relative not in published:
                     raise ValueError("unpublished link target")
             elif parsed.fragment and not parsed.scheme and not parsed.netloc:

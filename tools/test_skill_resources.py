@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools.skill_resources import (
-    contents_problems, distribution_problems, markdown_problems, markdown_targets,
+    contents_problems, distribution_problems, linked_files, markdown_problems, markdown_targets,
     selection_problems, unreachable_problems,
 )
 
@@ -39,6 +39,11 @@ class SkillResourceTests(unittest.TestCase):
         self.assertEqual(
             {"file%20name.md", "a_(b).md", "image.png"}, set(markdown_targets(text))
         )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source = root / "source.md"
+            source.write_text(text + "\n![route](other.md)\n", encoding="utf-8")
+            self.assertEqual({root / "file name.md", root / "a_(b).md"}, linked_files(source))
 
     def test_reference_links_are_validated(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -48,6 +53,15 @@ class SkillResourceTests(unittest.TestCase):
             self.assertTrue(markdown_problems(path, root))
             (root / "missing.md").write_text("Present\n", encoding="utf-8")
             self.assertEqual([], markdown_problems(path, root))
+            self.assertEqual([], markdown_problems(path, root, require="runtime"))
+            (root / "evals").mkdir()
+            (root / "evals" / "data.md").touch()
+            path.write_text("[one](evals/data.md) [two](./)\n", encoding="utf-8")
+            self.assertEqual([], markdown_problems(path, root))
+            self.assertEqual(["source.md: not a file './'"], markdown_problems(path, root, require="file"))
+            self.assertEqual(["source.md: not a runtime file './'",
+                              "source.md: not a runtime file 'evals/data.md'"],
+                             sorted(markdown_problems(path, root, require="runtime")))
 
     def test_section_anchors_are_validated(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

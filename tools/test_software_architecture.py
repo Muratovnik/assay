@@ -5,12 +5,12 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-import re
 import tempfile
 import tomllib
 import unittest
 
 from tools import eval_assets as ea
+from tools.skill_resources import linked_files, markdown_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/software-architecture"
@@ -68,21 +68,12 @@ class ArchitectureCorpusTests(unittest.TestCase):
         # Inspect only the new method and the integration edges owned by this change.
         # The existing audit snapshot suite checks its complete selected criteria set.
         for path in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
-            for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
-                if target.startswith(("https://", "http://", "#")):
-                    continue
-                linked = (path.parent / target.split("#", 1)[0]).resolve()
-                linked.relative_to(ROOT.resolve())
-                self.assertTrue(linked.is_file(), f"Missing runtime target: {path.name}: {target}")
-                self.assertNotIn("evals", linked.relative_to(ROOT).parts)
+            self.assertEqual([], markdown_problems(path, ROOT, require="runtime"))
         for relative in ("skills/code-change/SKILL.md",
                          "skills/implementation-planning/SKILL.md",
                          "skills/independent-audit/references/architecture-and-migration.md"):
             path = ROOT / relative
-            targets = re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text(encoding="utf-8"))
-            resolved = {(path.parent / item.split("#", 1)[0]).resolve()
-                        for item in targets if "software-architecture" in item}
-            self.assertIn((SKILL / "SKILL.md").resolve(), resolved, relative)
+            self.assertIn((SKILL / "SKILL.md").resolve(), linked_files(path), relative)
 
 
 class ArchitecturePacketTests(unittest.TestCase):

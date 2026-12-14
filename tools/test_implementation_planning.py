@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 import eval_assets as ea
-from skill_resources import markdown_targets
+from skill_resources import linked_files
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/implementation-planning"
@@ -86,11 +86,8 @@ class PlanningConsumerTests(unittest.TestCase):
         for name in ("code-change", "ui-delivery", "independent-audit"):
             with self.subTest(consumer=name):
                 path = ROOT / "skills" / name / "SKILL.md"
-                targets = markdown_targets(path.read_text(encoding="utf-8"))
-                resolved = [(path.parent / target.split("#", 1)[0]).resolve()
-                            for target in targets if not target.startswith(("http", "#"))]
                 self.assertTrue(any(SKILL.resolve() in target.parents and target.is_file()
-                                    for target in resolved))
+                                    for target in linked_files(path)))
 
 
 if __name__ == "__main__":
