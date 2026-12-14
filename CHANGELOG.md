@@ -7,6 +7,27 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.57.0](https://github.com/Muratovnik/assay/compare/v0.56.0...v0.57.0) (2026-12-14)
+
+A list can move between taps. The total still looks right even when the
+second tap adds an item to the wrong row. Use `readSurfaceAfter` around
+one planned action to see where the next tap would land. Confirm the
+effect on disposable data before treating a warning as a defect.
+
+### Features
+
+* **ui-delivery:** Compare what users can see across states, including choices that look alike and text whose distinguishing part is cut off. ([cce76ba](https://github.com/Muratovnik/assay/commit/cce76baa1ade4630c44c0b0dbfc3a0dbb82c8613))
+* **ui-delivery:** Check which control now occupies the previous tap position and which commands a container clips after a change. ([f504ffb](https://github.com/Muratovnik/assay/commit/f504ffb548e51571bd59c9c0189d25851e8e9a3d), [f422d08](https://github.com/Muratovnik/assay/commit/f422d08b4e084796a1d034727f9dc984ca44d6d4))
+
+### Bug Fixes
+
+* **ui-delivery:** Check whether another layer receives the click. Follow newly enabled controls in the active dialog and stop at a disabled button inside a clickable row. ([79bb652](https://github.com/Muratovnik/assay/commit/79bb65282477dc1c808ba9b4f6922846b8b9a9b3), [b0aa43f](https://github.com/Muratovnik/assay/commit/b0aa43fe94e9597b5ef73fb62c90908e52b65c63), [3594107](https://github.com/Muratovnik/assay/commit/35941075d7f39c138bf8ee88ced47cac80163a2e))
+* **ui-delivery:** Flag a clipped command reached by keyboard even when pointer input is disabled. Count unstable measurements as incomplete. ([fdcc6ba](https://github.com/Muratovnik/assay/commit/fdcc6ba7ed06a3626f3c8fb6637d18c767f03f58), [94cbd71](https://github.com/Muratovnik/assay/commit/94cbd71b5baa49be757185ce0866014a55f106d1))
+* **ui-delivery:** Keep form names, nested links and repeated decoration from hiding more relevant checks. ([e815825](https://github.com/Muratovnik/assay/commit/e8158259b8cd957324509da5f14f76830e826cef), [e90ec9f](https://github.com/Muratovnik/assay/commit/e90ec9fc297f67f9c22c49b90078aa22390984f0))
+* **ui-delivery:** Flag competing submit buttons for Enter in a field. Exclude the picker button of a customizable select. ([52cfc49](https://github.com/Muratovnik/assay/commit/52cfc49814d6fe9ede6a077582b68cc1c8ca5598), [df9b9f5](https://github.com/Muratovnik/assay/commit/df9b9f54557998dbaeced447a697dcd6516aac03))
+* **ui-delivery:** Check the outcome independently of layout assertions and inspect the screen at the step that changes it. ([8f81ac9](https://github.com/Muratovnik/assay/commit/8f81ac9c9f5ce50f82d0bf1ecd2960c525a6375d), [5bd55da](https://github.com/Muratovnik/assay/commit/5bd55da8411bfc998070eb4ecb247117d685453e))
+* **skill-evaluation:** Exercise the required tools inside the actual test environment before starting paired runs. ([14950f9](https://github.com/Muratovnik/assay/commit/14950f904533132729821d5c8091e58e48dddeea))
+
 ## [0.56.0](https://github.com/Muratovnik/assay/compare/v0.55.0...v0.56.0) (2026-12-14)
 
 Before adding another branch, check where the same decision is already made.
