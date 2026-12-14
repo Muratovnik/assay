@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { comparePaths, matchReview, reviewLine, reviewTask } from '../skills/ui-delivery/assets/playwright/journey.mjs';
-import { readSurface, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
+import { readSurface, readSurfaceAfter, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
 import { sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
 let browser, page;
@@ -140,6 +140,186 @@ test('a redundant exit can return focus correctly and still leave a choice unexp
   assert.deepEqual(attempts, ['draft', 'draft']);
   assert.equal(report.pass, false);
   assert.ok(report.inconclusive.some(q => q.kind === 'competing-controls'));
+});
+
+const targetChanges = view => view.review.filter(q => ['moved-target', 'clipped-target'].includes(q.kind));
+
+test('a follow-up locates the old point where the same next control now misses', async () => {
+  await page.setContent(`<style>body{margin:0}button{display:block;width:120px;height:40px}</style>
+    <button id="mode" onclick="this.nextElementSibling.style.transform='translateY(50px)'">Expand</button>
+    <button onclick="this.textContent='done'">Secret</button>`);
+  let calls = 0;
+  const view = await readSurfaceAfter(page, { context }, async p => {
+    calls++;
+    await p.locator('#mode').click();
+  });
+  assert.equal(calls, 1);
+  assert.doesNotMatch(JSON.stringify(view), /secret/i);
+  const hits = targetChanges(view);
+  assert.deepEqual(hits.map(q => [q.kind, q.pointPx, q.nowPx]), [['moved-target', [60, 60], [60, 110]]]);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'mode');
+  const next = page.locator('button').last();
+  await page.mouse.click(...hits[0].pointPx);
+  assert.equal(await next.innerText(), 'Secret');
+  await page.mouse.click(...hits[0].nowPx);
+  assert.equal(await next.innerText(), 'done');
+});
+
+test('the loss of a newly opened command can be caused by its own frame', async () => {
+  for (const overflow of ['hidden', 'clip', 'auto', 'visible']) {
+    await page.setContent(`<style>body{margin:0}section{width:200px;height:64px;overflow:${overflow}}
+        button{display:block;width:120px;height:40px} [hidden]{display:none}</style>
+      <section><button onclick="this.nextElementSibling.hidden=false">Meaning</button>
+      <div hidden><p>Text</p><button onclick="this.textContent='done'">Secret</button></div></section>`);
+    const result = await readSurfaceAfter(page, { context, scope: 'section' }, async p => {
+      await p.locator('section > button').click();
+    });
+    const lost = targetChanges(result);
+    if (overflow === 'visible' || overflow === 'auto') {
+      assert.deepEqual(lost, []);
+      continue;
+    }
+    assert.deepEqual(lost.map(q => q.kind), ['clipped-target']);
+    assert.equal(lost[0].axis, 'y');
+    assert.doesNotMatch(JSON.stringify(lost), /secret/i);
+    await page.mouse.click(...lost[0].pointPx);
+    const action = page.locator('div button');
+    assert.equal(await action.innerText(), 'Secret');
+    assert.equal(await page.locator('section').evaluate(s => s.scrollTop), 0);
+    // A clipped command already known before the action is not newly lost.
+    assert.deepEqual(targetChanges(await readSurfaceAfter(page, { context }, async () => {})), []);
+    await page.locator('section').evaluate(s => s.style.overflow = 'visible');
+    await page.mouse.click(...lost[0].pointPx);
+    assert.equal(await action.innerText(), 'done');
+  }
+});
+
+test('keep intended scrolling, harmless shifts and unavailable controls out of the follow-up', async () => {
+  await page.setContent(`<style>main{width:240px;height:180px;overflow:auto}
+      button{display:block;width:180px;height:40px}section{height:30px;overflow:hidden}</style>
+    <main><div style="height:60px"></div><button>Pick</button><div style="height:300px"></div></main>
+    <button id="nudge">Tiny</button>
+    <section hidden><div style="height:60px"></div><button aria-hidden="true">Hidden</button>
+    <button disabled>Disabled</button><button inert>Locked</button></section>`);
+  const result = await readSurfaceAfter(page, { context }, async p => p.evaluate(() => {
+    document.querySelector('main').scrollTop = 45;
+    document.querySelector('#nudge').style.transform = 'translateY(4px)';
+    document.querySelector('section').hidden = false;
+  }));
+  assert.deepEqual(targetChanges(result), []);
+  assert.equal(await page.locator('main').evaluate(e => e.scrollTop), 45);
+});
+
+test('a moving grid leaves room for a different missed action', async () => {
+  await page.setContent(`<style>body{margin:0}button{width:50px;height:30px}
+    main,aside{display:flex;gap:4px}</style>
+    <main>${'<button>Cell</button>'.repeat(6)}</main><aside style="margin-top:100px"><button>Next</button></aside>`);
+  const result = await readSurfaceAfter(page, { context }, p => p.evaluate(() => {
+    document.querySelector('main').style.transform = 'translateY(50px)';
+    document.querySelector('aside').style.transform = 'translateX(80px)';
+  }));
+  assert.deepEqual(targetChanges(result).map(q => [q.pointPx, q.nowPx, q.count]),
+    [[[25, 15], [25, 65], 6], [[25, 145], [105, 145], 1]]);
+});
+
+test('the next view cannot match another node, a different viewport or a scrolled page by accident', async () => {
+  await page.setContent('<button style="margin-top:90px">Next</button><main style="height:1200px"></main>');
+  const moved = action => readSurfaceAfter(page, { context }, action).then(targetChanges);
+  assert.deepEqual(await moved(p => p.evaluate(() => window.scrollTo(0, 60))), []);
+  assert.deepEqual(await moved(p => p.evaluate(() => {
+    document.querySelector('button').outerHTML = '<button style="margin-top:160px">Next</button>';
+  })), []);
+  try {
+    assert.deepEqual(await moved(async p => {
+      await p.setViewportSize({ width: 430, height: 720 });
+      await p.evaluate(() => document.querySelector('button').style.marginTop = '220px');
+    }), []);
+  } finally { await page.setViewportSize({ width: 390, height: 720 }); }
+});
+
+test('a change in scroll position cannot date a clip, and hidden commands are not follow-ups', async () => {
+  await page.setContent(`<style>section{margin-top:100px;height:60px;overflow:hidden}
+    button{display:block;width:120px;height:40px}</style>
+    <section><button>Top</button><div style="height:130px"></div></section>
+    <div aria-hidden="true"><button>Hidden</button></div>
+    <section style="margin-top:600px"><div style="height:80px"></div><button>Old clip</button></section>`);
+  const after = act => readSurfaceAfter(page, { context }, p => p.evaluate(act)).then(targetChanges);
+  assert.deepEqual(await after(() => { document.querySelector('section').scrollTop = 60; }), []);
+  assert.deepEqual(await after(() => { document.querySelector('[aria-hidden]').style.marginLeft = '150px'; }), []);
+  assert.deepEqual(await after(() => window.scrollTo(0, 670)), []);
+});
+
+test('use the actual former hit even when part of the target remains visible', async () => {
+  for (const kind of ['overlay', 'edge', 'wrapper']) {
+    await page.setContent(`<style>body{margin:0}button{width:120px;height:40px}
+      aside{position:absolute;inset:0 auto auto 0;width:70px;height:40px;z-index:2}</style>
+      <section><button>Continue</button></section><aside hidden></aside>`);
+    const changed = await readSurfaceAfter(page, { context }, p => p.evaluate(kind => {
+      const button = document.querySelector('button');
+      if (kind === 'overlay') {
+        button.style.transform = 'translateX(30px)';
+        document.querySelector('aside').hidden = false;
+      } else if (kind === 'edge') {
+        button.parentElement.style.cssText = 'height:60px;overflow:hidden';
+        button.style.transform = 'translateY(45px)';
+      } else {
+        const wrapper = document.createElement('div');
+        wrapper.style.paddingTop = '60px';
+        button.replaceWith(wrapper);
+        wrapper.append(button);
+      }
+    }, kind));
+    const hits = targetChanges(changed);
+    assert.deepEqual(hits.map(q => [q.kind, q.pointPx, q.nowHits]), [['moved-target', [60, 20], kind !== 'edge']]);
+    assert.equal(await page.evaluate(() => document.elementFromPoint(60, 20).localName === 'button'), false);
+  }
+});
+
+test('hidden rows must not consume the budget for an exposed control under a bar', async () => {
+  await page.setContent(`<style>section{position:relative;height:40px;overflow:auto}
+      section button{position:absolute;top:80px} main{position:relative}
+      aside{position:absolute;inset:0;background:white}</style>
+    <section>${'<button></button>'.repeat(150)}</section>
+    <main><button>Choice</button><aside>Bar</aside></main>`);
+  const original = await obstructions();
+  assert.equal(original.length, 1);
+  const view = await readSurfaceAfter(page, { context }, async () => {});
+  assert.deepEqual(view.review.filter(q => q.kind === 'covered-target'), original);
+  assert.deepEqual(targetChanges(view), []);
+});
+
+test('validate inputs before the only action and preserve its failure', async () => {
+  let calls = 0;
+  const fail = async () => { calls++; throw Error('action failed'); };
+  await assert.rejects(readSurfaceAfter(page, { context: {} }, fail), /build/);
+  await assert.rejects(readSurfaceAfter(page, { context, scope: 'missing' }, fail), /one target/);
+  await assert.rejects(readSurfaceAfter(page, { context }), /function/);
+  assert.equal(calls, 0);
+  await assert.rejects(readSurfaceAfter(page, { context }, fail), /action failed/);
+  assert.equal(calls, 1);
+});
+
+test('release the in-page control references after success, a rejected action or a missing final scope', async () => {
+  await page.setContent('<main><button>Enable</button></main>');
+  let disposed = 0;
+  const instrumented = new Proxy(page, {
+    get(object, key) {
+      if (key !== 'evaluateHandle') return Reflect.get(object, key);
+      return async (...args) => {
+        const handle = await object.evaluateHandle(...args);
+        const release = handle.dispose.bind(handle);
+        handle.dispose = async () => { disposed++; await release(); };
+        return handle;
+      };
+    },
+  });
+  const read = action => readSurfaceAfter(instrumented, { context, scope: 'main' }, action);
+  await read(async () => {});
+  assert.equal(disposed, 1);
+  await assert.rejects(read(() => { throw Error('before effect'); }), /before effect/);
+  assert.equal(disposed, 2);
+  await assert.rejects(read(p => p.locator('main').evaluate(e => e.remove())), /one target/);
+  assert.equal(disposed, 3);
 });
 
 const obstructions = async (scope = 'body') => {

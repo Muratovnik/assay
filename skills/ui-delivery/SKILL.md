@@ -19,19 +19,26 @@ a user decision the change must make possible
 and a plausible wrong result that would still look successful.
 
 **When writing the browser check**, leave room for a follow-up you can
-choose only after seeing the result. With a JS Playwright page, import
-`readSurface` from [layout.mjs](assets/playwright/layout.mjs) relative
-to this skill. After your own first look, run these lines in the test
-with nonempty strings identifying the actual state.
+choose only after seeing the result. With JS Playwright, import the helpers
+from [layout.mjs](assets/playwright/layout.mjs) relative to this skill.
+After your own first look, read the [initial view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
+Use short, nonempty labels. Keep whole records when filtering test output.
 
 ```js
-const view = await readSurface(page, { context: { build, scenario, state, data } });
-console.log(JSON.stringify([view.review, view.omitted]));
+const show = ({ context, viewport, review, omitted }) => {
+  for (const value of [...review, { omitted }])
+    console.log(JSON.stringify({ label: context.state, width: viewport.width, value }));
+};
+const context = { build, scenario, state, data };
+show(await readSurface(page, { context }));
 ```
 
-Read the [first view](references/browser-checks.md#choose-checks-from-the-rendered-surface)
-and the state where the new controls or result appear, before another
-action can move them. With other tools inspect the same regions directly.
+When a same-page change can move or reveal the next action, put the
+planned safe step in `advance` and [read its result](assets/playwright/README.md#check-the-next-press)
+with `show(await readSurfaceAfter(page, { context: next }, advance))`.
+Use the resulting state for `next`. This runs the step once. With other
+tools compare the same point before and after the change. Inspect the
+result before another action can move it.
 
 **Once the results come back**, look at the actual questions and screen.
 Find the most consequential choice your assertions left open, including

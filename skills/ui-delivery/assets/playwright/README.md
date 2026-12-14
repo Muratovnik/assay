@@ -179,6 +179,44 @@ No automatic verdict is assigned. An empty inventory is a reason to identify
 targets from the actual UI. Use `measureText` for custom components and
 specific selectors, or use equivalent measurements already in the product.
 
+### Check the next press
+
+A locator can find a button in its new position. A user about to tap it
+may hit its neighbor. To check a change within the same document, wrap
+one planned, authorized action in `readSurfaceAfter` from `layout.mjs`.
+It calls the supplied function once and returns the resulting surface
+reading with additional questions. Keep the scope present on both sides.
+The callback owns any wait for the intended result.
+
+```js
+const next = { ...context, state: 'options open' };
+const view = await readSurfaceAfter(page, { context: next }, async p => {
+  await p.getByRole('button', { name: 'Options' }).click();
+});
+console.log(view.review, view.omitted);
+```
+
+- `moved-target` locates a control whose previous center (`pointPx`) no
+  longer reaches that same element. `nowPx` is the new center and `nowHits`
+  says whether the control receives that point. On disposable data, try
+  each point from the same starting state and compare the effects. One
+  example represents `count` targets with the same rounded displacement
+  and center hit result. Check whether they actually belong together.
+- `clipped-target` gives the center of a control outside an ancestor with
+  hidden or clipped overflow, the axis and both box origins. Check the
+  intended visibility, pointer access and keyboard path. A newly
+  encountered control can also belong to a deliberately hidden panel.
+
+The comparison uses viewport CSS pixels and skips a changed viewport,
+page scroll or detected ancestor scroll. It holds references only through
+this step. Removal, replacement and intermediate motion can escape it.
+It samples the same target counts as `covered-target` with a separate
+budget for clipped boxes. Up to four point questions appear together.
+Narrow the scope if `omitted` is nonzero. A frame collapsed to two pixels
+or less on the clipping axis is treated as concealed. Inspect it directly
+when the task calls for a command that never appeared. A sample cannot
+establish that a control was meant to stay put.
+
 ### Account for the first reading
 
 Use the existing report or `reviewSurface` from `layout.mjs`. Start with the

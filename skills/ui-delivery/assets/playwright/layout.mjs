@@ -1,5 +1,5 @@
 /** Optional layout measurements for an existing Playwright harness; no runner or policy installation.
- * Passive DOM reads except for the opt-in scrollbar paint probe. Top-document CSS
+ * Passive DOM reads except for the caller's action and the opt-in scrollbar paint probe. Top-document CSS
  * selectors only. Geometry and computed styles are returned; no text contents, field values or HTML.
  */
 import { evidenceContext } from './evidence.mjs';
@@ -68,6 +68,13 @@ export async function measureText(page, { context, targets, declared = false } =
 export async function readSurface(page, { context, scope = 'body', probeMasks = false } = {}) {
   if (typeof probeMasks !== 'boolean') throw new TypeError('probeMasks must be a boolean');
   return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope'), probeMasks });
+}
+
+/** Read the resulting view around one caller-supplied same-document action.
+ * The callback owns the action and readiness. No automatic clicks or retries. */
+export async function readSurfaceAfter(page, { context, scope = 'body' } = {}, action) {
+  if (typeof action !== 'function') throw new TypeError('action must be a function');
+  return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') }, action);
 }
 
 /** Reconcile the original view with the reader's own questions and completed
@@ -140,8 +147,8 @@ async function completeSurface(page, view, scope, snapshot) {
   return view;
 }
 
-async function readLayout(page, provenance, options) {
-  const inspect = ({ targets, declared, scope, probeMasks }) => {
+async function readLayout(page, provenance, options, action) {
+  const inspect = ({ targets, declared, scope, probeMasks, capture, before }) => {
     const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'TITLE']);
     // Named fields can shadow DOM methods on a form, even when the form
     // is just the layer above a target inside another inspection scope.
@@ -200,16 +207,19 @@ async function readLayout(page, provenance, options) {
       range.setEnd(node, end);
       return Array.from(range.getClientRects()).filter((rect) => rect.width > 0.5 && rect.height > 0.5);
     };
-    const clippedAway = (rect, node) => {
+    const clippingFrame = (rect, node) => {
       for (const element of ancestors(node)) {
         const style = getComputedStyle(element);
         if (!boxed(style)) continue;
         const box = clientBox(element);
-        if (hidesX(style) && Math.min(rect.right, box.right) - Math.max(rect.left, box.left) < 1) return true;
-        if (hidesY(style) && Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) < 1) return true;
+        if (hidesX(style) && Math.min(rect.right, box.right) - Math.max(rect.left, box.left) < 1)
+          return { box, axis: 'x', overflow: style.overflowX };
+        if (hidesY(style) && Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) < 1)
+          return { box, axis: 'y', overflow: style.overflowY };
       }
-      return false;
+      return null;
     };
+    const clippedAway = (rect, node) => clippingFrame(rect, node) !== null;
     // At fractional overflow integer widths can agree. Chromium exposes the
     // original run followed by the shorter fragment left beside the ellipsis.
     // Use this positive evidence in viewport coordinates. Computed padding is
@@ -437,22 +447,74 @@ async function readLayout(page, provenance, options) {
     const currentItem = '[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],[aria-checked=true]';
     const layer = 'dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],:popover-open';
     const activation = 'label,a[href],button,summary,input,select,textarea,audio[controls],video[controls]';
-    const covered = [];
+    const questionsAtPoints = [];
     const remaining = { focus: 1, current: 32, control: 128 };
-    const inspectTarget = (element, rect, style, basis) => {
+    const clippedRemaining = { ...remaining };
+    const receives = (element, receiver) => receiver && (contains(element, receiver) ||
+      closest(receiver, activation)?.control === element);
+    const inPopup = (element, receiver) => {
+      const popup = receiver && closest(receiver, layer);
+      return popup && !contains(popup, element);
+    };
+    // Keep references only in the page for the duration of this action. A
+    // replacement in the same list slot is not evidence that an item moved.
+    const points = capture && new Map();
+    const scroll = capture && new Map();
+    const sameView = before && before.viewport.width === innerWidth && before.viewport.height === innerHeight &&
+      before.x === scrollX && before.y === scrollY;
+    const unscrolled = element => {
+      for (const e of ancestors(element)) {
+        const [left, top] = before.scroll.get(e) ?? [0, 0];
+        if (e.scrollLeft !== left || e.scrollTop !== top) return false;
+      }
+      return true;
+    };
+    const inspectTarget = (element, rect, style, basis, clip) => {
+      if (clip && !['hidden', 'clip'].includes(clip.overflow)) return;
       if (style.pointerEvents === 'none' || element.matches(':disabled') ||
           closest(element, '[inert],[aria-disabled=true]')) return;
       const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return;
-      if (remaining[basis]-- <= 0) { omitted++; return; }
+      const budget = clip ? clippedRemaining : remaining;
+      if (budget[basis]-- <= 0) { omitted++; return; }
       const receiver = document.elementFromPoint(x, y);
+      const hit = !!receives(element, receiver);
+      const hidden = (capture || before) && closest(element, '[aria-hidden=true],[hidden]');
+      if (capture) {
+        if (hidden) return;
+        for (const e of ancestors(element)) {
+          if (scroll.has(e)) break;
+          scroll.set(e, [e.scrollLeft, e.scrollTop]);
+        }
+        points.set(element, { x, y, hit, clipped: !!clip });
+        return;
+      }
+      const previous = before?.points.get(element);
+      const pointPx = [number(x), number(y)];
+      if (clip) {
+        if (sameView && !hidden && !hit && !previous?.clipped && (previous || !before.omitted) &&
+            unscrolled(element) && !document.elementsFromPoint(x, y).includes(element)) {
+          questionsAtPoints.push({ kind: 'clipped-target', basis, pointPx, axis: clip.axis,
+            atPx: [position(rect), position(clip.box)],
+            question: 'A control lies outside its clipping frame. Is it meant to be available now? Check how to reach it with a pointer and a keyboard.' });
+        }
+        return;
+      }
+      if (sameView && !hidden && previous?.hit && !previous.clipped &&
+          (previous.x !== x || previous.y !== y) && unscrolled(element)) {
+        const oldHit = document.elementFromPoint(previous.x, previous.y);
+        if (!receives(element, oldHit) && !inPopup(element, oldHit)) {
+          questionsAtPoints.push({ kind: 'moved-target', basis, count: 1,
+            pointPx: [number(previous.x), number(previous.y)], nowPx: pointPx, nowHits: hit,
+            question: 'The previous center no longer hits this control. Would the next press miss or select something else? Compare both points on safe data.' });
+        }
+      }
       // A clipped or inert background is absent at the point. A child or
       // associated label can activate the original control.
-      if (!receiver || contains(element, receiver) || closest(receiver, activation)?.control === element ||
+      if (!receiver || hit ||
           !document.elementsFromPoint(x, y).includes(element)) return;
-      const popup = closest(receiver, layer);
-      if (popup && !contains(popup, element)) return;
-      covered.push({ kind: 'covered-target', basis, pointPx: [number(x), number(y)],
+      if (inPopup(element, receiver)) return;
+      questionsAtPoints.push({ kind: 'covered-target', basis, pointPx,
         atPx: [position(rect), position(bounds(receiver))],
         question: 'Another layer receives this point. Before scrolling, which control should respond? Check the view and the actual effect on safe data.' });
     };
@@ -684,24 +746,31 @@ async function readLayout(page, provenance, options) {
       if (!(element instanceof HTMLElement)) continue;
       const rect = bounds(element);
       if (rect.width <= 2 || rect.height <= 2 || !inView(rect)) continue;
+      const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
+      const basis = element === document.activeElement && element !== document.body ? 'focus' :
+        element.matches(currentItem) ? 'current' :
+        ['choices', 'actions', 'links', 'fields'].includes(signal) ? 'control' : null;
+      if (capture && !basis) continue;
       const landmark = element.matches(landmarks);
       const peer = element !== root && element.matches(panel) && element.querySelector(titleOrChart);
       const wide = element.scrollWidth > element.clientWidth;
       const tall = element.scrollHeight > element.clientHeight;
       const style = getComputedStyle(element);
-      inspectArtwork(element, rect, style);
-      compareCues(element, rect, style);
+      if (!capture) {
+        inspectArtwork(element, rect, style);
+        compareCues(element, rect, style);
+      }
       const mayClip = wide || tall || style.textOverflow === 'ellipsis';
-      const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
-      const amount = signal !== 'readings' && hasReading(element);
-      if (!amount && element.matches('td,dd,[role=cell],[role=gridcell]')) compareValues(element);
-      const basis = element === document.activeElement && element !== document.body ? 'focus' :
-        element.matches(currentItem) ? 'current' :
-        ['choices', 'actions', 'links', 'fields'].includes(signal) ? 'control' : null;
+      const amount = !capture && signal !== 'readings' && hasReading(element);
+      if (!capture && !amount && element.matches('td,dd,[role=cell],[role=gridcell]')) compareValues(element);
       if (!landmark && !mayClip && !peer && !signal && !amount && !basis) continue;
-      if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
-      if ((signal || amount || basis) && !concealed(element)) {
-        if (basis) inspectTarget(element, rect, style, basis);
+      if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
+      const clip = clippingFrame(rect, element);
+      if (clip && !(basis && (before || capture))) continue;
+      const shown = (signal || amount || basis) && !concealed(element);
+      if (basis && shown) inspectTarget(element, rect, style, basis, clip);
+      if (capture || clip) continue;
+      if (shown) {
         if (signal) note(signal, rect);
         if (signal === 'fields' && element.localName === 'input' && hasHiddenDefault(element)) note('implicitSubmit', rect);
         if (['links', 'actions', 'choices', 'feedback'].includes(signal)) compareOption(element, rect, signal, style);
@@ -748,6 +817,8 @@ async function readLayout(page, provenance, options) {
           maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
       });
     }
+    if (capture) return { points, scroll, viewport, x: scrollX, y: scrollY, omitted };
+    if (before) omitted += before.omitted;
     let artworkPairs = 0;
     for (const families of artwork.values()) {
       for (const pair of families.values()) {
@@ -805,11 +876,20 @@ async function readLayout(page, provenance, options) {
     for (const [basis, a, b] of pendingCues) askPair('state-cues', basis, a, b,
       'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
     for (const pair of repeats) askPair(...pair);
-    if (covered.length) {
+    if (questionsAtPoints.length) {
       const priority = { focus: 0, current: 1, control: 2 };
-      covered.sort((a, b) => priority[a.basis] - priority[b.basis]);
-      review.unshift(...covered.slice(0, 4));
-      omitted += Math.max(0, covered.length - 4);
+      questionsAtPoints.sort((a, b) => priority[a.basis] - priority[b.basis]);
+      // One grid moving together can otherwise bury every other missed target.
+      const shifts = new Map();
+      const distinct = questionsAtPoints.filter(q => {
+        if (q.kind !== 'moved-target') return true;
+        const key = [q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
+        if (shifts.has(key)) { shifts.get(key).count++; return false; }
+        shifts.set(key, q);
+        return true;
+      });
+      review.unshift(...distinct.slice(0, 4));
+      omitted += Math.max(0, distinct.length - 4);
     }
     if (Object.keys(signals).length) {
       const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
@@ -818,8 +898,12 @@ async function readLayout(page, provenance, options) {
     return { viewport, review, edges, scrollports, omitted, ...(probeMasks && { boxes }) };
   };
   if (!options.probeMasks) {
-    const view = { context: provenance, ...await page.evaluate(inspect, options) };
-    return options.scope ? completeSurface(page, view, options.scope) : view;
+    const before = action && await page.evaluateHandle(inspect, { ...options, capture: true });
+    try {
+      if (action) await action(page);
+      const view = { context: provenance, ...await page.evaluate(inspect, { ...options, before }) };
+      return options.scope ? completeSurface(page, view, options.scope) : view;
+    } finally { await before?.dispose(); }
   }
   // A scroll can insert another element at a later panel's path. Keep the original
   // receivers with their geometry until all probes finish, even if a panel moves.

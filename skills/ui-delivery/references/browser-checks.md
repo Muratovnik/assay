@@ -29,7 +29,8 @@ script (adjust the import path). For a passive reading omit `probeMasks`.
 ```js
 const { readSurface, reviewSurface } = await import('./assets/playwright/layout.mjs');
 const view = await readSurface(page, { context: { build, scenario, state, data }, probeMasks: true });
-console.log(JSON.stringify(reviewSurface(view).inconclusive));
+for (const value of reviewSurface(view).inconclusive)
+  console.log(JSON.stringify({ label: state, width: view.viewport.width, value }));
 console.table(view.edges);
 console.table(view.scrollports);
 ```
@@ -40,7 +41,10 @@ neighbor, then look beyond the sample. Follow the [scenario](scenario-testing.md
 through a real action where authorized. Compare what changed with what should
 have stayed put, including other objects. Check transient feedback before
 waiting for the final state. A collapsed control, an unmarked status or text
-below the fold can matter even when absent from the sample.
+below the fold can matter even when absent from the sample. If a change can
+move or reveal the next control, [check the next press](../assets/playwright/README.md#check-the-next-press)
+before looking up the new position. Keep the actual questions visible in
+the test output, including when a script summarizes several states.
 
 For paired positions, try to distinguish the alternatives without tooltips,
 internal names or implementation knowledge. For each, change just one thing
