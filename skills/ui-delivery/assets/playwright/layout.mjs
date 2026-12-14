@@ -150,19 +150,25 @@ async function completeSurface(page, view, scope, snapshot) {
 async function readLayout(page, provenance, options, action) {
   const inspect = ({ targets, declared, scope, probeMasks, capture, before }) => {
     const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'TITLE']);
-    // Named fields can shadow DOM methods on a form, even when the form
-    // is just the layer above a target inside another inspection scope.
+    // Named forms can hide document methods and even activeElement.
+    // Named fields can do the same to their form.
+    const doc = Document.prototype;
+    const html = Reflect.get(doc, 'documentElement', document);
+    const body = Reflect.get(doc, 'body', document);
+    const active = Reflect.get(doc, 'activeElement', document);
+    const elementAt = (x, y) => doc.elementFromPoint.call(document, x, y);
+    const stackAt = (x, y) => doc.elementsFromPoint.call(document, x, y);
     const bounds = node => Element.prototype.getBoundingClientRect.call(node);
     const closest = (node, query) => Element.prototype.closest.call(node, query);
     const contains = (element, node) => Node.prototype.contains.call(element, node);
     const one = (selector) => {
-      const matches = document.querySelectorAll(selector);
+      const matches = doc.querySelectorAll.call(document, selector);
       if (matches.length !== 1) throw new Error(`Expected one target: ${selector}; got ${matches.length}`);
       return matches[0];
     };
     const ancestors = function* (node, includeSelf = false) {
       const first = includeSelf && node instanceof Element ? node : node.parentElement;
-      for (let element = first; element && element !== document.documentElement;
+      for (let element = first; element && element !== html;
         element = element.parentElement) yield element;
     };
     const hidesX = (style) => style.overflowX !== 'visible';
@@ -202,19 +208,21 @@ async function readLayout(page, provenance, options, action) {
       return !!box && box.checkVisibility({ opacityProperty: true }) && !concealed(node);
     };
     const textRects = (node, start = node.data.search(/\S/), end = node.data.trimEnd().length) => {
-      const range = document.createRange();
+      const range = doc.createRange.call(document);
       range.setStart(node, start);
       range.setEnd(node, end);
       return Array.from(range.getClientRects()).filter((rect) => rect.width > 0.5 && rect.height > 0.5);
     };
-    const clippingFrame = (rect, node) => {
+    const clippingFrame = (rect, node, focusedCommand = false) => {
       for (const element of ancestors(node)) {
         const style = getComputedStyle(element);
         if (!boxed(style)) continue;
         const box = clientBox(element);
-        if (hidesX(style) && Math.min(rect.right, box.right) - Math.max(rect.left, box.left) < 1)
+        if (hidesX(style) && ((focusedCommand && box.right - box.left <= 2) ||
+            Math.min(rect.right, box.right) - Math.max(rect.left, box.left) < 1))
           return { box, axis: 'x', overflow: style.overflowX };
-        if (hidesY(style) && Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) < 1)
+        if (hidesY(style) && ((focusedCommand && box.bottom - box.top <= 2) ||
+            Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) < 1))
           return { box, axis: 'y', overflow: style.overflowY };
       }
       return null;
@@ -266,7 +274,7 @@ async function readLayout(page, provenance, options, action) {
     };
     const inView = (rect) => rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
     const visibleText = function* (element) {
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const walker = doc.createTreeWalker.call(document, element, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (!rendered(node)) continue;
         const rects = textRects(node);
@@ -353,7 +361,7 @@ async function readLayout(page, provenance, options, action) {
       if (!submitQuestions) {
         submitQuestions = new Map();
         const firstVisible = new Map();
-        for (const button of document.querySelectorAll('button,input[type=submit],input[type=image]')) {
+        for (const button of doc.querySelectorAll.call(document, 'button,input[type=submit],input[type=image]')) {
           const form = button.form;
           if (!form || submitQuestions.has(form) || !['submit', 'image'].includes(button.type)) continue;
           const visible = button.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -422,7 +430,7 @@ async function readLayout(page, provenance, options, action) {
         rows.measured++;
         if (r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) continue;
         const x = (Math.max(0, frame.left, r.left) + Math.min(innerWidth, frame.right, r.right)) / 2;
-        if ([r.top + 1, r.bottom - 1].every((y) => contains(item, document.elementFromPoint(x, y)))) rows.inReach++;
+        if ([r.top + 1, r.bottom - 1].every((y) => contains(item, elementAt(x, y)))) rows.inReach++;
       }
       if (!rows.measured) return;
       // The immediately enclosing box can be a short wrapper around the list itself.
@@ -449,7 +457,7 @@ async function readLayout(page, provenance, options, action) {
     const peers = [], switchers = new Map();
     const region = 'header,footer,main,aside,nav,section,article,form,dialog,fieldset,[role=region],' +
       '[role=dialog],[role=toolbar],[role=tablist],[role=listbox],[role=radiogroup],[role=navigation]';
-    const reach = 6 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const reach = 6 * parseFloat(getComputedStyle(html).fontSize);
     const near = (a, b) => Math.max(a.left - b.right, b.left - a.right,
       a.top - b.bottom, b.top - a.bottom) <= reach;
     const position = r => [number(r.left), number(r.top)];
@@ -461,8 +469,7 @@ async function readLayout(page, provenance, options, action) {
     // An ARIA dialog can have a separate backdrop. Only narrow the point
     // sample when focus is actually inside the modal. A popup it opens may
     // live elsewhere in the DOM.
-    const modal = document.activeElement &&
-      closest(document.activeElement, `dialog:modal,:is(${dialogs})[aria-modal=true]`);
+    const modal = active && closest(active, `dialog:modal,:is(${dialogs})[aria-modal=true]`);
     const portalRoots = new Set();
     if (modal) {
       const links = ['aria-controls', 'aria-owns', 'popovertarget'];
@@ -472,7 +479,7 @@ async function readLayout(page, provenance, options, action) {
         for (const name of links) {
           const ids = Element.prototype.getAttribute.call(owner, name);
           for (const id of ids?.match(/\S+/g) ?? []) {
-            const node = document.getElementById(id);
+            const node = doc.getElementById.call(document, id);
             if (node && !contains(node, modal)) portalRoots.add(node);
           }
         }
@@ -493,8 +500,12 @@ async function readLayout(page, provenance, options, action) {
     const clippedRemaining = { ...remaining };
     const disabledRemaining = capture && { ...remaining };
     let disabledOmitted = 0;
+    // Components can use labels and control for application state. Read
+    // browser associations without invoking a component's own getters.
+    const controlOf = node => node instanceof HTMLLabelElement
+      ? Reflect.get(HTMLLabelElement.prototype, 'control', node) : node;
     const receives = (element, receiver) => receiver && (contains(element, receiver) ||
-      closest(receiver, activation)?.control === element);
+      controlOf(closest(receiver, activation)) === element);
     const inPopup = (element, receiver) => {
       const popup = receiver && closest(receiver, layer);
       return popup && !contains(popup, element);
@@ -512,7 +523,17 @@ async function readLayout(page, provenance, options, action) {
       }
       return true;
     };
-    const inspectTarget = (element, rect, style, basis, clip, control) => {
+    const hasVisibleLabel = element => {
+      for (const label of doc.getElementsByTagName.call(document, 'label')) {
+        if (controlOf(label) !== element) continue;
+        const rect = bounds(label);
+        if (rect.width > 2 && rect.height > 2 && inView(rect) &&
+            label.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+            !concealed(label) && !clippedAway(rect, label)) return true;
+      }
+      return false;
+    };
+    const inspectTarget = (element, rect, style, basis, clip, control, focusedCommand) => {
       if (clip && !['hidden', 'clip'].includes(clip.overflow)) return;
       // Remember existing clips behind a modal so closing it cannot
       // manufacture a new loss. They use a separate sample from hits.
@@ -530,9 +551,9 @@ async function readLayout(page, provenance, options, action) {
         else omitted++;
         return;
       }
-      const receiver = document.elementFromPoint(x, y);
+      const receiver = elementAt(x, y);
       const hit = !!receives(element, receiver);
-      const hidden = (capture || before) && closest(element, '[aria-hidden=true],[hidden]');
+      const hidden = (capture || before || clip) && closest(element, '[aria-hidden=true],[hidden]');
       if (capture) {
         if (hidden) return;
         for (const e of ancestors(element)) {
@@ -545,18 +566,23 @@ async function readLayout(page, provenance, options, action) {
       const previous = before?.points.get(element);
       const pointPx = [number(x), number(y)];
       if (clip) {
-        if (sameView && !hidden && !hit && !previous?.clipped && (previous || !before.omitted) &&
-            unscrolled(element) && !document.elementsFromPoint(x, y).includes(element)) {
+        // A collapsed section may have been closed all along. Keyboard
+        // focus on its command is evidence independent of a layout change.
+        const newlyClipped = sameView && !previous?.clipped && (previous || !before.omitted) &&
+          unscrolled(element);
+        if ((focusedCommand || newlyClipped) && !hidden && !hit && !stackAt(x, y).includes(element)) {
           questionsAtPoints.push({ kind: 'clipped-target', basis, pointPx, axis: clip.axis,
             atPx: [position(rect), position(clip.box)],
-            question: 'A control lies outside its clipping frame. Is it meant to be available now? Check how to reach it with a pointer and a keyboard.' });
+            question: focusedCommand
+              ? 'The focused command is clipped. Can a keyboard user see which action is ready, here or on a visible equivalent?'
+              : 'A control lies outside its clipping frame. Is it meant to be available now? Check how to reach it with a pointer and a keyboard.' });
         }
         return;
       }
       if (sameView && !hidden && control) controls.add(element);
       if (sameView && !hidden && previous?.hit && !previous.clipped &&
           (previous.x !== x || previous.y !== y) && unscrolled(element)) {
-        const oldHit = document.elementFromPoint(previous.x, previous.y);
+        const oldHit = elementAt(previous.x, previous.y);
         if (!receives(element, oldHit) && !inPopup(element, oldHit)) {
           const question = { kind: 'moved-target', basis, count: 1,
             pointPx: [number(previous.x), number(previous.y)], nowPx: pointPx, nowHits: hit,
@@ -569,7 +595,7 @@ async function readLayout(page, provenance, options, action) {
       // A clipped or inert background is absent at the point. A child or
       // associated label can activate the original control.
       if (!receiver || hit ||
-          !document.elementsFromPoint(x, y).includes(element)) return;
+          !stackAt(x, y).includes(element)) return;
       if (inPopup(element, receiver)) return;
       questionsAtPoints.push({ kind: 'covered-target', basis, pointPx,
         atPx: [position(rect), position(bounds(receiver))],
@@ -635,7 +661,9 @@ async function readLayout(page, provenance, options, action) {
       const feedback = signal === 'feedback';
       const content = [...visibleText(element)];
       if (!content.length && element.matches('input:is([type=radio],[type=checkbox])')) {
-        for (const caption of element.labels) content.push(...visibleText(caption));
+        for (const caption of Reflect.get(HTMLInputElement.prototype, 'labels', element)) {
+          content.push(...visibleText(caption));
+        }
       }
       const runs = content.filter(run => !sameInk(run));
       const label = runs.map(({ node }) => node.data).join('').replace(/\s+/gu, ' ').trim();
@@ -796,7 +824,7 @@ async function readLayout(page, provenance, options, action) {
     };
     const candidates = function* () {
       yield root;
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      const walker = doc.createTreeWalker.call(document, root, NodeFilter.SHOW_ELEMENT);
       while (walker.nextNode()) yield walker.currentNode;
     };
     for (const element of candidates()) {
@@ -806,7 +834,7 @@ async function readLayout(page, provenance, options, action) {
       const role = roles.find(([, selector]) => element.matches(selector));
       const signal = role?.[0];
       const control = controlRoles.includes(role);
-      const basis = element === document.activeElement && element !== document.body ? 'focus' :
+      const basis = element === active && element !== body ? 'focus' :
         element.matches(currentItem) ? 'current' : control ? 'control' : null;
       if (capture && !basis) continue;
       const landmark = element.matches(landmarks);
@@ -823,10 +851,18 @@ async function readLayout(page, provenance, options, action) {
       if (!capture && !amount && element.matches('td,dd,[role=cell],[role=gridcell]')) compareValues(element);
       if (!landmark && !mayClip && !peer && !signal && !amount && !basis) continue;
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true })) continue;
-      const clip = clippingFrame(rect, element);
-      if (clip && !(basis && (before || capture))) continue;
+      const keyboard = !capture && basis === 'focus' &&
+        (signal === 'actions' || signal === 'links' || element.matches('button')) &&
+        element.matches(':focus-visible') && Reflect.get(HTMLElement.prototype, 'tabIndex', element) >= 0;
+      const clip = clippingFrame(rect, element, keyboard);
+      // An existing proxy can explain focus in a closed panel. It cannot
+      // explain the loss of a visible action during the step.
+      const focusedCommand = keyboard && clip && !hasVisibleLabel(element);
+      if (clip && !focusedCommand && !(basis && (before || capture))) continue;
       const shown = (signal || amount || basis) && !concealed(element);
-      if (basis && shown) inspectTarget(element, rect, style, basis, clip, control);
+      if (basis && (shown || (clip && focusedCommand))) {
+        inspectTarget(element, rect, style, basis, clip, control, focusedCommand);
+      }
       if (capture || clip) continue;
       if (shown) {
         if (signal) note(signal, rect);
@@ -915,7 +951,7 @@ async function readLayout(page, provenance, options, action) {
       }
     }
     // Proximity suggests which frames to compare. It cannot tell intended hierarchy.
-    const nearby = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const nearby = 2 * parseFloat(getComputedStyle(html).fontSize);
     for (const side of ['left', 'right']) {
       const rtl = side === 'right';
       const candidates = edges.filter((e) => !e.vertical && Object.hasOwn(e, 'textRight') === rtl)
@@ -951,7 +987,7 @@ async function readLayout(page, provenance, options, action) {
         // A disabled button in a clickable row can absorb the press.
         // Stop at the first control even when it is outside the sample.
         const nearest = closest(oldHit, labelOrControl);
-        const other = nearest instanceof HTMLLabelElement ? nearest.control : nearest;
+        const other = controlOf(nearest);
         if (!controls.has(other) || contains(other, element)) return 0;
         return other.parentElement === element.parentElement ? 2 : 1;
       };
@@ -1069,11 +1105,12 @@ export async function indicatorStyle(page, { context, target } = {}) {
   const provenance = evidenceContext(context);
   selector(target, 'target');
   const observed = await page.evaluate(({ target, properties }) => {
-    const matches = document.querySelectorAll(target);
+    const matches = Document.prototype.querySelectorAll.call(document, target);
     if (matches.length !== 1) throw new Error(`Expected one target: ${target}; got ${matches.length}`);
     const element = matches[0];
     const style = getComputedStyle(element);
-    return { active: document.activeElement === element, focusVisible: element.matches(':focus-visible'),
+    return { active: Reflect.get(Document.prototype, 'activeElement', document) === element,
+      focusVisible: element.matches(':focus-visible'),
       style: Object.fromEntries(properties.map((name) => [name, style[name]])) };
   }, { target, properties: INDICATOR_PROPERTIES });
   return { context: provenance, selector: target, ...observed };

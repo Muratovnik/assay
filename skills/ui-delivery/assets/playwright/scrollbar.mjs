@@ -3,7 +3,8 @@
 import { settle } from './matrix.mjs';
 
 function strip(element, { axis, path }) {
-  if (!element.isConnected || document.querySelector(path) !== element) return null;
+  const doc = Document.prototype;
+  if (!element.isConnected || doc.querySelector.call(document, path) !== element) return null;
   if (element.style.getPropertyPriority('mask-image') === 'important') return null;
   const horizontal = axis === 'x';
   const style = getComputedStyle(element);
@@ -26,7 +27,7 @@ function strip(element, { axis, path }) {
   for (const fraction of [0.05, 0.5, 0.95]) {
     const sampleX = startX + (endX - startX) * (horizontal ? fraction : 0.5);
     const sampleY = startY + (endY - startY) * (horizontal ? 0.5 : fraction);
-    if (document.elementFromPoint(sampleX, sampleY) !== element) return null;
+    if (doc.elementFromPoint.call(document, sampleX, sampleY) !== element) return null;
   }
   return {
     clip: { x: startX, y: startY, width: endX - startX, height: endY - startY },

@@ -7,7 +7,8 @@ const FRAME_TIMEOUT_MS = 1000;
  * what should appear. Recheck the state and the receiving surface before use. */
 export async function inspectBoundaries(page, scope) {
   return page.evaluate((selector) => {
-    const roots = document.querySelectorAll(selector);
+    const doc = Document.prototype;
+    const roots = doc.querySelectorAll.call(document, selector);
     if (roots.length !== 1) throw new Error(`Expected one target: ${selector}; got ${roots.length}`);
     const root = roots[0];
     const paths = [], groups = new Map();
@@ -16,7 +17,7 @@ export async function inspectBoundaries(page, scope) {
     const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const control = 'button,[role=button],[role=img][tabindex],[tabindex][aria-label]';
     const figure = 'figure,[role=figure],[role=graphics-document]';
-    const unit = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const unit = parseFloat(getComputedStyle(Reflect.get(doc, 'documentElement', document)).fontSize);
     for (const mark of root.querySelectorAll(control)) {
       const chart = mark.closest(figure);
       if (!chart || !root.contains(chart) || !shown(mark)) continue;
@@ -29,7 +30,7 @@ export async function inspectBoundaries(page, scope) {
     }
 
     const middle = (a, b) => Math.max(Math.ceil(a), Math.floor((a + b) / 2));
-    const hit = (p) => document.elementFromPoint(p.x, p.y);
+    const hit = (p) => doc.elementFromPoint.call(document, p.x, p.y);
     const add = (kind, from, to) => {
       if (paths.length < 12) paths.push({ kind, from, to });
       else omitted++;
@@ -91,7 +92,7 @@ async function surfaceIssue(page, point, selector, capture) {
       page.evaluate(async ({ x, y, selector, capture }) => {
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return 'outside-viewport';
-        const receiver = document.elementFromPoint(x, y);
+        const receiver = Document.prototype.elementFromPoint.call(document, x, y);
         const surface = selector ? receiver?.closest(selector) : receiver;
         if (!surface) return 'missing-surface';
         if (capture.matches !== 1) return 'unconfirmed-pointermove';
@@ -107,7 +108,7 @@ async function surfaceIssue(page, point, selector, capture) {
 
 async function moveAndCheck(page, point, surface, ready) {
   const capture = await page.evaluateHandle(({ x, y, selector }) => {
-    if (selector) document.documentElement.matches(selector);
+    if (selector) Reflect.get(Document.prototype, 'documentElement', document).matches(selector);
     const controller = new AbortController();
     const state = { matches: 0, receiver: null, stop: () => controller.abort() };
     // Chromium can report fractional coordinates at single precision.

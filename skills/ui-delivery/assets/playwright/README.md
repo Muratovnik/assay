@@ -223,6 +223,12 @@ console.log(view.review, view.omitted);
   hidden or clipped overflow, the axis and both box origins. Check the
   intended visibility, pointer access and keyboard path. A newly
   encountered control can also belong to a deliberately hidden panel.
+  When testing keyboard access, use a real Tab step, let the view settle
+  and read it before clicking or scrolling. Both `readSurface` and
+  `readSurfaceAfter` can flag a focused button or link even when its
+  frame was already collapsed. The browser's `:focus-visible` state does
+  not prove the user can see the command. Look for an equivalent visible
+  control and verify what Enter does only on disposable data.
 
 The comparison uses viewport CSS pixels and skips a changed viewport,
 page scroll or detected ancestor scroll. It holds references only through
@@ -231,9 +237,14 @@ It samples the same target counts as `covered-target`, separately for
 clipped boxes and for visible disabled controls before the step.
 Up to four point questions appear together.
 Narrow the scope if `omitted` is nonzero. A frame collapsed to two pixels
-or less on the clipping axis is treated as concealed. Inspect it directly
-when the task calls for a command that never appeared. A sample cannot
-establish that a control was meant to stay put.
+or less on the clipping axis is treated as concealed unless a keyboard
+command has focus there. The focus check skips commands with visible
+labels and controls like checkboxes that can have a separate presentation.
+A label does not hide the loss of a previously visible button from the
+comparison. This check also skips elements marked `aria-hidden` or
+excluded from pointer input. Test their keyboard behavior directly.
+Inspect missing actions directly. A sample cannot establish that a control
+was meant to stay put.
 
 ### Account for the first reading
 

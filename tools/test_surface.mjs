@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { comparePaths, matchReview, reviewLine, reviewTask } from '../skills/ui-delivery/assets/playwright/journey.mjs';
-import { readSurface, readSurfaceAfter, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
+import { indicatorStyle, readSurface, readSurfaceAfter, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
 import { sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
 let browser, page;
@@ -302,6 +302,31 @@ test('a modal form can own a native popup even when its fields shadow DOM method
   assert.deepEqual((await obstructions()).map(q => q.pointPx), [[100, 260]]);
 });
 
+test('named forms cannot hide document methods, active focus or an owned popup', async () => {
+  const names = ['querySelectorAll', 'getElementById', 'getElementsByTagName', 'createRange',
+    'createTreeWalker', 'createElement', 'elementFromPoint', 'elementsFromPoint',
+    'documentElement', 'body', 'activeElement'];
+  const p = await browser.newPage({ viewport: { width: 390, height: 720 } });
+  try {
+    await p.setContent(`<style>article { position:relative; width:150px }
+      article button { width:120px; height:40px } article span { position:absolute; inset:0 }</style>
+      <section role="dialog" aria-modal="true" aria-controls="popup">
+        <button id="open">Choices</button></section>
+      <article id="popup"><button>Pick</button><span></span></article>
+      ${names.map(name => `<form name="${name}"></form>`).join('')}`);
+    const scope = 'body';
+    const paired = await readSurfaceAfter(p, { context, scope }, q => q.keyboard.press('Tab'));
+    const direct = await readSurface(p, { context, scope });
+    for (const view of [paired, direct]) {
+      const hits = view.review.filter(q => q.kind?.endsWith('-target'));
+      assert.deepEqual(hits.map(q => [q.kind, q.basis]), [['covered-target', 'control']]);
+    }
+    const indicator = await indicatorStyle(p, { context, target: '#open' });
+    assert.equal(indicator.active, true);
+    assert.equal(indicator.focusVisible, true);
+  } finally { await p.close(); }
+});
+
 test('the loss of a newly opened command can be caused by its own frame', async () => {
   for (const overflow of ['hidden', 'clip', 'auto', 'visible']) {
     await page.setContent(`<style>body{margin:0}section{width:200px;height:64px;overflow:${overflow}}
@@ -328,6 +353,131 @@ test('the loss of a newly opened command can be caused by its own frame', async 
     await page.locator('section').evaluate(s => s.style.overflow = 'visible');
     await page.mouse.click(...lost[0].pointPx);
     assert.equal(await action.innerText(), 'done');
+  }
+});
+
+test('Tab can reach a command whose entire frame collapsed before focus arrived', async () => {
+  for (const [axis, size] of [['x', 'width: 0'], ['y', 'height: 0'], ['y', 'height: 1px']]) {
+    await page.setContent(`<style>section { ${size}; overflow: clip }
+      button { display: block; width: 140px; height: 40px }</style>
+      <button>Choose</button><section><button onclick="document.querySelector('output').value='changed'">
+        Private command</button></section><output>idle</output>`);
+    const command = page.locator('section button');
+    await page.locator('body > button').focus();
+    assert.deepEqual(targetChanges(await readSurface(page, { context })), []);
+    const view = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+    assert.ok(await command.evaluate(e => e === document.activeElement && e.matches(':focus-visible')));
+    const box = await command.boundingBox();
+    const point = [box.x + box.width / 2, box.y + box.height / 2];
+    assert.equal(await command.evaluate((e, at) => e.contains(document.elementFromPoint(...at)), point), false);
+    for (const reading of [view, await readSurface(page, { context, scope: 'section' })]) {
+      const questions = targetChanges(reading);
+      assert.equal(questions.length, 1);
+      const [q] = questions;
+      assert.equal(q.kind, 'clipped-target');
+      assert.equal(q.basis, 'focus');
+      assert.equal(q.axis, axis);
+      assert.deepEqual(q.pointPx, point);
+      assert.match(q.question, /focus/i);
+      assert.doesNotMatch(JSON.stringify(reading), /Private command/);
+    }
+    assert.equal(await page.locator('output').innerText(), 'idle');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('output').innerText(), 'changed');
+    await page.locator('section').evaluate(s => { s.style.overflow = 'visible'; });
+    assert.deepEqual(targetChanges(await readSurface(page, { context })), []);
+  }
+});
+
+test('a remaining label must not erase the loss of a visible button', async () => {
+  await page.setContent(`<style>button { display:block; width:120px; height:40px }
+    section { height:45px; overflow:clip }
+    section:focus-within button { transform:translateY(60px) }
+    label { display:block; margin-top:180px }</style>
+    <button>Start</button><section><button id="cmd">Send</button></section>
+    <label for="cmd">Send here</label>`);
+  const hits = () => page.locator('#cmd').evaluate(e => {
+    const rect = e.getBoundingClientRect();
+    return e.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  });
+  await page.locator('body > button').focus();
+  assert.ok(await hits());
+  const view = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+  assert.ok(await page.locator('#cmd:focus-visible').count());
+  assert.equal(await hits(), false);
+  assert.deepEqual(targetChanges(view).map(q => [q.kind, q.basis]), [['clipped-target', 'focus']]);
+  assert.deepEqual(targetChanges(await readSurface(page, { context })), []);
+});
+
+test('reading a clipped custom command never consults its application labels', async () => {
+  await page.setContent(`<button>Start</button>
+    <section style="height:0;overflow:clip">
+      <x-command role="button" tabindex="0" style="display:block;width:120px;height:40px">
+        Private command</x-command>
+    </section>
+    <script>
+      customElements.define('x-command', class extends HTMLElement {
+        get labels() { this.reads++; return ['Private label']; }
+      });
+      document.querySelector('x-command').reads = 0;
+    </script>`);
+  await page.locator('button').focus();
+  const view = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+  assert.equal(await page.locator('x-command:focus-visible').count(), 1);
+  for (const reading of [view, await readSurface(page, { context })]) {
+    assert.deepEqual(targetChanges(reading).map(q => q.kind), ['clipped-target']);
+    assert.doesNotMatch(JSON.stringify(reading), /Private/);
+  }
+  assert.equal(await page.locator('x-command').evaluate(e => e.reads), 0);
+});
+
+test('label and control associations use the platform even when components reuse the names', async () => {
+  await page.setContent(`<button>Start</button>
+    <section style="height:0;overflow:clip"><button id="cmd">Send</button></section>
+    <label for="cmd" style="display:block;margin-top:100px">Send here</label>
+    <form name="getElementsByTagName"></form>
+    <input type="checkbox" id="keep"><label for="keep">Keep this</label>
+    <script>
+      window.reads = [];
+      for (const el of document.querySelectorAll('button, input, label')) {
+        for (const name of ['control', 'labels', 'tabIndex']) {
+          Object.defineProperty(el, name, { get() { reads.push(name); return []; } });
+        }
+      }
+    </script>`);
+  await page.locator('body > button').focus();
+  const view = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+  assert.equal(await page.locator('#cmd:focus-visible').count(), 1);
+  assert.deepEqual(targetChanges(view), []);
+  assert.deepEqual(targetChanges(await readSurface(page, { context })), []);
+  assert.deepEqual(await page.evaluate(() => window.reads), []);
+});
+
+test('a collapsed frame alone does not establish a lost keyboard command', async () => {
+  for (const content of [
+    '<section inert><button>Later</button></section><button>Next</button>',
+    '<section aria-hidden="true"><button tabindex="-1">Later</button></section><button>Next</button>',
+    '<section><input type="checkbox" id="toggle"></section><label for="toggle">Keep</label>',
+    '<section><button id="linked">Save</button></section><label for="linked">Save here</label>',
+    '<section class="reveal"><a href="#main">Skip</a></section>',
+    '<section><button style="position:fixed;top:80px">Visible</button></section>',
+  ]) {
+    await page.setContent(`<style>section { height: 0; overflow: clip }
+      .reveal:focus-within { height: auto }
+      label { display:block; margin-top:60px }
+      body:focus-within label { outline: solid 2px }</style>
+      <button>Start</button>${content}<main id="main"></main>`);
+    await page.locator('body > button').first().focus();
+    const view = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+    const focus = page.locator(':focus-visible');
+    if (await page.locator('label').count()) {
+      assert.equal(await focus.getAttribute('id'), await page.locator('label').getAttribute('for'));
+      assert.ok(await page.locator('label').isVisible());
+    } else {
+      assert.ok(['Next', 'Skip', 'Visible'].includes(await focus.innerText()), content);
+    }
+    assert.deepEqual(targetChanges(view), [], content);
+    assert.deepEqual(targetChanges(await readSurface(page, { context })), [], content);
   }
 });
 

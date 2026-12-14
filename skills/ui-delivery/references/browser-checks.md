@@ -133,7 +133,10 @@ Be precise about what an action or assertion establishes:
 - To verify tab order or returned focus, assert what the application did and
   navigate with `page.keyboard`; do not use `focus()` or `locator.press()` to
   manufacture the focus being tested. Explicit focus is valid for unrelated
-  setup, not proof of keyboard reachability.
+  setup, not proof of keyboard reachability. If focus seems to vanish,
+  [read the current view](../assets/playwright/README.md#check-the-next-press)
+  before the next key or click. Check for an active command inside a
+  collapsed panel.
 - Forced clicks, dispatched events and direct URLs may bypass the failing path.
   Use them only where that path is not the assertion's subject; they do not
   establish ordinary pointer operability or navigation reachability.

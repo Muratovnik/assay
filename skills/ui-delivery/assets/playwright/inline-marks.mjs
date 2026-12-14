@@ -1,14 +1,15 @@
 /** Review nearby rendered labels and small graphics in the current viewport. */
 export async function readInlineMarks(page, { scope = 'body' } = {}) {
   return page.evaluate((selector) => {
-    const matches = document.querySelectorAll(selector);
+    const doc = Document.prototype;
+    const matches = doc.querySelectorAll.call(document, selector);
     if (matches.length !== 1) throw new Error(`Expected one target: ${selector}; got ${matches.length}`);
     const root = matches[0];
 
     const graphics = 'svg:not(svg *), img:not(svg *)';
     const controls = 'button, a[href], [role="button"], [role="link"]';
-    const context = document.createElement('canvas').getContext('2d');
-    const range = document.createRange();
+    const context = doc.createElement.call(document, 'canvas').getContext('2d');
+    const range = doc.createRange.call(document);
     const labelCache = new WeakMap();
     const groupCache = new WeakMap();
     const middle = (rect) => (rect.top + rect.bottom) / 2;
@@ -71,10 +72,10 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
       let behindHitTarget = false;
       for (const fraction of [0.25, 0.5, 0.75]) {
         const x = left + (right - left) * fraction, y = (top + bottom) / 2;
-        const hit = document.elementFromPoint(x, y);
+        const hit = doc.elementFromPoint.call(document, x, y);
         if (hit && belongs(hit)) return 'direct';
         if (!hit || !transparentHitTarget(hit, x, y)) continue;
-        for (const candidate of document.elementsFromPoint(x, y)) {
+        for (const candidate of doc.elementsFromPoint.call(document, x, y)) {
           if (belongs(candidate)) {
             behindHitTarget = true;
             break;
@@ -149,7 +150,7 @@ export async function readInlineMarks(page, { scope = 'body' } = {}) {
 
     function labelsIn(group) {
       if (groupCache.has(group)) return groupCache.get(group);
-      const walker = document.createTreeWalker(group, NodeFilter.SHOW_TEXT);
+      const walker = doc.createTreeWalker.call(document, group, NodeFilter.SHOW_TEXT);
       const labels = [];
       let visited = 0;
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {

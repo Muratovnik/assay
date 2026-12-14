@@ -44,7 +44,8 @@ planned safe step in `advance` and [read its result](assets/playwright/README.md
 with `show(await readSurfaceAfter(page, { context: next }, advance))`.
 Use the resulting state for `next`. This runs the step once. With other
 tools compare the same point before and after the change. Inspect the
-result before another action can move it.
+result before another action can move it. On a keyboard path, read the
+stop reached by Tab before a click or scroll can reveal a hidden command.
 
 **Once the results come back**, look at the actual questions and screen.
 Find the most consequential choice your assertions left open, including
