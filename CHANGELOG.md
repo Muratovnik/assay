@@ -7,6 +7,20 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.55.0](https://github.com/Muratovnik/assay/compare/v0.54.0...v0.55.0) (2026-12-14)
+
+You can now replay a task after changing one condition, such as the order of
+a list. Check which record received the change and what the person saw.
+The new edit reminders are optional. Existing browser reminders stay on
+their previous setting.
+
+### Features
+
+* **ui-delivery:** compare the intended hierarchy with the first choice on the whole screen. Trace what a person must remember across steps and keep observations made after a hint separate. ([ff5d62c](https://github.com/Muratovnik/assay/commit/ff5d62c9441940fe4ec18d43b1a8c90c0f8c0e57))
+* **ui-delivery:** use `reviewTask` and `comparePaths` in a project browser test. Check a prediction against the actual outcome, compare a changed path and identify missing or stale results with `matchReview`. ([bf5b04c](https://github.com/Muratovnik/assay/commit/bf5b04c351faca3d883f30b1bd5d694cd1f1e396)) ([4370b2e](https://github.com/Muratovnik/assay/commit/4370b2e6f4899177d409b530492f9e3497aefab5))
+* **ui-delivery:** use `sweepWidths` to narrow down where a visible distinction changes. Follow keyboard focus back to the intended record after a list changes. ([9b4e834](https://github.com/Muratovnik/assay/commit/9b4e83465ca10f551ec83eb80a07d2e1303ba6ba))
+* **hooks:** opt into review notes after supported UI edits with `"ui_edit_review": true` in the hook configuration. A missing result or an open concern can produce one warning at the end of the turn. Check the project report directly when the client omits the exit status. ([71066ba](https://github.com/Muratovnik/assay/commit/71066baa969ef0e6aebe05e51ddd7f72e4593b45)) ([8a7497a](https://github.com/Muratovnik/assay/commit/8a7497a235f1c579de386340405662ee4abf5c87)) ([a6d9e4f](https://github.com/Muratovnik/assay/commit/a6d9e4fdbc97b32a0c409c71562247f7f9b63292))
+
 ## [0.54.0](https://github.com/Muratovnik/assay/compare/v0.53.0...v0.54.0) (2026-12-14)
 
 Assay now helps you spot choices that look alike across a screen and
