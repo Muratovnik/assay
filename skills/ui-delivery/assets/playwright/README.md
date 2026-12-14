@@ -206,8 +206,11 @@ console.log(view.review, view.omitted);
   the control was visible but unavailable before the change. On disposable data, try
   both points in separate copies of the resulting state. Compare what
   actually happened. One example represents `count` targets with the same
-  rounded displacement, prior availability and center hit result. Check
-  whether they actually belong together.
+  rounded displacement, prior availability and center hit result. The
+  focused target takes priority. Otherwise the sample favors an old point
+  over another available control, especially a sibling. This helps locate
+  a possible wrong choice. Check the effect and whether the targets belong
+  together.
 - `clipped-target` gives the center of a control outside an ancestor with
   hidden or clipped overflow, the axis and both box origins. Check the
   intended visibility, pointer access and keyboard path. A newly

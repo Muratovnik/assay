@@ -474,6 +474,10 @@ async function readLayout(page, provenance, options, action) {
     };
     const activation = 'label,a[href],button,summary,input,select,textarea,audio[controls],video[controls]';
     const questionsAtPoints = [];
+    // Keep these nodes in the page only. A different control at the former
+    // point might come later in the walk, or be reached through its label.
+    const controls = before && new Set();
+    const moves = new Map();
     const remaining = { focus: 1, current: 32, control: 128 };
     const clippedRemaining = { ...remaining };
     const disabledRemaining = capture && { ...remaining };
@@ -497,7 +501,7 @@ async function readLayout(page, provenance, options, action) {
       }
       return true;
     };
-    const inspectTarget = (element, rect, style, basis, clip) => {
+    const inspectTarget = (element, rect, style, basis, clip, control) => {
       if (clip && !['hidden', 'clip'].includes(clip.overflow)) return;
       // Remember existing clips behind a modal so closing it cannot
       // manufacture a new loss. They use a separate sample from hits.
@@ -538,14 +542,17 @@ async function readLayout(page, provenance, options, action) {
         }
         return;
       }
+      if (sameView && !hidden && control) controls.add(element);
       if (sameView && !hidden && previous?.hit && !previous.clipped &&
           (previous.x !== x || previous.y !== y) && unscrolled(element)) {
         const oldHit = document.elementFromPoint(previous.x, previous.y);
         if (!receives(element, oldHit) && !inPopup(element, oldHit)) {
-          questionsAtPoints.push({ kind: 'moved-target', basis, count: 1,
+          const question = { kind: 'moved-target', basis, count: 1,
             pointPx: [number(previous.x), number(previous.y)], nowPx: pointPx, nowHits: hit,
             wasDisabled: previous.disabled,
-            question: 'The previous center no longer hits this control. Would the next press miss or select something else? Compare both points on safe data.' });
+            question: 'The previous center no longer hits this control. Would the next press miss or select something else? Compare both points on safe data.' };
+          moves.set(question, { element, oldHit });
+          questionsAtPoints.push(question);
         }
       }
       // A clipped or inert background is absent at the point. A child or
@@ -786,9 +793,9 @@ async function readLayout(page, provenance, options, action) {
       const rect = bounds(element);
       if (rect.width <= 2 || rect.height <= 2 || !inView(rect)) continue;
       const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
+      const control = ['choices', 'actions', 'links', 'fields'].includes(signal);
       const basis = element === document.activeElement && element !== document.body ? 'focus' :
-        element.matches(currentItem) ? 'current' :
-        ['choices', 'actions', 'links', 'fields'].includes(signal) ? 'control' : null;
+        element.matches(currentItem) ? 'current' : control ? 'control' : null;
       if (capture && !basis) continue;
       const landmark = element.matches(landmarks);
       const peer = element !== root && element.matches(panel) && element.querySelector(titleOrChart);
@@ -807,7 +814,7 @@ async function readLayout(page, provenance, options, action) {
       const clip = clippingFrame(rect, element);
       if (clip && !(basis && (before || capture))) continue;
       const shown = (signal || amount || basis) && !concealed(element);
-      if (basis && shown) inspectTarget(element, rect, style, basis, clip);
+      if (basis && shown) inspectTarget(element, rect, style, basis, clip, control);
       if (capture || clip) continue;
       if (shown) {
         if (signal) note(signal, rect);
@@ -919,14 +926,34 @@ async function readLayout(page, provenance, options, action) {
       const priority = { focus: 0, current: 1, control: 2 };
       questionsAtPoints.sort((a, b) => priority[a.basis] - priority[b.basis]);
       // One grid moving together can otherwise bury every other missed target.
+      // Within a shift, keep focus first. Prefer a possible wrong choice
+      // (especially a sibling) over empty space. Only a replay can tell.
+      const rank = q => {
+        if (q.basis === 'focus') return 3;
+        const { element, oldHit } = moves.get(q);
+        if (!oldHit) return 0;
+        for (const other of ancestors(closest(oldHit, activation)?.control || oldHit, true)) {
+          if (!controls.has(other)) continue;
+          if (contains(other, element)) return 0;
+          return other.parentElement === element.parentElement ? 2 : 1;
+        }
+        return 0;
+      };
       const shifts = new Map();
-      const distinct = questionsAtPoints.filter(q => {
-        if (q.kind !== 'moved-target') return true;
+      const distinct = [];
+      for (const q of questionsAtPoints) {
+        if (q.kind !== 'moved-target') { distinct.push(q); continue; }
         const key = [q.wasDisabled, q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
-        if (shifts.has(key)) { shifts.get(key).count++; return false; }
-        shifts.set(key, q);
-        return true;
-      });
+        const index = shifts.get(key);
+        if (index === undefined) {
+          shifts.set(key, distinct.length);
+          distinct.push(q);
+        } else {
+          const first = distinct[index];
+          if (rank(q) > rank(first)) distinct[index] = q;
+          distinct[index].count = first.count + 1;
+        }
+      }
       review.unshift(...distinct.slice(0, 4));
       omitted += Math.max(0, distinct.length - 4);
     }

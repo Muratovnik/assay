@@ -359,6 +359,53 @@ test('a moving grid leaves room for a different missed action', async () => {
     [[[25, 15], [25, 65], 6], [[25, 145], [105, 145], 1]]);
 });
 
+test('a moving list points to the peer under the old center without losing focus or group size', async () => {
+  const setup = async focus => {
+    await page.setContent(`<style>body{margin:0}button,span{display:block;width:120px;height:52px;padding:0;border:0}</style>
+      <section><button aria-pressed="true">Mode</button></section>
+      <main>${Array.from({ length: 7 }, (_, i) =>
+        `<button onclick="document.title='${i}'"><span>Secret</span></button>`).join('')}</main>`);
+    if (focus) await page.locator('section button').focus();
+  };
+  let calls = 0;
+  const move = p => p.evaluate(() => { document.body.style.transform = 'translateY(52px)'; });
+  await setup(false);
+  const view = await readSurfaceAfter(page, { context }, p => { calls++; return move(p); });
+  assert.equal(calls, 1);
+  assert.equal(await page.title(), '');
+  assert.doesNotMatch(JSON.stringify(view), /secret/i);
+  const hits = targetChanges(view);
+  assert.deepEqual(hits.map(q => [q.kind, q.pointPx, q.nowPx, q.count, q.basis]),
+    [['moved-target', [60, 130], [60, 182], 8, 'control']]);
+  assert.equal(view.omitted, 0);
+  await page.mouse.click(...hits[0].pointPx);
+  assert.equal(await page.title(), '0');
+  await setup(false);
+  await move(page);
+  await page.mouse.click(...hits[0].nowPx);
+  assert.equal(await page.title(), '1');
+  await setup(true);
+  const focused = targetChanges(await readSurfaceAfter(page, { context }, move));
+  assert.deepEqual(focused.map(q => [q.basis, q.pointPx, q.count]), [['focus', [60, 26], 8]]);
+});
+
+test('a label can reach a later peer while an unavailable control cannot win the example', async () => {
+  for (const blocked of ['disabled', 'aria-disabled="true"', 'inert', 'aria-hidden="true"']) {
+    await page.setContent(`<style>body{margin:0}button,label,input{position:absolute;top:0;width:80px;height:40px;margin:0;padding:0;border:0}</style>
+      <button style="left:0">One</button><button style="left:90px">Two</button><button style="left:180px">Three</button>
+      <button hidden style="left:90px" ${blocked}>Unavailable</button>
+      <label hidden style="left:180px" for="peer">Pick</label>
+      <input id="peer" type="checkbox" style="left:280px">`);
+    const hits = targetChanges(await readSurfaceAfter(page, { context }, p => p.evaluate(() => {
+      for (const e of document.querySelectorAll('button:not([hidden])')) e.style.top = '100px';
+      for (const e of document.querySelectorAll('[hidden]')) e.hidden = false;
+    })));
+    assert.deepEqual(hits.map(q => [q.pointPx, q.count]), [[[220, 20], 3]], blocked);
+    await page.mouse.click(...hits[0].pointPx);
+    assert.equal(await page.locator('#peer').isChecked(), true);
+  }
+});
+
 test('the next view cannot match another node, a different viewport or a scrolled page by accident', async () => {
   await page.setContent('<button style="margin-top:90px">Next</button><main style="height:1200px"></main>');
   const moved = action => readSurfaceAfter(page, { context }, action).then(targetChanges);
