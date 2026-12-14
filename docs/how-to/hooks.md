@@ -537,7 +537,13 @@ prove that a measurement succeeded. A command that only names a test file
 or a tool outside the client's hook coverage can leave no sign. Quoted code
 in a script may look like an invocation. A higher-priority hook reply wins.
 
-On `PostToolUse`, Assay can also suggest a screen to check after a confirmed
+**Optional edit reminders.** To try them, set `"ui_edit_review": true` in
+the [hook configuration](#optional-state-and-privacy). Omit the option or set
+it to `false` to keep just the existing browser reminder. Both manifests
+register the additional events, so the hook command can still run when
+reminders are off. No project test or browser is started by the hook.
+
+On `PostToolUse`, Assay can suggest a screen to check after a confirmed
 Claude Code `Write` or `Edit` or a Codex `apply_patch`. This includes calls
 inside code mode when the client delivers the nested tool event. Assay uses
 the changed text and available context in that event. A new exit beside

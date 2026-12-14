@@ -72,13 +72,15 @@ def options(environment):
     if removed:
         raise RemovedOptions("Assay: hook options " + ", ".join(removed) + " were removed together with "
                              "feedback capture and event recording; delete them from the hook configuration.")
-    if set(raw) - {"disabled_rules", "disabled_skills", "state_dir", "skill_note_form"}:
+    if set(raw) - {"disabled_rules", "disabled_skills", "state_dir", "skill_note_form", "ui_edit_review"}:
         raise ValueError("unknown hook option")
-    value = {"disabled_rules": [], "disabled_skills": [], "skill_note_form": "note",
+    value = {"disabled_rules": [], "disabled_skills": [], "skill_note_form": "note", "ui_edit_review": False,
              "state_dir": environment.get("PLUGIN_DATA") or environment.get("CLAUDE_PLUGIN_DATA"), **raw}
     for key in ("disabled_rules", "disabled_skills"):
         if not isinstance(value[key], list) or any(not isinstance(v, str) for v in value[key]):
             raise ValueError("invalid disabled rules or skills")
+    if not isinstance(value["ui_edit_review"], bool):
+        raise ValueError("ui_edit_review must be a boolean")
     if not isinstance(value["skill_note_form"], str) or value["skill_note_form"] not in midturn.FORMS:
         raise ValueError("invalid skill note form")
     if value["state_dir"] is not None and (not isinstance(value["state_dir"], str) or not Path(value["state_dir"]).is_absolute()):
@@ -384,7 +386,7 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         if rules.ui_review and "ui-delivery" in enabled and not (protected or legacy or note):
             if name == "PreToolUse":
                 note = sources.browser_review(event, settings["state_dir"], client=client, **kwargs)
-            elif name in {"PostToolUse", "Stop"}:
+            elif settings["ui_edit_review"] and name in {"PostToolUse", "Stop"}:
                 note = sources.ui_change(event, settings["state_dir"], client=client, **kwargs)
         if note:
             return note, None

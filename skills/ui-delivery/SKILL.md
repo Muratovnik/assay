@@ -18,9 +18,10 @@ Which can the user do without? Agree what each affects and what stays put
 [across the boundary](references/workspace-consistency.md#follow-consumers-and-entry-paths).
 
 **Rendered review, including your own work.** Follow access and setup rules.
-Give the goal without a route. Read the whole view before DESIGN.md, code,
-known problems or scan results. Keep the first choice, visible cue, closest
-competing interpretation and uncertainty, even after finding another path.
+If a screen is available, open it separately before reading DESIGN.md, code,
+known problems or scan results. From the goal and whole view, choose the
+most plausible wrong alternative yourself. Keep the first choice, visible
+cue and uncertainty in the existing task record before checking the source.
 Say if already briefed. A reader's difficulty is a lead to verify.
 
 Then read the affected regions again, including secondary controls, small print
@@ -34,15 +35,17 @@ capture check the exact words inside each option. For text-heavy images see
 
 For an action, predict the target, scope and what must stay unchanged. Compare
 the visible result and actual data during the change, at completion and on return.
-On safe data [vary one condition](references/scenario-testing.md#choose-distinguishing-checks)
-that could expose a wrong result, such as a late reply. Compare equivalent exits
+Try a relevant interruption or recovery on safe data. Where the product
+rule allows it, [vary one condition](references/scenario-testing.md#choose-distinguishing-checks)
+such as a late reply. Compare equivalent exits
 with changed input. Reopen the same item and read it **before typing again**.
 Check selection and focus where they matter. With images alone leave behavior open.
 
 In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-In the existing harness [capture the choice and outcome](assets/playwright/README.md#check-a-choice-before-revealing-hints)
-or call `readSurface(page, {context})` from [layout.mjs](assets/playwright/layout.mjs)
-before the next action. Reveal the candidates only after the first choice.
+In the existing harness call `readSurface(page, {context})` from
+[layout.mjs](assets/playwright/layout.mjs) before the next action. To test a
+specific prediction you can [capture the choice and outcome](assets/playwright/README.md#check-a-choice-before-revealing-hints)
+in one run. Reveal the candidates only after the first choice.
 Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
 or already covered, check the same relationships directly. Inspect `view.review`
 and look beyond its samples. Use [reviewSurface](assets/playwright/README.md#account-for-the-first-reading)

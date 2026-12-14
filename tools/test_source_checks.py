@@ -438,6 +438,12 @@ class UiEventTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
         self.env = {"PLUGIN_DATA": temporary.name}
+        self.configure()
+
+    def configure(self, **overrides):
+        config = Path(self.directory) / "options.json"
+        config.write_text(json.dumps({"ui_edit_review": True, **overrides}), encoding="utf-8")
+        self.env["ASSAY_HOOK_CONFIG"] = str(config)
 
     def send(self, client, tool=None, data=None, result=None, ident="edit", **extra):
         event = {**self.base, "hook_event_name": "Stop"}
@@ -567,12 +573,22 @@ class UiEventTests(unittest.TestCase):
                                              json.dumps({"output": self.success, "metadata": {"exit_code": 0}})))
 
     def test_opt_out_and_missing_store(self):
-        path = self.directory / "options.json"
-        self.env["ASSAY_HOOK_CONFIG"] = str(path)
         for config in ({"disabled_rules": ["ui-rendered-review"]}, {"disabled_rules": ["skill-check"]},
                        {"disabled_skills": ["skill/ui-delivery"]}, {"state_dir": None}):
-            path.write_text(json.dumps(config), encoding="utf-8")
+            self.configure(**config)
             self.assertEqual({}, self.edit("claude"))
+
+    def test_edit_notifications_require_explicit_opt_in(self):
+        from runtime.cli import options
+        self.configure(ui_edit_review="false")
+        with self.assertRaises(ValueError):
+            options(self.env)
+        self.configure(ui_edit_review=False)
+        self.assertEqual({}, self.edit("codex"))
+        self.env.pop("ASSAY_HOOK_CONFIG")
+        for client in ("claude", "codex"):
+            self.assertEqual({}, self.edit(client))
+            self.assertEqual({}, self.send(client))
             self.assertEqual({}, self.edit("codex"))
 
 
