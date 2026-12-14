@@ -51,6 +51,11 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   - `cutText` looks for text extending outside a box with hidden or clipped
     overflow. Check the visible words in context and how a reader recovers
     them. A deliberate abbreviation can work.
+  - `implicitSubmit` samples editable single-line inputs when the form's
+    first submitter is hidden and a later one is visible and enabled. A
+    hidden default can still be activated or block submission. Compare
+    Enter and a click from identical valid input in an isolated test.
+    The probe does not send anything or infer what handlers will do.
   - `readings` samples meters, progress indicators and direct text with
     percent or currency signs. Check units, freshness and the marks against
     the relevant data. A button or status can also supply a reading.
@@ -68,11 +73,14 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   and drawing keys stay in the page. A shared cue can work when the row,
   heading or surrounding state visibly identifies the target.
   - `competing-controls` pairs equal labels, matching icon-only images or
-    SVG shapes, or two clipped single text runs whose first difference
-    falls outside both boxes. Native radio and checkbox labels count.
+    SVG shapes, or two clipped labels with up to eight matching text
+    runs in order. Each differing run must start to diverge outside both
+    boxes. Native radio and checkbox labels count.
     Compare choices and separate regions across the viewport. Within one
     region the search otherwise spans six root font sizes in each direction.
     Separate labeled list or table rows can explain repeated actions.
+    Distinct pairs take priority over repeated matches of the same words
+    or artwork in one region. Extra matches still use any remaining slots.
   - `similar-groups` compares nearby navigation, tabs, toolbars and radio
     groups with matching sets of font, color, background and corner styles.
     Predict which area changes before trying each set.

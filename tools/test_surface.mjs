@@ -175,6 +175,38 @@ test('different declared states prompt inspection of the visible distinction, on
   assert.deepEqual(await cues(), []);
 });
 
+test('unpainted differences cannot crowd out duplicated controls', async () => {
+  const view = async css => {
+    await page.setContent(`<style>${css}</style>
+      ${'<div><span>secret</span><span class="flag">secret</span></div>'.repeat(8)}
+      <button>×</button><button>×</button>`);
+    const { review, omitted } = await readSurface(page, { context });
+    return [review.filter(q => q.kind === 'competing-controls').length,
+      review.filter(q => q.kind === 'state-cues').length, omitted];
+  };
+  for (const style of ['.flag{border-color:red}', 'span{color:transparent}.flag{color:rgba(255,0,0,0)}',
+    '.flag{background-color:rgba(255,0,0,0)}', 'span{border-top:1px solid}.flag{border-left-color:red}']) {
+    assert.deepEqual(await view(style), [1, 0, 0], style);
+  }
+  assert.deepEqual(await view('span{border-top:1px solid}.flag{border-top-color:red}'), [1, 7, 1]);
+});
+
+test('each shared state and repeated mark can independently prompt a comparison', async () => {
+  const cues = async (second, prefix = '') => {
+    await page.setContent(`${prefix}<div><span role="treeitem" aria-selected="false"
+      aria-expanded="false">A</span><span role="treeitem" aria-selected="false" ${second}</span></div>`);
+    const { review } = await readSurface(page, { context });
+    return review.filter(q => q.kind === 'state-cues').map(q => q.basis);
+  };
+  assert.deepEqual(await cues('aria-expanded="true">B'), ['state']);
+  assert.deepEqual(await cues('aria-expanded="false" style="background:gold">A'), ['paint']);
+  assert.deepEqual(await cues('aria-expanded="false" style="background:gold">B'), []);
+  for (const style of ['opacity:0', 'clip-path:inset(50%)']) {
+    const hidden = `<div style="position:absolute;${style}">${'<span>A</span>'.repeat(256)}</div>`;
+    assert.deepEqual(await cues('aria-expanded="false" style="background:gold">A', hidden), ['paint']);
+  }
+});
+
 test('look across containers and ignore names that cannot distinguish visible artwork', async () => {
   const icon = (name, path) => `<button aria-label="secret-${name}"><svg width="20" height="20">
     <title>${name}</title><path d="${path}" stroke="black"/></svg></button>`;
@@ -195,6 +227,47 @@ test('compare visible words across roles and clipped alternatives with distinct 
   const [cut] = await read(options(62));
   assert.equal(cut.basis, 'clipped');
   assert.deepEqual(await read(options(160)), []);
+});
+
+test('match clipped options across nested labels only when other evidence agrees', async () => {
+  const options = (width, second) => `<style>button{display:block}
+    strong{display:block;width:${width}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    </style><button><strong>Secret entrance west</strong><span>open</span></button>
+    <button><strong>Secret entrance east</strong><span>${second}</span></button>`;
+  assert.equal((await read(options(55, 'open')))[0]?.basis, 'clipped');
+  assert.deepEqual(await read(options(55, 'closed')), []);
+  assert.deepEqual(await read(options(240, 'open')), []);
+});
+
+test('repeated artwork cannot hide another decision under the comparison limit', async () => {
+  const cell = '<button><svg width="12" height="12"><circle cx="6" cy="6" r="5"/></svg></button>';
+  const pairs = await read(cell.repeat(12) + '<div><button>×</button><button>×</button></div>');
+  assert.ok(pairs.some(pair => pair.basis === 'label'));
+  assert.ok(pairs.some(pair => pair.basis === 'artwork'));
+  assert.equal(pairs.length, 8);
+});
+
+test('ask about a hidden default submitter without clicking or exposing field data', async () => {
+  const probe = async (before, type = 'text', after = '<button>Review</button>') => {
+    await page.setContent(`${before}<form id="action" onsubmit="event.preventDefault()">
+      <input type="${type}" value="secret">${after}</form>
+      <script>document.querySelector('form').onsubmit = e => {
+        e.preventDefault(); window.lastAction = e.submitter.textContent;
+      }; window.lastAction = null;</script>`);
+    const view = await readSurface(page, { context });
+    assert.doesNotMatch(JSON.stringify(view.review), /secret/i);
+    assert.equal(await page.evaluate(() => window.lastAction), null);
+    return view.review.find(q => q.kind === 'task')?.signals.implicitSubmit?.count || 0;
+  };
+  const hidden = '<button hidden form="action">secret</button>';
+  assert.equal(await probe(hidden), 1);
+  await page.locator('input').press('Enter');
+  assert.equal(await page.evaluate(() => window.lastAction), 'secret');
+  assert.equal(await probe(''), 0);
+  assert.equal(await probe('<button hidden>secret</button>'), 0);
+  assert.equal(await probe(hidden, 'checkbox'), 0);
+  assert.equal(await probe('', 'text', '<button>Review</button>' + hidden), 0);
+  assert.equal(await probe(hidden, 'text', '<button type="button">Preview</button>'), 0);
 });
 
 test('a repeated outcome and two similar switchers both deserve a closer look', async () => {

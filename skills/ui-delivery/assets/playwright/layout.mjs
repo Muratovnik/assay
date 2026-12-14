@@ -320,9 +320,29 @@ async function readLayout(page, provenance, options) {
       readings: 'Do the units, marks and warnings agree with the source, including unknowns?',
       choices: 'Does the selection match the scope of the operation?',
       fields: 'What input survives failure? After each safe exit, reopen the same item before typing. What returned?',
+      implicitSubmit: 'The first submit button is hidden. In a disposable flow, does Enter reach the same step as the visible button?',
       actions: 'What should change on which object, and what must stay put?',
       links: 'Where do you land and what is restored on return?',
       feedback: 'Can the user tell the action was accepted? Does the summary match each result during work and after recovery?',
+    };
+    // The form owner can be outside the subtree. form.elements omits image
+    // submitters, so establish the first button in document order once.
+    let hiddenDefaults;
+    const hasHiddenDefault = field => {
+      if (!field.form || field.matches(':disabled,[readonly]') ||
+          !['text', 'search', 'tel', 'url', 'email', 'password', 'number'].includes(field.type)) return false;
+      if (!hiddenDefaults) {
+        hiddenDefaults = new Set();
+        const firstHidden = new Map();
+        for (const button of document.querySelectorAll('button,input[type=submit],input[type=image]')) {
+          const form = button.form;
+          if (!form || !['submit', 'image'].includes(button.type)) continue;
+          const visible = button.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+          if (!firstHidden.has(form)) firstHidden.set(form, !visible);
+          else if (firstHidden.get(form) && visible && !button.matches(':disabled')) hiddenDefaults.add(form);
+        }
+      }
+      return hiddenDefaults.has(field.form);
     };
     const clippedText = (element, style) => {
       const exceeds = textBoundary(element, style, false);
@@ -426,12 +446,17 @@ async function readLayout(page, provenance, options) {
       }
       return parts.length ? JSON.stringify(parts) : '';
     };
-    // Two single-run names can differ only outside both clipping boxes.
+    // A clipped title may share visible metadata with another option. Only
+    // ask if every differing run starts to diverge outside both boxes.
     const hiddenDifference = (a, b) => {
-      if (!a.run || !b.run) return false;
-      let i = 0;
-      while (i < a.run.length && a.run.data[i] === b.run.data[i]) i++;
-      return i > 0 && [a.run, b.run].every(node => i < node.length && cut(node, textRects(node, i, i + 1)));
+      if (!a.clipped || !b.clipped || a.clipped.length !== b.clipped.length) return false;
+      return a.clipped.every(({ node: left }, index) => {
+        const right = b.clipped[index].node;
+        if (left.data === right.data) return true;
+        let i = 0;
+        while (i < left.length && left.data[i] === right.data[i]) i++;
+        return i > 0 && [left, right].every(node => i < node.length && cut(node, textRects(node, i, i + 1)));
+      });
     };
     // Exempt the usual row action only when the row actually supplies a
     // separate visible label. A list can itself be the set of options.
@@ -455,6 +480,7 @@ async function readLayout(page, provenance, options) {
       }
       return false;
     };
+    const repeats = [], compared = new Map();
     const compareOption = (element, rect, signal, style) => {
       if (element.closest(':disabled,[inert],[aria-disabled=true]') || element.isContentEditable) return;
       if (peers.length >= 96) { omitted++; return; }
@@ -474,10 +500,10 @@ async function readLayout(page, provenance, options) {
         }
       }
       const row = (signal === 'links' || signal === 'actions') && rowOf(element);
-      const run = runs.length === 1 && cut(runs[0].node, runs[0].rects) ? runs[0].node : null;
+      const clipped = runs.length <= 8 && runs.some(run => cut(run.node, run.rects)) ? runs : null;
       const owner = element.closest(region);
       const choice = signal === 'choices';
-      const current = { element, rect, feedback, label, icon, row, run, owner, choice };
+      const current = { element, rect, feedback, label, icon, row, clipped, owner, choice };
       if (label || icon) {
         for (let i = peers.length - 1; i >= 0; i--) {
           const other = peers[i];
@@ -490,10 +516,17 @@ async function readLayout(page, provenance, options) {
           else if (icon && icon === other.icon) basis = 'artwork';
           else if (hiddenDifference(other, current)) basis = 'clipped';
           if (!basis) continue;
-          if (feedback) askPair('repeated-feedback', basis, other.rect, rect,
-            'Which result belongs to which object? Change just one and compare both messages.');
-          else askPair('competing-controls', basis, other.rect, rect,
-            'How can you tell these apart? Predict and check each target, result and what stays in place.');
+          const pair = feedback ? ['repeated-feedback', basis, other.rect, rect,
+            'Which result belongs to which object? Change just one and compare both messages.']
+            : ['competing-controls', basis, other.rect, rect,
+              'How can you tell these apart? Predict and check each target, result and what stays in place.'];
+          if (!compared.has(owner)) compared.set(owner, new Set());
+          const key = JSON.stringify([feedback, basis, label || icon]);
+          if (compared.get(owner).has(key)) repeats.push(pair);
+          else {
+            compared.get(owner).add(key);
+            askPair(...pair);
+          }
           break;
         }
       }
@@ -528,7 +561,9 @@ async function readLayout(page, provenance, options) {
     };
     // Sample the same mark in repeated rows, or two explicitly opposed states
     // in one group. Paint can carry meaning even on noninteractive text.
-    const cueGroups = new Map();
+    const cueGroups = new Map(), pendingCues = [];
+    const sides = ['Top', 'Right', 'Bottom', 'Left'];
+    const paintColor = color => /^(?:rgba\(.*?, |.* \/ )0\)$/.test(color) ? '' : color;
     const stateKeys = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-expanded', 'aria-current'];
     const cueStyle = ['fontWeight', 'fontStyle', 'fontSize', 'fontFamily', 'textDecorationLine',
       'borderStyle', 'borderWidth', 'borderRadius', 'outlineStyle', 'outlineWidth', 'boxShadow',
@@ -537,30 +572,34 @@ async function readLayout(page, provenance, options) {
     const compareCues = (element, rect, style) => {
       if (element.childElementCount || element === root || !element.firstChild ||
           element.matches('input,select,textarea,option') || style.backgroundImage !== 'none') return;
-      const state = stateKeys.find(key => element.hasAttribute(key));
-      if (!state && !element.matches('span,td,li,dd,mark,time,[role=cell],[role=gridcell]')) return;
+      const states = stateKeys.filter(key => element.hasAttribute(key));
+      if (!states.length && !element.matches('span,td,li,dd,mark,time,[role=cell],[role=gridcell]')) return;
       const row = element.closest('tr,[role=row],article,li,dl');
-      const family = (!state && row && root.contains(row) && row !== root) ? row.parentElement : element.parentElement;
+      const family = (!states.length && row && root.contains(row) && row !== root) ? row.parentElement : element.parentElement;
       if (cueGroups.get(family) === null) return;
       const label = element.textContent.trim().replace(/\s+/gu, ' ');
       if (!label || label.length > 80 || style.visibility !== 'visible') return;
+      if (!element.checkVisibility({ opacityProperty: true }) || concealed(element) || clippedAway(rect, element)) return;
       if (cueCount++ >= 256) { omitted++; return; }
-      if (!element.checkVisibility({ opacityProperty: true }) || concealed(element) || clippedAway(rect, element)
-          || !['::before', '::after'].every(p => ['none', 'normal'].includes(getComputedStyle(element, p).content))) return;
+      if (!['::before', '::after'].every(p => ['none', 'normal'].includes(getComputedStyle(element, p).content))) return;
       const run = visibleText(element).next().value;
-      if (!run || sameInk(run) || cut(run.node, run.rects)) return;
-      const key = JSON.stringify([element.localName, element.getAttribute('role'), state, state ? '' : label,
+      const ink = paintColor(style.webkitTextFillColor || style.color);
+      if (!ink || !run || sameInk(run) || cut(run.node, run.rects)) return;
+      const key = JSON.stringify([element.localName, element.getAttribute('role'),
         ...cueStyle.map(name => style[name])]);
-      const paint = [style.color, style.backgroundColor, style.borderColor].join('|');
-      const value = state && element.getAttribute(state);
+      const paint = [ink, paintColor(style.backgroundColor), ...sides.map(side =>
+        parseFloat(style[`border${side}Width`]) ? paintColor(style[`border${side}Color`]) : '')].join('|');
       if (!cueGroups.has(family)) cueGroups.set(family, new Map());
       const samples = cueGroups.get(family);
-      const first = samples.get(key);
-      if (!first) samples.set(key, { value, paint, rect });
-      else if (state ? first.value !== value : first.paint !== paint) {
-        askPair('state-cues', first.paint === paint ? 'state' : 'paint', first.rect, rect,
-          'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
+      for (const state of [...states, null]) {
+        const index = key + (state || '=' + label);
+        const value = state ? element.getAttribute(state) : paint;
+        const first = samples.get(index);
+        if (!first) samples.set(index, { value, paint, rect });
+        if (!first || first.value === value) continue;
+        pendingCues.push([first.paint === paint ? 'state' : 'paint', first.rect, rect]);
         cueGroups.set(family, null);
+        break;
       }
     };
     const compareSwitchers = () => {
@@ -631,6 +670,7 @@ async function readLayout(page, provenance, options) {
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
       if ((signal || amount) && !concealed(element)) {
         if (signal) note(signal, rect);
+        if (signal === 'fields' && element.localName === 'input' && hasHiddenDefault(element)) note('implicitSubmit', rect);
         if (['links', 'actions', 'choices', 'feedback'].includes(signal)) compareOption(element, rect, signal, style);
         if (signal === 'feedback') {
           // A live region may reserve space before there is anything to read.
@@ -728,6 +768,10 @@ async function readLayout(page, provenance, options) {
       }
     }
     compareSwitchers();
+    // Decorative differences must not displace a competing action or feedback.
+    for (const [basis, a, b] of pendingCues) askPair('state-cues', basis, a, b,
+      'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
+    for (const pair of repeats) askPair(...pair);
     if (Object.keys(signals).length) {
       const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
       review.unshift({ kind: 'task', question, signals });
