@@ -59,8 +59,10 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   - `submitOrder` samples the same fields when the browser's
     [default submit button](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
     is visible and another visible, enabled submitter follows it.
-    Several actions may be intentional. The default may be disabled or
-    sit outside the form and belong to it through the `form` attribute.
+    Several actions may be intentional. Inert controls and a select's
+    picker do not count as later actions. Enter can still activate an
+    inert default in Chromium. A default may be disabled or sit outside
+    the form and belong to it through the `form` attribute.
     Check [which action the field invokes](../../references/forms-and-input.md#give-submission-one-owner).
   - `readings` samples meters, progress indicators and direct text with
     percent or currency signs. Check units, freshness and the marks against

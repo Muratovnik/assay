@@ -795,6 +795,24 @@ test('distinguish submit order from a hidden default, an unrelated form and a si
   assert.deepEqual(await signals(submit + submit, '<input readonly><input disabled><input type="checkbox"><textarea></textarea>'), [0, 0]);
 });
 
+test('an inert submitter only competes when Enter can activate it by default', async () => {
+  const active = '<button id="save">Apply</button>';
+  const inert = '<div inert><button id="alt">Another</button></div>';
+  for (const first of [true, false]) {
+    await page.setContent(`<form onsubmit="event.preventDefault(); this.nextElementSibling.textContent=event.submitter.id">
+      <input id="entry">${first ? inert + active : active + inert}
+    </form><output>idle</output>`);
+    const box = await page.locator('#alt').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    assert.equal(await page.locator('output').innerText(), 'idle');
+    await page.locator('#entry').press('Enter');
+    assert.equal(await page.locator('output').innerText(), first ? 'alt' : 'save');
+    const view = await readSurface(page, { context });
+    const signals = view.review.find(item => item.kind === 'task').signals;
+    assert.equal(signals.submitOrder?.count || 0, first ? 1 : 0);
+  }
+});
+
 test('use the browser default when a select owns a button before the real action', async () => {
   await page.setContent(`<form onsubmit="event.preventDefault(); this.nextElementSibling.textContent=event.submitter.id">
     <select><button>Pick</button><option>Small</option></select>
@@ -806,6 +824,34 @@ test('use the browser default when a select owns a button before the real action
   assert.equal(signals.submitOrder, undefined);
   await page.locator('#entry').press('Enter');
   assert.equal(await page.locator('output').innerText(), 'commit');
+});
+
+test('a later select picker opens the list without adding a form action', async () => {
+  for (const type of ['', 'type="submit"']) {
+    await page.setContent(`<style>
+      select, select::picker(select) { appearance: base-select }
+      select > button { display: flex; padding: 5px }
+    </style>
+      <form onsubmit="event.preventDefault(); this.nextElementSibling.textContent=event.submitter.id">
+        <input id="entry"><button id="commit">Apply</button>
+        <select><button ${type}><selectedcontent></selectedcontent></button><option>Small</option><option>Large</option></select>
+      </form><output>idle</output>`);
+    const readCount = async () => {
+      const { review } = await readSurface(page, { context });
+      return review.find(item => item.kind === 'task').signals.submitOrder?.count || 0;
+    };
+    const picker = await page.locator('select > button').boundingBox();
+    assert.ok(picker?.width && picker.height);
+    await page.mouse.click(picker.x + picker.width / 2, picker.y + picker.height / 2);
+    assert.equal(await page.locator('select').evaluate(select => select.matches(':open')), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('output').innerText(), 'idle');
+    await page.locator('#entry').press('Enter');
+    assert.equal(await page.locator('output').innerText(), 'commit');
+    assert.equal(await readCount(), 0);
+    await page.locator('select').evaluate(select => select.insertAdjacentHTML('afterend', '<button>Preview</button>'));
+    assert.equal(await readCount(), 1);
+  }
 });
 
 test('two intended submitters can share a form and Enter can select the right one', async () => {

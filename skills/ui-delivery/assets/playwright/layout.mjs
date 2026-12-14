@@ -357,11 +357,13 @@ async function readLayout(page, provenance, options, action) {
           const form = button.form;
           if (!form || submitQuestions.has(form) || !['submit', 'image'].includes(button.type)) continue;
           const visible = button.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-          // A button in a select can report type=submit without being
-          // the default. A disabled default can still block Enter.
+          // Enter can activate an inert default or stop at a disabled one.
+          // For a later action, exclude inert controls, including a select's
+          // picker button even if its type property says submit.
           if (!firstVisible.has(form)) {
             if (button.matches(':default')) firstVisible.set(form, visible);
-          } else if (visible && !button.matches(':disabled')) {
+          } else if (visible && !button.matches(':disabled') &&
+                     !closest(button, '[inert], select > button:first-child')) {
             submitQuestions.set(form, firstVisible.get(form) ? 'submitOrder' : 'implicitSubmit');
           }
         }
