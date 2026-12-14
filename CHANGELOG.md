@@ -21,6 +21,7 @@ A change to a preview message should leave downloads alone.
 ### Bug Fixes
 
 * **validation:** checks for required links between methods now recognize reference links and ignore examples in code and embedded images. ([71b37fc](https://github.com/Muratovnik/assay/commit/71b37fc4482ad84e67608283d19574c8aeb6f821))
+* **validation:** a local Markdown procedure needs a link readers can follow from `SKILL.md`. Diagrams can still be embedded. ([c8fc2ac](https://github.com/Muratovnik/assay/commit/c8fc2ac19f61602d4a5f155bf3335df966c21d8b))
 
 ## [0.55.0](https://github.com/Muratovnik/assay/compare/v0.54.0...v0.55.0) (2026-12-14)
 
