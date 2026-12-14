@@ -192,6 +192,76 @@ const names = (value, label) => {
   return [...value];
 };
 
+function checkWidths(widths) {
+  if (!Array.isArray(widths) || !widths.length || [...widths].some((width) => !Number.isInteger(width) || width <= 0)
+    || new Set(widths).size !== widths.length) throw new TypeError('widths must be distinct positive integers');
+}
+
+/** Resize a dedicated page in one product state. Each read returns a short observation label.
+ * Matching observations can hide a change between them. Keep every unsampled interval explicit.
+ */
+export async function sweepWidths(page, { context, widths, read, ready, budget = 24 } = {}) {
+  const provenance = evidenceContext(context);
+  if (!Number.isInteger(budget) || budget < 2 || budget > 64) throw new RangeError('budget must be 2 to 64 samples');
+  if (!Array.isArray(widths) || widths.length < 2 || widths.length > budget) {
+    throw new RangeError('provide at least two widths within budget');
+  }
+  checkWidths(widths);
+  if (!widths.every(Number.isSafeInteger)) throw new RangeError('widths must be safe integers');
+  if (typeof read !== 'function' || (ready !== undefined && typeof ready !== 'function')) {
+    throw new TypeError('read and optional ready must be functions');
+  }
+  const midpoint = (a, b) => a + Math.floor((b - a) / 2);
+  const anchors = [...widths].sort((a, b) => a - b);
+  const initial = new Set(anchors);
+  for (let i = 1; i < anchors.length; i++) initial.add(midpoint(anchors[i - 1], anchors[i]));
+  if (initial.size > budget) throw new RangeError('budget must include every intermediate probe');
+  const original = page.viewportSize();
+  if (!original) throw new Error('an explicit viewport is required to restore the page size');
+  const { height } = original;
+  const samples = [], unmeasured = [];
+  const probe = async width => {
+    const cell = { ...provenance, width };
+    try {
+      await page.setViewportSize({ width, height });
+      if (ready) await ready(page, cell);
+      if (!await settle(page)) throw new Error('page did not settle');
+      const value = nonEmpty(await read(page, cell), 'observation');
+      samples.push({ width, value });
+    } catch (error) {
+      unmeasured.push({ width, reason: firstLine(error) });
+    }
+  };
+  const intervals = () => {
+    samples.sort((a, b) => a.width - b.width);
+    return samples.slice(1).map((right, i) => ({ left: samples[i], right }))
+      .filter(({ left, right }) => left.value !== right.value);
+  };
+  try {
+    for (const width of [...initial].sort((a, b) => a - b)) await probe(width);
+    while (samples.length + unmeasured.length < budget) {
+      const candidates = intervals().filter(({ left, right }) => right.width - left.width > 1 &&
+        !unmeasured.some(item => item.width === midpoint(left.width, right.width)));
+      if (!candidates.length) break;
+      for (const { left, right } of candidates) {
+        await probe(midpoint(left.width, right.width));
+        if (samples.length + unmeasured.length >= budget) break;
+      }
+    }
+  } finally {
+    await page.setViewportSize(original);
+  }
+  const boundaries = intervals();
+  const gaps = [];
+  let from = anchors[0];
+  for (const { width } of samples) {
+    if (width > from) gaps.push({ from, to: width - 1 });
+    from = width + 1;
+  }
+  if (from <= anchors.at(-1)) gaps.push({ from, to: anchors.at(-1) });
+  return { context: provenance, height, samples, boundaries, gaps, unmeasured };
+}
+
 /** Pure. Validates a matrix (an object or its JSON text) and returns a normalized copy:
  * { widths, height, launch, data, measure, states }. A launch that keeps Chromium's
  * --hide-scrollbars default is refused: a check without scrollbars misses what they cover.
@@ -200,8 +270,7 @@ export function parseMatrix(input) {
   const matrix = typeof input === 'string' ? JSON.parse(input) : input;
   if (!matrix || typeof matrix !== 'object' || Array.isArray(matrix)) throw new TypeError('matrix must be an object');
   const { widths, height = 800, launch, data, measure, states = [] } = matrix;
-  if (!Array.isArray(widths) || !widths.length || [...widths].some((width) => !Number.isInteger(width) || width <= 0)
-    || new Set(widths).size !== widths.length) throw new TypeError('widths must be distinct positive integers');
+  checkWidths(widths);
   if (!Number.isInteger(height) || height <= 0) throw new TypeError('height must be a positive integer');
   const ignored = launch?.ignoreDefaultArgs;
   if (!launch || typeof launch !== 'object' || !(ignored === true || (Array.isArray(ignored) && ignored.includes(HIDDEN_SCROLLBARS)))) {

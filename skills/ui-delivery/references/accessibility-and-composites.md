@@ -47,6 +47,22 @@ visible focus; verify the relevant target after keyboard movement without a test
 helper scrolling it into view first. Apply the agreed accessibility level:
 WCAG's minimum focus-not-obscured requirement and full visibility are distinct.
 
+After the first reading, complement automated checks with a keyboard path
+without hover. Follow the visible indicator into a panel, through its actions,
+on dismissal and at the next Tab. Before another action can repair focus or
+scroll, record which control on which object owns it. In Playwright, use
+`page.keyboard.press` and take an [observeUi](../assets/playwright/evidence.mjs)
+reading at each stop. Map target names to unique controls by stable record
+identity, even after sorting. Check each target's `focused` flag alongside
+the rendered indicator and any obstruction. If none matches, locate the
+actual destination before drawing a conclusion.
+
+Closing details for North and landing on South while North remains can
+redirect the next action. Repeat after deleting North in a disposable
+fixture. Verify the removal, then measure the remaining controls. South
+may now be the intended successor. A still frame cannot establish either
+transition.
+
 Native disabled controls commonly leave the Tab sequence. If a restriction's
 reason is needed, make it available through associated visible context or a
 fitting discoverable control. Where a composite convention keeps disabled items
