@@ -10,6 +10,7 @@ owns scenario design and evidence levels.
 - [Establish capture readiness](#establish-capture-readiness)
 - [State-specific evidence](#state-specific-evidence)
 - [Measure layout in the browser](#measure-layout-in-the-browser)
+- [Locate a change between widths](#locate-a-change-between-widths)
 - [Walk the measurement matrix](#walk-the-measurement-matrix)
 - [Screenshot baselines](#screenshot-baselines)
 - [Sources](#sources)
@@ -231,6 +232,40 @@ that refreshes itself, and sample with `observeUiSequence` or repeated
 jump appears in the samples even when both endpoints are correct. Sampling can
 miss a frame, so a clean run is evidence, not proof; a recording settles a claim
 about smoothness.
+
+## Locate a change between widths
+
+When space can change a decision, hold one task and state steady. Try empty,
+long and similar values where each could change the cue. For a setting that
+can wrap, combine a narrow pane, larger text, a longer translation and an
+inline error if they compete for space. Can you still connect the result to
+that setting and reach the last action after scrolling?
+
+Start with supported widths and known breakpoints. Probe between each pair
+even when both ends look alike. For example, two branches may share a name.
+A street address that wraps still distinguishes them. Losing both addresses
+for part of the range can make the choice impossible.
+
+On a dedicated Playwright page with an explicit viewport, optionally call
+`sweepWidths(page, { context, widths, read, ready, budget })` from
+[matrix.mjs](../assets/playwright/matrix.mjs). Supply distinct positive
+integer widths and the same evidence context as the other measurements.
+After each resize, optional `ready(page, cell)` can wait for product data.
+After settling, `read(page, cell)` checks the intended state and returns a
+short label for the visible relationship, such as `distinct` or `same`.
+The cell adds `width` to the context. Throw on missing evidence. Keep both
+callbacks read-only and bound their waits. The helper restores viewport
+dimensions only. Resizing can change application state and screen emulation.
+
+The budget counts attempts (default 24, maximum 64) and must fit at least
+two anchors and a midpoint wherever one fits. The sweep then narrows each
+observed change in rounds. Compare the `left` and `right` samples of each
+entry in `boundaries`. Until they are adjacent, the exact change remains
+open. Inspect both sides from a fresh load with the same data, identify
+what moved or disappeared and check the effect on the choice. Record
+`samples`, failed attempts in `unmeasured` and inclusive missing ranges in
+`gaps`. Equal readings can hide a reversal inside any gap. Add targeted
+probes where a missed change would matter.
 
 ## Walk the measurement matrix
 

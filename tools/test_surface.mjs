@@ -152,3 +152,90 @@ test('a visible form owner explains matching actions, a result on the wrong obje
     assert.deepEqual(entries.map(q => q.kind).sort(), ['competing-controls', 'repeated-feedback', 'task']);
   }
 });
+
+import { sweepWidths } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
+import { observeUi } from '../skills/ui-delivery/assets/playwright/evidence.mjs';
+
+test('equal endpoints surround two changes in visible branch identity, wrapping keeps the choice', async () => {
+  const original = page.viewportSize();
+  const readBranches = async (page, context) => {
+    const labels = await page.getByRole('button').allInnerTexts();
+    assert.equal(labels.length, 2);
+    const view = await readSurface(page, { context });
+    const competing = view.review.some(q => q.kind === 'competing-controls');
+    assert.equal(competing, labels[0] === labels[1]);
+    return competing ? 'same' : 'distinct';
+  };
+  for (const display of ['none', 'block']) {
+    await page.setContent(`<style>@media (min-width: 387px) and (max-width: 392px) {
+      button span { display: ${display} }
+    }</style><button>Branch <span>11 King Street</span></button>
+    <button>Branch <span>18 King Street</span></button>`);
+    const result = await sweepWidths(page, { context, widths: [410, 370], read: readBranches });
+    assert.deepEqual(result.unmeasured, []);
+    assert.deepEqual(result.samples.filter(s => [370, 390, 410].includes(s.width)), [
+      { width: 370, value: 'distinct' }, { width: 390, value: display === 'none' ? 'same' : 'distinct' },
+      { width: 410, value: 'distinct' },
+    ]);
+    assert.deepEqual(result.boundaries.map(({ left, right }) => [left.width, right.width]),
+      display === 'none' ? [[386, 387], [392, 393]] : []);
+    assert.deepEqual(page.viewportSize(), original);
+  }
+});
+
+test('unreadable widths and a limited budget leave the change unresolved', async () => {
+  const original = page.viewportSize();
+  const options = { context, widths: [380, 400], read: async page => {
+    const width = await page.evaluate(() => innerWidth);
+    if (width === 390) throw new Error('missing view');
+    return width < 390 ? 'one' : 'two';
+  } };
+  await assert.rejects(sweepWidths(page, { ...options, budget: 2 }), /intermediate/);
+  const result = await sweepWidths(page, { ...options, budget: 3 });
+  assert.deepEqual(result.unmeasured, [{ width: 390, reason: 'missing view' }]);
+  assert.deepEqual(result.gaps, [{ from: 381, to: 399 }]);
+  assert.deepEqual(result.boundaries, [
+    { left: { width: 380, value: 'one' }, right: { width: 400, value: 'two' } },
+  ]);
+  assert.deepEqual(page.viewportSize(), original);
+});
+
+test('keyboard dismissal distinguishes return, wrong record and a valid successor after deletion', async () => {
+  const targets = { north: '[data-row=north] button', south: '[data-row=south] button', panel: '#close' };
+  const focused = async targets => {
+    const view = await observeUi(page, { context, targets });
+    return Object.keys(view.targets).filter(key => view.targets[key].focused);
+  };
+  for (const mode of ['return', 'wrong', 'delete']) {
+    await page.goto('about:blank');
+    await page.setContent(`<div data-row="north">North<button>Open</button></div>
+      <div data-row="south">South<button>Open</button></div>
+      <section hidden><button id="close">Close</button></section>
+      <script>
+        const panel = document.querySelector('section');
+        const rows = document.querySelectorAll('[data-row] button');
+        rows[0].onclick = () => {
+          panel.hidden = false;
+          panel.querySelector('button').focus();
+        };
+        panel.onkeydown = event => {
+          if (event.key !== 'Escape') return;
+          panel.hidden = true;
+          if ('${mode}' === 'delete') rows[0].parentElement.remove();
+          rows['${mode}' === 'return' ? 0 : 1].focus();
+        };
+      </script>`);
+    await page.keyboard.press('Tab');
+    assert.deepEqual(await focused(targets), ['north']);
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await focused(targets), ['panel']);
+    await page.keyboard.press('Escape');
+    const remaining = mode === 'delete' ? { south: targets.south, panel: targets.panel } : targets;
+    const actual = await focused(remaining);
+    assert.equal(await page.locator(targets.panel).isHidden(), true);
+    assert.equal(await page.locator(targets.north).count(), mode === 'delete' ? 0 : 1);
+    assert.deepEqual(actual, [mode === 'return' ? 'north' : 'south']);
+    const expected = mode === 'delete' ? 'south' : 'north';
+    assert.equal(actual[0] === expected, mode !== 'wrong');
+  }
+});
