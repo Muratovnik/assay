@@ -489,6 +489,16 @@ class UiEventTests(unittest.TestCase):
             self.assertIn(status, self.send("claude", prompt_id=status)["systemMessage"])
             self.assertEqual({}, self.send("claude", prompt_id=status))
 
+    def test_edit_and_success_elsewhere_do_not_clear_a_reported_problem(self):
+        self.edit("claude")
+        self.review("claude", "defect")
+        self.send("claude", "Write", {"file_path": "other.html", "content": "<button>OK</button>"},
+                  {"filePath": "other.html"}, "another edit")
+        row = self.marker.replace("card", "other") + '"status":"checked"}'
+        self.send("claude", "Bash", {"command": "node check.mjs"}, {"stdout": row, "exitCode": 0}, "other")
+        self.assertIn("defect", self.send("claude")["systemMessage"])
+        self.assertEqual({}, self.send("claude"))
+
     def test_invalid_or_unrelated_results_leave_the_gap_open(self):
         self.edit("codex")
         for scope in ({"turn_id": "other"}, {"agent_id": "other"}, {"cwd": "/other"}, {"session_id": "other"}):
@@ -502,15 +512,28 @@ class UiEventTests(unittest.TestCase):
             self.send("codex", "Bash", {"command": "npm test"}, {"stdout": row, **bad}, "bad" + str(i))
         self.assertIn("No review", self.send("codex")["systemMessage"])
 
-    def test_shared_style_and_formatted_shell_output(self):
+    def test_shared_style_and_untrusted_shell_output(self):
         reply = self.send("claude", "Write", {"file_path": "theme.css", "content": ":root {--gap: 4px}"},
                           {"filePath": "theme.css", "type": "create"})
         self.assertIn("consuming screens", reply["hookSpecificOutput"]["additionalContext"])
         self.edit("codex")
         result = ("Chunk ID: fbd3\nWall time: 0.1 seconds\nProcess exited with code 0\nOutput:\n"
                   + self.marker + '"status":"checked"}\n')
-        self.send("codex", "Bash", {"command": "npm test"}, result, "test")
-        self.assertEqual({}, self.send("codex"))
+        for i, text in enumerate((result, result.split("Output:\n")[1],
+                                  "Exit code: 0\nWall time: 0.1 seconds\nOutput:\n" + result.split("Output:\n")[1])):
+            self.send("codex", "Bash", {"command": "npm test"}, text, "test" + str(i))
+        self.assertIn("No review", self.send("codex")["systemMessage"])
+
+    def test_backend_identifiers_and_type_parameters_are_not_controls(self):
+        for text in ("export type NewUser = Partial<UserInput>;", "const className = error.constructor.name;",
+                     "return response.text()", "const placeholder = 'unknown'", "const id = payload.onClick"):
+            self.assertEqual({}, self.send("claude", "Write", {"file_path": "worker.ts", "content": text},
+                                           {"filePath": "worker.ts"}), text)
+            patch = "*** Begin Patch\n*** Update File: private.tsx\n@@\n+" + text + "\n*** End Patch"
+            self.assertEqual({}, self.send("codex", "apply_patch", {"command": patch}, self.success), text)
+        self.assertTrue(self.send("claude", "Write", {"file_path": "view.tsx",
+                                                      "content": "return <FileInput placeholder='Name' />"},
+                                  {"filePath": "view.tsx"}))
 
     def test_failures_shell_writes_and_plain_code_are_not_edit_evidence(self):
         for result in ("failed", None, self.success.replace("private", "other"),

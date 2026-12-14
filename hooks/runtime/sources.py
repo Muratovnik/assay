@@ -280,7 +280,11 @@ def ui_change(event, directory, *, client, clock=time.time):
                          if "shared" in signals else "Open the affected screen in the project scenario. ")
                 note = {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
                         scope + FIRST_READ + "Compare the project report with the current build, task, state, data and mode."}}
-            record.update(signals=sorted(signals | set(record.get("signals", []))), status="missing", pending=True)
+            # A second edit may belong to a different screen. Keep the highest
+            # unreported concern until Stop has actually shown it.
+            if not record.get("pending") or record.get("status") not in ("defect", "unresolved"):
+                record["status"] = "missing"
+            record.update(signals=sorted(signals | set(record.get("signals", []))), pending=True)
         elif record.get("signals"):
             # A different scenario can report success. Never let it erase an outstanding issue.
             if status != "checked" and record["status"] not in (status, "defect"):

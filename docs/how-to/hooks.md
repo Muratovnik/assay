@@ -13,8 +13,9 @@ Skills-only installations do not install hooks.
 The generated Claude manifest is `hooks/hooks.json`. Codex explicitly selects
 `hooks/codex.json` through its plugin manifest. Both invoke one runtime command
 per matching event. `PreToolUse` matches every tool, because the reading-role
-boundary and the spawn checks need to see each call. Only Claude Code registers
-result and failure events: they match the native spawn tools, and also `WebFetch`
+boundary and the spawn checks need to see each call. Both clients register
+tool results and `Stop` for [UI review](#browser-review-in-claude-code-and-codex).
+Claude Code also watches native spawn results and failures, and `WebFetch`
 and `WebSearch` results for the [source check](#source-checks-in-claude-code).
 
 The Claude manifest uses the exec form: Claude Code starts `python` with the
@@ -556,8 +557,10 @@ ASSAY_UI_REVIEW {"build":"b3","scenario":"card","state":"edit","data":"sample","
 
 Use anonymous labels of 1–64 ASCII letters, digits or `._:-` and a status of
 `checked`, `unresolved` or `defect`. The hook needs a completed shell result
-with explicit zero exit status. A missing exit status, background job or
-malformed line leaves the check unobserved. A matching line indicates activity
+with a separate numeric zero exit status. A string from Codex unified
+execution cannot establish that status, even with a printed success header.
+Claude Code results can also omit it. In either case, or for a background job
+or malformed line, check the project report directly. A matching line indicates activity
 only. Verify coverage and outcomes in the project report, including states a
 different successful scenario could miss. A later UI edit needs fresh evidence.
 At `Stop`, Assay can show a single warning for missing activity or a reported

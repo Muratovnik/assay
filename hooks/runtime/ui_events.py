@@ -9,9 +9,10 @@ MARKER = "ASSAY_UI_REVIEW "
 FIELDS = {"build", "scenario", "state", "data", "mode", "status"}
 UI_FILE = re.compile(r"\.(?:[cm]?[jt]sx?|vue|svelte|astro|html?|xaml|xml|dart|swift|qml)$", re.I)
 STYLE = re.compile(r"\.(?:css|less|sass|scss)$", re.I)
-CONTROL = re.compile(r"<(?:[\w.-]*?(?:button|dialog|modal|input|label|select|link|icon|form)|a)\b"
-                     r"|\b(?:aria-label|onClick|className|placeholder|accessibilityLabel)\b"
-                     r"|\b(?:Button|Text)\s*\(", re.I)
+CONTROL = re.compile(r"(?<![\w$])<(?:[\w.-]*?(?:button|dialog|modal|input|label|select|link|icon|form)|a)\b"
+                     r"|\b(?:aria-label|accessibilityLabel)\s*[:=]"
+                     r"|<[\w.-]+\s+[^<>]{0,512}\b(?:onClick|className|placeholder)\s*=", re.I)
+NATIVE = re.compile(r"(?<![\w.])(?:Button|Text)\s*\(")
 CLOSE = re.compile(r"\b(?:close|dismiss|CloseButton|DialogClose|закрыть)\b|[×✕✖]", re.I)
 DIALOG = re.compile(r"\b(?:[\w.-]{0,64}(?:dialog|modal|sheet|drawer)|showModal)\b", re.I)
 HEADER = re.compile(r"\*\*\* (Add|Update) File: (.+)")
@@ -31,10 +32,13 @@ def _signal(path, old, new, context):
         return None
     if re.search(r"\b(?:theme|tokens|palette)\b", path, re.I) and re.search(r"[:=]", changed):
         return "shared"
-    if not CONTROL.search(changed) and not (changed.strip() and CONTROL.search(context)):
+    def control(text):
+        return CONTROL.search(text) or (path.lower().endswith((".swift", ".dart")) and NATIVE.search(text))
+
+    if not control(changed) and not (changed.strip() and control(context)):
         return None
     if (DIALOG.search(context) and CLOSE.search(context) and CLOSE.search(new)
-            and not CLOSE.search(old) and CONTROL.search(new)):
+            and not CLOSE.search(old) and control(new)):
         return "exits"
     if (DIALOG.search(new) and CLOSE.search(old) and len(CLOSE.findall(new)) > len(CLOSE.findall(old))
             and len(CONTROL.findall(new)) > len(CONTROL.findall(old))):
@@ -118,14 +122,12 @@ def edits(client, tool, data, response):
     return {_signal(path, old, new, context)} - {None}
 
 
-def _stdout(client, response):
+def _stdout(response):
+    # A process can print a convincing exit header even on failure. Only trust
+    # a status carried separately by the client.
     if isinstance(response, dict) and not _failed(response):
         if "exit_code" in response or "exitCode" in response:
             return response.get("stdout", response.get("output"))
-    if client == "codex" and isinstance(response, str):
-        header = CODEX_OUTPUT.match(response)
-        if header:
-            return response[header.end():]
     return None
 
 
@@ -135,7 +137,7 @@ def activity(client, tool, data, response, cwd):
     command = data.get("cmd" if tool == "exec_command" else "command")
     if data.get("workdir", cwd) != cwd or not isinstance(command, str) or not command.strip():
         return None
-    output = _stdout(client, response)
+    output = _stdout(response)
     if not isinstance(output, str) or MARKER not in output:
         return None
     rows = [line[len(MARKER):] for line in output.splitlines() if line.startswith(MARKER)]
