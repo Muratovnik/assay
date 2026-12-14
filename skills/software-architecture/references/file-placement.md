@@ -34,6 +34,19 @@ them? Can its owned rule or lifecycle change without coordinated edits elsewhere
 Passing an entire page's mutable state and many setters can preserve the original
 coupling while only shortening the page.
 
+Try the next plausible change in both directions. If the common rule changes,
+trace which places must decide it again and which callers would keep the old
+answer. If only one caller changes, trace which unrelated callers or modes the
+shared code must accommodate. A growing list of caller flags can mean that
+only the mechanism belongs together. Keep independent policies with their owners.
+
+For example, preview and download may require the same access decision while
+formatting errors differently. A policy change should reach both paths. A new
+preview message should leave the download path alone. If separate runtimes must
+implement the policy, identify the common contract and check both against it.
+Use actual requirements or likely changes grounded in the code. No speculative
+extension point or trial rewrite is required.
+
 A forwarding facade may protect a supported public contract, policy or replaceable
 boundary; it needs no arbitrary minimum size or second adapter. Remove indirection
 that no longer serves the task. Preserve a coherent large unit when splitting adds

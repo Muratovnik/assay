@@ -66,6 +66,14 @@ plan-only request grants no implementation authority.
 
 ## Choose verification before adding tests
 
+When a loop, batch, fetch boundary or repeated calculation changes how work
+grows with input, compare operations and data processed as well as output.
+For a material risk, try a representative bulk case and a selective case,
+including an early match or a skewed input where relevant. Check whether a
+saved round trip forces extra reads or recomputation. Preserve required early
+exit and consistency. A full scan can be necessary for a complete aggregate.
+Use existing traces, counters or a direct bound when sufficient.
+
 When comparing execution times, use the same workload and pair runs of both
 versions, alternating which runs first. Separate cold starts from warmed runs.
 Report the paired differences, their spread and competing load. If the noise
@@ -92,6 +100,18 @@ new document, approval step or mandatory test-first sequence.
 
 ## Responsibilities and interfaces
 
+Before extending a branch or copying a nearby pattern, identify the decision
+you are adding and who makes it today. A new reason to change, independent
+lifetime, caller-specific flag or second path to the same decision warrants a
+[placement check](../software-architecture/references/file-placement.md#decide-in-order)
+even inside one function. Check whether the pattern still fits before spreading it.
+
+For a rule that must agree across paths, look for its inputs, characteristic
+operations and effects in nearby consumers, including fallbacks. A search for
+the helper name can miss an inline decision. Stop when you can distinguish
+shared policy from coincidental similarity. Reuse its owner or, where separate
+implementations are necessary, check agreement on the common contract.
+
 For material decisions about ownership, contracts, dependency direction or file
 placement, use [software architecture](../software-architecture/SKILL.md). It owns
 the shared boundary criteria; this method owns implementing the authorized change
@@ -110,6 +130,11 @@ Give mutable state an identifiable owner, lifetime and mutation interface. Keep
 derived values derived when recomputation is appropriate; avoid independently
 writable copies requiring callers to remember synchronization. A cache or editable
 draft is valid when its invalidation or reconciliation contract is explicit.
+
+When work can outlive its initiator, identify what creates, replaces or ends
+the state and which completion can still publish to it. Check a temporary
+absence separately from a change of identity, including cancellation or a late
+result where relevant.
 
 Keep effects, subscriptions and cleanup with the operation or lifecycle that owns
 them. Make initialization, reset, failure and disposal understandable. Shared
@@ -146,7 +171,8 @@ continuation procedure linked there.
   dependency; and before a material decision to add, retain or change standard
   visual states, or deliver a staged adoption, read
   [reuse and migration scope](references/reuse-and-migration.md). A one-line
-  helper or project-specific business logic needs no reuse check. An existing
+  helper or project-specific business logic needs no external search. The
+  [local ownership check](#responsibilities-and-interfaces) still applies. An existing
   option that breaks the required semantics is a gap to name in the reuse line,
   not a reason to skip it. A dependency or shared location does not establish
   delegation or completion of the outcome.
@@ -174,6 +200,10 @@ requires an audit or delegation for every edit.
 ## Inspect the final structure
 
 Read the resulting affected units with their important callers and tests.
+Compare the decisions, mutable state, dependencies and failure handling each
+unit gained or shed. Check what callers must still coordinate. Use available
+project measurements to locate a burden when needed, without imposing a size
+target or widening the repair to unrelated debt.
 Reconsider accumulated responsibilities even when today's diff is small, and judge
 each new or changed boundary by the architecture method's
 [extraction criteria](../software-architecture/references/file-placement.md#evaluate-both-sides-of-extraction);

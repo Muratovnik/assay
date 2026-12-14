@@ -67,6 +67,14 @@ and platform-support claims use the research method's
 
 ## Architectural restrictions
 
+When investigating accumulated complexity, compare the affected units before
+and after with evidence the project already has. Growth in nesting, repeated
+operations, dependency edges or files often edited together can direct a closer
+look. Trace the decision and its consumers. A clone detector can miss a short
+rule written two ways, and a long table can still express one decision. Only
+enforce thresholds the project has adopted. A new analyzer needs a demonstrated
+gap and a check that distinguishes a violation from a permitted change.
+
 For a material boundary rule, use the owner-adopted contract and
 [architectural criteria](../../software-architecture/SKILL.md). Record its owner,
 protected outcome, scope, permitted counterpart and enforcing invocation. Trace

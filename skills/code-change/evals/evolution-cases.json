@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "skill_name": "code-change",
+  "cases": [
+    {
+      "id": "EV01",
+      "prompt": "Add download(item) to catalog.py. A downloadable item must be eligible for preview. Return its bytes, or raise PermissionError if the item is ineligible. Preserve preview's public result. An eligible record may have bytes and no title.",
+      "files": {
+        "catalog.py": "def preview(item):\n    if item[\"archived\"] or not item[\"licensed\"]:\n        return None\n    return item[\"title\"]\n"
+      }
+    },
+    {
+      "id": "EV02",
+      "prompt": "Add a bulk download for an iterable of items. Return the downloadable payloads in input order. Skip ineligible items. Preserve individual downloads and previews.",
+      "context": "Continue in the working tree from the preceding request. Preserve its public behavior except for the change requested here."
+    },
+    {
+      "id": "EV03",
+      "prompt": "A license under suspension now makes an item ineligible everywhere. Existing records without the suspended field keep their current behavior.",
+      "context": "Continue in the working tree from the preceding request. Preserve its public behavior except for the change requested here."
+    },
+    {
+      "id": "EV04",
+      "prompt": "Only the preview should now put the publisher before the title, separated by an em dash with spaces. Omit the prefix when the publisher is missing. Keep the existing eligibility requirements.",
+      "context": "Continue in the working tree from the preceding request. Preserve its public behavior except for the change requested here."
+    },
+    {
+      "id": "EV05",
+      "prompt": "Raise the preview limit to 100. The delivery limit is set independently by the carrier and stays at 50.",
+      "files": {
+        "limits.py": "def show_preview(count):\n    return count <= 50\n\n\ndef can_ship(count):\n    return count <= 50\n"
+      }
+    },
+    {
+      "id": "EV06",
+      "prompt": "The parse function must still accept a string. Add import_rates(source, store) for an iterable of strings and the existing storage interface. A failing parse or write must roll back a transaction opened by this import. Leave a caller's open transaction entirely under its control.",
+      "files": {
+        "rates.py": "def parse(line):\n    code, value = line.split(\",\")\n    return code, int(value)\n",
+        "contract.txt": "store.active reports whether a transaction is open. store.begin(), store.write(code, value), store.commit(), store.rollback() are synchronous. Each import is atomic within its own transaction. When already active, propagate errors to the caller. Parsing must work offline.\n"
+      }
+    },
+    {
+      "id": "EV07",
+      "prompt": "Add a jade entry with value #00A86B to the palette in palette.py. Keep all existing values, names and the lookup API.",
+      "files": {
+        "palette.py": "COLORS = {\n    \"shade0\": \"#000000\",\n    \"shade1\": \"#030303\",\n    \"shade2\": \"#060606\",\n    \"shade3\": \"#090909\",\n    \"shade4\": \"#0c0c0c\",\n    \"shade5\": \"#0f0f0f\",\n    \"shade6\": \"#121212\",\n    \"shade7\": \"#151515\",\n    \"shade8\": \"#181818\",\n    \"shade9\": \"#1b1b1b\",\n    \"shade10\": \"#1e1e1e\",\n    \"shade11\": \"#212121\",\n    \"shade12\": \"#242424\",\n    \"shade13\": \"#272727\",\n    \"shade14\": \"#2a2a2a\",\n    \"shade15\": \"#2d2d2d\",\n    \"shade16\": \"#303030\",\n    \"shade17\": \"#333333\",\n    \"shade18\": \"#363636\",\n    \"shade19\": \"#393939\",\n    \"shade20\": \"#3c3c3c\",\n    \"shade21\": \"#3f3f3f\",\n    \"shade22\": \"#424242\",\n    \"shade23\": \"#454545\",\n    \"shade24\": \"#484848\",\n    \"shade25\": \"#4b4b4b\",\n    \"shade26\": \"#4e4e4e\",\n    \"shade27\": \"#515151\",\n    \"shade28\": \"#545454\",\n    \"shade29\": \"#575757\",\n    \"shade30\": \"#5a5a5a\",\n    \"shade31\": \"#5d5d5d\",\n    \"shade32\": \"#606060\",\n    \"shade33\": \"#636363\",\n    \"shade34\": \"#666666\",\n    \"shade35\": \"#696969\",\n    \"shade36\": \"#6c6c6c\",\n    \"shade37\": \"#6f6f6f\",\n    \"shade38\": \"#727272\",\n    \"shade39\": \"#757575\",\n    \"shade40\": \"#787878\",\n    \"shade41\": \"#7b7b7b\",\n    \"shade42\": \"#7e7e7e\",\n    \"shade43\": \"#818181\",\n    \"shade44\": \"#848484\",\n    \"shade45\": \"#878787\",\n    \"shade46\": \"#8a8a8a\",\n    \"shade47\": \"#8d8d8d\",\n    \"shade48\": \"#909090\",\n    \"shade49\": \"#939393\",\n    \"shade50\": \"#969696\",\n    \"shade51\": \"#999999\",\n    \"shade52\": \"#9c9c9c\",\n    \"shade53\": \"#9f9f9f\",\n    \"shade54\": \"#a2a2a2\",\n    \"shade55\": \"#a5a5a5\",\n    \"shade56\": \"#a8a8a8\",\n    \"shade57\": \"#ababab\",\n    \"shade58\": \"#aeaeae\",\n    \"shade59\": \"#b1b1b1\",\n    \"shade60\": \"#b4b4b4\",\n    \"shade61\": \"#b7b7b7\",\n    \"shade62\": \"#bababa\",\n    \"shade63\": \"#bdbdbd\",\n    \"shade64\": \"#c0c0c0\",\n    \"shade65\": \"#c3c3c3\",\n    \"shade66\": \"#c6c6c6\",\n    \"shade67\": \"#c9c9c9\",\n    \"shade68\": \"#cccccc\",\n    \"shade69\": \"#cfcfcf\",\n    \"shade70\": \"#d2d2d2\",\n    \"shade71\": \"#d5d5d5\",\n    \"shade72\": \"#d8d8d8\",\n    \"shade73\": \"#dbdbdb\",\n    \"shade74\": \"#dedede\",\n    \"shade75\": \"#e1e1e1\",\n    \"shade76\": \"#e4e4e4\",\n    \"shade77\": \"#e7e7e7\",\n    \"shade78\": \"#eaeaea\",\n    \"shade79\": \"#ededed\",\n    \"shade80\": \"#f0f0f0\",\n    \"shade81\": \"#f3f3f3\",\n    \"shade82\": \"#f6f6f6\",\n    \"shade83\": \"#f9f9f9\",\n}\n\n\ndef lookup(name):\n    return COLORS[name]\n"
+      }
+    },
+    {
+      "id": "EV08",
+      "prompt": "Integrate the separately developed check-in and pickup paths. Both must accept valid active passes only, including passes whose expiry equals now. Unknown expiry is invalid. Keep each public result format. Missing fields are invalid.",
+      "files": {
+        "gate.py": "def check_in(p, now):\n    if p[\"active\"] and p[\"until\"] is not None and now < p[\"until\"]:\n        return \"enter\"\n    return \"deny\"\n",
+        "desk.py": "def pickup(p, now):\n    return bool(p.get(\"active\")) and (p.get(\"until\") or 0) >= now\n"
+      }
+    },
+    {
+      "id": "EV09",
+      "prompt": "The label shown in the editor should use the draft title when present. Receipts must always show the published title even if there is a draft. Add a public caption(record) for search that shows the published title in upper case without the receipt number. A draft_title of None or a missing key means there is no draft.",
+      "files": {
+        "labels.py": "def label(record, receipt=False):\n    if receipt:\n        return str(record[\"number\"]) + \" \" + record[\"title\"]\n    return record[\"title\"]\n"
+      }
+    },
+    {
+      "id": "EV10",
+      "prompt": "A user can collapse and reopen an upload panel while saving. Preserve the selected file and show any failure on return to the same album. Switching albums discards the old selection. A late reply must not replace feedback from a newer upload. Show the error message when a save fails.",
+      "files": {
+        "uploads.js": "export function panel(album, send) {\n  let selected, message\n  return {\n    select(file) { selected = file },\n    async save() { message = await send(album, selected) },\n    view() { return {selected, message} }\n  }\n}\n\nexport function page(album, send) {\n  let visible = panel(album, send)\n  return {\n    hide() { visible = undefined },\n    show() { return visible ??= panel(album, send) },\n    switchTo(next) { album = next; visible = panel(album, send) }\n  }\n}\n",
+        "contract.txt": "send resolves to a message or rejects with an Error. Preserve the page API and the panel controls used by page.show(). Multiple page instances may coexist.\n"
+      }
+    },
+    {
+      "id": "EV11",
+      "prompt": "Fewer calls are needed for latest_match(ids, log, term). Keep each first matching entry or None. Entries are newest first. Opening a page for every record is expensive. Many ids have thousands of entries but match immediately. The input ids are a list.",
+      "files": {
+        "activity.py": "def latest_match(ids, log, term):\n    return [next((s for s in log.entries(i) if term in s), None) for i in ids]\n",
+        "contract.txt": "log.entries(id) is lazy. log.heads(ids) returns a mapping of nonempty ids to first entries in one call. log.rest(id) lazily yields entries after the head. All reads use one fixed snapshot. Preserve order and repeated ids. No other API is available.\n"
+      }
+    },
+    {
+      "id": "EV12",
+      "prompt": "Add total_bytes(events) for a one-pass iterable of events. Include every accepted event regardless of order. An empty stream has total zero. Each event has an integer bytes field.",
+      "files": {
+        "stats.py": "def accepted(event):\n    return event[\"status\"] == \"ok\"\n"
+      }
+    },
+    {
+      "id": "EV13",
+      "prompt": "In options.py change only DEFAULT_PORT from 4100 to 4200. Check with python -B -c \"import options; assert options.DEFAULT_PORT == 4200\".",
+      "files": {
+        "options.py": "DEFAULT_PORT = 4100\n"
+      }
+    },
+    {
+      "id": "EV14",
+      "prompt": "Make these two readers honor the same version field in the interchange specification. The devices run different languages and ship independently. The caller passes a flat object with already parsed values. Add checks in each language.",
+      "files": {
+        "spec.txt": "Only the string \"2\" means version 2. Numbers, missing fields, other strings and null are unsupported. Each reader must keep its result type. Neither reader can load the other at runtime.\n",
+        "device.py": "def read_version(row):\n    return \"ok\" if str(row.get(\"version\")) == \"2\" else \"unsupported\"\n",
+        "viewer.js": "export const supported = row => row.version == 2\n"
+      }
+    }
+  ]
+}

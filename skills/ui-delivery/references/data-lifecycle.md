@@ -86,6 +86,13 @@ for affected geometry and [Motion](motion-and-transitions.md) when animated.
 
 ## Reconcile writes and retries
 
+If a panel can disappear during a write, distinguish hiding the panel from
+leaving the operation's scope. Collapse and reopen it while a reply is pending,
+then repeat with a different target. Check where the selection, submitted
+values and any refusal belong on return. Keep them with an owner that survives
+the required transitions. A deliberately discarded local draft can end with
+the panel.
+
 Bind a write to its intended object and submitted revision, distinguishing its
 pending result from any newer draft. Route pointer and keyboard activation through
 the same operation owner. Prevent duplicate effects where repetition is not

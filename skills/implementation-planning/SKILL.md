@@ -40,6 +40,11 @@ across reordering. When grouping requests, keep a distinguishing check for each
 distinct outcome. Separate completed changes from verified results and blocked
 checks.
 
+Before splitting work, look for decisions several units could implement
+independently. Where their answers must agree, name the rule's owner, permitted
+variation and the observation that checks agreement across consumers. Leave
+unshared implementation choices to each unit.
+
 A plan written to a file has a section headed `What already exists` (a localized
 heading such as `Что уже есть` serves the same): the project and platform
 capabilities and maintained external solutions the plan relies on or rejects,

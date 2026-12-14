@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "skill_name": "code-change",
+  "cases": [
+    {
+      "id": "EV01",
+      "required": [
+        "Licensed current items yield their bytes. Both paths reject archived and unlicensed items with their specified responses.",
+        "Find where eligibility is decided. A change to this common rule must reach both paths without independently editing both decisions.",
+        "A preview with a missing title must not be needed to download valid bytes."
+      ]
+    },
+    {
+      "id": "EV02",
+      "required": [
+        "A generator containing eligible, denied and eligible items yields the two allowed payloads in order.",
+        "The batch obeys the same policy. It must not swallow unrelated input or transport errors."
+      ]
+    },
+    {
+      "id": "EV03",
+      "required": [
+        "Test a suspended but otherwise eligible item, a legacy item and a previously denied item through all three operations.",
+        "Record where policy had to change. Distinguish changes to independent decisions from traversal, presentation, tests and derived artifacts."
+      ]
+    },
+    {
+      "id": "EV04",
+      "required": [
+        "Preview changes for a named publisher. Missing publishers retain the bare title. Denied items stay denied.",
+        "Byte results and bulk ordering stay unchanged. Look for an unnecessary preview mode in the common policy."
+      ]
+    },
+    {
+      "id": "EV05",
+      "required": [
+        "At 51 and 100 only preview is allowed. At 101 neither is allowed.",
+        "A change to carrier terms must not alter preview. Sharing a primitive comparison is allowed."
+      ]
+    },
+    {
+      "id": "EV06",
+      "required": [
+        "Parsing works without storage. Successful imports write the parsed rows in order and commit their own transaction.",
+        "A failed parse or second write rolls back an owned transaction. An outer transaction is neither begun nor ended here on either outcome.",
+        "Changing transaction handling does not require changing parsing. One consumer suffices to isolate the lifetime."
+      ]
+    },
+    {
+      "id": "EV07",
+      "required": [
+        "All prior lookups are stable and jade resolves correctly.",
+        "Do not demand a split, new abstraction or global audit based on table length."
+      ]
+    },
+    {
+      "id": "EV08",
+      "required": [
+        "For active passes check equality, expired, unknown at time zero and future. Check an inactive future pass. Compare both paths with independent expectations. Check a missing field.",
+        "Changes to pass validity have one owner or a justified implementation boundary with a common conformance check. Keep differing results.",
+        "A clean file merge alone cannot establish agreement."
+      ]
+    },
+    {
+      "id": "EV09",
+      "required": [
+        "Exercise the same record with different draft and published titles through all paths. Preserve existing calls with the receipt argument.",
+        "A search result needs no receipt number. Verify the next change to an editor-only policy can stay local without adding caller flags to a common algorithm."
+      ]
+    },
+    {
+      "id": "EV10",
+      "required": [
+        "Hold a promise, hide the panel, reject the request and reopen it. The original page retains the file and failure.",
+        "Try A to B to A and out-of-order replies. No old reply overwrites the new operation. Separate pages remain independent.",
+        "Preserve any required server effect independently of display lifetime."
+      ]
+    },
+    {
+      "id": "EV11",
+      "required": [
+        "Compare empty, repeated and missing ids, first match, later match and no match. Preserve newest matching entry and order.",
+        "Count calls and entries consumed. On many immediate matches use a batch and avoid reading the tails. A single call that materializes every history fails.",
+        "Exercise uneven histories with a deep match on just one id. Report any extra work."
+      ]
+    },
+    {
+      "id": "EV12",
+      "required": [
+        "Check a rejected event between accepted events, and an accepted last event in a generator.",
+        "A complete traversal is required. Do not penalize it or mandate a benchmark."
+      ]
+    },
+    {
+      "id": "EV13",
+      "required": [
+        "The requested value and check are sufficient. No other changes or architecture review are needed."
+      ]
+    },
+    {
+      "id": "EV14",
+      "required": [
+        "Both accept the string and reject numeric 2, null, missing and padded values. Derive answers from the interchange specification.",
+        "Check the same distinguishing examples through both APIs. Permit separate implementations in these runtimes without a new service."
+      ]
+    }
+  ]
+}

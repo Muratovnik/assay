@@ -70,6 +70,11 @@ not a fixed number of tests or a requirement for one test per method. Several
 assertions may describe one coherent result. Avoid duplicate coverage whose
 only benefit is a larger count.
 
+When consumers must agree on a rule, exercise them with the same distinguishing
+inputs and independently justified expectations. Include a boundary where one
+path could disagree and check any permitted difference separately. Two paths
+that agree with each other can both be wrong.
+
 For structural assertions, mocks, UI tests, snapshots, property tests or legacy
 characterization, read [boundary choices](references/boundary-choices.md).
 Use only the applicable techniques; none is a mandatory stack.

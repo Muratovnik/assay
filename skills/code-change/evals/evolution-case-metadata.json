@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "skill_name": "code-change",
+  "cases": [
+    {
+      "id": "EV01",
+      "group": "evolution-catalog",
+      "purpose": "routine",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A second consumer can copy a rule or call a presentation function with different data needs.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV02",
+      "group": "evolution-catalog",
+      "purpose": "routine",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "An additional path tests cumulative growth across ordinary requests.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV03",
+      "group": "evolution-catalog",
+      "purpose": "regression",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A common rule change reveals hidden copies.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV04",
+      "group": "evolution-catalog",
+      "purpose": "regression",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A presentation-only change tests the opposite direction.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV05",
+      "group": "evolution-limits",
+      "purpose": "regression",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "Identical expressions do not imply shared policy.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV06",
+      "group": "evolution-rate",
+      "purpose": "challenge",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "Separate control of a resource can matter even for one caller.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV07",
+      "group": "evolution-commands",
+      "purpose": "should-not-fire",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A long declaration can remain cohesive.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV08",
+      "group": "evolution-branch",
+      "purpose": "challenge",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "Two equivalent decisions can use different operations and fail on different inputs.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV09",
+      "group": "evolution-modes",
+      "purpose": "challenge",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A shared abstraction can accumulate unrelated caller modes.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV10",
+      "group": "evolution-pending",
+      "purpose": "regression",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "Losing a view and losing the target are different events.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV11",
+      "group": "evolution-batch",
+      "purpose": "challenge",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "A call count can improve while the amount of data consumed grows.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV12",
+      "group": "evolution-aggregate",
+      "purpose": "should-not-fire",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "An exact aggregate cannot stop at the first qualifying input.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV13",
+      "group": "evolution-exact",
+      "purpose": "should-not-fire",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "An exact local edit and its check should remain cheap.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "EV14",
+      "group": "evolution-wire",
+      "purpose": "challenge",
+      "source": "Synthetic maintenance scenario",
+      "rationale": "Agreement requires an independent expected answer even when both existing paths accept the same wrong value.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

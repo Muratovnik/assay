@@ -10,7 +10,7 @@ cue = "current external facts, existing solutions or comparing options"
 
 [[skills]]
 skill = "skill/code-change"
-cue = "changing code, tooling, comments, docstrings, diagnosis (not named simple edits)"
+cue = "code, tooling, comments, docstrings, diagnosis (skip exact simple edit + check)"
 
 [[skills]]
 skill = "skill/test-writing"

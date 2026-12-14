@@ -210,6 +210,11 @@ full delivery review is implied. References add only the relevant guarantees.
 
 ## Verify and finish
 
+Where writers touched different paths to the same decision, compare the
+integrated implementations even after a clean merge. Resolve repeated policy
+or check required agreement across independent implementations. The primary
+does this once across packets.
+
 Inspect the returned artifact and decisive evidence. A fluent response, process
 exit or task launch does not establish delivery. Recheck affected acceptance
 conditions in the integrated result. Reuse valid receipts; run stateful full
