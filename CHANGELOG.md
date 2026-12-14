@@ -7,6 +7,21 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.56.0](https://github.com/Muratovnik/assay/compare/v0.55.0...v0.56.0) (2026-12-14)
+
+Before adding another branch, check where the same decision is already made.
+For example, a change to an access rule should reach both preview and download.
+A change to a preview message should leave downloads alone.
+
+### Features
+
+* **code-change:** trace a rule through its inputs and effects, including inline checks and fallback paths. Check who owns a pending operation when a view disappears or the target changes. For batch changes, compare calls and data read on both early matches and large inputs. ([43ee816](https://github.com/Muratovnik/assay/commit/43ee816eafbf391f65c5ead3b952aa95d0ae327f))
+* **software-architecture:** try a shared change and a change to one caller before deciding what to extract. Planning and integration now check where separate tasks could introduce competing rules. Tests and reviews compare each consumer with the agreed result. ([43ee816](https://github.com/Muratovnik/assay/commit/43ee816eafbf391f65c5ead3b952aa95d0ae327f))
+
+### Bug Fixes
+
+* **validation:** checks for required links between methods now recognize reference links and ignore examples in code and embedded images. ([71b37fc](https://github.com/Muratovnik/assay/commit/71b37fc4482ad84e67608283d19574c8aeb6f821))
+
 ## [0.55.0](https://github.com/Muratovnik/assay/compare/v0.54.0...v0.55.0) (2026-12-14)
 
 You can now replay a task after changing one condition, such as the order of
