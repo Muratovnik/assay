@@ -72,9 +72,10 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 - Look at both `atPx` positions of each proposed comparison. Words, values
   and drawing keys stay in the page. A shared cue can work when the row,
   heading or surrounding state visibly identifies the target.
-  - `covered-target` locates a control and the layer that receives its
-    center point instead. Check the image before scrolling. On disposable
-    data in the same state, try `await page.mouse.click(...item.pointPx)`
+  - `covered-target` locates a control, focused element or current item and
+    the layer that receives its center point. Check the image before scrolling.
+    On disposable data in the same state, try
+    `await page.mouse.click(...item.pointPx)`
     or a touch at that point. What actually changed? Compare with the
     intended action on an unobstructed neighbor. A locator action can
     [scroll the target into view](https://playwright.dev/docs/input#scrolling).

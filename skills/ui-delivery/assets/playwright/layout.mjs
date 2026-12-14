@@ -143,6 +143,11 @@ async function completeSurface(page, view, scope, snapshot) {
 async function readLayout(page, provenance, options) {
   const inspect = ({ targets, declared, scope, probeMasks }) => {
     const SKIP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'TITLE']);
+    // Named fields can shadow DOM methods on a form, even when the form
+    // is just the layer above a target inside another inspection scope.
+    const bounds = node => Element.prototype.getBoundingClientRect.call(node);
+    const closest = (node, query) => Element.prototype.closest.call(node, query);
+    const contains = (element, node) => Node.prototype.contains.call(element, node);
     const one = (selector) => {
       const matches = document.querySelectorAll(selector);
       if (matches.length !== 1) throw new Error(`Expected one target: ${selector}; got ${matches.length}`);
@@ -158,7 +163,7 @@ async function readLayout(page, provenance, options) {
     // Overflow does not apply to inline boxes or to elements without a box.
     const boxed = (style) => style.display !== 'inline' && style.display !== 'contents';
     const clientBox = (element) => {
-      const rect = element.getBoundingClientRect();
+      const rect = bounds(element);
       const left = rect.left + element.clientLeft;
       const top = rect.top + element.clientTop;
       return { left, top, right: left + element.clientWidth, bottom: top + element.clientHeight };
@@ -273,7 +278,7 @@ async function readLayout(page, provenance, options) {
           const boxStyle = getComputedStyle(box);
           if (boxStyle.textOverflow === 'ellipsis' && hidesX(boxStyle)) style.ellipsis = true;
           if ([boxStyle.webkitLineClamp, boxStyle.lineClamp].some((value) => value && value !== 'none')) style.lineClamp = true;
-          if ((box === element || !element.contains(box)) && boxed(boxStyle)) break;
+          if ((box === element || !contains(element, box)) && boxed(boxStyle)) break;
         }
         const isCut = cut(node, rects);
         if (isCut) clipped.overflow = true;
@@ -284,7 +289,7 @@ async function readLayout(page, provenance, options) {
         }
       }
       const lines = mergeLines(visible);
-      const box = element.getBoundingClientRect();
+      const box = bounds(element);
       return {
         rect: { x: box.x, y: box.y, width: box.width, height: box.height },
         lines,
@@ -391,19 +396,19 @@ async function readLayout(page, provenance, options) {
       const rows = { measured: 0, inReach: 0 };
       for (const item of group.children) {
         if (!item.matches(row) || !item.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-        const r = item.getBoundingClientRect();
+        const r = bounds(item);
         if (r.height < 2 || r.width < 1) continue;
         rows.measured++;
         if (r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) continue;
         const x = (Math.max(0, frame.left, r.left) + Math.min(innerWidth, frame.right, r.right)) / 2;
-        if ([r.top + 1, r.bottom - 1].every((y) => item.contains(document.elementFromPoint(x, y)))) rows.inReach++;
+        if ([r.top + 1, r.bottom - 1].every((y) => contains(item, document.elementFromPoint(x, y)))) rows.inReach++;
       }
       if (!rows.measured) return;
       // The immediately enclosing box can be a short wrapper around the list itself.
       // Include the larger frames where other panes compete for the same height.
       const frameHeightsPx = [element.clientHeight];
       for (const outer of ancestors(element)) {
-        if (!root.contains(outer) || frameHeightsPx.length === 5) break;
+        if (!contains(root, outer) || frameHeightsPx.length === 5) break;
         if (outer.clientHeight > frameHeightsPx.at(-1)) frameHeightsPx.push(outer.clientHeight);
       }
       review.push({ question: 'How much of the surrounding panel is available to these rows on entry? What takes the rest?',
@@ -431,23 +436,24 @@ async function readLayout(page, provenance, options) {
     // the current stack, including layers outside a narrowed inspection.
     const currentItem = '[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],[aria-checked=true]';
     const layer = 'dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],:popover-open';
+    const activation = 'label,a[href],button,summary,input,select,textarea,audio[controls],video[controls]';
     const covered = [];
     const remaining = { focus: 1, current: 32, control: 128 };
     const inspectTarget = (element, rect, style, basis) => {
       if (style.pointerEvents === 'none' || element.matches(':disabled') ||
-          element.closest('[inert],[aria-disabled=true]')) return;
+          closest(element, '[inert],[aria-disabled=true]')) return;
       const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return;
       if (remaining[basis]-- <= 0) { omitted++; return; }
       const receiver = document.elementFromPoint(x, y);
       // A clipped or inert background is absent at the point. A child or
       // associated label can activate the original control.
-      if (!receiver || element.contains(receiver) || receiver.closest('label')?.control === element ||
+      if (!receiver || contains(element, receiver) || closest(receiver, activation)?.control === element ||
           !document.elementsFromPoint(x, y).includes(element)) return;
-      const popup = receiver.closest(layer);
-      if (popup && !popup.contains(element)) return;
+      const popup = closest(receiver, layer);
+      if (popup && !contains(popup, element)) return;
       covered.push({ kind: 'covered-target', basis, pointPx: [number(x), number(y)],
-        atPx: [position(rect), position(receiver.getBoundingClientRect())],
+        atPx: [position(rect), position(bounds(receiver))],
         question: 'Another layer receives this point. Before scrolling, which control should respond? Check the view and the actual effect on safe data.' });
     };
     let comparisons = 0;
@@ -459,9 +465,9 @@ async function readLayout(page, provenance, options) {
       const parts = [];
       for (const mark of element.querySelectorAll('img,svg :is(path,use,line,polyline,polygon,circle,rect,ellipse)')) {
         const style = getComputedStyle(mark);
-        const r = mark.getBoundingClientRect();
+        const r = bounds(mark);
         if (style.visibility !== 'visible' || !mark.checkVisibility({ opacityProperty: true })
-          || !inView(r) || concealed(mark) || mark.closest('defs,clipPath,mask,symbol')) continue;
+          || !inView(r) || concealed(mark) || closest(mark, 'defs,clipPath,mask,symbol')) continue;
         const shape = mark.currentSrc || mark.href?.baseVal || (mark.localName === 'path' && style.d) ||
           mark.getAttribute('points') || ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height']
             .map(key => mark.getAttribute(key));
@@ -484,9 +490,9 @@ async function readLayout(page, provenance, options) {
     // Exempt the usual row action only when the row actually supplies a
     // separate visible label. A list can itself be the set of options.
     const rowOf = element => {
-      const row = element.closest('li,tr,[role=row],[role=listitem]');
+      const row = closest(element, 'li,tr,[role=row],[role=listitem]');
       if (row && row !== element) {
-        for (const { node } of visibleText(row)) if (!element.contains(node)) return row;
+        for (const { node } of visibleText(row)) if (!contains(element, node)) return row;
       }
     };
     // A range can have geometry while its ink matches the solid background.
@@ -505,7 +511,7 @@ async function readLayout(page, provenance, options) {
     };
     const repeats = [], compared = new Map();
     const compareOption = (element, rect, signal, style) => {
-      if (element.closest(':disabled,[inert],[aria-disabled=true]') || element.isContentEditable) return;
+      if (closest(element, ':disabled,[inert],[aria-disabled=true]') || element.isContentEditable) return;
       if (peers.length >= 96) { omitted++; return; }
       const feedback = signal === 'feedback';
       const content = [...visibleText(element)];
@@ -516,21 +522,21 @@ async function readLayout(page, provenance, options) {
       const label = runs.map(({ node }) => node.data).join('').replace(/\s+/gu, ' ').trim();
       const icon = feedback || label ? '' : drawing(element);
       if (!feedback) {
-        const group = element.closest('nav,[role=navigation],[role=tablist],[role=toolbar],[role=radiogroup]');
-        if (group && root.contains(group)) {
+        const group = closest(element, 'nav,[role=navigation],[role=tablist],[role=toolbar],[role=radiogroup]');
+        if (group && contains(root, group)) {
           if (!switchers.has(group)) switchers.set(group, []);
           switchers.get(group).push([style.font, style.color, style.backgroundColor, style.borderRadius]);
         }
       }
       const row = (signal === 'links' || signal === 'actions') && rowOf(element);
       const clipped = runs.length <= 8 && runs.some(run => cut(run.node, run.rects)) ? runs : null;
-      const owner = element.closest(region);
+      const owner = closest(element, region);
       const choice = signal === 'choices';
       const current = { element, rect, feedback, label, icon, row, clipped, owner, choice };
       if (label || icon) {
         for (let i = peers.length - 1; i >= 0; i--) {
           const other = peers[i];
-          if (other.feedback !== feedback || other.element.contains(element)) continue;
+          if (other.feedback !== feedback || contains(other.element, element)) continue;
           // Separate parts of a view can compete across the full viewport.
           if (other.owner === owner && !(choice && other.choice) && !near(other.rect, rect)) continue;
           if (!feedback && row && other.row && other.row !== row && other.row.parentElement === row.parentElement) continue;
@@ -559,7 +565,7 @@ async function readLayout(page, provenance, options) {
     // trigger the amount detector. Sample one pair per table or term list.
     const values = new Map();
     const compareValues = element => {
-      const group = element.closest('table,dl,[role=table],[role=grid]');
+      const group = closest(element, 'table,dl,[role=table],[role=grid]');
       if (!group || values.get(group) === null || element.childNodes.length !== 1) return;
       const node = element.firstChild;
       if (node.nodeType !== Node.TEXT_NODE) return;
@@ -578,7 +584,7 @@ async function readLayout(page, provenance, options) {
         const rects = textRects(n);
         return rects.some(r => inView(r) && !clippedAway(r, n)) && !cut(n, rects);
       })) return;
-      askPair('repeated-readings', 'number', first.parentElement.getBoundingClientRect(), element.getBoundingClientRect(),
+      askPair('repeated-readings', 'number', bounds(first.parentElement), bounds(element),
         'What does each number measure? Check units and ownership in the headings and against the source.');
       values.set(group, null);
     };
@@ -597,8 +603,8 @@ async function readLayout(page, provenance, options) {
           element.matches('input,select,textarea,option') || style.backgroundImage !== 'none') return;
       const states = stateKeys.filter(key => element.hasAttribute(key));
       if (!states.length && !element.matches('span,td,li,dd,mark,time,[role=cell],[role=gridcell]')) return;
-      const row = element.closest('tr,[role=row],article,li,dl');
-      const family = (!states.length && row && root.contains(row) && row !== root) ? row.parentElement : element.parentElement;
+      const row = closest(element, 'tr,[role=row],article,li,dl');
+      const family = (!states.length && row && contains(root, row) && row !== root) ? row.parentElement : element.parentElement;
       if (cueGroups.get(family) === null) return;
       const label = element.textContent.trim().replace(/\s+/gu, ' ');
       if (!label || label.length > 80 || style.visibility !== 'visible') return;
@@ -629,9 +635,9 @@ async function readLayout(page, provenance, options) {
       const previous = [];
       for (const [group, styles] of switchers) {
         if (styles.length < 2) continue;
-        const rect = group.getBoundingClientRect();
+        const rect = bounds(group);
         const key = JSON.stringify([...new Set(styles.map(s => JSON.stringify(s)))].sort());
-        const other = previous.find(p => p.key === key && near(p.rect, rect) && !p.group.contains(group));
+        const other = previous.find(p => p.key === key && near(p.rect, rect) && !contains(p.group, group));
         if (other) askPair('similar-groups', 'style', other.rect, rect,
           'Which area does each set of options change? What distinguishes navigation from a local change?');
         previous.push({ group, rect, key });
@@ -648,7 +654,7 @@ async function readLayout(page, provenance, options) {
       const drawing = paint.backgroundImage !== 'none' || (art.matches('[aria-hidden=true],[role=img]')
         && paint.backgroundColor !== 'rgba(0, 0, 0, 0)');
       if (!(drawing || (art instanceof HTMLImageElement && art.naturalWidth))) return;
-      const image = art.getBoundingClientRect();
+      const image = bounds(art);
       const bottom = rect.bottom - parseFloat(style.borderBottomWidth);
       if (image.height <= 2 || !inView(image) || bottom > innerHeight || bottom <= 0
         || Math.abs(image.left - rect.left - parseFloat(style.borderLeftWidth)) > 1
@@ -676,7 +682,7 @@ async function readLayout(page, provenance, options) {
     };
     for (const element of candidates()) {
       if (!(element instanceof HTMLElement)) continue;
-      const rect = element.getBoundingClientRect();
+      const rect = bounds(element);
       if (rect.width <= 2 || rect.height <= 2 || !inView(rect)) continue;
       const landmark = element.matches(landmarks);
       const peer = element !== root && element.matches(panel) && element.querySelector(titleOrChart);

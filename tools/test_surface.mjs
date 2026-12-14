@@ -218,6 +218,34 @@ test('a dense grid cannot displace an obscured focus target or hide the sampling
   assert.doesNotMatch(JSON.stringify(view.review), /secret/i);
 });
 
+test('a form receiving the point can have controls named after DOM methods', async () => {
+  await page.setContent(`<style>form,button{position:absolute;inset:0;width:120px;height:40px}</style>
+    <main><button>Continue</button></main><form><input type=hidden name=closest></form>`);
+  assert.equal((await obstructions()).length, 1);
+  assert.equal((await obstructions('main')).length, 1);
+  await page.locator('input').evaluate(input => input.name = 'getBoundingClientRect');
+  assert.equal((await obstructions('main')).length, 1);
+  assert.equal((await obstructions()).length, 1);
+  await page.evaluate(() => {
+    const form = document.querySelector('form');
+    form.setAttribute('aria-current', 'step');
+    form.querySelector('input').name = 'contains';
+  });
+  assert.equal((await obstructions()).length, 1);
+});
+
+test('a link inside a label receives the click instead of toggling its checkbox', async () => {
+  await page.setContent(`<style>
+    input,label,a,span { position:absolute; inset:0; width:100px; height:40px; margin:0 }
+  </style><input type="checkbox" id="choice"><label for="choice">
+    <a href="#help"><span>Help</span></a></label>`);
+  const hits = await obstructions();
+  assert.equal(hits.length, 1);
+  await page.mouse.click(...hits[0].pointPx);
+  assert.equal(await page.locator('input').isChecked(), false);
+  assert.equal(await page.evaluate(() => location.hash), '#help');
+});
+
 test('a changing fill can carry a decision even without a control or state attribute', async () => {
   const sample = async (second, style = '') => {
     await page.setContent(`<style>span { display:inline-block; padding:4px } .flag { background:mistyrose }
