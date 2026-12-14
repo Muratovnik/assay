@@ -72,6 +72,18 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
 - Look at both `atPx` positions of each proposed comparison. Words, values
   and drawing keys stay in the page. A shared cue can work when the row,
   heading or surrounding state visibly identifies the target.
+  - `covered-target` locates a control and the layer that receives its
+    center point instead. Check the image before scrolling. On disposable
+    data in the same state, try `await page.mouse.click(...item.pointPx)`
+    or a touch at that point. What actually changed? Compare with the
+    intended action on an unobstructed neighbor. A locator action can
+    [scroll the target into view](https://playwright.dev/docs/input#scrolling).
+    A layer may be intentional. The [hit stack](https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint)
+    can miss visual covers that ignore pointer events, clipped controls,
+    popup overlaps and obstructions away from the center. Check focus
+    separately. Up to four questions prioritize focus and current items.
+    The sample covers one focus, 32 current targets and 128 other controls.
+    Extra candidates contribute to `omitted`.
   - `competing-controls` pairs equal labels, matching icon-only images or
     SVG shapes, or two clipped labels with up to eight matching text
     runs in order. Each differing run must start to diverge outside both

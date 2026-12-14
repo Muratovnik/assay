@@ -18,25 +18,28 @@ If already briefed, say so. If the screen doesn't exist yet, choose
 a user decision the change must make possible
 and a plausible wrong result that would still look successful.
 
-**When writing the browser check**, include a fresh look at the assembled
-screen in the same run as the functional assertions. With a JS Playwright
-page, import `readSurface` from [layout.mjs](assets/playwright/layout.mjs)
-relative to this skill. After your first reading, before acting again,
-run these lines with nonempty strings identifying the actual test.
+**When writing the browser check**, leave room for a follow-up you can
+choose only after seeing the result. With a JS Playwright page, import
+`readSurface` from [layout.mjs](assets/playwright/layout.mjs) relative
+to this skill. After your own first look, run these lines in the test
+with nonempty strings identifying the actual state.
 
 ```js
 const view = await readSurface(page, { context: { build, scenario, state, data } });
 console.log(JSON.stringify([view.review, view.omitted]));
 ```
 
-Use the [first view](references/browser-checks.md#choose-checks-from-the-rendered-surface)
-and the state where the new controls or result actually appear. A check
-of the initial page can miss the entire change.
+Read the [first view](references/browser-checks.md#choose-checks-from-the-rendered-surface)
+and the state where the new controls or result appear, before another
+action can move them. With other tools inspect the same regions directly.
 
-Pick a plausible conflict outside the assertions. Compare the indicated
-positions in the render and try the competing action on safe data. Confirm
-what would go wrong for the user, or show what makes it safe. With another
-tool or an unavailable helper, inspect the same relationships directly.
+**Once the results come back**, look at the actual questions and screen.
+Find the most consequential choice your assertions left open, including
+one the scan missed. Use the next browser action to challenge it on safe
+data. For example, try the [point a user sees](assets/playwright/README.md#read-the-first-view)
+before automatic scrolling, then compare the effect with a nearby safe
+case. If you already have both observations, use them. Fix and retest a
+confirmed error within scope. An unanswered question stays open.
 
 **Before splitting work across parts of one view**, walk one task through the
 assembled view or a rough sketch. When a component changes context, compare

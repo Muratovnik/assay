@@ -142,6 +142,82 @@ test('a redundant exit can return focus correctly and still leave a choice unexp
   assert.ok(report.inconclusive.some(q => q.kind === 'competing-controls'));
 });
 
+const obstructions = async (scope = 'body') => {
+  const view = await readSurface(page, { context, scope });
+  assert.doesNotMatch(JSON.stringify(view.review), /secret/i);
+  return view.review.filter(q => q.kind === 'covered-target');
+};
+
+test('a pinned bar catches the next choice before another action can scroll it into view', async () => {
+  await page.setContent(`<style>
+    body { margin: 0 } main { height: 128px; overflow: auto }
+    header,button { display: block; width: 100%; height: 40px }
+    header { position: sticky; top: 0; background: white }
+  </style><main><header>Tools</header>
+    <button aria-pressed="true" onclick="this.textContent='done'">Secret</button>
+    <div style="height:300px"></div></main>`);
+  assert.deepEqual(await obstructions(), []);
+  const top = await page.locator('main').evaluate(el => el.scrollTop = 40);
+  const hits = await obstructions();
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].basis, 'current');
+  assert.deepEqual(hits[0].pointPx, [195, 20]);
+  assert.equal(await page.locator('main').evaluate(el => el.scrollTop), top);
+  await page.mouse.click(...hits[0].pointPx);
+  assert.equal(await page.locator('button').innerText(), 'Secret');
+  await page.locator('header').evaluate(el => el.style.position = 'static');
+  assert.deepEqual(await obstructions(), []);
+  await page.mouse.click(...hits[0].pointPx);
+  assert.equal(await page.locator('button').innerText(), 'done');
+});
+
+test('a focused field and an overlapping action can have different receivers', async () => {
+  await page.setContent(`<style>
+    button,input,aside { position: absolute; left: 40px; top: 30px; width: 120px; height: 32px }
+    aside { background: white } button { top: 90px } button + button { left: 95px }
+  </style><main><input value="secret"></main><aside>Help</aside>
+    <button>First</button><button onclick="this.textContent='done'">Second</button>`);
+  await page.keyboard.press('Tab');
+  const hits = await obstructions();
+  assert.deepEqual(hits.map(q => q.basis), ['focus', 'control']);
+  assert.deepEqual(await obstructions('main'), hits.slice(0, 1));
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'INPUT');
+  await page.mouse.click(...hits[1].pointPx);
+  assert.equal(await page.locator('button').last().innerText(), 'done');
+});
+
+test('skip real labels, descendants, disabled background, clipping and intentional popup layers', async () => {
+  await page.setContent(`<style>
+    section { position: relative; width: 96px; height: 36px }
+    section > * { box-sizing: border-box; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 }
+  </style><section><button><b>Inside</b></button></section>
+    <section><input id="toggle" type="checkbox"><label for="toggle"><span>Choose</span></label></section>
+    <section><button disabled>Busy</button><span>Wait</span></section>
+    <section><button aria-disabled="true">Busy</button><span>Wait</span></section>
+    <section><button inert>Locked</button><span>Wait</span></section>
+    <section><button>Options</button><div role="menu"><button>Recent</button></div></section>
+    <section style="overflow:hidden"><button style="top:28px">More</button></section>
+    <dialog>Secret <button>OK</button></dialog>`);
+  assert.deepEqual(await obstructions(), []);
+  await page.locator('label').click();
+  assert.equal(await page.locator('input').isChecked(), true);
+  await page.locator('dialog').evaluate(el => el.showModal());
+  assert.deepEqual(await obstructions(), []);
+});
+
+test('a dense grid cannot displace an obscured focus target or hide the sampling limit', async () => {
+  await page.setContent(`<style>button { width: 10px; height: 10px; padding: 0 }
+    aside { position: fixed; inset: 0; background: white }</style>
+    ${'<button></button>'.repeat(169)}<input value="secret"><aside>Help</aside>`);
+  await page.locator('input').focus();
+  const view = await readSurface(page, { context });
+  const targets = view.review.filter(q => q.kind === 'covered-target');
+  assert.equal(targets[0].basis, 'focus');
+  assert.equal(targets.length, 4);
+  assert.ok(view.omitted >= 166);
+  assert.doesNotMatch(JSON.stringify(view.review), /secret/i);
+});
+
 test('a changing fill can carry a decision even without a control or state attribute', async () => {
   const sample = async (second, style = '') => {
     await page.setContent(`<style>span { display:inline-block; padding:4px } .flag { background:mistyrose }

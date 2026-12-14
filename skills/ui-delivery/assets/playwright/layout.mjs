@@ -427,6 +427,29 @@ async function readLayout(page, provenance, options) {
     const near = (a, b) => Math.max(a.left - b.right, b.left - a.right,
       a.top - b.bottom, b.top - a.bottom) <= reach;
     const position = r => [number(r.left), number(r.top)];
+    // A follow-up Playwright action can scroll away the obstruction. Sample
+    // the current stack, including layers outside a narrowed inspection.
+    const currentItem = '[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],[aria-checked=true]';
+    const layer = 'dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],:popover-open';
+    const covered = [];
+    const remaining = { focus: 1, current: 32, control: 128 };
+    const inspectTarget = (element, rect, style, basis) => {
+      if (style.pointerEvents === 'none' || element.matches(':disabled') ||
+          element.closest('[inert],[aria-disabled=true]')) return;
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return;
+      if (remaining[basis]-- <= 0) { omitted++; return; }
+      const receiver = document.elementFromPoint(x, y);
+      // A clipped or inert background is absent at the point. A child or
+      // associated label can activate the original control.
+      if (!receiver || element.contains(receiver) || receiver.closest('label')?.control === element ||
+          !document.elementsFromPoint(x, y).includes(element)) return;
+      const popup = receiver.closest(layer);
+      if (popup && !popup.contains(element)) return;
+      covered.push({ kind: 'covered-target', basis, pointPx: [number(x), number(y)],
+        atPx: [position(rect), position(receiver.getBoundingClientRect())],
+        question: 'Another layer receives this point. Before scrolling, which control should respond? Check the view and the actual effect on safe data.' });
+    };
     let comparisons = 0;
     const askPair = (kind, basis, a, b, question) => {
       if (comparisons++ >= 8) { omitted++; return; }
@@ -666,9 +689,13 @@ async function readLayout(page, provenance, options) {
       const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
       const amount = signal !== 'readings' && hasReading(element);
       if (!amount && element.matches('td,dd,[role=cell],[role=gridcell]')) compareValues(element);
-      if (!landmark && !mayClip && !peer && !signal && !amount) continue;
+      const basis = element === document.activeElement && element !== document.body ? 'focus' :
+        element.matches(currentItem) ? 'current' :
+        ['choices', 'actions', 'links', 'fields'].includes(signal) ? 'control' : null;
+      if (!landmark && !mayClip && !peer && !signal && !amount && !basis) continue;
       if (style.visibility !== 'visible' || !element.checkVisibility({ opacityProperty: true }) || clippedAway(rect, element)) continue;
-      if ((signal || amount) && !concealed(element)) {
+      if ((signal || amount || basis) && !concealed(element)) {
+        if (basis) inspectTarget(element, rect, style, basis);
         if (signal) note(signal, rect);
         if (signal === 'fields' && element.localName === 'input' && hasHiddenDefault(element)) note('implicitSubmit', rect);
         if (['links', 'actions', 'choices', 'feedback'].includes(signal)) compareOption(element, rect, signal, style);
@@ -772,6 +799,12 @@ async function readLayout(page, provenance, options) {
     for (const [basis, a, b] of pendingCues) askPair('state-cues', basis, a, b,
       'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
     for (const pair of repeats) askPair(...pair);
+    if (covered.length) {
+      const priority = { focus: 0, current: 1, control: 2 };
+      covered.sort((a, b) => priority[a.basis] - priority[b.basis]);
+      review.unshift(...covered.slice(0, 4));
+      omitted += Math.max(0, covered.length - 4);
+    }
     if (Object.keys(signals).length) {
       const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
       review.unshift({ kind: 'task', question, signals });
