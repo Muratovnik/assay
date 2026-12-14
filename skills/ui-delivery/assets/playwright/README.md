@@ -241,10 +241,19 @@ or less on the clipping axis is treated as concealed unless a keyboard
 command has focus there. The focus check skips commands with visible
 labels and controls like checkboxes that can have a separate presentation.
 A label does not hide the loss of a previously visible button from the
-comparison. This check also skips elements marked `aria-hidden` or
-excluded from pointer input. Test their keyboard behavior directly.
-Inspect missing actions directly. A sample cannot establish that a control
-was meant to stay put.
+comparison. Inspect missing actions directly. A sample cannot establish
+that a control was meant to stay put.
+
+An action can still take focus with `pointer-events: none` or inside an
+`aria-hidden` region. If that stop appears clipped, the reader asks the
+browser for its intersection with the viewport. Only a zero-area result
+supports this extra question. A visible fixed control can escape the
+frame. If the measurement is unavailable, times out after 250 ms, or
+loses the focus or position it sampled, `omitted` increases. Read again
+in a stable state. Check the actual focus indicator and action, and use
+`aria-hidden-focus` in the [accessibility scan](#scan-an-actually-open-state)
+when available. Geometry cannot establish what is exposed to assistive
+technology.
 
 ### Account for the first reading
 

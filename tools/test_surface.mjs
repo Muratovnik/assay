@@ -453,6 +453,156 @@ test('label and control associations use the platform even when components reuse
   assert.deepEqual(await page.evaluate(() => window.reads), []);
 });
 
+test('keyboard commands can be clipped even when pointer or accessibility lookup skips them', async () => {
+  for (const [attrs, rule] of [
+    ['', 'pointer-events:none'],
+    ['aria-hidden="true"', ''],
+    ['aria-hidden="true"', 'pointer-events:none'],
+  ]) {
+    await page.setContent(`<style>button { display:block; width:150px; height:40px }
+      section { height:0; overflow:clip }</style>
+      <button>Start</button><section ${attrs}><button style="${rule}"
+        onclick="document.querySelector('output').value='changed'">Private action</button></section>
+      <output>idle</output>`);
+    await page.locator('body > button').focus();
+    assert.deepEqual(targetChanges(await readSurface(page, { context })), []);
+    const paired = await readSurfaceAfter(page, { context }, p => p.keyboard.press('Tab'));
+    const direct = await readSurface(page, { context });
+    assert.equal(await page.locator('section button:focus-visible').count(), 1);
+    for (const view of [paired, direct]) {
+      assert.deepEqual(targetChanges(view).map(q => [q.kind, q.basis, q.axis]),
+        [['clipped-target', 'focus', 'y']]);
+      assert.equal(view.omitted, 0);
+      assert.doesNotMatch(JSON.stringify(view), /Private action/);
+    }
+    assert.equal(await page.locator('output').innerText(), 'idle');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('output').innerText(), 'changed');
+  }
+});
+
+test('a pointer miss alone cannot establish that the keyboard command is invisible', async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 720 } });
+  try {
+    await p.setContent(`<style>section {height:0; overflow:clip}
+      section button {width:140px; height:40px; pointer-events:none; position:fixed; top:90px}</style>
+      <button>Start</button><section><button>Apply</button></section>`);
+    await p.evaluate(() => {
+      window.counts = [0, 0];
+      window.IntersectionObserver = class extends IntersectionObserver {
+        observe(el) { window.counts[0]++; super.observe(el); }
+        disconnect() { window.counts[1]++; super.disconnect(); }
+      };
+    });
+    await p.keyboard.press('Tab');
+    await readSurface(p, { context });
+    assert.deepEqual(await p.evaluate(() => window.counts), [0, 0]);
+    const view = await readSurfaceAfter(p, { context }, q => q.keyboard.press('Tab'));
+    assert.equal(await p.locator('section button:focus-visible').count(), 1);
+    assert.deepEqual(targetChanges(view), []);
+    assert.equal(view.omitted, 0);
+    assert.deepEqual(await p.evaluate(() => window.counts), [1, 1]);
+    await p.locator('section button').evaluate(e => { e.style.position = 'static'; });
+    const clipped = await readSurface(p, { context });
+    assert.deepEqual(targetChanges(clipped).map(q => q.kind), ['clipped-target']);
+    assert.deepEqual(await p.evaluate(() => window.counts), [2, 2]);
+  } finally { await p.close(); }
+});
+
+test('a change of clipping context can leave the focused rectangle unchanged', async () => {
+  for (const wasFixed of [false, true]) {
+    const p = await browser.newPage({ viewport: { width: 390, height: 720 } });
+    try {
+      await p.setContent(`<style>body {margin:0} section {height:0; overflow:clip}
+        button {display:block; width:120px; height:40px}
+        #cmd {pointer-events:none; ${wasFixed ? 'position:fixed; left:0; top:40px' : ''}}</style>
+        <button>Start</button><section><button id="cmd">Action</button></section>`);
+      await p.keyboard.press('Tab');
+      const box = await p.locator('#cmd').boundingBox();
+      await p.evaluate(fixed => {
+        const Native = IntersectionObserver;
+        // A component responds to the same entry before the reader sees it.
+        window.IntersectionObserver = class extends Native {
+          constructor(deliver) {
+            super(entries => {
+              const cmd = entries[0].target;
+              if (fixed) cmd.style.position = 'static';
+              else cmd.parentElement.style.height = '60px';
+              deliver(entries);
+            });
+          }
+        };
+      }, wasFixed);
+      const view = await readSurfaceAfter(p, { context }, q => q.keyboard.press('Tab'));
+      assert.deepEqual(await p.locator('#cmd:focus-visible').boundingBox(), box);
+      assert.deepEqual(targetChanges(view), []);
+      assert.equal(view.omitted, 1);
+      const after = await readSurface(p, { context });
+      assert.equal(targetChanges(after).length, Number(wasFixed));
+      assert.equal(after.omitted, 0);
+    } finally { await p.close(); }
+  }
+});
+
+test('missing intersection callbacks are bounded even with the page clock stopped', async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 720 } });
+  let timer;
+  try {
+    await p.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+    await p.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
+    await p.setContent(`<button>Start</button>
+      <section style="height:0;overflow:clip"><button style="pointer-events:none">Send</button></section>`);
+    await p.evaluate(() => {
+      window.stopped = 0;
+      window.IntersectionObserver = class {
+        observe() {}
+        disconnect() { window.stopped++; }
+      };
+    });
+    await p.keyboard.press('Tab');
+    const read = readSurfaceAfter(p, { context }, q => q.keyboard.press('Tab'));
+    const view = await Promise.race([read, new Promise(resolve => { timer = setTimeout(resolve, 2000); })]);
+    assert.ok(view, 'the read depends on the page clock');
+    assert.deepEqual(targetChanges(view), []);
+    assert.equal(view.omitted, 1);
+    assert.equal(await p.evaluate(() => window.stopped), 1);
+  } finally { clearTimeout(timer); await p.close(); }
+});
+
+test('unmeasured or stale keyboard clipping stays inconclusive and releases its observer', async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 720 } });
+  try {
+    for (const failure of ['no observer', 'constructor', 'observe', 'timeout', 'focus', 'layout']) {
+      await p.goto('about:blank');
+      await p.setContent(`<button>Start</button>
+        <section style="height:0;overflow:clip"><button style="pointer-events:none">Send</button></section>`);
+      await p.evaluate(mode => {
+        window.disconnected = 0;
+        window.IntersectionObserver = mode === 'no observer' ? undefined : class extends IntersectionObserver {
+          constructor(callback) {
+            if (mode === 'constructor') throw new Error('unavailable');
+            super(callback);
+          }
+          observe(el) {
+            if (mode === 'observe') throw new Error('observation unavailable');
+            if (mode === 'timeout') return;
+            super.observe(el);
+            if (mode === 'focus') document.querySelector('button').focus();
+            if (mode === 'layout') el.style.transform = 'translateY(12px)';
+          }
+          disconnect() { window.disconnected++; super.disconnect(); }
+        };
+      }, failure);
+      await p.keyboard.press('Tab');
+      const view = await readSurfaceAfter(p, { context }, q => q.keyboard.press('Tab'));
+      assert.deepEqual(targetChanges(view), [], failure);
+      assert.equal(view.omitted, 1, failure);
+      assert.equal(await p.evaluate(() => window.disconnected),
+        ['no observer', 'constructor'].includes(failure) ? 0 : 1);
+    }
+  } finally { await p.close(); }
+});
+
 test('a collapsed frame alone does not establish a lost keyboard command', async () => {
   for (const content of [
     '<section inert><button>Later</button></section><button>Next</button>',
@@ -639,27 +789,36 @@ test('validate inputs before the only action and preserve its failure', async ()
   assert.equal(calls, 1);
 });
 
-test('release the in-page control references after success, a rejected action or a missing final scope', async () => {
+test('release each in-page handle once after success, a rejected action or an error', async () => {
   await page.setContent('<main><button>Enable</button></main>');
-  let disposed = 0;
+  const disposals = [];
+  let failRelease;
   const instrumented = new Proxy(page, {
     get(object, key) {
       if (key !== 'evaluateHandle') return Reflect.get(object, key);
       return async (...args) => {
         const handle = await object.evaluateHandle(...args);
         const release = handle.dispose.bind(handle);
-        handle.dispose = async () => { disposed++; await release(); };
+        const index = disposals.push(0) - 1;
+        handle.dispose = async () => {
+          disposals[index]++;
+          await release();
+          if (failRelease === index) throw new Error('result release failed');
+        };
         return handle;
       };
     },
   });
   const read = action => readSurfaceAfter(instrumented, { context, scope: 'main' }, action);
   await read(async () => {});
-  assert.equal(disposed, 1);
+  assert.deepEqual(disposals, [1, 1]); // Both the starting points and the result.
   await assert.rejects(read(() => { throw Error('before effect'); }), /before effect/);
-  assert.equal(disposed, 2);
+  assert.deepEqual(disposals, [1, 1, 1]);
+  failRelease = disposals.length + 1;
+  await assert.rejects(read(async () => {}), /result release failed/);
+  assert.deepEqual(disposals, [1, 1, 1, 1, 1]);
   await assert.rejects(read(p => p.locator('main').evaluate(e => e.remove())), /one target/);
-  assert.equal(disposed, 3);
+  assert.deepEqual(disposals, [1, 1, 1, 1, 1, 1]);
 });
 
 const obstructions = async (scope = 'body') => {

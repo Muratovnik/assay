@@ -533,12 +533,56 @@ async function readLayout(page, provenance, options, action) {
       }
       return false;
     };
+    // A keyboard command can ignore the pointer or sit in an aria-hidden
+    // region. A missed hit alone says nothing about its visible area.
+    // Ask the browser only about that one stop, after the synchronous scan.
+    let pendingClip;
+    const observeClip = ({ element, rect }) => {
+      // A component may reveal its frame on the same turn while the
+      // command itself keeps exactly the same position.
+      const placement = () => [...ancestors(element, true)].flatMap(node => {
+        const { left, top, right, bottom } = clientBox(node);
+        const style = getComputedStyle(node);
+        return [node, left, top, right, bottom, style.position, style.transform, style.contain,
+          style.overflowX, style.overflowY, style.overflowClipMargin, style.clipPath, style.pointerEvents];
+      });
+      const initial = placement();
+      let observer, cancel, entry;
+      const ready = new Promise(resolve => {
+        cancel = () => resolve(false);
+        try {
+          observer = new IntersectionObserver(entries => {
+            entry = entries[0];
+            resolve(!!entry);
+          });
+          observer.observe(element);
+        } catch {
+          // A missing or restricted observer leaves this one stop unmeasured.
+          cancel();
+        }
+      });
+      const result = received => {
+        cancel();
+        observer?.disconnect();
+        if (!received || !entry || !element.isConnected ||
+            Reflect.get(doc, 'activeElement', document) !== element || !element.matches(':focus-visible')) return;
+        const current = placement();
+        if (initial.length !== current.length || initial.some((v, i) => v !== current[i])) return;
+        const unchanged = box => ['left', 'top', 'width', 'height'].every(
+          key => Math.abs(box[key] - rect[key]) < 0.5);
+        if (!unchanged(entry.boundingClientRect) || !unchanged(bounds(element))) return;
+        // Edge contact can set isIntersecting even with zero area.
+        return entry.intersectionRect.width === 0 || entry.intersectionRect.height === 0;
+      };
+      return { ready, result };
+    };
     const inspectTarget = (element, rect, style, basis, clip, control, focusedCommand) => {
       if (clip && !['hidden', 'clip'].includes(clip.overflow)) return;
       // Remember existing clips behind a modal so closing it cannot
       // manufacture a new loss. They use a separate sample from hits.
       if (!(capture && clip) && behindModal(element)) return;
-      if (style.pointerEvents === 'none' || closest(element, '[inert]')) return;
+      const ignoresPointer = style.pointerEvents === 'none';
+      if ((ignoresPointer && !focusedCommand) || closest(element, '[inert]')) return;
       // Entering a valid value may enable a visible command and move it
       // away from the point the user was about to press.
       const disabled = element.matches(':disabled') || !!closest(element, '[aria-disabled=true]');
@@ -570,13 +614,15 @@ async function readLayout(page, provenance, options, action) {
         // focus on its command is evidence independent of a layout change.
         const newlyClipped = sameView && !previous?.clipped && (previous || !before.omitted) &&
           unscrolled(element);
-        if ((focusedCommand || newlyClipped) && !hidden && !hit && !stackAt(x, y).includes(element)) {
-          questionsAtPoints.push({ kind: 'clipped-target', basis, pointPx, axis: clip.axis,
-            atPx: [position(rect), position(clip.box)],
-            question: focusedCommand
-              ? 'The focused command is clipped. Can a keyboard user see which action is ready, here or on a visible equivalent?'
-              : 'A control lies outside its clipping frame. Is it meant to be available now? Check how to reach it with a pointer and a keyboard.' });
-        }
+        if (!focusedCommand && (hidden || !newlyClipped)) return;
+        if (hit || stackAt(x, y).includes(element) || (hidden && closest(element, '[hidden]'))) return;
+        const question = { kind: 'clipped-target', basis, pointPx, axis: clip.axis,
+          atPx: [position(rect), position(clip.box)],
+          question: focusedCommand
+            ? 'The focused command is clipped. Can a keyboard user see which action is ready, here or on a visible equivalent?'
+            : 'A control lies outside its clipping frame. Is it meant to be available now? Check how to reach it with a pointer and a keyboard.' };
+        if (ignoresPointer || hidden) pendingClip = { element, rect, question };
+        else questionsAtPoints.push(question);
         return;
       }
       if (sameView && !hidden && control) controls.add(element);
@@ -973,63 +1019,87 @@ async function readLayout(page, provenance, options, action) {
     for (const [basis, a, b] of pendingCues) askPair('state-cues', basis, a, b,
       'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
     for (const pair of repeats) askPair(...pair);
-    if (questionsAtPoints.length) {
-      const priority = { focus: 0, current: 1, control: 2 };
-      questionsAtPoints.sort((a, b) => priority[a.basis] - priority[b.basis]);
-      // One grid moving together can otherwise bury every other missed target.
-      // Within a shift, keep focus first. Prefer a possible wrong choice
-      // (especially a sibling) over empty space. Only a replay can tell.
-      const labelOrControl = ['label', ...controlRoles.map(([, selector]) => selector)].join(',');
-      const rank = q => {
-        if (q.basis === 'focus') return 3;
-        const { element, oldHit } = moves.get(q);
-        if (!oldHit) return 0;
-        // A disabled button in a clickable row can absorb the press.
-        // Stop at the first control even when it is outside the sample.
-        const nearest = closest(oldHit, labelOrControl);
-        const other = controlOf(nearest);
-        if (!controls.has(other) || contains(other, element)) return 0;
-        return other.parentElement === element.parentElement ? 2 : 1;
-      };
-      const shifts = new Map();
-      const distinct = [];
-      for (const q of questionsAtPoints) {
-        if (q.kind !== 'moved-target') { distinct.push(q); continue; }
-        const key = [q.wasDisabled, q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
-        const index = shifts.get(key);
-        if (index === undefined) {
-          shifts.set(key, distinct.length);
-          distinct.push(q);
-        } else {
-          const first = distinct[index];
-          if (rank(q) > rank(first)) distinct[index] = q;
-          distinct[index].count = first.count + 1;
-        }
+    const finish = clipped => {
+      if (pendingClip) {
+        if (clipped === undefined) omitted++;
+        else if (clipped) questionsAtPoints.push(pendingClip.question);
       }
-      review.unshift(...distinct.slice(0, 4));
-      omitted += Math.max(0, distinct.length - 4);
-    }
-    if (Object.keys(signals).length) {
-      const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
-      review.unshift({ kind: 'task', question, signals });
-    }
-    return { viewport, review, edges, scrollports, omitted, ...(probeMasks && { boxes }) };
+      if (questionsAtPoints.length) {
+        const priority = { focus: 0, current: 1, control: 2 };
+        questionsAtPoints.sort((a, b) => priority[a.basis] - priority[b.basis]);
+        // One grid moving together can otherwise bury every other missed target.
+        // Within a shift, keep focus first. Prefer a possible wrong choice
+        // (especially a sibling) over empty space. Only a replay can tell.
+        const labelOrControl = ['label', ...controlRoles.map(([, selector]) => selector)].join(',');
+        const rank = q => {
+          if (q.basis === 'focus') return 3;
+          const { element, oldHit } = moves.get(q);
+          if (!oldHit) return 0;
+          // A disabled button in a clickable row can absorb the press.
+          // Stop at the first control even when it is outside the sample.
+          const nearest = closest(oldHit, labelOrControl);
+          const other = controlOf(nearest);
+          if (!controls.has(other) || contains(other, element)) return 0;
+          return other.parentElement === element.parentElement ? 2 : 1;
+        };
+        const shifts = new Map();
+        const distinct = [];
+        for (const q of questionsAtPoints) {
+          if (q.kind !== 'moved-target') { distinct.push(q); continue; }
+          const key = [q.wasDisabled, q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
+          const index = shifts.get(key);
+          if (index === undefined) {
+            shifts.set(key, distinct.length);
+            distinct.push(q);
+          } else {
+            const first = distinct[index];
+            if (rank(q) > rank(first)) distinct[index] = q;
+            distinct[index].count = first.count + 1;
+          }
+        }
+        review.unshift(...distinct.slice(0, 4));
+        omitted += Math.max(0, distinct.length - 4);
+      }
+      if (Object.keys(signals).length) {
+        const question = Object.keys(questions).filter((key) => signals[key]).map((key) => questions[key]).join(' ');
+        review.unshift({ kind: 'task', question, signals });
+      }
+      return { viewport, review, edges, scrollports, omitted };
+    };
+    if (!pendingClip) return { boxes, view: finish() };
+    const { ready, result } = observeClip(pendingClip);
+    return { boxes, ready, complete: received => finish(result(received)) };
   };
-  if (!options.probeMasks) {
-    const before = action && await page.evaluateHandle(inspect, { ...options, capture: true });
-    try {
-      if (action) await action(page);
-      const view = { context: provenance, ...await page.evaluate(inspect, { ...options, before }) };
-      return options.scope ? completeSurface(page, view, options.scope) : view;
-    } finally { await before?.dispose(); }
-  }
-  // A scroll can insert another element at a later panel's path. Keep the original
-  // receivers with their geometry until all probes finish, even if a panel moves.
-  const snapshot = await page.evaluateHandle(inspect, options);
+  if (options.targets) return { context: provenance, ...await page.evaluate(inspect, options) };
+  // Keep the original receivers in the browser until any checks on their
+  // geometry have finished. Only the plain report leaves the page.
+  const before = action && await page.evaluateHandle(inspect, { ...options, capture: true });
+  let snapshot;
   try {
-    const view = await snapshot.evaluate(({ boxes, ...data }) => data);
-    return await completeSurface(page, { context: provenance, ...view }, options.scope, snapshot);
-  } finally { await snapshot.dispose(); }
+    if (action) await action(page);
+    snapshot = await page.evaluateHandle(inspect, { ...options, before });
+    const data = await surfaceReading(snapshot);
+    return await completeSurface(page, { context: provenance, ...data }, options.scope,
+      options.probeMasks ? snapshot : undefined);
+  } finally {
+    try { await snapshot?.dispose(); }
+    finally { await before?.dispose(); }
+  }
+}
+
+async function surfaceReading(snapshot) {
+  const view = await snapshot.evaluate(state => state.view);
+  if (view) return view;
+  // Bound only the pending observation. The application's own clock may
+  // be paused. Completion also releases the observer and any pending read.
+  let timer;
+  try {
+    const received = await Promise.race([
+      snapshot.evaluate(state => state.ready),
+      new Promise(resolve => { timer = setTimeout(() => resolve(false), 250); }),
+    ]);
+    return await snapshot.evaluate((state, ok) => state.complete(ok), received);
+  } finally { clearTimeout(timer); }
 }
 
 /** Pure. Same-role groups should share a first-line text edge; offsets declare intended indentation:
