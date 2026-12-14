@@ -272,10 +272,11 @@ def unreachable_problems(skill: Path, root: Path,
     base = skill.resolve(strict=True)
     reached: set[Path] = set()
     try:
-        targets = markdown_targets(definition.read_text(encoding="utf-8", errors="strict"))
+        tokens = _parse(definition.read_text(encoding="utf-8", errors="strict"))
     except (OSError, UnicodeError, ContractError):
-        targets = []
-    for target in targets:
+        tokens = []
+    links = set(_targets(tokens, links_only=True))
+    for target in _targets(tokens):
         try:
             raw = local_target(target)
             if raw is None:
@@ -283,6 +284,9 @@ def unreachable_problems(skill: Path, root: Path,
             resolved = (definition.parent / raw).resolve(strict=True)
             relative = resolved.relative_to(base)
         except (OSError, RuntimeError, ValueError):
+            continue
+        # A diagram can be embedded. A Markdown procedure needs a navigable link.
+        if resolved.suffix.lower() == ".md" and target not in links:
             continue
         if resolved.is_file() and relative.parts[0] not in UNREAD_DIRECTORIES:
             reached.add(resolved)

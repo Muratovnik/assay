@@ -168,6 +168,16 @@ class ReachabilityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root, first = self.fixture(directory)
             self.assertEqual([], unreachable_problems(first, root))
+            entry = first / "SKILL.md"
+            body = entry.read_text(encoding="utf-8")
+            (first / "examples" / "diagram.png").touch()
+            body += "\n![diagram](examples/diagram.png)\n"
+            entry.write_text(body.replace("[core]", "![core]"), encoding="utf-8")
+            self.assertEqual(["first/references/core.md"], [
+                issue.split(": ")[0] for issue in unreachable_problems(first, root)
+            ])
+            entry.write_text(body, encoding="utf-8")
+            self.assertEqual([], unreachable_problems(first, root))
 
     def test_a_file_reached_only_through_another_reference_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
