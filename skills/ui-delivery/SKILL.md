@@ -18,8 +18,14 @@ If already briefed, say so. If the screen doesn't exist yet, choose
 a user decision the change must make possible
 and a plausible wrong result that would still look successful.
 
-**When writing the browser check**, leave room for a follow-up you can
-choose only after seeing the result. With JS Playwright, import the helpers
+**When writing the browser check**, assert the user's result in a check
+that can run even if a layout assertion fails. Would it still pass after
+a permitted reflow? Keep required visual checks separate. When focus or order could
+redirect the action, [vary one condition](assets/playwright/README.md#vary-one-condition)
+and verify which object changed on each path.
+
+Leave room for a follow-up you can choose only after seeing the result.
+With JS Playwright, import the helpers
 from [layout.mjs](assets/playwright/layout.mjs) relative to this skill.
 After your own first look, read the [initial view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
 Use short, nonempty labels. Keep whole records when filtering test output.

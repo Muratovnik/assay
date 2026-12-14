@@ -360,6 +360,37 @@ stay inconclusive. Keep runner diagnostics for exceptions. The result names
 fields and paths without storing the raw values. Return the result to the
 state sweep or assert `result.pass` directly.
 
+For keyboard submission, vary which element has focus and keep the key
+the same. Use a disposable form that supports Enter in a single-line field.
+Here `restoreDraft` returns one string identifying the record and value
+read back after a reset.
+`readResult` checks the saved record and the feedback visible to the user.
+
+```js
+const keyboard = await comparePaths(page, {
+  context,
+  setup: async p => {
+    const start = await restoreDraft(p);
+    const button = submitButton(p);
+    await button.focus();
+    assert.ok(await button.evaluate(e => document.activeElement === e));
+    return start;
+  },
+  condition: p => singleLineField(p).evaluate(e => document.activeElement === e),
+  vary: p => singleLineField(p).focus(),
+  act: p => p.keyboard.press('Enter'),
+  observe: readResult,
+  expected: { intendedUpdated: true, neighborChanged: false, confirmed: true },
+});
+assert.ok(keyboard.pass, JSON.stringify(keyboard));
+```
+
+Set focus directly only to isolate activation. Test tab order and a real pointer
+press separately when those paths matter. Keep these checks independent
+of assertions about a particular arrangement. If placement is part of
+the design, check the required relation in its own test. If a target
+moves between presses, also try the old point and check the actual effect.
+
 ## Walk across a boundary
 
 Use a dedicated page with no concurrent input, the product fixture's real
