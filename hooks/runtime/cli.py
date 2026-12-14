@@ -381,9 +381,11 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         note = check(event, rules, enabled, settings, kwargs, legacy) if check else {}
         if client == "codex" and name == "PreToolUse" and rules.question_sources and not (protected or legacy):
             note = sources.asked(event, settings["state_dir"], client=client, **kwargs)
-        if (name == "PreToolUse" and rules.ui_review and "ui-delivery" in enabled
-                and not (protected or legacy or note)):
-            note = sources.browser_review(event, settings["state_dir"], client=client, **kwargs)
+        if rules.ui_review and "ui-delivery" in enabled and not (protected or legacy or note):
+            if name == "PreToolUse":
+                note = sources.browser_review(event, settings["state_dir"], client=client, **kwargs)
+            elif name in {"PostToolUse", "Stop"}:
+                note = sources.ui_change(event, settings["state_dir"], client=client, **kwargs)
         if note:
             return note, None
         decision = ({"rule_ids": [], "context": ""} if protected

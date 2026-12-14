@@ -22,6 +22,7 @@ class CodexHookCheck(unittest.TestCase):
                  timeoutSec=timeout, handlerType="command", command=command, **{"async": False})
             for name, matcher, timeout in [
                 ("preToolUse", ".*", 5), ("userPromptSubmit", None, 5),
+                ("postToolUse", "^(apply_patch|Bash|exec_command)$", 5), ("stop", None, 5),
                 ("postCompact", None, 5), ("sessionStart", "^(startup|resume|clear|compact)$", 5),
                 ("sessionEnd", None, 3), ("subagentStart", ".*", 5),
             ]

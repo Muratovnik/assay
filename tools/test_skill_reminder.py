@@ -124,10 +124,9 @@ class ReminderTests(unittest.TestCase):
     def test_packaged_matchers_cover_reminders_guards_and_worker_stops(self):
         for client, filename in (("claude", "hooks.json"), ("codex", "codex.json")):
             hooks = json.loads((ROOT / "hooks" / filename).read_text())["hooks"]
-            common = {"SessionStart", "UserPromptSubmit", "PreToolUse", "SubagentStart", "SessionEnd"}
-            # Stop carries the Claude skill gate; Codex skill loads are not observable enough for it.
-            extra = ({"SubagentStop", "PostToolUse", "PostToolUseFailure", "Stop"} if client == "claude"
-                     else {"PostCompact"})
+            common = {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop",
+                      "SubagentStart", "SessionEnd"}
+            extra = {"SubagentStop", "PostToolUseFailure"} if client == "claude" else {"PostCompact"}
             self.assertEqual(common | extra, set(hooks))
 
             def commands(event, value):

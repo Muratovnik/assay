@@ -529,16 +529,46 @@ and comparing outcomes on return. It neither runs the script nor reads images
 or the browser. It never refuses or rewrites a call.
 
 The first recognizable capture or `await readSurface(...)` gets one note per
-request and agent. An explicit surface call gets a shorter note to inspect
-`view.review` and retain inconclusive results. Seeing the proposed call cannot
+request and agent. With just the task and the whole screen, record the first
+choice, visible cue, prediction and uncertainty. Say if you already knew the
+outcome. Then open `view.review`. Seeing the proposed call cannot
 prove that a measurement succeeded. A command that only names a test file
 or a tool outside the client's hook coverage can leave no sign. Quoted code
 in a script may look like an invocation. A higher-priority hook reply wins.
 
-The note uses the same hashed request identity and limits as the question
-source check. Without the required identity or state directory it stays
-silent. Disable the note alone with `disabled_rules: ["ui-rendered-review"]`.
-Disabling `skill-check` or `skill/ui-delivery` also turns it off.
+On `PostToolUse`, Assay can also suggest a screen to check after a confirmed
+Claude Code `Write` or `Edit` or a Codex `apply_patch`. This includes calls
+inside code mode when the client delivers the nested tool event. Assay uses
+the changed text and available context in that event. A new exit beside
+another exit in a dialog, a changed label or a shared style can prompt a
+review. The first note withholds the suspected problem. For shared styles
+follow the project's dependencies to consuming screens, widening the check
+to the affected family if the graph is incomplete. Shell commands alone,
+dynamic composition and edits outside the delivered context can escape
+detection. Run the project's screen checks before delivery even without a note.
+
+After matching the expected build, scenario, state, data and mode in the
+project test, the test can print one plain line on standard output, for example
+
+```text
+ASSAY_UI_REVIEW {"build":"b3","scenario":"card","state":"edit","data":"sample","mode":"phone-375","status":"checked"}
+```
+
+Use anonymous labels of 1–64 ASCII letters, digits or `._:-` and a status of
+`checked`, `unresolved` or `defect`. The hook needs a completed shell result
+with explicit zero exit status. A missing exit status, background job or
+malformed line leaves the check unobserved. A matching line indicates activity
+only. Verify coverage and outcomes in the project report, including states a
+different successful scenario could miss. A later UI edit needs fresh evidence.
+At `Stop`, Assay can show a single warning for missing activity or a reported
+problem without restarting the turn. A higher-priority reply takes precedence.
+
+Edit tracking requires a state directory, session, working directory, turn
+or prompt ID and a tool call ID. The store separates workers and keeps only
+hashed identities, signal categories, status and notification bookkeeping
+for up to a day. Disable all these UI notes with
+`disabled_rules: ["ui-rendered-review"]`. Disabling `skill-check` or
+`skill/ui-delivery` also turns them off.
 
 ### Branch check in Claude Code
 
@@ -845,7 +875,7 @@ explicitly, which does not prevent the user or model from using it directly.
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
 `"fetch-note"`, `"truncation-note"`, `"search-note"` and `"read-claims"` the Claude
 source checks, `"question-sources"` the question check in both clients,
-`"ui-rendered-review"` the browser note, `"handback-hold"`
+`"ui-rendered-review"` the UI notes, `"handback-hold"`
 the refusal of a subagent's first hand-back, `"report-form"` the report language and
 budget a subagent is told at its start, `"wait-form"` how a Claude Code subagent is
 told to wait for a long run, and each

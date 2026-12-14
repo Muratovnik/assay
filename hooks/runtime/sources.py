@@ -1,7 +1,8 @@
 """Direct attention to sources at the point where they can change a decision.
 
 Both clients can see one nonblocking reminder on an observable browser capture
-or surface reading, whichever comes first. Four more
+or surface reading, whichever comes first. Confirmed edits can also prompt a
+first read, with a nonblocking warning for a missing or unresolved result. Four more
 notes apply in Claude Code:
 
 - After a WebFetch, once per request and agent: the result is usually an answer
@@ -39,9 +40,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 from .predicates import browser_observation, owner_question, page_reader
 from .skill_gate import HANDBACK, _lines, _prompt
+from .state import put_bounded
 
-TTL = 86_400
-MAX_RECORDS = 128
 MAX_CLAIMS = 3
 MAX_LINE = 2_000
 FETCH = "WebFetch"
@@ -97,15 +97,18 @@ QUESTION_NOTE = ("Assay source check: the owner decides on what this question st
                  "the same call, or the corrected one, passes when repeated. This check comes once per request.")
 
 
-UI_REVIEW_NOTE = (
-    "Read the whole UI against the task before explanations. Pick the closest competing options yourself. "
+FIRST_READ = (
+    "With only the task and whole screen, record your first choice, visible cue, prediction and uncertainty. "
+    "Say if you already knew the outcome. Only then inspect view.review. "
+)
+UI_REVIEW_NOTE = FIRST_READ + (
     "Predict each target and what stays unchanged. In an existing fixture use readSurface(page, {context}) "
-    "from ui-delivery/assets/playwright/layout.mjs and inspect view.review, or compare directly. "
+    "from ui-delivery/assets/playwright/layout.mjs or compare directly. "
     "Check small print, picture edges and the outcome against a working neighbor. After authorized edits reopen before typing. "
     "Keep unanswered questions inconclusive."
 )
-SURFACE_NOTE = (
-    "Inspect view.review before the next action. Compare the closest competing options on the whole screen, "
+SURFACE_NOTE = FIRST_READ + (
+    "Compare the closest competing options on the whole screen, "
     "including any the scan missed. Check predicted targets against outcomes. Use reviewSurface or keep "
     "unanswered questions inconclusive in the existing report."
 )
@@ -146,11 +149,7 @@ def _first(event, directory, kind, clock, *about, client="claude"):
     with PipelineStore(Path(directory) / "source-check", clock=clock).transaction() as tx:
         if tx.get(kind, key):
             return False
-        records = tx.values(kind)
-        if len(records) >= MAX_RECORDS:
-            tx.delete(kind, min(records, key=lambda item: item["at"])["id"])
-        now = clock()
-        tx.put(kind, key, {"id": key, "at": now}, now + TTL)
+        put_bounded(tx, kind, key, {}, clock())
     return True
 
 
@@ -232,6 +231,64 @@ def browser_review(event, directory, *, client="claude", clock=time.time):
         return {}
     note = SURFACE_NOTE if observation == "surface" else UI_REVIEW_NOTE
     return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}
+
+
+def ui_change(event, directory, *, client, clock=time.time):
+    """Track hints by request, worker and workspace. Only the project can establish coverage."""
+    identity = _identity(event, client) if directory else None
+    cwd = event.get("cwd")
+    if (not identity or not identity[-1] or not isinstance(cwd, str) or not 0 < len(cwd) <= 4096
+            or event.get("stop_hook_active") or event.get("is_error") or event.get("error")
+            or event.get("success", True) is not True):
+        return {}
+    from route_evidence.pipeline_store import PipelineStore
+    from .ui_events import activity, edits
+    key = _key(*identity, cwd)
+    stopping = event["hook_event_name"] == "Stop"
+    if not stopping:
+        tool, data, response = event.get("tool_name"), event.get("tool_input"), event.get("tool_response")
+        delivery = event.get("tool_use_id")
+        if not isinstance(data, dict) or not isinstance(delivery, str) or not 0 < len(delivery) <= 256:
+            return {}
+        signals = edits(client, tool, data, response)
+        status = activity(client, tool, data, response, cwd)
+        if not signals and not status:
+            return {}
+    store = PipelineStore(Path(directory) / "source-check", clock=clock)
+    if stopping and not store.path.exists():
+        return {}
+    with store.transaction() as tx:
+        record = tx.get("ui-change", key) or {}
+        if stopping:
+            if not record.get("pending"):
+                return {}
+            record["pending"] = False
+            put_bounded(tx, "ui-change", key, record, clock())
+            issue = {"missing": "No review result observed since the latest UI edit.",
+                     "unresolved": "The project reported an unresolved UI check.",
+                     "defect": "The project reported a UI defect."}[record["status"]]
+            return {"systemMessage": "Assay: " + issue + " Check the affected states in the project report."}
+        seen = record.get("seen", [])
+        token = _key(delivery)
+        if token in seen:
+            return {}
+        record["seen"] = [*seen[-127:], token]
+        note = {}
+        if signals:
+            if not record.get("pending") or signals - set(record.get("signals", [])):
+                scope = ("Trace the shared change to its consuming screens. Include the affected family if unsure. "
+                         if "shared" in signals else "Open the affected screen in the project scenario. ")
+                note = {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
+                        scope + FIRST_READ + "Compare the project report with the current build, task, state, data and mode."}}
+            record.update(signals=sorted(signals | set(record.get("signals", []))), status="missing", pending=True)
+        elif record.get("signals"):
+            # A different scenario can report success. Never let it erase an outstanding issue.
+            if status != "checked" and record["status"] not in (status, "defect"):
+                record.update(status=status, pending=True)
+            elif status == "checked" and record["status"] == "missing":
+                record.update(status=status, pending=False)
+        put_bounded(tx, "ui-change", key, record, clock())
+        return note
 
 
 def asked(event, directory, *, client="claude", clock=time.time):

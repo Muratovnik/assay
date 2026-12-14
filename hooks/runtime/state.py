@@ -16,7 +16,7 @@ TTL = 24 * 3600
 MAX_OWN_RECORDS = 128
 
 
-def _put(tx, kind, key, payload, now):
+def put_bounded(tx, kind, key, payload, now):
     records = tx.values(kind)
     if len(records) >= MAX_OWN_RECORDS and not tx.get(kind, key):
         oldest = min(records, key=lambda item: item["at"])
@@ -60,12 +60,12 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
                             if any(rule["id"] == identifier for rule in rules)][:2]
                 restored = (context(retained, rules, restored=True), skill_check(rules, client=client, loaded=loaded))
                 decision = {"rule_ids": retained, "context": "\n".join(part for part in restored if part)}
-            _put(tx, "hook-context", key, {"rules": decision["rule_ids"], "fingerprint": fingerprint}, now)
+            put_bounded(tx, "hook-context", key, {"rules": decision["rule_ids"], "fingerprint": fingerprint}, now)
         elif name == "PostCompact":
             # Codex accepts common output only, not additionalContext here.
             previous = tx.get("hook-context", key)
             if previous and previous["fingerprint"] == fingerprint:
-                _put(tx, "hook-context", key, {**previous, "pending_restore": True}, now)
+                put_bounded(tx, "hook-context", key, {**previous, "pending_restore": True}, now)
             decision = {"rule_ids": [], "context": ""}
         elif name == "PreToolUse" and outcome is None:
             previous = tx.get("hook-context", key)
@@ -74,7 +74,7 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
                 if names:
                     decision = {"rule_ids": previous["rules"], "context": decision["context"] +
                         f" Previous request suggested {names}; recheck relevance after compaction."}
-                _put(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
+                put_bounded(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
         elif name == "SessionStart" and outcome is None and event.get("source") in {"resume", "compact"}:
             previous = tx.get("hook-context", key)
             if previous and previous["fingerprint"] == fingerprint:
@@ -84,11 +84,11 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
                 # SessionStart(compact) can deliver the hint before the next
                 # tool. Do not replay it again through the PostCompact fallback.
                 if previous.get("pending_restore"):
-                    _put(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
+                    put_bounded(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
         elif name == "SessionStart" and event.get("source") in {"startup", "clear", "fork"}:
             tx.delete("hook-context", key)
         # A guard response takes precedence over context. Do not consume an
         # undelivered hint (or its deduplication key) when a guard owns the reply.
         if seen and not duplicate and outcome is None and (name == "UserPromptSubmit" or decision["context"]):
-            _put(tx, "hook-seen", seen, {}, now)
+            put_bounded(tx, "hook-seen", seen, {}, now)
     return decision
