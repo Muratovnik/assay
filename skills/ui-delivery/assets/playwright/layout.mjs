@@ -322,11 +322,14 @@ async function readLayout(page, provenance, options, action) {
       const group = signals[kind] ??= { count: 0, atPx: [] };
       group.atPx[Math.min(group.count++, 2)] = [Math.round(rect.left), Math.round(rect.top)];
     };
-    const roles = [
+    const controlRoles = [
       ['choices', 'select,input:is([type=checkbox],[type=radio]),[role=checkbox],[role=radio],[role=switch],[role=option],[role=tab],[aria-pressed]'],
       ['links', 'a[href],[role=link]'],
       ['actions', 'button,summary,[role=button],[role=menuitem],input:is([type=submit],[type=reset],[type=button],[type=image])'],
       ['fields', 'input,textarea,[role=textbox],[role=combobox],[contenteditable]:not([contenteditable=false])'],
+    ];
+    const roles = [
+      ...controlRoles,
       ['feedback', 'output,[role=status],[role=alert],[aria-live]:not([aria-live=off]),[aria-busy=true]'],
       ['readings', 'meter,progress,[role=meter],[role=progressbar]'],
     ];
@@ -792,8 +795,9 @@ async function readLayout(page, provenance, options, action) {
       if (!(element instanceof HTMLElement)) continue;
       const rect = bounds(element);
       if (rect.width <= 2 || rect.height <= 2 || !inView(rect)) continue;
-      const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
-      const control = ['choices', 'actions', 'links', 'fields'].includes(signal);
+      const role = roles.find(([, selector]) => element.matches(selector));
+      const signal = role?.[0];
+      const control = controlRoles.includes(role);
       const basis = element === document.activeElement && element !== document.body ? 'focus' :
         element.matches(currentItem) ? 'current' : control ? 'control' : null;
       if (capture && !basis) continue;
@@ -928,16 +932,17 @@ async function readLayout(page, provenance, options, action) {
       // One grid moving together can otherwise bury every other missed target.
       // Within a shift, keep focus first. Prefer a possible wrong choice
       // (especially a sibling) over empty space. Only a replay can tell.
+      const labelOrControl = ['label', ...controlRoles.map(([, selector]) => selector)].join(',');
       const rank = q => {
         if (q.basis === 'focus') return 3;
         const { element, oldHit } = moves.get(q);
         if (!oldHit) return 0;
-        for (const other of ancestors(closest(oldHit, activation)?.control || oldHit, true)) {
-          if (!controls.has(other)) continue;
-          if (contains(other, element)) return 0;
-          return other.parentElement === element.parentElement ? 2 : 1;
-        }
-        return 0;
+        // A disabled button in a clickable row can absorb the press.
+        // Stop at the first control even when it is outside the sample.
+        const nearest = closest(oldHit, labelOrControl);
+        const other = nearest instanceof HTMLLabelElement ? nearest.control : nearest;
+        if (!controls.has(other) || contains(other, element)) return 0;
+        return other.parentElement === element.parentElement ? 2 : 1;
       };
       const shifts = new Map();
       const distinct = [];

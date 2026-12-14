@@ -390,16 +390,22 @@ test('a moving list points to the peer under the old center without losing focus
 });
 
 test('a label can reach a later peer while an unavailable control cannot win the example', async () => {
-  for (const blocked of ['disabled', 'aria-disabled="true"', 'inert', 'aria-hidden="true"']) {
-    await page.setContent(`<style>body{margin:0}button,label,input{position:absolute;top:0;width:80px;height:40px;margin:0;padding:0;border:0}</style>
+  const cases = ['disabled', 'aria-disabled="true"', 'inert', 'aria-hidden="true"'].map(attr =>
+    `<button hidden style="left:90px" ${attr}>Unavailable</button>`);
+  cases.push(`<div hidden role="button" style="left:90px" onclick="document.title='parent'">
+    <button disabled style="left:0">Unavailable</button></div>`);
+  for (const blocked of cases) {
+    await page.setContent(`<style>body{margin:0}button,label,input,div{position:absolute;top:0;width:80px;height:40px;margin:0;padding:0;border:0}</style>
       <button style="left:0">One</button><button style="left:90px">Two</button><button style="left:180px">Three</button>
-      <button hidden style="left:90px" ${blocked}>Unavailable</button>
+      ${blocked}
       <label hidden style="left:180px" for="peer">Pick</label>
       <input id="peer" type="checkbox" style="left:280px">`);
     const hits = targetChanges(await readSurfaceAfter(page, { context }, p => p.evaluate(() => {
-      for (const e of document.querySelectorAll('button:not([hidden])')) e.style.top = '100px';
+      for (const e of document.querySelectorAll('body > button:not([hidden])')) e.style.top = '100px';
       for (const e of document.querySelectorAll('[hidden]')) e.hidden = false;
     })));
+    await page.mouse.click(130, 20);
+    assert.equal(await page.title(), '');
     assert.deepEqual(hits.map(q => [q.pointPx, q.count]), [[[220, 20], 3]], blocked);
     await page.mouse.click(...hits[0].pointPx);
     assert.equal(await page.locator('#peer').isChecked(), true);
