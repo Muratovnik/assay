@@ -49,18 +49,28 @@ export async function reviewTask(page, {
   return { ...report, mode, initial };
 }
 
-/** Bind a measurement to the caller's current case before summarizing activity.
- * A log line omits the reading and is never a certificate of coverage. */
+/** Match before reading a verdict. Name the missing dimensions without leaking their values. */
+export function matchReview(expected, report) {
+  const subject = identity(expected);
+  if (!report) return { status: 'unresolved', gaps: ['report'] };
+  const gaps = Object.keys(subject).filter(key =>
+    subject[key] !== (key === 'mode' ? report.mode : report.context?.[key]));
+  if (gaps.length) return { status: 'unresolved', gaps };
+  if (!Array.isArray(report.findings) || !Array.isArray(report.inconclusive)) {
+    return { status: 'unresolved', gaps: ['report'] };
+  }
+  if (report.findings.length) return { status: 'defect', gaps: report.inconclusive.map(q => q.kind) };
+  if (report.pass !== true || report.inconclusive.length || !present(report.initial?.choice) ||
+      !Array.isArray(report.explained) || !report.explained.some(q => q.kind === 'task')) {
+    return { status: 'unresolved', gaps: ['reading'] };
+  }
+  return { status: 'checked', gaps: [] };
+}
+
+/** A log line omits the reading and is never a certificate of coverage. */
 export function reviewLine(expected, report) {
   const subject = identity(expected);
-  const matches = report?.mode === subject.mode &&
-    Object.keys(evidenceContext(subject)).every(key => report.context?.[key] === subject[key]);
-  let status = 'unresolved';
-  if (matches && Array.isArray(report.findings) && Array.isArray(report.inconclusive)) {
-    if (report.findings.length) status = 'defect';
-    else if (report.pass === true && !report.inconclusive.length &&
-      present(report.initial?.choice) && report.explained?.some(q => q.kind === 'task')) status = 'checked';
-  }
+  const { status } = matchReview(subject, report);
   return 'ASSAY_UI_REVIEW ' + JSON.stringify({ ...subject, status });
 }
 

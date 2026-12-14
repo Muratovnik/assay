@@ -207,7 +207,8 @@ scenario at the first whole view. It runs `readSurface` itself. For example,
 on a disposable draft with product-specific callbacks:
 
 ```js
-import { reviewTask, reviewLine } from './journey.mjs';
+import assert from 'node:assert/strict';
+import { matchReview, reviewTask, reviewLine } from './journey.mjs';
 
 const report = await reviewTask(page, {
   context, mode: 'phone-390',
@@ -220,8 +221,10 @@ const report = await reviewTask(page, {
   },
   answer: explainCandidate,
 });
+const result = matchReview(expectedCase, report);
 console.log(reviewLine(expectedCase, report));
-if (!report.pass) await attachForReview(report);
+if (result.status !== 'checked') await attachForReview({ result, report });
+assert.equal(result.status, 'checked', result.gaps.join(', '));
 ```
 
 - `first(page)` gets no detector output. Supply the actual initial reading,

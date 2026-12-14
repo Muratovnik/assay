@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
-import { comparePaths, reviewLine, reviewTask } from '../skills/ui-delivery/assets/playwright/journey.mjs';
+import { comparePaths, matchReview, reviewLine, reviewTask } from '../skills/ui-delivery/assets/playwright/journey.mjs';
 import { readSurface, reviewSurface } from '../skills/ui-delivery/assets/playwright/layout.mjs';
 import { sweepStates } from '../skills/ui-delivery/assets/playwright/matrix.mjs';
 
@@ -63,7 +63,12 @@ test('capture the original choice before showing candidates, even when both exit
   assert.equal(status(open), 'unresolved');
   const good = await inspect('inner');
   assert.equal(status(good), 'checked');
-  for (const key of Object.keys(label)) assert.equal(status(good, { [key]: 'other' }), 'unresolved');
+  for (const key of Object.keys(label)) {
+    assert.equal(status(good, { [key]: 'other' }), 'unresolved');
+    assert.deepEqual(matchReview({ ...label, [key]: 'other' }, good).gaps, [key]);
+  }
+  assert.deepEqual(matchReview(label).gaps, ['report']);
+  assert.equal(status({ ...good, explained: {} }), 'unresolved');
   assert.equal(status(undefined), 'unresolved');
   assert.throws(() => reviewLine({ ...label, mode: 'line\nbreak' }, good), /mode/);
   const wrong = await inspect('outer');
@@ -109,6 +114,32 @@ test('only the view order changes, the saved record and the feedback must follow
     [['variant', 'selected'], ['variant', 'neighbor'], ['variant', 'feedback']]);
   const silent = await flow(false, true);
   assert.deepEqual(silent.findings.map(f => f.field), ['feedback', 'feedback']);
+});
+
+test('a redundant exit can return focus correctly and still leave a choice unexplained', async () => {
+  const load = () => page.setContent(`<button id="open" onclick="panel.showModal()">Files</button>
+    <input value="draft"><dialog id="panel"><h2>File</h2>
+    <button onclick="panel.close()">×</button><button onclick="panel.close()">×</button></dialog>`);
+  const start = () => page.locator('#open').click();
+  await load();
+  await start();
+  const attempts = [];
+  const report = await reviewTask(page, {
+    context, mode: 'keyboard',
+    first: () => ({ choice: 'first', cue: 'by title', predicted: 'draft' }),
+    exercise: async p => {
+      for (const index of [0, 1]) {
+        if (index) { await load(); await start(); }
+        await p.locator('dialog button').nth(index).press('Enter');
+        attempts.push(await p.evaluate(() => document.activeElement.id === 'open' &&
+          !document.querySelector('dialog').open && document.querySelector('input').value));
+      }
+      return { observed: attempts[0], comparison: attempts[1] };
+    },
+  });
+  assert.deepEqual(attempts, ['draft', 'draft']);
+  assert.equal(report.pass, false);
+  assert.ok(report.inconclusive.some(q => q.kind === 'competing-controls'));
 });
 
 test('look across containers and ignore names that cannot distinguish visible artwork', async () => {

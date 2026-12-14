@@ -17,6 +17,49 @@ const matrix = {
 const load = async () => {};
 const clean = () => ({ findings: [] });
 
+test('one product rule distinguishes a regression from an allowed change on replay', async () => {
+  const cases = [
+    // Losing the response must not create another copy on retry.
+    ['retry', 1, 1, (lost, broken) => {
+      const orders = new Set();
+      const send = () => orders.add(broken ? orders.size : 'draft');
+      send();
+      if (lost) send();
+      return orders.size;
+    }],
+    // Resolve a permanent link after the gallery has changed order.
+    ['link', 'lake', 'lake', (reverse, broken) => {
+      const photos = reverse ? ['snow', 'lake'] : ['lake', 'snow'];
+      return broken ? photos[0] : photos.find(id => id === 'lake');
+    }],
+    // A shared filter legitimately changes both totals. Only one goes stale.
+    ['filter', 5, 3, (filtered, broken) => {
+      const prices = filtered && !broken ? [3] : [3, 2];
+      return prices.reduce((a, b) => a + b);
+    }],
+    ['limit', true, false, (edge, broken) => {
+      const amount = edge ? 100 : 99;
+      return broken ? amount <= 100 : amount < 100;
+    }],
+    ['inclusive', true, true, (edge, broken) => {
+      const amount = edge ? 100 : 99;
+      return broken ? amount < 100 : amount <= 100;
+    }],
+  ];
+  for (const [scenario, initial, after, run] of cases) {
+    for (const broken of [false, true]) {
+      const report = await comparePaths({}, {
+        context: { ...context, scenario }, setup: p => { p.variant = false; return 'fresh'; },
+        condition: p => p.variant, vary: p => { p.variant = true; },
+        act: p => { p.result = run(p.variant, broken); }, observe: p => ({ result: p.result }),
+        expected: { result: initial }, changed: { result: after },
+      });
+      assert.equal(report.pass, !broken, scenario);
+      assert.deepEqual(report.findings.map(q => q.path), broken ? ['variant'] : [], scenario);
+    }
+  }
+});
+
 test('a second run needs the same starting state and a real intervention', async () => {
   const trial = options => comparePaths({ key: 'customer-secret', order: 0 }, {
     context, setup: page => page.key, condition: page => page.order, vary: page => page.order++,
