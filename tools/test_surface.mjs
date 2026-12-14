@@ -165,6 +165,143 @@ test('a follow-up locates the old point where the same next control now misses',
   assert.equal(await next.innerText(), 'done');
 });
 
+test('a visible command can miss its old center precisely when it becomes available', async () => {
+  for (const disabled of ['disabled', 'aria-disabled="true"']) {
+    await page.setContent(`<style>body{margin:0}button,input{box-sizing:border-box;display:block;width:120px;height:40px}</style>
+      <input oninput="const b=this.nextElementSibling; b.disabled=false; b.removeAttribute('aria-disabled');
+        b.style.marginLeft='150px'">
+      <button ${disabled} onclick="this.textContent='done'">Secret</button>
+      <button disabled>Unavailable</button>`);
+    const view = await readSurfaceAfter(page, { context }, p => p.locator('input').fill('3'));
+    const lost = targetChanges(view);
+    assert.deepEqual(lost.map(q => [q.kind, q.pointPx, q.nowPx, q.wasDisabled]),
+      [['moved-target', [60, 60], [210, 60], true]]);
+    assert.doesNotMatch(JSON.stringify(lost), /secret/i);
+    const next = page.locator('button').first();
+    await page.mouse.click(...lost[0].pointPx);
+    assert.equal(await next.innerText(), 'Secret');
+    await page.mouse.click(...lost[0].nowPx);
+    assert.equal(await next.innerText(), 'done');
+  }
+});
+
+test('enabling in reach and moving a command that remains disabled need no warning', async () => {
+  await page.setContent(`<style>button{width:120px;height:40px;display:block}</style>
+    <button disabled>Save</button><button disabled>Delete</button><button aria-hidden="true">Hidden</button>`);
+  const view = await readSurfaceAfter(page, { context }, p => p.evaluate(() => {
+    const [save, remove, hidden] = document.querySelectorAll('button');
+    save.disabled = false;
+    save.style.transform = 'translateY(-14px)';
+    remove.style.transform = hidden.style.transform = 'translateX(140px)';
+  }));
+  assert.deepEqual(targetChanges(view), []);
+});
+
+test('a focused modal keeps the point sample for its commands even with a separate backdrop', async () => {
+  await page.setContent(`<style>
+    body{margin:0} main button {width:12px;height:12px;font-size:0;padding:0}
+    aside {position:fixed;inset:0;background:#0005}
+    section {position:fixed;left:100px;top:160px;background:white}
+    section button, section input {display:block;width:140px;height:40px;box-sizing:border-box}
+    section div {position:absolute;top:40px;width:100%;height:40px;background:gray}
+    </style><main>${'<button>Behind</button>'.repeat(200)}</main>
+    <aside></aside><section role="dialog" aria-modal="true">
+    <input><button onclick="this.textContent='done'">Secret</button><div></div></section>`);
+  await page.locator('input').focus();
+  for (const scope of ['body', 'section']) {
+    const hits = await obstructions(scope);
+    assert.deepEqual(hits.map(q => q.pointPx), [[170, 220]]);
+    await page.mouse.click(...hits[0].pointPx);
+    assert.equal(await page.locator('section button').innerText(), 'Secret');
+    await page.locator('input').focus();
+  }
+  const view = await readSurfaceAfter(page, { context }, p => p.locator('section div').evaluate(el => el.remove()));
+  assert.deepEqual(view.review.filter(q => q.kind === 'covered-target'), []);
+  await page.mouse.click(170, 220);
+  assert.equal(await page.locator('section button').innerText(), 'done');
+});
+
+test('a nonmodal panel or an unfocused modal declaration does not silence unrelated obstructions', async () => {
+  for (const modal of [true, false]) {
+    await page.setContent(`<style>
+      button,aside{position:absolute;left:0;top:180px;width:100px;height:40px}
+    </style><button>Pick</button><aside>Help</aside>
+      <div role="dialog" aria-modal="${modal}"><input></div>`);
+    await page.locator(modal ? 'button' : 'input').focus();
+    assert.deepEqual((await obstructions()).map(q => q.pointPx), [[50, 200]]);
+  }
+});
+
+test('a command enabled outside its frame was not previously available', async () => {
+  await page.setContent(`<section style="height:40px;overflow:hidden">
+    <div style="height:80px"></div><button disabled>Export</button></section>`);
+  const view = await readSurfaceAfter(page, { context }, p => p.locator('button').evaluate(e => e.disabled = false));
+  assert.deepEqual(targetChanges(view).map(q => q.kind), ['clipped-target']);
+});
+
+test('many disabled candidates cannot hide a new clip or a visible movement', async () => {
+  await page.setContent(`<style>button{width:12px;padding:0;height:12px}
+    section{height:40px;overflow:hidden}</style>
+    ${'<button disabled></button>'.repeat(150)}
+    <main><button></button></main><section hidden><div style="height:80px"></div><button></button></section>`);
+  const view = await readSurfaceAfter(page, { context }, p => p.evaluate(() => {
+    document.querySelector('main').style.transform = 'translateX(120px)';
+    document.querySelector('section').hidden = false;
+  }));
+  assert.ok(view.omitted > 0);
+  assert.deepEqual(targetChanges(view).map(q => q.kind), ['moved-target', 'clipped-target']);
+});
+
+test('closing a modal does not make an old background clip new', async () => {
+  await page.setContent(`<section style="height:40px;overflow:hidden">
+    <div style="height:80px"></div><button>Export</button></section>
+    <aside style="position:fixed;inset:0"><div role="dialog" aria-modal="true"><input></div></aside>`);
+  await page.locator('input').focus();
+  const view = await readSurfaceAfter(page, { context }, p => p.locator('aside').evaluate(e => e.remove()));
+  assert.deepEqual(targetChanges(view), []);
+});
+
+test('a popup linked from a modal stays in the sample while an unrelated list stays behind', async () => {
+  for (const link of ['aria-controls', 'aria-owns']) {
+    await page.setContent(`<style>button{display:block;width:120px;height:40px}
+      aside{position:fixed;inset:0;background:#0005}
+      section,article{position:fixed;left:100px;top:200px;background:white}
+      article{top:260px}article span{position:absolute;inset:0}</style>
+      <main role="listbox">${'<button role="option">Behind</button>'.repeat(6)}</main>
+      <aside></aside><section role="alertdialog" aria-modal="true">
+      <input role="combobox" aria-expanded="true" ${link}="missing results"></section>
+      <article id="results" role="tree"><button onclick="this.textContent='done'">Secret</button><span></span></article>`);
+    await page.locator('input').focus();
+    const hits = await obstructions();
+    assert.deepEqual(hits.map(q => q.pointPx), [[160, 280]]);
+    await page.mouse.click(...hits[0].pointPx);
+    assert.equal(await page.locator('article button').innerText(), 'Secret');
+    await page.locator('article span').evaluate(e => e.remove());
+    await page.mouse.click(...hits[0].pointPx);
+    assert.equal(await page.locator('article button').innerText(), 'done');
+  }
+});
+
+test('a modal form can own a native popup even when its fields shadow DOM methods', async () => {
+  await page.setContent(`<style>
+    [popover]{position:fixed;inset:240px auto auto 50px;padding:0;border:0;margin:0}
+    [popover] button{display:block;width:100px;height:40px}
+    [popover] span{position:absolute;inset:0}
+    </style>
+    <form role="dialog" aria-modal="true">
+      <input type="hidden" name="querySelectorAll"><input type="hidden" name="getAttribute">
+      <button type="button" popovertarget="extra">More</button></form>
+    <div popover id="extra"><button>Action</button><span></span></div>`);
+  const [x, y] = await page.evaluate(() => {
+    const r = document.querySelector('form button').getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  });
+  await page.mouse.click(x, y);
+  assert.equal(await page.locator('#extra').isVisible(), true);
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'BUTTON');
+  assert.deepEqual((await obstructions()).map(q => q.pointPx), [[100, 260]]);
+});
+
 test('the loss of a newly opened command can be caused by its own frame', async () => {
   for (const overflow of ['hidden', 'clip', 'auto', 'visible']) {
     await page.setContent(`<style>body{margin:0}section{width:200px;height:64px;overflow:${overflow}}

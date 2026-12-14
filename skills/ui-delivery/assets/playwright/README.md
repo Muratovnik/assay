@@ -82,7 +82,11 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
     A layer may be intentional. The [hit stack](https://developer.mozilla.org/en-US/docs/Web/API/Document/elementsFromPoint)
     can miss visual covers that ignore pointer events, clipped controls,
     popup overlaps and obstructions away from the center. Check focus
-    separately. Up to four questions prioritize focus and current items.
+    separately. With focus in a [modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/),
+    the point sample stays with the dialog and external controls linked
+    by `aria-controls`, `aria-owns` or `popovertarget`. Check unlinked
+    popups and whether the background is actually inert separately.
+    Up to four questions prioritize focus and current items.
     The sample covers one focus, 32 current targets and 128 other controls.
     Extra candidates contribute to `omitted`.
   - `competing-controls` pairs equal labels, matching icon-only images or
@@ -198,10 +202,12 @@ console.log(view.review, view.omitted);
 
 - `moved-target` locates a control whose previous center (`pointPx`) no
   longer reaches that same element. `nowPx` is the new center and `nowHits`
-  says whether the control receives that point. On disposable data, try
-  each point from the same starting state and compare the effects. One
-  example represents `count` targets with the same rounded displacement
-  and center hit result. Check whether they actually belong together.
+  says whether the control receives that point. If `wasDisabled` is true,
+  the control was visible but unavailable before the change. On disposable data, try
+  both points in separate copies of the resulting state. Compare what
+  actually happened. One example represents `count` targets with the same
+  rounded displacement, prior availability and center hit result. Check
+  whether they actually belong together.
 - `clipped-target` gives the center of a control outside an ancestor with
   hidden or clipped overflow, the axis and both box origins. Check the
   intended visibility, pointer access and keyboard path. A newly
@@ -210,8 +216,9 @@ console.log(view.review, view.omitted);
 The comparison uses viewport CSS pixels and skips a changed viewport,
 page scroll or detected ancestor scroll. It holds references only through
 this step. Removal, replacement and intermediate motion can escape it.
-It samples the same target counts as `covered-target` with a separate
-budget for clipped boxes. Up to four point questions appear together.
+It samples the same target counts as `covered-target`, separately for
+clipped boxes and for visible disabled controls before the step.
+Up to four point questions appear together.
 Narrow the scope if `omitted` is nonzero. A frame collapsed to two pixels
 or less on the clipping axis is treated as concealed. Inspect it directly
 when the task calls for a command that never appeared. A sample cannot

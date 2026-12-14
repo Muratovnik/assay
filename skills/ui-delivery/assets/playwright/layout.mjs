@@ -445,11 +445,39 @@ async function readLayout(page, provenance, options, action) {
     // A follow-up Playwright action can scroll away the obstruction. Sample
     // the current stack, including layers outside a narrowed inspection.
     const currentItem = '[aria-current]:not([aria-current=false]),[aria-selected=true],[aria-pressed=true],[aria-checked=true]';
-    const layer = 'dialog[open],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],:popover-open';
+    const dialogs = 'dialog[open],[role=dialog],[role=alertdialog]';
+    const layer = dialogs + ',[role=menu],[role=listbox],:popover-open';
+    // An ARIA dialog can have a separate backdrop. Only narrow the point
+    // sample when focus is actually inside the modal. A popup it opens may
+    // live elsewhere in the DOM.
+    const modal = document.activeElement &&
+      closest(document.activeElement, `dialog:modal,:is(${dialogs})[aria-modal=true]`);
+    const portalRoots = new Set();
+    if (modal) {
+      const links = ['aria-controls', 'aria-owns', 'popovertarget'];
+      const selector = links.map(name => '[' + name + ']').join(',');
+      const owners = Element.prototype.querySelectorAll.call(modal, selector);
+      for (const owner of [modal, ...owners]) {
+        for (const name of links) {
+          const ids = Element.prototype.getAttribute.call(owner, name);
+          for (const id of ids?.match(/\S+/g) ?? []) {
+            const node = document.getElementById(id);
+            if (node && !contains(node, modal)) portalRoots.add(node);
+          }
+        }
+      }
+    }
+    const behindModal = element => {
+      if (!modal || contains(modal, element)) return false;
+      for (const node of ancestors(element, true)) if (portalRoots.has(node)) return false;
+      return true;
+    };
     const activation = 'label,a[href],button,summary,input,select,textarea,audio[controls],video[controls]';
     const questionsAtPoints = [];
     const remaining = { focus: 1, current: 32, control: 128 };
     const clippedRemaining = { ...remaining };
+    const disabledRemaining = capture && { ...remaining };
+    let disabledOmitted = 0;
     const receives = (element, receiver) => receiver && (contains(element, receiver) ||
       closest(receiver, activation)?.control === element);
     const inPopup = (element, receiver) => {
@@ -471,12 +499,22 @@ async function readLayout(page, provenance, options, action) {
     };
     const inspectTarget = (element, rect, style, basis, clip) => {
       if (clip && !['hidden', 'clip'].includes(clip.overflow)) return;
-      if (style.pointerEvents === 'none' || element.matches(':disabled') ||
-          closest(element, '[inert],[aria-disabled=true]')) return;
+      // Remember existing clips behind a modal so closing it cannot
+      // manufacture a new loss. They use a separate sample from hits.
+      if (!(capture && clip) && behindModal(element)) return;
+      if (style.pointerEvents === 'none' || closest(element, '[inert]')) return;
+      // Entering a valid value may enable a visible command and move it
+      // away from the point the user was about to press.
+      const disabled = element.matches(':disabled') || !!closest(element, '[aria-disabled=true]');
+      if (disabled && (!capture || clip)) return;
       const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return;
-      const budget = clip ? clippedRemaining : remaining;
-      if (budget[basis]-- <= 0) { omitted++; return; }
+      const budget = disabled ? disabledRemaining : clip ? clippedRemaining : remaining;
+      if (budget[basis]-- <= 0) {
+        if (disabled) disabledOmitted++;
+        else omitted++;
+        return;
+      }
       const receiver = document.elementFromPoint(x, y);
       const hit = !!receives(element, receiver);
       const hidden = (capture || before) && closest(element, '[aria-hidden=true],[hidden]');
@@ -486,7 +524,7 @@ async function readLayout(page, provenance, options, action) {
           if (scroll.has(e)) break;
           scroll.set(e, [e.scrollLeft, e.scrollTop]);
         }
-        points.set(element, { x, y, hit, clipped: !!clip });
+        points.set(element, { x, y, hit, clipped: !!clip, disabled });
         return;
       }
       const previous = before?.points.get(element);
@@ -506,6 +544,7 @@ async function readLayout(page, provenance, options, action) {
         if (!receives(element, oldHit) && !inPopup(element, oldHit)) {
           questionsAtPoints.push({ kind: 'moved-target', basis, count: 1,
             pointPx: [number(previous.x), number(previous.y)], nowPx: pointPx, nowHits: hit,
+            wasDisabled: previous.disabled,
             question: 'The previous center no longer hits this control. Would the next press miss or select something else? Compare both points on safe data.' });
         }
       }
@@ -817,8 +856,8 @@ async function readLayout(page, provenance, options, action) {
           maskOnScrollBox: mask.includes('url(') ? 'image' : mask }),
       });
     }
-    if (capture) return { points, scroll, viewport, x: scrollX, y: scrollY, omitted };
-    if (before) omitted += before.omitted;
+    if (capture) return { points, scroll, viewport, x: scrollX, y: scrollY, omitted, disabledOmitted };
+    if (before) omitted += before.omitted + before.disabledOmitted;
     let artworkPairs = 0;
     for (const families of artwork.values()) {
       for (const pair of families.values()) {
@@ -883,7 +922,7 @@ async function readLayout(page, provenance, options, action) {
       const shifts = new Map();
       const distinct = questionsAtPoints.filter(q => {
         if (q.kind !== 'moved-target') return true;
-        const key = [q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
+        const key = [q.wasDisabled, q.nowHits, ...q.nowPx.map((value, i) => Math.round(value - q.pointPx[i]))].join(',');
         if (shifts.has(key)) { shifts.get(key).count++; return false; }
         shifts.set(key, q);
         return true;
