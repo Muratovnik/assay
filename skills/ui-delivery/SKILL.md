@@ -14,9 +14,29 @@ language, supported journeys and authoritative state through the last write.
 **Start from a decision.** With a supplied screen, use the first normal
 update or test note to name a specific choice, the visible clue and the
 effect you expect. Open product source separately, after that observation.
-If already briefed, say so. If the screen
-doesn't exist yet, choose a user decision the change must make possible
+If already briefed, say so. If the screen doesn't exist yet, choose
+a user decision the change must make possible
 and a plausible wrong result that would still look successful.
+
+**When writing the browser check**, include a fresh look at the assembled
+screen in the same run as the functional assertions. With a JS Playwright
+page, import `readSurface` from [layout.mjs](assets/playwright/layout.mjs)
+relative to this skill. After your first reading, before acting again,
+run these lines with nonempty strings identifying the actual test.
+
+```js
+const view = await readSurface(page, { context: { build, scenario, state, data } });
+console.log(JSON.stringify([view.review, view.omitted]));
+```
+
+Use the [first view](references/browser-checks.md#choose-checks-from-the-rendered-surface)
+and the state where the new controls or result actually appear. A check
+of the initial page can miss the entire change.
+
+Pick a plausible conflict outside the assertions. Compare the indicated
+positions in the render and try the competing action on safe data. Confirm
+what would go wrong for the user, or show what makes it safe. With another
+tool or an unavailable helper, inspect the same relationships directly.
 
 **Before splitting work across parts of one view**, walk one task through the
 assembled view or a rough sketch. When a component changes context, compare
@@ -55,16 +75,11 @@ vanished or stayed on the previous object, would this check fail? A class,
 internal flag or successful call can stay correct through that fault. Verify
 the visible result separately, including on the finished implementation.
 
-In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-In the existing harness call `readSurface(page, {context})` from
-[layout.mjs](assets/playwright/layout.mjs) before the next action. To test a
-specific prediction you can [capture the choice and outcome](assets/playwright/README.md#check-a-choice-before-revealing-hints)
-in one run. Reveal the candidates only after the first choice.
-Use `probeMasks: true` on isolated, scroll-safe fixtures. If unavailable
-or already covered, check the same relationships directly. Inspect `view.review`
-and look beyond its samples. Use [reviewSurface](assets/playwright/README.md#account-for-the-first-reading)
-or the existing report to account for each question and the reader's own doubts.
-An empty result still calls for the second reading.
+To [capture the choice and outcome](assets/playwright/README.md#check-a-choice-before-revealing-hints)
+in one run, reveal candidates only after the first choice. Use `probeMasks: true`
+on isolated, scroll-safe fixtures. Account for each question and your own
+doubts with [reviewSurface](assets/playwright/README.md#account-for-the-first-reading)
+or the existing report. Look beyond the samples even when none appear.
 
 ## Scope and mode
 
