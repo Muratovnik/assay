@@ -84,6 +84,16 @@ Return to the original to check labels, spacing and the prominence of exceptions
 then walk the actual task to its outcome where interaction is available. For
 example, a dashboard can fit cleanly while routine counters hide an urgent fault.
 
+For a decision carried by a mark, look at its nearest alternative in place.
+Read what each mark means from the visible screen. Then check which meaning
+the underlying records require. A legend can explain a symbol yet leave two
+outcomes indistinguishable where the person must act. On a disposable copy
+remove the suspected cue without moving its neighbors, or compare the same
+state in a supported display mode. Inspect the original again. Check text,
+shape, lightness, position and grouping before concluding that color alone
+carries the distinction. An absent extra label is harmless if the existing
+ones already make the choice clear.
+
 Compare that reading with the underlying record and a neighboring state that
 separates the interpretations. For instance, change only the account nearing
 its limit. Does the warning follow that account? Do the label, value and

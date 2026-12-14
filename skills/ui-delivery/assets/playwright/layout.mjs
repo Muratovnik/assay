@@ -526,6 +526,43 @@ async function readLayout(page, provenance, options) {
         'What does each number measure? Check units and ownership in the headings and against the source.');
       values.set(group, null);
     };
+    // Sample the same mark in repeated rows, or two explicitly opposed states
+    // in one group. Paint can carry meaning even on noninteractive text.
+    const cueGroups = new Map();
+    const stateKeys = ['aria-selected', 'aria-pressed', 'aria-checked', 'aria-expanded', 'aria-current'];
+    const cueStyle = ['fontWeight', 'fontStyle', 'fontSize', 'fontFamily', 'textDecorationLine',
+      'borderStyle', 'borderWidth', 'borderRadius', 'outlineStyle', 'outlineWidth', 'boxShadow',
+      'textShadow', 'transform', 'padding'];
+    let cueCount = 0;
+    const compareCues = (element, rect, style) => {
+      if (element.childElementCount || element === root || !element.firstChild ||
+          element.matches('input,select,textarea,option') || style.backgroundImage !== 'none') return;
+      const state = stateKeys.find(key => element.hasAttribute(key));
+      if (!state && !element.matches('span,td,li,dd,mark,time,[role=cell],[role=gridcell]')) return;
+      const row = element.closest('tr,[role=row],article,li,dl');
+      const family = (!state && row && root.contains(row) && row !== root) ? row.parentElement : element.parentElement;
+      if (cueGroups.get(family) === null) return;
+      const label = element.textContent.trim().replace(/\s+/gu, ' ');
+      if (!label || label.length > 80 || style.visibility !== 'visible') return;
+      if (cueCount++ >= 256) { omitted++; return; }
+      if (!element.checkVisibility({ opacityProperty: true }) || concealed(element) || clippedAway(rect, element)
+          || !['::before', '::after'].every(p => ['none', 'normal'].includes(getComputedStyle(element, p).content))) return;
+      const run = visibleText(element).next().value;
+      if (!run || sameInk(run) || cut(run.node, run.rects)) return;
+      const key = JSON.stringify([element.localName, element.getAttribute('role'), state, state ? '' : label,
+        ...cueStyle.map(name => style[name])]);
+      const paint = [style.color, style.backgroundColor, style.borderColor].join('|');
+      const value = state && element.getAttribute(state);
+      if (!cueGroups.has(family)) cueGroups.set(family, new Map());
+      const samples = cueGroups.get(family);
+      const first = samples.get(key);
+      if (!first) samples.set(key, { value, paint, rect });
+      else if (state ? first.value !== value : first.paint !== paint) {
+        askPair('state-cues', first.paint === paint ? 'state' : 'paint', first.rect, rect,
+          'Do these marks require different decisions? Which visible cue survives without color? Check the original and a neighboring state.');
+        cueGroups.set(family, null);
+      }
+    };
     const compareSwitchers = () => {
       const previous = [];
       for (const [group, styles] of switchers) {
@@ -585,6 +622,7 @@ async function readLayout(page, provenance, options) {
       const tall = element.scrollHeight > element.clientHeight;
       const style = getComputedStyle(element);
       inspectArtwork(element, rect, style);
+      compareCues(element, rect, style);
       const mayClip = wide || tall || style.textOverflow === 'ellipsis';
       const signal = roles.find(([, selector]) => element.matches(selector))?.[0];
       const amount = signal !== 'readings' && hasReading(element);

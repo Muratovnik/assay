@@ -51,6 +51,18 @@ choice, the cue for it and any detour or help needed. Why take this step now?
 What shows progress? A different successful route can be valid. A script that
 already knows where to click cannot establish discoverability.
 
+Choose a pair that forces a different answer. For example, an equipment
+panel shows the same serial number before and after a handover. Which team
+can now collect it? Predict the answer from the screen, then check the
+assignment independently. Compare with an unchanged item. A test that reads
+the assignment twice could pass while the panel still shows the old team.
+
+Where safe in a disposable test, keep the correct data and substitute just
+that plausible display fault. The check should now reject the result and
+accept the restored display. If a browser is unavailable, trace both paths
+through the renderer and check supplied frames for the required distinction.
+A simulated DOM can check event order but cannot tell what the person saw.
+
 For a risky outcome, derive a second path from a rule of the product. Name
 what can vary, what should follow it and what must stay put. Replay from the
 same conditions on disposable data. Verify that the variation actually took

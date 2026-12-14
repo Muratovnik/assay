@@ -142,6 +142,39 @@ test('a redundant exit can return focus correctly and still leave a choice unexp
   assert.ok(report.inconclusive.some(q => q.kind === 'competing-controls'));
 });
 
+test('a changing fill can carry a decision even without a control or state attribute', async () => {
+  const sample = async (second, style = '') => {
+    await page.setContent(`<style>span { display:inline-block; padding:4px } .flag { background:mistyrose }
+      ${style}</style><main><article>Alpha <div><span>secret-1</span><span>other</span></div></article>
+      <article>Beta <div>${second}<span>other</span></div></article></main>`);
+    const view = await readSurface(page, { context });
+    const cues = view.review.filter(q => q.kind === 'state-cues');
+    assert.doesNotMatch(JSON.stringify(cues), /secret|flag|mistyrose/);
+    return cues;
+  };
+  const flagged = '<span class="flag">secret-1</span>';
+  const [cue] = await sample(flagged);
+  assert.equal(cue.basis, 'paint');
+  assert.ok(cue.atPx[1][1] > cue.atPx[0][1]);
+  assert.deepEqual(await sample('<span class="flag">secret-1 waiting</span>'), []);
+  for (const style of ['.flag{background:none}', '.flag{display:none}', '.flag{font-weight:bold}',
+    '.flag::before{content:"!"}', '.flag{background-image:linear-gradient(black,white)}']) {
+    assert.deepEqual(await sample(flagged, style), [], style);
+  }
+});
+
+test('different declared states prompt inspection of the visible distinction, one per local group', async () => {
+  await page.setContent(`<div role="tablist"><button role="tab" aria-selected="true">East</button>
+    <button role="tab" aria-selected="false">North</button>
+    <button role="tab" aria-selected="false">West</button></div>`);
+  const cues = async () => (await readSurface(page, { context })).review.filter(q => q.kind === 'state-cues');
+  assert.deepEqual((await cues()).map(q => q.basis), ['state']);
+  await page.addStyleTag({ content: '[aria-selected=true]{color:navy}' });
+  assert.deepEqual((await cues()).map(q => q.basis), ['paint']);
+  await page.addStyleTag({ content: '[aria-selected=true]{text-decoration:underline}' });
+  assert.deepEqual(await cues(), []);
+});
+
 test('look across containers and ignore names that cannot distinguish visible artwork', async () => {
   const icon = (name, path) => `<button aria-label="secret-${name}"><svg width="20" height="20">
     <title>${name}</title><path d="${path}" stroke="black"/></svg></button>`;

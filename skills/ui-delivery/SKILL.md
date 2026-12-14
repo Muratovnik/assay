@@ -1,6 +1,6 @@
 ---
 name: ui-delivery
-description: Design, build, transfer, edit or review UI and its design artifacts, from operational screens to mockups, component libraries and their code. Covers user actions, shared states, reusable components, editability and visual clarity in any layout mode; skip backend-only work, tool installation and illustration without UI.
+description: Design, build, transfer, edit or review UI and its design artifacts, from operational screens to mockups, component libraries and their code. With a supplied screen, record a concrete first choice from the image before opening product source. Covers actions, shared states, components, editability and visual clarity. Skip backend-only work, tool installation and illustration without UI.
 license: MIT
 metadata:
   assay-optional-skills: "code-change evidence-research implementation-planning independent-audit product-flow-mapping route-subagents skill-evaluation"
@@ -11,6 +11,13 @@ metadata:
 Make the next action apparent and its effect predictable. Preserve the product's
 language, supported journeys and authoritative state through the last write.
 
+**Start from a decision.** With a supplied screen, use the first normal
+update or test note to name a specific choice, the visible clue and the
+effect you expect. Open product source separately, after that observation.
+If already briefed, say so. If the screen
+doesn't exist yet, choose a user decision the change must make possible
+and a plausible wrong result that would still look successful.
+
 **Before splitting work across parts of one view**, walk one task through the
 assembled view or a rough sketch. When a component changes context, compare
 the actions, navigation and feedback it brings with those already there.
@@ -18,19 +25,21 @@ Which can the user do without? Agree what each affects and what stays put
 [across the boundary](references/workspace-consistency.md#follow-consumers-and-entry-paths).
 
 **Rendered review, including your own work.** Follow access and setup rules.
-If a screen is available, open it separately before reading DESIGN.md, code,
-known problems or scan results. From the goal and whole view, choose the
-most plausible wrong alternative yourself. Keep the first choice, visible
-cue and uncertainty in the existing task record before checking the source.
-Say if already briefed. A reader's difficulty is a lead to verify.
+Read the whole view before explanations, known issues and detector results.
+Search separately at two scales. Keep uncertainty even if a later path works.
 
-Then read the affected regions again, including secondary controls, small print
-and content out of the first frame. Compare the closest alternatives side by
-side. Which words, marks or values distinguish them? What repeats, disappears,
-contradicts a neighbor or gets more prominence than the decision? Keep each
-distinct consequence, even a small one, before grouping related findings.
-Before calling a fact missing, read its qualifiers and counters. On a static
-capture check the exact words inside each option. For text-heavy images see
+- Across regions, trace one object from the choice through the summary to
+  the effect. Where could the scope, owner or current state disagree?
+- Inside each affected region, including secondary controls and content
+  beyond the first frame, pick the closest alternatives. What is the only
+  clue separating them? Cover that clue mentally or on a disposable copy.
+  Can you still tell which to use without color, hover or remembering a
+  previous screen? Check the original for a second cue and a valid reason
+  for repetition. A lost clue is a question, not yet a defect.
+
+Try to disprove the first choice. Find a neighboring case that requires
+a different decision. Read the actual words and marks in both. Show the
+consequence for the task before prescribing a change. For text-heavy images see
 [local repeat candidates](references/visual-judgment.md#read-the-whole-view-before-the-explanation).
 
 For an action, predict the target, scope and what must stay unchanged. Compare
@@ -40,6 +49,11 @@ rule allows it, [vary one condition](references/scenario-testing.md#choose-disti
 such as a late reply. Compare equivalent exits
 with changed input. Reopen the same item and read it **before typing again**.
 Check selection and focus where they matter. With images alone leave behavior open.
+
+Challenge the check itself. If the data were right but the displayed clue
+vanished or stayed on the previous object, would this check fail? A class,
+internal flag or successful call can stay correct through that fault. Verify
+the visible result separately, including on the finished implementation.
 
 In a browser start with [the first view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
 In the existing harness call `readSurface(page, {context})` from

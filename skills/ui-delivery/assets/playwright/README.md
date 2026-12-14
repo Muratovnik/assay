@@ -76,6 +76,15 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   - `similar-groups` compares nearby navigation, tabs, toolbars and radio
     groups with matching sets of font, color, background and corner styles.
     Predict which area changes before trying each set.
+  - `state-cues` compares short text elements in a group. It looks for the
+    same mark with different paint, including in repeated rows, or siblings
+    with different declared states such as selected and unselected tabs.
+    `basis` is `paint` when sampled colors differ and `state` when only the
+    state comparison raised the question. At the two positions, check the
+    exact decision a person can make. Look for an independent visible cue
+    and check the corresponding records. Row striping may be incidental.
+    This sample skips nested markup, generated marks and image backgrounds.
+    Styles and state attributes cannot establish a visible failure.
   - `repeated-feedback` pairs matching status text. Change just one object
     and check both responses. `repeated-readings` samples equal bare numbers
     in a table column or description list, one pair of plain text cells per
@@ -140,7 +149,7 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
   with one zero dimension. Compare those with the data, including any
   legitimate zero values. The inspection never moves the pointer.
 - `omitted` counts excess candidates or results at the limits of 96 controls
-  or feedback regions, eight proposed comparisons, 40 landmarks,
+  or feedback regions, 256 short state samples, eight proposed comparisons, 40 landmarks,
   24 scrollports, 64 panels, eight adjacent pairs, 32 inline marks and 12 paths. Narrow
   the scope to inspect the rest. The inventory excludes offscreen boxes and does
   not enter frames or shadow roots. Overlapping layers can conceal content.
