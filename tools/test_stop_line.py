@@ -116,7 +116,7 @@ class StopLineTests(unittest.TestCase):
                 event = stop_event(self.directory, entries, last)
                 self.assertEqual(({}, None), process(event, "codex", self.environment))
         manifest = json.loads((ROOT / "hooks/codex.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertNotIn("Stop", manifest)
+        self.assertEqual(1, len(manifest["Stop"]))
         self.assertNotIn("SubagentStop", manifest)
 
     def test_the_printed_reply_holds_the_note_and_the_line_in_one_object(self):

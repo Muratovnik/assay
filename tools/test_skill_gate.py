@@ -389,11 +389,14 @@ class SkillGateTests(unittest.TestCase):
                  "tool_input": {"skill": "assay:code-change"}}, "claude", environment, clock=lambda: self.now)
         self.assertEqual({}, process(report, "claude", environment, clock=lambda: self.now)[0])
 
-    def test_only_the_claude_manifest_registers_stop(self):
+    def test_both_clients_register_stop_but_only_claude_continues_for_skill_loads(self):
         claude = json.loads((ROOT / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
         codex = json.loads((ROOT / "hooks/codex.json").read_text(encoding="utf-8"))["hooks"]
         self.assertIn("Stop", claude)
-        self.assertNotIn("Stop", codex)
+        self.assertIn("Stop", codex)
+        event = {"session_id": "s", "turn_id": "t", "cwd": "work", "hook_event_name": "Stop",
+                 "last_assistant_message": "Using `assay:code-change` to fix the parser."}
+        self.assertEqual(({}, None), process(event, "codex", {"PLUGIN_DATA": str(self.directory)}))
 
     # The owner's turn announced a skill it never loaded; its own stop already continued once.
     EARLIER = (prompt(), said("Using `assay:code-change` to fix the parser."), said("The answer is unchanged."))

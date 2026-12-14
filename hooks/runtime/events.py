@@ -7,7 +7,8 @@ import json
 EVENTS = {
     "claude": {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
                "SubagentStart", "SubagentStop", "SessionEnd", "Stop"},
-    "codex": {"SessionStart", "UserPromptSubmit", "PreToolUse", "SubagentStart", "PostCompact", "SessionEnd"},
+    "codex": {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart",
+              "PostCompact", "SessionEnd", "Stop"},
 }
 
 

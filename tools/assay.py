@@ -1132,19 +1132,20 @@ def reminder_hooks(client: str = "claude") -> bytes:
                 "timeout": 5}
     session_end_hook = {**hook, "timeout": 3} if client == "codex" else hook
     spawn = "Agent|Task"
-    # Only Claude's worker stops and finished tool calls have a reader.
+    results = (f"{spawn}|WebFetch|WebSearch|Write|Edit|Bash|PowerShell" if client == "claude"
+               else "apply_patch|Bash|exec_command")
     claude_only = {
         # A worker's report check reads its whole transcript: 33 of 1,018 live
         # runs passed 5 s and were dropped unchecked. The hand-back runs the same
         # checks before the report is delivered, so it gets the same time.
         "SubagentStop": [{"matcher": ".*", "hooks": [{**hook, "timeout": 15}]}],
-        # The source check notes once per request that a fetch result is a summary and that search results are found, not read.
-        "PostToolUse": [{"matcher": f"^({spawn}|WebFetch|WebSearch)$", "hooks": [hook]}],
     } if client == "claude" else {}
     hooks = {
         "SessionStart": [{"matcher": "^(startup|resume|clear|compact" + ("|fork" if client == "claude" else "") + ")$", "hooks": [hook]}],
         "UserPromptSubmit": [{"hooks": [hook]}],
         "PreToolUse": [{"matcher": ".*", "hooks": [hook]}],
+        "PostToolUse": [{"matcher": f"^({results})$", "hooks": [hook]}],
+        "Stop": [{"hooks": [hook]}],
         "SubagentStart": [{"matcher": ".*", "hooks": [hook]}],
         **claude_only,
         "SessionEnd": [{"hooks": [session_end_hook]}],
@@ -1158,8 +1159,6 @@ def reminder_hooks(client: str = "claude") -> bytes:
         hooks["PreToolUse"] = [{"matcher": f"^({spawn})$", "hooks": [{**hook, "timeout": 10, "onFailure": "block"}]},
                                {"matcher": "^SubagentHandback$", "hooks": [{**hook, "timeout": 15}]},
                                {"matcher": f"^(?!(?:{spawn}|SubagentHandback)$)", "hooks": [hook]}]
-        # Only Claude reports skill loads reliably enough for the skill gate.
-        hooks["Stop"] = [{"hooks": [hook]}]
         hooks["PostToolUseFailure"] = [{"matcher": f"^({spawn})$", "hooks": [hook]}]
     else:
         hooks["PostCompact"] = [{"hooks": [hook]}]

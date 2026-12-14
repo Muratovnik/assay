@@ -603,9 +603,10 @@ class RuntimeTests(unittest.TestCase):
     def test_each_client_handles_only_its_registered_events(self):
         handled={'claude':{'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','PostToolUseFailure',
                            'SubagentStart','SubagentStop','SessionEnd','Stop'},
-                 'codex':{'SessionStart','UserPromptSubmit','PreToolUse','SubagentStart','PostCompact','SessionEnd'}}
+                 'codex':{'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','SubagentStart',
+                          'PostCompact','SessionEnd','Stop'}}
         unhandled={'claude':{'PermissionDenied','PostCompact'},
-                 'codex':{'PermissionDenied','PostToolUse','SubagentStop','PostToolUseFailure','Stop'}}
+                 'codex':{'PermissionDenied','SubagentStop','PostToolUseFailure'}}
         for client,manifest in (('claude','hooks.json'),('codex','codex.json')):
             self.assertEqual(handled[client],set(json.loads((ROOT/'hooks'/manifest).read_text(encoding='utf-8'))['hooks']))
             for name in handled[client]:

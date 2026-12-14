@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -416,8 +417,140 @@ class SourceCheckRuntimeTests(unittest.TestCase):
     def test_only_the_claude_manifest_routes_fetch_and_search_results_to_the_hook(self):
         claude = json.loads((ROOT / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
         codex = json.loads((ROOT / "hooks/codex.json").read_text(encoding="utf-8"))["hooks"]
-        self.assertEqual("^(Agent|Task|WebFetch|WebSearch)$", claude["PostToolUse"][0]["matcher"])
-        self.assertNotIn("PostToolUse", codex)
+        for manifest, names in ((claude, {"Agent", "Task", "WebFetch", "WebSearch", "Write", "Edit",
+                                         "Bash", "PowerShell"}), (codex, {"apply_patch", "Bash", "exec_command"})):
+            for name in ("Agent", "Task", "WebFetch", "WebSearch", "Write", "Edit", "Bash", "PowerShell",
+                         "apply_patch", "exec_command", "Read", "exec"):
+                self.assertEqual(int(name in names), sum(len(group["hooks"]) for group in manifest["PostToolUse"]
+                                                          if re.fullmatch(group["matcher"], name)), name)
+
+
+class UiEventTests(unittest.TestCase):
+    base = {"session_id": "session", "cwd": "/work", "prompt_id": "p1", "turn_id": "t1"}
+    patch = ("*** Begin Patch\n*** Update File: private.tsx\n@@\n <Dialog><button>Close</button>\n"
+             "+<button>Dismiss</button>\n </Dialog>\n*** End Patch")
+    success = ("Exit code: 0\nWall time: 0.1 seconds\nOutput:\n"
+               "Success. Updated the following files:\nM private.tsx\n")
+    marker = 'ASSAY_UI_REVIEW {"build":"b","scenario":"card","state":"edit","data":"private","mode":"phone-375",'
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.env = {"PLUGIN_DATA": temporary.name}
+
+    def send(self, client, tool=None, data=None, result=None, ident="edit", **extra):
+        event = {**self.base, "hook_event_name": "Stop"}
+        if tool:
+            event.update(hook_event_name="PostToolUse", tool_name=tool, tool_input=data,
+                         tool_response=result, tool_use_id=ident)
+        reply, error = process({**event, **extra}, client, self.env)
+        self.assertIsNone(error)
+        return reply
+
+    def edit(self, client, ident="edit", **extra):
+        if client == "codex":
+            return self.send(client, "apply_patch", {"command": self.patch}, self.success, ident, **extra)
+        return self.send(client, "Edit", {"file_path": "private.tsx", "old_string": "Save", "new_string": "Keep"},
+                         {"filePath": "private.tsx", "originalFile": "<button>Save</button>"}, ident, **extra)
+
+    def review(self, client, status="checked", **extra):
+        row = self.marker + '"status":"' + status + '"}'
+        return self.send(client, "Bash", {"command": "npm test"}, {"stdout": row, "exit_code": 0}, status, **extra)
+
+    def test_edit_then_project_check_then_another_edit(self):
+        for client in ("codex", "claude"):
+            note = self.edit(client)
+            self.assertEqual({"hookSpecificOutput"}, set(note))
+            output = note["hookSpecificOutput"]
+            self.assertEqual("PostToolUse", output["hookEventName"])
+            text = output["additionalContext"]
+            self.assertLess(text.index("first choice"), text.index("view.review"))
+            self.assertNotRegex(text.lower(), "private|close|dismiss|button")
+            self.assertEqual({}, self.edit(client))
+            self.assertEqual({}, self.review(client))
+            self.assertEqual({}, self.send(client))
+            self.assertTrue(self.edit(client, "new"))
+            self.assertEqual({}, self.review(client))  # Redelivery of the earlier result.
+            self.assertEqual({}, self.send(client, stop_hook_active=True))
+            warning = self.send(client)
+            self.assertEqual({"systemMessage"}, set(warning))
+            self.assertIn("No review", warning["systemMessage"])
+            self.assertEqual({}, self.send(client))
+        for path in self.directory.rglob("*"):
+            if path.is_file():
+                self.assertNotRegex(path.read_bytes(), b"private|Dismiss|phone-375|Save")
+
+    def test_result_for_another_state_does_not_erase_a_reported_problem(self):
+        for status in ("defect", "unresolved"):
+            self.edit("claude", prompt_id=status)
+            self.review("claude", status, prompt_id=status)
+            self.review("claude", prompt_id=status)
+            self.assertIn(status, self.send("claude", prompt_id=status)["systemMessage"])
+            self.assertEqual({}, self.send("claude", prompt_id=status))
+
+    def test_invalid_or_unrelated_results_leave_the_gap_open(self):
+        self.edit("codex")
+        for scope in ({"turn_id": "other"}, {"agent_id": "other"}, {"cwd": "/other"}, {"session_id": "other"}):
+            self.review("codex", **scope)
+            self.assertEqual({}, self.send("codex", **scope))
+        row = self.marker + '"status":"checked"}'
+        for i, bad in enumerate((row + "\n" + row, row.replace("phone-375", ""), row.replace("mode", "data"),
+                                 row.replace("private", "x" * 65), "echo " + row, row[:-1])):
+            self.send("codex", "Bash", {"command": "npm test"}, {"stdout": bad, "exit_code": 0}, str(i))
+        for i, bad in enumerate(({}, {"exit_code": 1}, {"exit_code": False}, {"exitCode": 0, "interrupted": True})):
+            self.send("codex", "Bash", {"command": "npm test"}, {"stdout": row, **bad}, "bad" + str(i))
+        self.assertIn("No review", self.send("codex")["systemMessage"])
+
+    def test_shared_style_and_formatted_shell_output(self):
+        reply = self.send("claude", "Write", {"file_path": "theme.css", "content": ":root {--gap: 4px}"},
+                          {"filePath": "theme.css", "type": "create"})
+        self.assertIn("consuming screens", reply["hookSpecificOutput"]["additionalContext"])
+        self.edit("codex")
+        result = ("Chunk ID: fbd3\nWall time: 0.1 seconds\nProcess exited with code 0\nOutput:\n"
+                  + self.marker + '"status":"checked"}\n')
+        self.send("codex", "Bash", {"command": "npm test"}, result, "test")
+        self.assertEqual({}, self.send("codex"))
+
+    def test_failures_shell_writes_and_plain_code_are_not_edit_evidence(self):
+        for result in ("failed", None, self.success.replace("private", "other"),
+                       {"metadata": {"exit_code": 1}, "output": self.success}):
+            self.assertEqual({}, self.send("codex", "apply_patch", {"command": self.patch}, result))
+        for tool in ("exec", "Bash"):
+            self.assertEqual({}, self.send("codex", tool, {"command": self.patch}, self.success))
+        for change in ({"content": "const n = 1"}, {"file_path": "file.py"}):
+            data = {"file_path": "app.ts", "content": "<button>Go</button>", **change}
+            self.assertEqual({}, self.send("claude", "Write", data, {"filePath": data["file_path"]}))
+        self.assertEqual({}, self.edit("claude", hook_event_name="PostToolUseFailure"))
+        self.assertEqual({}, self.edit("codex", success=False))
+        self.assertEqual({}, self.send("codex", "apply_patch", {"command": self.patch},
+                                       self.success.replace("Exit code: 0", "Exit code: 1")))
+        self.assertEqual({}, self.send("claude", "Edit", {"file_path": "logic.js", "old_string": "const text = 1",
+                                                           "new_string": "const text = 2"}, {"filePath": "logic.js"}))
+        self.assertEqual({}, self.edit("claude", prompt_id=None))
+        self.assertEqual({}, self.edit("codex", turn_id=None))
+        self.assertEqual({}, self.send("codex"))
+        self.assertEqual({}, self.send("claude"))
+
+    def test_second_exit_requires_a_changed_control_and_dialog_context(self):
+        from runtime.ui_events import edits
+        dialog = "<dialog><button>Close</button></dialog>"
+        write = {"file_path": "app.html", "content": dialog.replace("</dialog>", "<button>Dismiss</button></dialog>")}
+        self.assertEqual({"exits"}, edits("claude", "Write", write, {"filePath": "app.html", "originalFile": dialog}))
+        self.assertEqual(set(), edits("claude", "Write", write, {"filePath": "app.html", "originalFile": write["content"]}))
+        for patch, expected in ((self.patch, {"exits"}), (self.patch.replace("Close", "Keep"), {"surface"}),
+                                (self.patch.replace("Dialog", "section"), {"surface"})):
+            self.assertEqual(expected, edits("codex", "apply_patch", {"command": patch},
+                                             json.dumps({"output": self.success, "metadata": {"exit_code": 0}})))
+
+    def test_opt_out_and_missing_store(self):
+        path = self.directory / "options.json"
+        self.env["ASSAY_HOOK_CONFIG"] = str(path)
+        for config in ({"disabled_rules": ["ui-rendered-review"]}, {"disabled_rules": ["skill-check"]},
+                       {"disabled_skills": ["skill/ui-delivery"]}, {"state_dir": None}):
+            path.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual({}, self.edit("claude"))
+            self.assertEqual({}, self.edit("codex"))
 
 
 DOCS = "https://docs.example.dev/en/hooks"
