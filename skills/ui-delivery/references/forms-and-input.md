@@ -38,6 +38,10 @@ non-submit type. Click and keyboard submission should reach the same authorized
 operation. For duplicate activation, pending feedback and result reconciliation,
 read [Data lifecycle](data-lifecycle.md#reconcile-writes-and-retries).
 
+When actions share a form, compare the intended click and Enter **in the
+single-line field** where supported. On separate test copies of the same
+valid draft, check the resulting record and what stayed unchanged.
+
 Avoid making users hunt for the reason an incomplete form cannot submit. A
 genuine prerequisite can disable an action when the reason and next step are
 available. Check its transition to available through real input using
@@ -63,7 +67,7 @@ clearing the fields keeps the user in a form they meant to leave.
   acts on the visible filter set, or a settings "restore defaults" with the
   owner's confirmation or undo model act on one bounded value the user is
   looking at and are legitimate.
-- Check: the form has one submit and, when something exists to return to, one
+- Check: the form has one default submit action and, when something exists to return to, one
   Cancel; no single control discards all entered values without undo.
 
 ## Treat the field as a composition

@@ -338,29 +338,35 @@ async function readLayout(page, provenance, options, action) {
       readings: 'Do the units, marks and warnings agree with the source, including unknowns?',
       choices: 'Does the selection match the scope of the operation?',
       fields: 'What input survives failure? After each safe exit, reopen the same item before typing. What returned?',
-      implicitSubmit: 'The first submit button is hidden. In a disposable flow, does Enter reach the same step as the visible button?',
+      implicitSubmit: 'The first submit button is hidden. On separate test copies, does Enter in the field do the same thing as the visible button?',
+      submitOrder: 'This form has several submit buttons. On separate test copies, compare Enter in this field with the intended button. Which action runs and what changes?',
       actions: 'What should change on which object, and what must stay put?',
       links: 'Where do you land and what is restored on return?',
       feedback: 'Can the user tell the action was accepted? Does the summary match each result during work and after recovery?',
     };
     // The form owner can be outside the subtree. form.elements omits image
     // submitters, so establish the first button in document order once.
-    let hiddenDefaults;
-    const hasHiddenDefault = field => {
+    let submitQuestions;
+    const submitQuestion = field => {
       if (!field.form || field.matches(':disabled,[readonly]') ||
-          !['text', 'search', 'tel', 'url', 'email', 'password', 'number'].includes(field.type)) return false;
-      if (!hiddenDefaults) {
-        hiddenDefaults = new Set();
-        const firstHidden = new Map();
+          !['text', 'search', 'tel', 'url', 'email', 'password', 'number'].includes(field.type)) return;
+      if (!submitQuestions) {
+        submitQuestions = new Map();
+        const firstVisible = new Map();
         for (const button of document.querySelectorAll('button,input[type=submit],input[type=image]')) {
           const form = button.form;
-          if (!form || !['submit', 'image'].includes(button.type)) continue;
+          if (!form || submitQuestions.has(form) || !['submit', 'image'].includes(button.type)) continue;
           const visible = button.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-          if (!firstHidden.has(form)) firstHidden.set(form, !visible);
-          else if (firstHidden.get(form) && visible && !button.matches(':disabled')) hiddenDefaults.add(form);
+          // A button in a select can report type=submit without being
+          // the default. A disabled default can still block Enter.
+          if (!firstVisible.has(form)) {
+            if (button.matches(':default')) firstVisible.set(form, visible);
+          } else if (visible && !button.matches(':disabled')) {
+            submitQuestions.set(form, firstVisible.get(form) ? 'submitOrder' : 'implicitSubmit');
+          }
         }
       }
-      return hiddenDefaults.has(field.form);
+      return submitQuestions.get(field.form);
     };
     const clippedText = (element, style) => {
       const exceeds = textBoundary(element, style, false);
@@ -822,7 +828,10 @@ async function readLayout(page, provenance, options, action) {
       if (capture || clip) continue;
       if (shown) {
         if (signal) note(signal, rect);
-        if (signal === 'fields' && element.localName === 'input' && hasHiddenDefault(element)) note('implicitSubmit', rect);
+        if (signal === 'fields' && element.localName === 'input') {
+          const question = submitQuestion(element);
+          if (question) note(question, rect);
+        }
         if (['links', 'actions', 'choices', 'feedback'].includes(signal)) compareOption(element, rect, signal, style);
         if (signal === 'feedback') {
           // A live region may reserve space before there is anything to read.

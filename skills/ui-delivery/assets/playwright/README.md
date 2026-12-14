@@ -56,6 +56,12 @@ from `layout.mjs`. For a subsequent panel or popup, narrow the inspection with
     hidden default can still be activated or block submission. Compare
     Enter and a click from identical valid input in an isolated test.
     The probe does not send anything or infer what handlers will do.
+  - `submitOrder` samples the same fields when the browser's
+    [default submit button](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
+    is visible and another visible, enabled submitter follows it.
+    Several actions may be intentional. The default may be disabled or
+    sit outside the form and belong to it through the `form` attribute.
+    Check [which action the field invokes](../../references/forms-and-input.md#give-submission-one-owner).
   - `readings` samples meters, progress indicators and direct text with
     percent or currency signs. Check units, freshness and the marks against
     the relevant data. A button or status can also supply a reading.

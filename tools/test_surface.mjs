@@ -744,6 +744,82 @@ test('ask about a hidden default submitter without clicking or exposing field da
   assert.equal(await probe(hidden, 'text', '<button type="button">Preview</button>'), 0);
 });
 
+test('a later submit action calls for comparing Enter in the field with the intended button', async () => {
+  const load = () => page.setContent(`<button form="draft" onclick="event.preventDefault(); result.textContent='added'">Add row</button>
+    <main><form id="draft" onsubmit="event.preventDefault(); result.textContent='saved'">
+      <input type="search" value="secret">
+      <button type="submit">Save</button>
+    </form><output id="result">editing</output></main>`);
+  const field = page.locator('input');
+  const result = () => page.locator('output').innerText();
+  await load();
+  const view = await readSurface(page, { context, scope: 'main' });
+  assert.equal(await result(), 'editing');
+  assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
+  assert.doesNotMatch(JSON.stringify(view.review), /secret|Add row|Save/i);
+  const task = view.review.find(item => item.kind === 'task');
+  const box = await field.boundingBox();
+  assert.deepEqual(task.signals.submitOrder, {
+    count: 1, atPx: [[Math.round(box.x), Math.round(box.y)]],
+  });
+  assert.match(task.question, /Enter.*field/);
+  await field.press('Enter');
+  assert.equal(await result(), 'added');
+  await load();
+  await page.getByRole('button', { name: 'Save' }).click();
+  assert.equal(await result(), 'saved');
+  await load();
+  await page.getByRole('button', { name: 'Add row' }).evaluate(button => { button.type = 'button'; });
+  const clean = await readSurface(page, { context });
+  assert.equal(clean.review.find(item => item.kind === 'task').signals.submitOrder, undefined);
+  await field.press('Enter');
+  assert.equal(await result(), 'saved');
+});
+
+test('distinguish submit order from a hidden default, an unrelated form and a single action', async () => {
+  async function signals(buttons, field = '<input>') {
+    await page.setContent(`<form id="other"></form><form>${field}${buttons}</form>`);
+    const scope = await readSurface(page, { context });
+    const data = scope.review.find(item => item.kind === 'task')?.signals;
+    return [data?.submitOrder?.count || 0, data?.implicitSubmit?.count || 0];
+  }
+  const submit = '<input type="submit">';
+  assert.deepEqual(await signals('<button hidden>Skip</button>' + submit), [0, 1]);
+  assert.deepEqual(await signals('<button disabled>First</button>' + submit), [1, 0]);
+  assert.deepEqual(await signals(submit + '<button hidden>Later</button><button>Send</button>'), [1, 0]);
+  assert.deepEqual(await signals(submit + '<button type="submit">Second</button>', '<input type="email"><input type="number">'), [2, 0]);
+  assert.deepEqual(await signals('<button>Only</button>'), [0, 0]);
+  assert.deepEqual(await signals('<button form="other">Separate</button>' + submit), [0, 0]);
+  assert.deepEqual(await signals('<button type="reset">Reset</button><button type="button">Preview</button>' + submit), [0, 0]);
+  assert.deepEqual(await signals(submit + '<fieldset disabled><button>Later</button></fieldset>'), [0, 0]);
+  assert.deepEqual(await signals(submit + submit, '<input readonly><input disabled><input type="checkbox"><textarea></textarea>'), [0, 0]);
+});
+
+test('use the browser default when a select owns a button before the real action', async () => {
+  await page.setContent(`<form onsubmit="event.preventDefault(); this.nextElementSibling.textContent=event.submitter.id">
+    <select><button>Pick</button><option>Small</option></select>
+    <input id="entry"><button type="submit" id="commit">Apply</button>
+  </form><output>idle</output>`);
+  const view = await readSurface(page, { context });
+  const signals = view.review.find(item => item.kind === 'task').signals;
+  assert.equal(signals.implicitSubmit, undefined);
+  assert.equal(signals.submitOrder, undefined);
+  await page.locator('#entry').press('Enter');
+  assert.equal(await page.locator('output').innerText(), 'commit');
+});
+
+test('two intended submitters can share a form and Enter can select the right one', async () => {
+  await page.setContent(`<form onsubmit="event.preventDefault(); this.nextElementSibling.textContent=event.submitter.value">
+    <input><button type="submit" value="preview">Preview</button><button type="submit" value="publish">Publish</button>
+  </form><output>idle</output>`);
+  const view = await readSurface(page, { context });
+  const task = view.review.find(item => item.kind === 'task');
+  assert.equal(task.signals.submitOrder.count, 1);
+  assert.doesNotMatch(task.question, /wrong|error|invalid/i);
+  await page.locator('input').press('Enter');
+  assert.equal(await page.locator('output').innerText(), 'preview');
+});
+
 test('a repeated outcome and two similar switchers both deserve a closer look', async () => {
   const message = '<output>Secret change saved</output>';
   const group = (role, a, b) => `<div role="${role}"><button>${a}</button><button>${b}</button></div>`;
