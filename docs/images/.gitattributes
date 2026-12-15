@@ -1,0 +1,4 @@
+# Keep raster images byte-exact and check the SVG as source text.
+* -text
+.gitattributes text eol=lf
+assay-mark.svg text eol=lf
