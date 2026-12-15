@@ -191,6 +191,21 @@ class RegistrationGateTests(unittest.TestCase):
                 path.write_text(complete, encoding="utf-8", newline="\n")
                 self.assertEqual([], aa.check(self.root))
 
+    def test_readme_links_must_reach_a_published_heading(self) -> None:
+        (self.root / "CHANGELOG.md").write_bytes(b"# Changelog\n\n## 1.0 (2025-01-01)\n")
+        for readme in README_TABLES:
+            path = self.root / readme
+            with path.open("ab") as stream:
+                stream.write(b"\n[Release](CHANGELOG.md#10-2025-01-01)\n")
+        self.assertEqual([], aa.check(self.root))
+
+        (self.root / "CHANGELOG.md").write_bytes(b"# Changelog\n\n## 1.1 (2025-01-01)\n")
+        self.assertCountEqual(
+            [f"{name}: link to a missing section 'CHANGELOG.md#10-2025-01-01'"
+             for name in README_TABLES],
+            aa.check(self.root),
+        )
+
     def test_missing_translated_readme_fails(self) -> None:
         (self.root / "README.ru.md").unlink()
         self.assertEqual(

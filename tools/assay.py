@@ -930,6 +930,9 @@ def check(root: Path = ROOT) -> list[str]:
                     problems.append(str(error))
 
     problems.extend(readme_registration_problems(root, catalog, known))
+    for readme in README_SKILL_TABLES:
+        if readme in known:
+            problems.extend(markdown_problems(root / readme, root, published))
 
     # Validate a full copied collection and every singleton, not only checkout
     # links. Unsafe source trees never enter the copying boundary.
