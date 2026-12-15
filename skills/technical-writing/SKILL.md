@@ -49,25 +49,37 @@ Infer the mode. Ask only about a missing fact or choice that changes the outcome
 Before choosing criteria or examples for a draft or rewrite, identify the
 differences a reader needs. Use the same test when reviewing a summary.
 
-- **Instructions.** Trace each route in the source through first use. Identify
-  the required action that makes the change take effect, including what it
-  acts on. Put it beside that route's command. Share a step only if it gets
-  every listed route to the required state. Starting a session in a running
-  app need not restart the app. Keep automatic and optional steps distinct
-  from required ones. A clearly signposted handoff to a complete procedure
-  can replace the route when the page need not give the steps.
-- **Results.** Before summarizing or choosing an example, trace the findings
-  through corrections and later trials. Check what improved, worsened or
-  stayed unchanged across relevant comparisons. Mark a single case as an
-  example. If omitted outcomes would change the takeaway, state the difference
-  beside it or drop the example. A usage example needs no survey.
+- **Instructions.** Trace each route from its starting conditions through
+  first use. Look beyond the command block for requirements in setup notes,
+  compatibility tables or the underlying contract. For each option, including
+  a table row, make sure the reader has what the first action needs. State
+  missing prerequisites or link to their setup before that action. Put the
+  required action that makes the change take effect and its target beside
+  the command. Share a step only if it gets every listed route to the required
+  state. Starting a session in a running app need not restart the app.
+  Distinguish automatic, optional and required steps. Where the page need
+  not give the steps, it can point directly to the complete procedure.
+- **Results.** Before picking an example, put a concrete answer to the
+  reader's question in your working criteria. What was compared, for whom,
+  what changed and what most limits that conclusion? Open the records behind
+  search hits, including corrections and follow-ups. Match the subject and
+  outcome to the question. A component test can verify a fix. To say users
+  finish sooner, look for measurements of their work. If those are missing,
+  omit the claim or identify the gap when the reader needs an answer.
+  For a recommendation or overview, check what improved, worsened or stayed
+  unchanged across relevant comparisons. Give the pattern in plain language.
+  Mark a single case as an example. If leaving out a result
+  would change the takeaway, state the difference beside the example or
+  drop it. A question about one test needs only that test and its limits.
+  A usage example needs no survey.
 
 For a file rewrite with these differences, **after saving**, display the
-relevant source lines alongside the corresponding saved passages in a
-working check. Compare each route's final action and effect, and each
-summary with the material outcomes it leaves out. Repair mismatches before
-delivery. Keep this comparison out of the document. For a direct answer
-use the supplied material and apply the same test within scope.
+source requirements and results alongside their saved passages in a working
+check. Can someone following each option meet its prerequisites, perform
+the final action and get the intended effect? Does each summary answer its
+question even after accounting for the outcomes it leaves out? Repair gaps
+before delivery. Keep this check out of the document. For a direct answer,
+apply the same test to the supplied material within scope.
 
 For a new README or a substantial README rewrite, read the
 [README module](references/readme.md) before setting acceptance criteria,
@@ -81,12 +93,13 @@ against the originals for omissions even when it meets every criterion you set.
 
 For a new or substantially rewritten public README, set criteria for what
 readers learn on the page before following a link. If the product supplies
-methods or advice, establish their basis and how changes were evaluated
-before setting those criteria. Check the project's research and look for
-completed comparisons in release notes or the changelog. When supported,
-state both findings briefly in the opening, with sources. Showing how to
-use a method cannot show how it was assessed. For a tool whose entire
-benefit is apparent on first use, that example can suffice.
+methods or advice, establish their basis and how changes to them affected
+the work they guide before setting those criteria. Check the project's
+research and look for completed comparisons in release notes or the
+changelog. When supported, state both findings briefly in the opening,
+with sources. Showing how to use a method cannot show how it was assessed.
+For a tool whose entire benefit is apparent on first use, that example
+can suffice.
 
 Use the module before drafting for explicit README presentation standards too.
 The [README profile](references/readme-profile.md) governs a new README or
