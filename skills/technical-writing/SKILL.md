@@ -54,6 +54,15 @@ your assignment omits part of the stated goal, flag the gap to the person
 assigning the work without expanding the assignment. Check the finished page
 against the originals for omissions even when it meets every criterion you set.
 
+For a new or substantially rewritten public README, set criteria for what
+readers learn on the page before following a link. If the product supplies
+methods or advice, establish their basis and how changes were evaluated
+before setting those criteria. Check the project's research and look for
+completed comparisons in release notes or the changelog. When supported,
+state both findings briefly in the opening, with sources. Showing how to
+use a method cannot show how it was assessed. For a tool whose entire
+benefit is apparent on first use, that example can suffice.
+
 Use the module before drafting for explicit README presentation standards too.
 The [README profile](references/readme-profile.md) governs a new README or
 a full layout change. [Presentation details](references/readme-presentation.md)

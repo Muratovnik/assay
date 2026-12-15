@@ -10,6 +10,10 @@ Badges follow the hero only for established targets. Do not paste a placeholder 
 
 {{Concrete one-sentence purpose for the intended reader.}}
 
+{{When first use cannot show a property that matters to adoption, state its
+basis and how it was assessed here. Link the evidence beside the claim.
+Omit this when the use itself suffices or there is no relevant evidence.}}
+
 {{Applicable verified badge row; remove slot if none.}}
 
 ## What you can do

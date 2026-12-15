@@ -36,14 +36,18 @@ Work out what the page must cover before choosing an example.
 - Check the product's scope against its actual capabilities. What work would
   readers overlook if they took the example for the whole product? A simple
   utility may fit entirely in one example.
-- What matters to adoption that a first use cannot show? For a collection
-  of methods, a sample result shows how to use one method. To explain how
-  the methods were developed or evaluated, look for design records, studies
-  or comparative tests. Link relevant evidence briefly and limit the claim
-  to what was studied or tested.
+- What affects suitability but cannot be seen in a quick demonstration?
+  Look for evidence about that property in the project itself. For example,
+  what a recommendation engine checks in the user's data differs from
+  how its designers tested their recommendations. Look for a reported
+  comparison or deployment outcome. A test plan establishes only intent.
+  If the evidence is absent or unrelated, omit the claim.
 
 For each material choice, identify where the page will answer it, why it
 doesn't apply here or what remains to verify. Group related choices.
+Check project requirements before dropping existing content. A contribution
+guide or document check can require a table on the page even if a separate
+index already exists. Keep long, required lists easy to bypass.
 
 Look for ways to obtain and use the product in the request, reference,
 project docs and package layout. Check distribution and native integration
@@ -51,9 +55,11 @@ sources before choosing which paths to show. If the reference groups setup
 by client, compare what this project ships with those clients' documented
 requirements. A client may import individual files without supporting the
 plugin. Distinguish tested installations from documented options, respect
-the project's support limits and omit unverified commands. Make the choice
-easy to find, lead with the usual supported path and link to less common
-variants where useful.
+the project's support limits and omit unverified commands. Let readers
+choose by environment and see what each option includes. Lead with the usual
+path and link to less common variants. Compare each short procedure with
+its source through the first use. Put any necessary activation, restart or
+other follow-up beside the command. Keep the remaining setup details behind the link.
 
 A declared console entry point does not disprove another invocation. A
 manifest alone does not establish registry publication. A working source
@@ -101,13 +107,13 @@ user parameters such as a token variable remain legitimate.
 
 ## Compose the page
 
-Identify what the product is and the job it helps the reader do. A collection
-of instructions, a library and a hosted service have different ways to use them;
-the project name alone may not establish which one the reader is looking at.
-Add a constraint or mechanism
-when it changes suitability or explains otherwise unclear behavior. Do not lead
-with the repository inventory or an inflated claim. Give concrete uses instead
-of several restatements of the tagline.
+Name the product type and the job it helps the reader do. State what
+matters to that choice before installation or a long inventory. Include
+a constraint or mechanism when it changes suitability or explains
+otherwise unclear behavior. Avoid inflated claims and generic praise.
+Where the decision depends on evidence, give the supported conclusion
+here and link to the details. Preserve the limits of the result. A change
+that affected one observed behavior need not improve the entire outcome.
 Use the audience's established terms and keep distinct uses separate. Apply the
 [content review](document-design.md#review-the-finished-content) to the opening
 and feature list together so a property is not restated as another capability.
@@ -158,7 +164,11 @@ with no such elements, the profile and selected skeleton are enough.
 Review the full saved README within the opened scope, including retained opening
 claims and connected procedures. Return to the request, reference and original
 page. What should readers be able to decide or do that the draft still
-leaves out? Fill gaps the evidence supports. Reconcile affected claims with
+leaves out? For a public page, read up to the point where a reader
+chooses a route. Point to the words that establish suitability and any
+evidence the decision needs. A link suffices for further reading. Bring
+back an omitted fact if it changes the choice or enables a necessary step.
+Drop general reminders that change no action. Reconcile affected claims with
 their [canonical owners and projections](document-design.md#update-the-semantic-unit).
 Use an available permitted project renderer or check path, with the bounded fallback
 and reporting limits in [delivery checks](../SKILL.md#deliver-and-check-the-artifact).
