@@ -2,8 +2,15 @@
 
 **English** · [Русский](ru/evaluation.md) · [简体中文](zh-CN/evaluation.md)
 
-Every skill ships an `evals/` directory. It is worth being precise about what
-those files prove, because the honest answer is narrower than "the skill works".
+Each skill's `evals/` directory describes what to test. For an example of
+what happened in a completed comparison, see the
+[0.51.1 release notes](../CHANGELOG.md#0511-2026-11-26).
+
+With the revised `instruction-maintenance` skill, the agent consulted the
+reference or ran the preservation check in 6 of 9 runs, up from 0 of 9.
+Neither action occurred in the 6 control runs. Both versions preserved the
+meaning of the instructions in every run, so the comparison showed a change
+in how the agent worked but no improvement in meaning preservation.
 
 ## What is in an evals directory
 
