@@ -56,7 +56,11 @@
 
 ## 安装
 
-指令使用 Markdown。**Claude Code 与 Codex 插件的提醒钩子**要求可通过 `python`
+[用于 OpenAI 目录的 ZIP 包](docs/architecture.md#openai-directory-package)
+包含技能及其所需文件，不含事件钩子或智能体配置。如需自动提醒和子智能体启动检查，
+请按下方说明从 GitHub 安装插件。
+
+指令使用 Markdown。**GitHub 上 Claude Code 与 Codex 插件的提醒钩子**要求可通过 `python`
 调用的 Python 3.11+。基本会话和委派提醒只使用标准库；识别显式技能选择还需要在钩子所用
 解释器的隔离环境中安装 `hooks/requirements.txt` 中的 `markdown-it-py`。参见
 [钩子配置与诊断](docs/how-to/hooks.md)。符号链接安装器及仓库检查需要

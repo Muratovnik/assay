@@ -1,8 +1,7 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "assay",
   "version": "0.57.0",
-  "description": "Evidence-grounded methods for coding agents.",
+  "description": "Assay helps developers check code changes against requirements. Find a case your tests miss, review a patch against the original issue, or turn primary sources into an implementation plan. Give the skill your requirements and the files or diff to inspect. The GitHub plugin also includes hooks for skill reminders and delegation checks.",
   "author": {
     "name": "Nikolai Muratov",
     "url": "https://github.com/Muratovnik"
@@ -11,18 +10,22 @@
   "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "Assay",
-    "shortDescription": "Evidence-grounded methods for coding agents",
-    "longDescription": "Skills and agent profiles for implementation, planning, architecture, testing, audit, research, writing, UI delivery, product flows and bounded delegation. Each method says what it checked, what that establishes and what it does not.",
+    "shortDescription": "Plan, test and review code",
+    "longDescription": "Assay helps developers check code changes against requirements. Find a case your tests miss, review a patch against the original issue, or turn primary sources into an implementation plan. Give the skill your requirements and the files or diff to inspect. The GitHub plugin also includes hooks for skill reminders and delegation checks.",
     "developerName": "Nikolai Muratov",
     "category": "Developer Tools",
+    "websiteURL": "https://github.com/Muratovnik/assay",
+    "supportURL": "https://github.com/Muratovnik/assay/issues",
+    "logo": "./docs/images/assay-mark.svg",
+    "composerIcon": "./docs/images/assay-mark.svg",
+    "defaultPrompt": [
+      "Find a case these tests miss and show the smallest test that would catch it.",
+      "Review this patch against the original issue and cite the code behind each finding.",
+      "Compare the options using primary sources and propose a migration plan with acceptance tests."
+    ],
     "capabilities": [
       "Read",
       "Write"
-    ],
-    "websiteURL": "https://github.com/Muratovnik/assay",
-    "defaultPrompt": [
-      "Audit this change against what was asked.",
-      "Write tests for this behaviour and say what they would catch."
     ]
   }
 }

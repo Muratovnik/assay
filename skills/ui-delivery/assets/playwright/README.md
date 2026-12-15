@@ -812,10 +812,10 @@ their existing findings contract.
 
 ## Qualification and sources
 
-[Executable checks](../../evals/browser/README.md) exercise synthetic good/fault
-variants and these helpers. They are not executed product acceptance or an agent
-comparison. Promote relevant outcomes into the product's existing tests rather
-than pointing production assertions at these fixtures.
+The source repository's checks in `skills/ui-delivery/evals/browser/` exercise
+these helpers against synthetic good and faulty variants. They cannot establish
+product acceptance or compare agents. Add the relevant outcomes to the
+product's own tests. Keep production assertions independent of these fixtures.
 
 - [Playwright accessibility integration and limitations](https://playwright.dev/docs/accessibility-testing)
 - [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots)

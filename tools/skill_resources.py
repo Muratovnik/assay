@@ -60,13 +60,15 @@ class PublishedTree:
         return relative in self.files or relative in self.directories
 
 
-def published_tree(root: Path) -> PublishedTree | None:
+def published_tree(root: Path, *, tracked_only: bool = False) -> PublishedTree | None:
     """The published file set of the checkout whose top level is root, or None.
 
     Git answers for whichever repository contains a directory, and a tree that
     an outer checkout ignores would list no files at all. Only a root that is
     itself a work tree's top level takes its file set from Git; every other
     tree, and any run where Git is missing or fails, is walked on disk.
+    A distribution archive requests tracked files only so that local drafts
+    do not ship. Its caller must reject an unavailable index in a checkout.
     """
     git = shutil.which("git")
     if git is None:
@@ -76,8 +78,11 @@ def published_tree(root: Path) -> PublishedTree | None:
                              capture_output=True, text=True, check=False)
         if top.returncode or not os.path.samefile(top.stdout.strip(), root):
             return None
+        args = [git, "-C", str(root), "ls-files", "-z", "--cached"]
+        if not tracked_only:
+            args.extend(["--others", "--exclude-standard"])
         listing = subprocess.run(
-            [git, "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            args,
             capture_output=True, check=True,
         )
     except (OSError, ValueError, subprocess.CalledProcessError):

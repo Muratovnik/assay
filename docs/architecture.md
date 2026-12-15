@@ -158,6 +158,28 @@ semantics, and adapter capabilities. They cannot prove that a client discovered 
 skill or that a sandbox was effective; that needs a run in a fresh client, and the
 evaluation notes say what such a run does and does not establish.
 
+## OpenAI directory package
+
+The directory ZIP contains the catalogued skills, their runtime files, the
+Assay logo and the license. Its root `plugin.json` uses the
+[Agent Plugins format](https://developers.openai.com/plugins/deploy/submission).
+The client discovers `skills/` directly. The ZIP registers no hooks, agent
+profiles or MCP servers. The GitHub plugin still declares its Codex hooks in
+`.codex-plugin/plugin.json`.
+
+To build the ZIP, start with a clean checkout and the
+[tooling dependencies](../requirements-tools.txt). Run the following command
+from the repository root with a new output filename.
+
+```sh
+python -B tools/assay.py package --output dist/assay.zip
+```
+
+The command checks the source, reads the release number from `VERSION` and
+selects tracked skill files. It checks the listing fields and opens a clean
+copy of the archive to verify the skill inventory and local links before
+writing the ZIP. It never uploads the file.
+
 ## Plugin hook ownership
 
 `hooks/runtime/` owns the per-request skill check, explicit-choice suggestions,

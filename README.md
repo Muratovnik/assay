@@ -68,6 +68,11 @@ but the agent misses checks described in the linked skills.
 Review [what you're installing](SECURITY.md) first. Some skills include
 scripts that can run with your permissions.
 
+The [OpenAI directory ZIP](docs/architecture.md#openai-directory-package)
+contains the skills and their supporting files. Choose the GitHub plugin
+below if you want automatic reminders and delegation checks. The ZIP
+includes no hooks or agent profiles.
+
 ### Codex CLI and Claude Code
 
 Both plugins include the collection and hooks that remind the agent to check

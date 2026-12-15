@@ -19,6 +19,7 @@ import tomllib
 
 if __package__:
     from .asset_formats import ContractError, frontmatter, openai_adapter_document
+    from .plugin_package import codex_interface, write_package
     from .skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         markdown_problems, published_tree, tree_paths, unreachable_problems,
@@ -26,6 +27,7 @@ if __package__:
     )
 else:
     from asset_formats import ContractError, frontmatter, openai_adapter_document
+    from plugin_package import codex_interface, write_package
     from skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         markdown_problems, published_tree, tree_paths, unreachable_problems,
@@ -1043,31 +1045,30 @@ def claude_marketplace(version: str) -> bytes:
     )
 
 
-def codex_plugin(version: str) -> bytes:
-    return json_document(
-        {
+def codex_plugin(version: str, *, portable: bool = False) -> bytes:
+    interface = codex_interface(AUTHOR["name"], CATEGORY, HOMEPAGE, portable=portable)
+    identity = {
+        "name": "assay",
+        "version": version,
+        "description": interface["longDescription"],
+        "author": AUTHOR,
+    }
+    if portable:
+        return json_document({
             "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-            "name": "assay",
-            "version": version,
-            "description": f"{SUMMARY}.",
-            "author": AUTHOR,
-            "skills": "./skills/",
-            "hooks": "./hooks/codex.json",
-            "interface": {
-                "displayName": "Assay",
-                "shortDescription": SUMMARY,
-                "longDescription": LONG_SUMMARY,
-                "developerName": AUTHOR["name"],
-                "category": CATEGORY,
-                "capabilities": ["Read", "Write"],
-                "websiteURL": HOMEPAGE,
-                "defaultPrompt": [
-                    "Audit this change against what was asked.",
-                    "Write tests for this behaviour and say what they would catch.",
-                ],
-            },
-        }
-    )
+            **identity,
+            "homepage": HOMEPAGE,
+            "repository": HOMEPAGE,
+            "license": "MIT",
+            "keywords": KEYWORDS,
+            "extensions": {"com.openai": {"interface": interface}},
+        })
+    return json_document({
+        **identity,
+        "skills": "./skills/",
+        "hooks": "./hooks/codex.json",
+        "interface": {**interface, "capabilities": ["Read", "Write"]},
+    })
 
 
 def codex_marketplace() -> bytes:
@@ -1814,6 +1815,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     commands = result.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
+    package = commands.add_parser("package", help="build the skills-only directory ZIP")
+    package.add_argument("--output", type=Path, required=True, help="new ZIP file")
     plan = commands.add_parser("plan")
     plan.add_argument("--json", action="store_true")
     install = commands.add_parser("install-links")
@@ -1873,6 +1876,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
             raise ContractError("\n".join(problems))
         if options.command == "check":
             print("check: PASS")
+        elif options.command == "package":
+            sources = [root / asset.path for asset in skill_assets(load_catalog(root))]
+            manifest = codex_plugin(parse_version(root), portable=True)
+            write_package(root, sources, manifest, options.output)
+            print(f"package: {options.output} ({len(sources)} skills)")
         elif options.command == "plan":
             document = plan_document(root, options.home, options.clients, options.kinds)
             if options.json:
