@@ -1,8 +1,10 @@
-# assay
+<div align="center">
 
-面向编码智能体的可复用方法：技能与智能体配置，适用于 Claude Code、Codex、Cursor
-与 Gemini CLI。assay 意为化验：检验某物究竟由什么构成。这些方法取向一致——说明
-检查了什么、由此能得出什么结论，以及不能得出什么结论。
+<img src="docs/images/assay-mark.svg" width="72" height="72" alt="">
+
+# Assay
+
+让 Claude Code、Codex、Cursor 和 Gemini CLI 按照你的需求检查代码改动的技能集。
 
 [English](README.md) · [Русский](README.ru.md) · **简体中文**
 
@@ -10,7 +12,13 @@
 [![release](https://img.shields.io/github/v/release/Muratovnik/assay?style=flat-square)](https://github.com/Muratovnik/assay/releases)
 [![license](https://img.shields.io/github/license/Muratovnik/assay?style=flat-square)](LICENSE)
 
-英文版本为准。译文覆盖安装与内容说明；命令输出、规则名称与配置键不作翻译。
+![深色岩石的切面中露出一条金脉。](docs/images/assay-hero.webp)
+
+[安装](#安装) · [快速开始](#快速开始) · [真实补丁示例（英文）](docs/examples.md)
+
+</div>
+
+以英文版为准。译文保留原始命令输出、规则名称和配置键。
 
 ## 能做什么
 

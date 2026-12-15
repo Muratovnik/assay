@@ -1,9 +1,10 @@
-# assay
+<div align="center">
 
-Переиспользуемые методы для кодовых агентов: навыки и профили агентов для
-Claude Code, Codex, Cursor и Gemini CLI. Assay — это проба на состав, испытание
-того, из чего вещь сделана на самом деле. У методов здесь та же установка:
-сказать, что проверено, что из этого следует и что не следует.
+<img src="docs/images/assay-mark.svg" width="72" height="72" alt="">
+
+# Assay
+
+Навыки для Claude Code, Codex, Cursor и Gemini CLI, которые помогают проверять изменения в коде по вашим требованиям.
 
 [English](README.md) · **Русский** · [简体中文](README.zh-CN.md)
 
@@ -11,8 +12,14 @@ Claude Code, Codex, Cursor и Gemini CLI. Assay — это проба на со�
 [![release](https://img.shields.io/github/v/release/Muratovnik/assay?style=flat-square)](https://github.com/Muratovnik/assay/releases)
 [![license](https://img.shields.io/github/license/Muratovnik/assay?style=flat-square)](LICENSE)
 
-Английская версия канонична. Перевод покрывает установку и состав; вывод команд,
-имена правил и ключи конфигурации не переводятся.
+![В срезе тёмной породы видна золотая жила.](docs/images/assay-hero.webp)
+
+[Установка](#установка) · [Первый запуск](#первый-запуск) · [Примеры на реальном патче](docs/examples.md)
+
+</div>
+
+Основная версия README и примеры написаны на английском. В переводе сохранены
+оригинальные имена правил, ключи настроек и вывод команд.
 
 ## Возможности
 

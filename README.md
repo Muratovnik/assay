@@ -147,6 +147,10 @@ For your own project, give the agent the requirement and the path to the
 tests. Ask it to point to the assertion that would fail if the rule broke.
 If the client didn't load the skill, [check which copy it can see](docs/install.md#check-what-a-session-can-use).
 
+For a real patch, [follow a bug from a missing test to a verified fix](docs/examples.md).
+The examples use the same change to practise test design, code review, and
+planning from primary sources.
+
 ## Documentation
 
 - [Installation guide](docs/install.md) · [Upgrade a linked installation](docs/how-to/upgrade-linked-install.md)
