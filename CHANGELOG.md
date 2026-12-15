@@ -7,6 +7,21 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.58.0](https://github.com/Muratovnik/assay/compare/v0.57.0...v0.58.0) (2026-12-15)
+
+You can now build a skills-only ZIP for the OpenAI directory from the same
+source as the GitHub plugin. Choose the GitHub plugin for automatic skill
+reminders and delegation checks. The ZIP leaves out hooks and agent profiles.
+
+### Features
+
+* **packaging:** Build a reproducible ZIP with `python -B tools/assay.py package --output dist/assay.zip`. The build checks listing fields, the logo and links in the unpacked skills. ([12a6865](https://github.com/Muratovnik/assay/commit/12a6865e6f7cc160919a383716e72aafb09214d5))
+
+### Documentation
+
+* **readme:** Try a boundary test for a shipping rule, then trace a real Markdown bug through a test audit, a patch review and a change plan. The English, Russian and Chinese introductions share a new logo and illustration. ([41c7ccd](https://github.com/Muratovnik/assay/commit/41c7ccdaa96d0027505055c9b133d258f8b3732c), [19e7a40](https://github.com/Muratovnik/assay/commit/19e7a40d37f0ffb4bfda1d8149aa7b20418c650e))
+* **install:** Check which skills a Codex session can see and how to select one explicitly. ([2c67b23](https://github.com/Muratovnik/assay/commit/2c67b23e0c10821250e885482bcdf9b491151fcb))
+
 ## [0.57.0](https://github.com/Muratovnik/assay/compare/v0.56.0...v0.57.0) (2026-12-14)
 
 A list can move between taps. The total still looks right even when the
