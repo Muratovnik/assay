@@ -44,6 +44,23 @@ copyedit keeps data unchanged and reports such a number instead.
 
 Infer the mode. Ask only about a missing fact or choice that changes the outcome.
 
+For a new README or a substantial README rewrite, read the
+[README module](references/readme.md) before setting acceptance criteria,
+dividing the work or choosing an example. This includes requests to repeat
+another project's README update. Use the original request, relevant corrections
+and any reference page to identify what readers must be able to decide and do.
+If you delegate, give the writer those sources and any open questions. If
+your assignment omits part of the stated goal, flag the gap to the person
+assigning the work without expanding the assignment. Check the finished page
+against the originals for omissions even when it meets every criterion you set.
+
+Use the module before drafting for explicit README presentation standards too.
+The [README profile](references/readme-profile.md) governs a new README or
+a full layout change. [Presentation details](references/readme-presentation.md)
+cover badges, images, HTML, diagrams, a table of contents or community modules.
+For a local README correction, consult only the affected guidance and keep
+the requested scope and existing layout.
+
 ## Design a complete document, not a filled checklist
 
 For a new document or substantial rewrite, read
@@ -73,16 +90,6 @@ before choosing headings or polishing sentences:
    editor belongs in a standalone document. A prerequisite genuinely guaranteed
    to the intended reader can be inherited. Avoid both missing steps and a
    tutorial on things this reader already knows.
-
-For a new README, a full README rewrite or an explicit presentation-standard
-request, read the [README module](references/readme.md) before drafting. It selects
-an applicable structure and house style; it is part of this skill, not another
-agent or installed skill. Within it, the [README profile](references/readme-profile.md)
-governs a new README or a full layout change, and
-[presentation details](references/readme-presentation.md) cover badges, images,
-HTML, diagrams, a table of contents or community modules. For a local README
-correction, preserve the opened scope and consult only the affected module
-guidance; do not restyle the whole page.
 
 Apply the decisions directly on small tasks. A chosen house style can require
 formatting; it does not make every content slot applicable and is not a measure of
