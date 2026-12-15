@@ -59,12 +59,16 @@ differences a reader needs. Use the same test when reviewing a summary.
   state. Starting a session in a running app need not restart the app.
   Distinguish automatic, optional and required steps. Where the page need
   not give the steps, it can point directly to the complete procedure.
+  Start at the linked section. A requirement above it can be missed.
 - **Results.** Before picking an example, put a concrete answer to the
   reader's question in your working criteria. What was compared, for whom,
   what changed and what most limits that conclusion? Open the records behind
-  search hits, including corrections and follow-ups. Match the subject and
-  outcome to the question. A component test can verify a fix. To say users
-  finish sooner, look for measurements of their work. If those are missing,
+  search hits, including corrections and follow-ups. Read each result with
+  its enclosing heading and any column labels. Keep that context and the
+  source location with the observation in your notes. Distinguish the
+  report's date or release from the one it describes. Match the subject
+  and outcome to the question. A component test can verify a fix. To say
+  users finish sooner, look for measurements of their work. If those are missing,
   omit the claim or identify the gap when the reader needs an answer.
   For a recommendation or overview, check what improved, worsened or stayed
   unchanged across relevant comparisons. Give the pattern in plain language.
@@ -73,13 +77,22 @@ differences a reader needs. Use the same test when reviewing a summary.
   drop it. A question about one test needs only that test and its limits.
   A usage example needs no survey.
 
-For a file rewrite with these differences, **after saving**, display the
-source requirements and results alongside their saved passages in a working
-check. Can someone following each option meet its prerequisites, perform
-the final action and get the intended effect? Does each summary answer its
-question even after accounting for the outcomes it leaves out? Repair gaps
-before delivery. Keep this check out of the document. For a direct answer,
-apply the same test to the supplied material within scope.
+For drafts and rewrites with these differences, **after saving**, display
+the saved passages alongside their sources in a working check. Follow the
+saved links. Can the reader meet each prerequisite, take the final action
+and get the intended effect from there? Does each cited section contain
+the result under the heading the text attributes it to? Does the conclusion
+survive the omitted results? Correct the text and links together. Keep this
+check out of the document. For a direct answer apply the same test to the
+supplied material within scope.
+
+For local GitHub Markdown section links, use
+[`source_section.py`](scripts/source_section.py) when `markdown-it-py` is
+available. Run `python -B scripts/source_section.py SOURCE.md 42 91 --check DRAFT.md`
+from this skill with actual paths and one evidence line per link to that
+source in document order. Omit `--check DRAFT.md` to find the headings first.
+Check the meaning yourself. For other formats, custom anchors or missing
+tools, open the destination and locate the evidence under its heading.
 
 For a new README or a substantial README rewrite, read the
 [README module](references/readme.md) before setting acceptance criteria,

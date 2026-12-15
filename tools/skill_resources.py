@@ -7,11 +7,11 @@ Section links are checked against GitHub-style heading anchors.
 from __future__ import annotations
 
 import os
+import runpy
 import shutil
 import stat
 import subprocess
 import tempfile
-import unicodedata
 from collections.abc import Iterable
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
@@ -135,31 +135,21 @@ def _parse(text: str) -> list:
     return MarkdownIt("commonmark").parse(text)
 
 
-def headings(text: str) -> list[tuple[int, str, str, int]]:
-    """Return (level, title, GitHub-style anchor, token index) for each heading.
+# Use the same heading rules in the standalone skill and the project gate.
+_section_script = Path(__file__).resolve().parents[1] / "skills/technical-writing/scripts/source_section.py"
+_sections = runpy.run_path(str(_section_script))
 
-    Repeated anchors get -1, -2 across all levels, as GitHub numbers them.
-    """
-    tokens = _parse(text)
-    counts: dict[str, int] = {}
-    result: list[tuple[int, str, str, int]] = []
-    for index, token in enumerate(tokens):
-        if token.type != "heading_open":
-            continue
-        title = "".join(child.content for child in tokens[index + 1].children or []
-                        if child.type in {"text", "code_inline"})
-        base = "".join(character for character in title.strip().lower()
-                       if character in " -_" or unicodedata.category(character)[0] in "LN")
-        base = base.replace(" ", "-")
-        count = counts.get(base, 0)
-        result.append((int(token.tag[1:]), title.strip(), base if not count else f"{base}-{count}", index))
-        counts[base] = count + 1
-    return result
+
+def headings(text: str) -> list[tuple[int, str, str, int]]:
+    """Return level, title, GitHub-style anchor and token index for each heading."""
+    return _sections["heading_entries"](_parse(text))
 
 
 def heading_anchors(text: str) -> set[str]:
-    """Return GitHub-style heading anchors, with -1, -2 for repeated headings."""
-    return {anchor for _, _, anchor, _ in headings(text)}
+    """Return heading anchors and explicit aliases immediately before headings."""
+    tokens = _parse(text)
+    entries = _sections["heading_entries"](tokens)
+    return {anchor for _, _, anchor, _ in entries} | set(_sections["section_aliases"](tokens, entries))
 
 
 def markdown_targets(text: str) -> list[str]:

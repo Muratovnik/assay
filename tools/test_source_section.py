@@ -1,0 +1,85 @@
+"""Exercise the published source-section command with saved Markdown files."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/technical-writing/scripts/source_section.py"
+
+
+class SourceSectionTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root / "study notes.md"
+        self.source.write_bytes(
+            b"---\r\ntitle: Results\r\n---\r\n"
+            b"# Results\r\n## [Run 1](one.md)\r\n### Time\r\n17 ms\r\n"
+            b"\r\nRun 2\r\n-----\r\n### Time\r\n~~~\r\n## Example\r\n~~~\r\n24 ms\r\n"
+        )
+
+    def command(self, *args, status=0, flags=()):
+        result = subprocess.run(
+            [sys.executable, "-B", *flags, str(SCRIPT), self.source.name, *args],
+            cwd=self.root, capture_output=True, encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1"},
+        )
+        self.assertEqual(status, result.returncode, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        return result.stdout + result.stderr
+
+    def draft(self, text):
+        (self.root / "memo.md").write_text(text, encoding="utf-8")
+        return "--check", "memo.md"
+
+    def test_lookup_preserves_line_numbers_and_the_full_heading_path(self):
+        result = self.command("15")
+        for part in ("24 ms", "4  Results  #results", "9  Run 2  #run-2", "11  Time  #time-1"):
+            self.assertIn(part, result)
+        self.assertNotIn("Example", result)
+        self.assertNotIn("Run 1", result)
+
+    def test_real_adjacent_target_and_missing_target_refute_the_same_claim(self):
+        for anchor in ("run-1", "time", "unknown", ""):
+            with self.subTest(anchor=anchor):
+                args = self.draft(f"[Run 2](study%20notes.md#{anchor})")
+                self.command("15", *args, status=1)
+
+    def test_each_occurrence_must_contain_its_own_result_in_document_order(self):
+        args = self.draft(
+            "`[example](study%20notes.md#time)`\n\n"
+            "[A][one] [remote](https://example.org/study#time) "
+            "![chart](study%20notes.md#time) [B](./study%20notes.md#time-1)\n\n"
+            "[one]: study%20notes.md#run-1\n"
+        )
+        self.command("7", "15", *args)
+        self.assertEqual(2, self.command("15", "7", *args, status=1).count("MISSES line"))
+        self.command("15", *args, status=2)
+
+    def test_case_code_and_repeated_or_numbered_headings_share_one_namespace(self):
+        self.source.write_text("# Год\n## `A`\n## A\n## A-1\nvalue\n", encoding="utf-8")
+        self.assertIn("#год", self.command("5", *self.draft("[v](study%20notes.md#a-1-1)")))
+
+    def test_explicit_alias_only_belongs_to_the_immediately_following_section(self):
+        self.source.write_text(
+            '<a id="1.1"></a>\n\n# Release\nNew\n\n'
+            "<a name='1.0'></a>\n\n# Release\nOld\n\n"
+            '~~~\n<a id="fake"></a>\n~~~\n# Later\nOther\n', encoding="utf-8"
+        )
+        self.command("4", "9", *self.draft("[new](study%20notes.md#1.1) [old](study%20notes.md#1.0)"))
+        result = self.command("9", *self.draft("[old](study%20notes.md#1.1)"), status=1)
+        self.assertIn("Linked heading at line 3", result)
+        self.command("15", *self.draft("[other](study%20notes.md#fake)"), status=1)
+
+    def test_invalid_or_unreadable_evidence_never_passes(self):
+        for line in ("0", "2", "8", "16", "250"):
+            with self.subTest(line=line):
+                self.command(line, status=2)
+        self.command("15", "--check", "absent.md", status=2)
+        self.assertIn("markdown-it-py", self.command("15", flags=("-I", "-S"), status=2))
+        self.source.write_bytes(b"\xff")
+        self.command("1", status=2)
