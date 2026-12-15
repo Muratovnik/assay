@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | 自动提醒和委派前检查 | 从 GitHub 安装 [Codex](#codex) 或 [Claude Code](#claude-code) 插件 | 全部技能和钩子。Claude Code 还会获得两个智能体配置 |
 | 为项目或个人安装技能 | 使用 Node.js 运行 [Skills CLI](#skills-cli)，或使用 [Gemini CLI](#gemini-cli) | 技能目录，不含插件钩子或智能体配置 |
+| 在对话中使用单个技能 | [Gemini 网页版、Mac 应用或 Claude.ai](#导入单个技能) | 技能及其参考文件 |
 | 无需包管理器即可使用指定版本 | [手动复制](#手动安装) | 自行维护的技能目录 |
 | 直接使用本地修改，或只添加 Codex 智能体配置 | [链接本地仓库](#符号链接安装器) | 技能链接或生成的配置文件，不含钩子 |
 
@@ -86,8 +87,25 @@ npx skills add Muratovnik/assay --list
 npx skills add Muratovnik/assay --skill "*"
 ```
 
-只安装一个技能时，把 `"*"` 换成 `test-audit`。添加 `-g` 可安装到个人目录。
-也可以用下面的命令直接指定客户端。
+个人安装请加 `-g`。
+
+### 单个技能
+
+只需安装一个技能即可[试用示例](../../README.zh-CN.md#快速开始)。
+
+```sh
+npx skills add Muratovnik/assay --skill test-audit
+```
+
+### Google Antigravity
+
+如果项目的 `.agents/skills/` 中已有 Assay，[Antigravity](https://antigravity.google/docs/skills/?tab=ide) 可以直接使用。否则，请在项目根目录运行以下命令。
+
+```sh
+npx skills add Muratovnik/assay -a antigravity --skill "*"
+```
+
+用 `npx skills list` 检查安装结果。
 
 ### Cursor
 
@@ -123,18 +141,54 @@ npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
 
 ## Gemini CLI
 
-Gemini 也会读取 `.agents/skills/`。先运行 `/skills list`。如果已有通过其他方式
-安装的 Assay 技能，请跳过此步。
+先在 Gemini CLI 中运行 `/skills list`。Gemini、Codex、Cursor、Antigravity
+和 OpenCode 可以共用 `.agents/skills/` 中的技能。如果已有 Assay，请跳过安装。
 
-向 [Gemini 安装工具](https://geminicli.com/docs/cli/skills/)指定包含各技能的目录。
-默认安装到个人目录。仅为当前项目安装时，请加上 `--scope workspace`。
+**个人安装** · [内置安装工具](https://geminicli.com/docs/cli/skills/)在 `skills/` 下查找各个技能目录。
+如需安装到项目中，请加 `--scope workspace`。
 
 ```sh
 gemini skills install https://github.com/Muratovnik/assay.git --path skills
 ```
 
-确认前先查看文件列表。在 Gemini 中运行 `/skills reload` 和 `/skills list`，
-查找 `test-audit`。
+**当前项目** · 如果已安装 Node.js，也可以直接在项目根目录运行以下命令。
+
+```sh
+npx skills add Muratovnik/assay -a gemini-cli --skill "*"
+```
+
+任选一种方式安装后，在 Gemini CLI 中运行 `/skills reload` 和 `/skills list`，查找 `test-audit`。
+
+## 导入单个技能
+
+从[发布页](https://github.com/Muratovnik/assay/releases/latest)下载 **Source code (zip)**
+并解压。要运行[快速开始示例](../../README.zh-CN.md#快速开始)，请新建 `test-audit` 目录，
+从 `skills/test-audit/` 复制以下两个文件，保留 `references/` 子目录。
+
+```text
+test-audit/
+  SKILL.md
+  references/
+    discriminating-probes.md
+```
+
+这样技能就有了指令和本地示例。依赖其他 Assay 技能的检查仍需单独安装相应技能。
+
+### Gemini Apps
+
+打开 [Gemini 网页版](https://gemini.google.com/)或 Mac 应用，
+选择 **Customize → Skills → Create → Upload**。选择准备好的 `test-audit` 目录，
+确保 `SKILL.md` 位于根目录。点击 **Upload**，核对名称并点击 **Create**。
+在 **Skills** 中确认 `test-audit` 已出现。如需更换参考文件，请[重新上传更新后的目录](https://support.google.com/gemini/answer/17094296?hl=en)。
+导入其他技能时，请查看 [Google 的文件和脚本限制](https://support.google.com/gemini/answer/18977944?hl=en)。
+
+### Claude.ai
+
+将准备好的 `test-audit` 目录压缩为 ZIP，确保其中包含 `test-audit/SKILL.md`
+和 `test-audit/references/discriminating-probes.md`。
+在 [Plugins](https://claude.ai/plugins) 中选择 **Add → Upload plugin**，上传压缩包，
+然后在 **Your plugins** 中查找该技能。
+[在 Claude 中使用技能需要启用代码执行](https://support.claude.com/en/articles/12512180-use-skills-in-claude)。
 
 ## 手动安装
 
@@ -146,7 +200,7 @@ gemini skills install https://github.com/Muratovnik/assay.git --path skills
 
 | 客户端 | 项目中的目标目录 |
 | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/)、Gemini CLI、Cursor、[OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
+| [Codex](https://developers.openai.com/codex/skills/)、Gemini CLI、Google Antigravity、Cursor、[OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
 | VS Code 中的 GitHub Copilot | `.github/skills/` |
 | Claude Code | `.claude/skills/` |
 

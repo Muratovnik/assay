@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | Напоминания и проверка запуска субагентов | Плагин [Codex](#codex) или [Claude Code](#claude-code) из GitHub | Все навыки и хуки. В Claude Code ещё и оба профиля агентов |
 | Навыки для проекта или учётной записи | [Skills CLI](#skills-cli) с Node.js или [Gemini CLI](#gemini-cli) | Папки навыков без хуков и профилей |
+| Один навык для чата | [Gemini в браузере или на Mac, Claude.ai](#импорт-одного-навыка) | Навык с дополнительными файлами |
 | Конкретный релиз без менеджера пакетов | [Скопировать вручную](#установка-вручную) | Папки навыков, которые вы обновляете сами |
 | Правки без переустановки или только профили Codex | [Связать с локальной копией](#установщик-симлинков) | Ссылки на навыки или файлы профилей без хуков |
 
@@ -91,8 +92,25 @@ npx skills add Muratovnik/assay --list
 npx skills add Muratovnik/assay --skill "*"
 ```
 
-Для одного навыка замените `"*"` на `test-audit`. Для установки в домашний
-каталог добавьте `-g`. Можно сразу указать клиент одной из следующих команд.
+Для личной установки добавьте `-g`.
+
+### Один навык
+
+Для [первого запуска](../../README.ru.md#первый-запуск) достаточно одного навыка.
+
+```sh
+npx skills add Muratovnik/assay --skill test-audit
+```
+
+### Google Antigravity
+
+Если в проекте уже есть навыки Assay в `.agents/skills/`, [Antigravity](https://antigravity.google/docs/skills/?tab=ide) их увидит. В остальных случаях выполните команду в корне проекта.
+
+```sh
+npx skills add Muratovnik/assay -a antigravity --skill "*"
+```
+
+Проверьте установку командой `npx skills list`.
 
 ### Cursor
 
@@ -128,19 +146,60 @@ npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
 
 ## Gemini CLI
 
-Gemini также видит `.agents/skills/`. Сначала выполните `/skills list`. Если
-навыки Assay уже доступны из другой установки, пропустите этот шаг.
+Сначала выполните `/skills list` в Gemini CLI. Gemini, Codex, Cursor, Antigravity
+и OpenCode могут читать навыки из общей папки `.agents/skills/`. Если Assay
+уже есть в списке, повторная установка не нужна.
 
-Укажите [установщику Gemini](https://geminicli.com/docs/cli/skills/) папку
-с навыками. По умолчанию установка действует для вашей учётной записи.
-Для текущего проекта добавьте `--scope workspace`.
+**Для вашей учётной записи** · [Встроенный установщик](https://geminicli.com/docs/cli/skills/)
+ищет папки навыков внутри `skills/`. Для установки в проект добавьте `--scope workspace`.
 
 ```sh
 gemini skills install https://github.com/Muratovnik/assay.git --path skills
 ```
 
-Перед подтверждением проверьте список файлов. В Gemini выполните `/skills reload`
-и `/skills list`, найдите `test-audit`.
+**Для текущего проекта** · Если есть Node.js, можно вместо встроенного установщика выполнить в корне проекта следующую команду.
+
+```sh
+npx skills add Muratovnik/assay -a gemini-cli --skill "*"
+```
+
+После установки любым из этих способов выполните в Gemini CLI `/skills reload` и `/skills list`. Найдите в списке `test-audit`.
+
+## Импорт одного навыка
+
+Скачайте **Source code (zip)** со [страницы релиза](https://github.com/Muratovnik/assay/releases/latest)
+и распакуйте архив. ### Один навык
+
+Для [первого запуска](../../README.ru.md#первый-запуск)
+создайте новую папку `test-audit`. Скопируйте в неё два файла из `skills/test-audit/`,
+сохранив вложенную папку `references/`.
+
+```text
+test-audit/
+  SKILL.md
+  references/
+    discriminating-probes.md
+```
+
+Так у навыка будут инструкция и примеры. Для проверок, которые ссылаются
+на соседние навыки, понадобятся и сами эти навыки.
+
+### Gemini Apps
+
+Откройте [Gemini](https://gemini.google.com/) в браузере или приложение на Mac.
+Выберите **Customize → Skills → Create → Upload**. Укажите подготовленную папку
+`test-audit`, в корне которой лежит `SKILL.md`. Нажмите **Upload**, проверьте
+имя и нажмите **Create**. Убедитесь, что `test-audit` появился в разделе **Skills**.
+Чтобы заменить дополнительные файлы, [загрузите обновлённую папку заново](https://support.google.com/gemini/answer/17094296?hl=en).
+Для других навыков учитывайте [ограничения Google на файлы и скрипты](https://support.google.com/gemini/answer/18977944?hl=en).
+
+### Claude.ai
+
+Упакуйте подготовленную папку `test-audit` в ZIP. Внутри должны быть файлы
+`test-audit/SKILL.md` и `test-audit/references/discriminating-probes.md`.
+В разделе [Plugins](https://claude.ai/plugins) выберите **Add → Upload plugin**,
+укажите архив и найдите навык в **Your plugins**.
+[Для работы навыков в Claude нужно разрешить выполнение кода](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
 
 ## Установка вручную
 
@@ -153,7 +212,7 @@ gemini skills install https://github.com/Muratovnik/assay.git --path skills
 
 | Клиент | Каталог в проекте |
 | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/), Gemini CLI, Cursor, [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
+| [Codex](https://developers.openai.com/codex/skills/), Gemini CLI, Google Antigravity, Cursor, [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
 | GitHub Copilot в VS Code | `.github/skills/` |
 | Claude Code | `.claude/skills/` |
 
