@@ -4,7 +4,7 @@
 
 # Assay
 
-一组面向编程智能体的技能，帮助你定位缺陷、编写回归测试并对照需求审查补丁。
+一套以研究为基础、通过 A/B 测试改进的编程智能体技能。
 
 [English](README.md) · [Русский](README.ru.md) · **简体中文**
 
@@ -23,6 +23,7 @@
 顾客点了两次「支付」，系统就生成了两笔订单。可以让智能体分步排查。
 
 - [追踪下单流程](skills/product-flow-mapping/SKILL.md)，从首次点击一直跟到请求重试。
+- [检验修复方案](skills/critical-discussion/SKILL.md)。首次点击后禁用「支付」按钮，能防止客户端在超时后自动重试吗？
 - [编写回归测试](skills/test-writing/SKILL.md)，确保重试产生重复订单时测试会失败。
 - [审查修复](skills/independent-audit/SKILL.md)，检查首次请求成功但响应丢失的情况。
 
@@ -50,6 +51,8 @@
 | [route-subagents](skills/route-subagents/SKILL.md) | 将审查任务分给独立的审查者，并核对他们的结论。 |
 
 </details>
+
+我们依据[软件工程和人工智能研究](docs/research/README.md)设计技能，并[在同一任务上比较技能的不同版本](https://github.com/Muratovnik/assay/releases/tag/v0.51.1)，观察修改如何影响智能体的决策。
 
 ## 安装
 

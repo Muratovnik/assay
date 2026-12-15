@@ -4,7 +4,7 @@
 
 # Assay
 
-Skills for coding agents that trace bugs, write regression tests and review patches against your requirements.
+A research-driven toolkit for coding agents, refined through A/B testing.
 
 **English** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -23,6 +23,7 @@ Skills for coding agents that trace bugs, write regression tests and review patc
 A customer clicks **Pay** twice and gets two orders. Give your agent one part of the investigation at a time.
 
 - [Trace the checkout flow](skills/product-flow-mapping/SKILL.md) from the first click through the retry.
+- [Challenge the proposed fix](skills/critical-discussion/SKILL.md). Would disabling **Pay** after the first click prevent an automatic retry after a timeout?
 - [Write a regression test](skills/test-writing/SKILL.md) that fails when the retry creates another order.
 - [Review the fix](skills/independent-audit/SKILL.md) for what happens if the first request succeeds but its response never arrives.
 
@@ -50,6 +51,8 @@ A customer clicks **Pay** twice and gets two orders. Give your agent one part of
 | [route-subagents](skills/route-subagents/SKILL.md) | Split an authorized review between independent readers and check their findings. |
 
 </details>
+
+We draw on [software engineering and AI research](docs/research/README.md) and [compare versions of a skill on the same task](https://github.com/Muratovnik/assay/releases/tag/v0.51.1) to see how a change affects the agent’s decisions.
 
 ## Install
 
