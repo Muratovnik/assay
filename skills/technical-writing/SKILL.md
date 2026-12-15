@@ -44,6 +44,32 @@ copyedit keeps data unchanged and reports such a number instead.
 
 Infer the mode. Ask only about a missing fact or choice that changes the outcome.
 
+## Check what a short version would hide
+
+Before choosing criteria or examples for a draft or rewrite, identify the
+differences a reader needs. Use the same test when reviewing a summary.
+
+- **Instructions.** Trace each route in the source through first use. Identify
+  the required action that makes the change take effect, including what it
+  acts on. Put it beside that route's command. Share a step only if it gets
+  every listed route to the required state. Starting a session in a running
+  app need not restart the app. Keep automatic and optional steps distinct
+  from required ones. A clearly signposted handoff to a complete procedure
+  can replace the route when the page need not give the steps.
+- **Results.** Decide which comparisons bear on the claim before picking a
+  highlight. Look across them for unchanged, worse or conflicting outcomes.
+  When introducing a body of work, give the overall pattern before citing
+  one case. Keep mixed findings visible in the summary, including trade-offs
+  within the chosen case. A narrow question needs only the evidence that
+  bears on it. Do not invent balance or turn a usage example into a survey.
+
+For a file rewrite with these differences, **after saving**, display the
+relevant source lines alongside the corresponding saved passages in a
+working check. Compare each route's final action and effect, and each
+summary with the material outcomes it leaves out. Repair mismatches before
+delivery. Keep this comparison out of the document. For a direct answer
+use the supplied material and apply the same test within scope.
+
 For a new README or a substantial README rewrite, read the
 [README module](references/readme.md) before setting acceptance criteria,
 dividing the work or choosing an example. This includes requests to repeat
@@ -172,7 +198,10 @@ scope; it is not complete editorial approval.
 After a substantive update, reconcile the affected claims
 and related exclusions using [document design](references/document-design.md#update-the-semantic-unit).
 Inspect command-to-section relationships and relative links from the actual
-document path, including known incoming links when a section's purpose changes.
+document path. When shortening, moving or replacing a section, find references
+to it in scope. Read what they promise and check the destination still delivers
+it. Restore missing content or fix the promise within scope. Report any
+necessary change elsewhere.
 Choose an available, authorized project render or check path for the relevant
 concern. If the usual tool is missing, use a bounded permitted alternative when
 it can answer that concern; report what it establishes and what remains unchecked.

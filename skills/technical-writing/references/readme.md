@@ -57,9 +57,8 @@ requirements. A client may import individual files without supporting the
 plugin. Distinguish tested installations from documented options, respect
 the project's support limits and omit unverified commands. Let readers
 choose by environment and see what each option includes. Lead with the usual
-path and link to less common variants. Compare each short procedure with
-its source through the first use. Put any necessary activation, restart or
-other follow-up beside the command. Keep the remaining setup details behind the link.
+path and link to less common variants. Apply the skill's check for shortened
+instructions to each route, including table rows. Link to further setup details.
 
 A declared console entry point does not disprove another invocation. A
 manifest alone does not establish registry publication. A working source
