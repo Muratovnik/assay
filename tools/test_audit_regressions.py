@@ -15,7 +15,7 @@ from pathlib import Path
 
 from tools import assay as aa
 from tools.skill_resources import selection_problems
-from tools.test_assay import write_fixture
+from tools.test_assay import README_TABLES, readme_with_rows, write_fixture
 from tools.test_skill_resources import skill
 
 
@@ -44,6 +44,8 @@ class AuditRegressionTests(unittest.TestCase):
             end = text.index('[[assets]]\nid = "profile/', start)
             path.write_text(text[:start] + text[end:], encoding="utf-8", newline="\n")
             shutil.rmtree(root / "skills/route-subagents")
+            for readme in README_TABLES:
+                (root / readme).write_bytes(readme_with_rows().encode("utf-8"))
             aa.write_rendered(root)
             self.assertEqual([], aa.check(root))
 
