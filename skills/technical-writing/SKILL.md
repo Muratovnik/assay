@@ -56,12 +56,11 @@ differences a reader needs. Use the same test when reviewing a summary.
   app need not restart the app. Keep automatic and optional steps distinct
   from required ones. A clearly signposted handoff to a complete procedure
   can replace the route when the page need not give the steps.
-- **Results.** Decide which comparisons bear on the claim before picking a
-  highlight. Look across them for unchanged, worse or conflicting outcomes.
-  When introducing a body of work, give the overall pattern before citing
-  one case. Keep mixed findings visible in the summary, including trade-offs
-  within the chosen case. A narrow question needs only the evidence that
-  bears on it. Do not invent balance or turn a usage example into a survey.
+- **Results.** Before summarizing or choosing an example, trace the findings
+  through corrections and later trials. Check what improved, worsened or
+  stayed unchanged across relevant comparisons. Mark a single case as an
+  example. If omitted outcomes would change the takeaway, state the difference
+  beside it or drop the example. A usage example needs no survey.
 
 For a file rewrite with these differences, **after saving**, display the
 relevant source lines alongside the corresponding saved passages in a
