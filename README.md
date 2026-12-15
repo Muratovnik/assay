@@ -61,71 +61,109 @@ you're working on.
 
 ## Install
 
-Choose one route for your client. Install the **whole collection** so your
-agent can follow links between skills. A single skill still works on its own,
-but the agent misses checks described in the linked skills.
+[Codex](#codex) · [Claude Code](#claude-code) · [Cursor](docs/install.md#cursor) · [GitHub Copilot](docs/install.md#github-copilot) · [OpenCode](docs/install.md#opencode) · [Gemini CLI](#gemini-cli) · [Manual setup](docs/install.md#manual-installation)
 
-Review [what you're installing](SECURITY.md) first. Some skills include
-scripts that can run with your permissions.
+Choose **one method per client**. The GitHub plugins include all skills and
+hooks that remind the agent to use them and can block subagent launches.
+For just the instructions and supporting files, choose [skills only](#skills-only).
 
-The [OpenAI directory ZIP](docs/architecture.md#openai-directory-package)
-contains the skills and their supporting files. Choose the GitHub plugin
-below if you want automatic reminders and delegation checks. The ZIP
-includes no hooks or agent profiles.
+[Review the scripts](SECURITY.md) before installing. Plugin hooks need Python
+3.11+ as `python`. See [hook setup](docs/how-to/hooks.md) for trust settings,
+delegation rules and the `markdown-it-py` dependency for explicit skill choices.
 
-### Codex CLI and Claude Code
+### Codex
 
-Both plugins include the collection and hooks that remind the agent to check
-for relevant skills. The hooks can also block subagent launches. In Claude
-Code, for example, they can reject a launch that leaves the model or reasoning
-effort unspecified. In Codex, they enforce the
-[model and effort settings you configure for each task type](docs/how-to/hooks.md#routing-configuration-and-binding).
-To skip the hooks, install [skills only](#skills-only).
-
-Hooks need Python 3.11+ available as `python`. To recognize explicit skill
-choices, they also need `markdown-it-py` in that interpreter's isolated
-environment. See [hook setup and diagnostics](docs/how-to/hooks.md).
-
-**Codex CLI** — add the GitHub marketplace in your terminal.
+Run in a terminal, then restart Codex and type `$` to find `test-audit`.
 
 ```sh
 codex plugin marketplace add Muratovnik/assay
+codex plugin add assay@assay
 ```
 
-Open `/plugins` in Codex, install **Assay** from that marketplace, and restart
-Codex. Review the [hook definitions and trust settings](docs/how-to/hooks.md#check-the-codex-plugin-after-installation)
-before relying on the hooks.
+Prefer the plugin browser? Run just the first command, then open `/plugins`
+in Codex and install **Assay** from the **Assay** marketplace.
+[Check hook trust or add the two optional agent profiles](docs/install.md#codex).
 
-**Claude Code** — run both commands in your terminal, then start a new session.
+### Claude Code
+
+The default install covers all your projects. For [one repository](docs/install.md#claude-code),
+add `--scope local` to the second command.
+
+Run in a terminal, then start a new session. The plugin includes two read-only
+agents for reviewing evidence and researching official documentation.
 
 ```sh
 claude plugin marketplace add Muratovnik/assay
 claude plugin install assay@assay
 ```
 
-The Claude Code plugin also includes two read-only agent profiles.
-`evidence-reviewer` checks a fixed set of materials against a brief.
-`official-docs-researcher` answers a focused question from primary sources.
-To [add the profiles to Codex](docs/install.md#codex), follow the
-[checkout setup](docs/install.md#the-symlink-installer) and use
-`--client codex --kind profile` with both `plan` and `install-links` to avoid
-installing the skills twice.
+<details>
+<summary>Already in Claude Code? Use these chat commands instead</summary>
+
+Enter one line at a time, then run `/reload-plugins` or start a new session.
+
+```text
+/plugin marketplace add Muratovnik/assay
+/plugin install assay@assay
+```
+
+</details>
 
 ### Skills only
 
-These routes skip the plugin hooks and agent profiles. For the
-[skills CLI](https://github.com/vercel-labs/skills), you need Node.js with
-`npx`. Choose your client when prompted, or add `-a cursor` for Cursor.
+With Node.js and `npx`, run this from your project. Choose your client and
+review the destination. The full collection keeps links between skills working.
 
 ```sh
-npx skills add Muratovnik/assay --skill '*'
+npx skills add Muratovnik/assay --skill "*"
 ```
 
-For **Gemini CLI**, use its built-in installer and review the confirmation prompt.
+<details>
+<summary>Cursor, GitHub Copilot, OpenCode or a single skill</summary>
+
+**Cursor** · current project
 
 ```sh
-gemini skills install https://github.com/Muratovnik/assay.git
+npx skills add Muratovnik/assay -a cursor --skill "*"
 ```
+
+**GitHub Copilot** · your account on this machine
+
+```sh
+npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
+```
+
+**OpenCode** · current project
+
+```sh
+npx skills add Muratovnik/assay -a opencode --skill "*"
+```
+
+**Try one skill** · choose your client when prompted. Checks from other skills
+will be unavailable.
+
+```sh
+npx skills add Muratovnik/assay --skill test-audit
+```
+
+</details>
+
+Without Node.js, [copy skill folders from a release](docs/install.md#manual-installation).
+If you edit Assay itself, [link your checkout](docs/install.md#the-symlink-installer).
+
+### Gemini CLI
+
+Gemini also reads `.agents/skills/`. If `/skills list` already shows Assay's
+skills, skip this step. Otherwise install for your account, or add
+`--scope workspace` for this project only.
+
+```sh
+gemini skills install https://github.com/Muratovnik/assay.git --path skills
+```
+
+Review the prompt. After installation, run `/skills reload` and `/skills list` in Gemini.
+
+[Check the installation](docs/install.md#check-what-a-session-can-use) · [Update](docs/install.md#upgrading) · [Uninstall](docs/install.md#uninstalling)
 
 ## Quick start
 

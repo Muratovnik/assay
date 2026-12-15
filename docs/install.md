@@ -1,55 +1,194 @@
-# Installing assay
-
-Which route you take depends on your client, and on whether you want the agent
-profiles as well as the skills. All of them install the same source.
+# Installing Assay
 
 **English** · [Русский](ru/install.md) · [简体中文](zh-CN/install.md)
 
-## What is verified and what is not
-
-Earlier installation observations do not verify this revision's discovery,
-hooks or behavior. The matrix below states shipped surfaces from manifests and
-installer code. Claim a successful native run only with a receipt identifying
-client/version, package revision, route and observed event. Metadata eligibility,
-loader invocation, followed criteria and outcome quality are different claims.
-
 ## Installation surfaces
 
-| Route | Skills | Profiles | Reminders | Requirements and evidence boundary |
-| --- | --- | --- | --- | --- |
-| Claude Code plugin | Collection | Both Claude adapters | Packaged hooks | Client plus Python 3.11+ as `python`; the routing guard needs Claude Code 2.1.292+; manifest/handler checks are not a current native-run receipt |
-| Codex plugin | Collection | Not installed into native agents directory | Packaged hooks, subject to client trust | Client plus Python 3.11+ as `python`; no discovery guarantee from packaging |
-| Third-party skills CLI, including Cursor selection | Selected directories | No | No | Node/npx and compatible client; inspect the reported destination and selected files |
-| Gemini skills installation | Skills | No Assay profile installation | No Assay plugin reminders | Gemini CLI; check its reported skill root and discovery |
-| `install-links` | Linked collection | Selected Codex/Claude adapters | No | Python 3.11+, `requirements-tools.txt`, symlink support; exact filesystem checks are not behavior evidence |
+Choose one method for each client. Review [what the scripts can do](../SECURITY.md)
+and check for existing copies before installing.
 
-The supported unit is the collection, which preserves relative peer links. A
-skill installed alone runs in a reduced mode: it supplies its bounded core, not
-the criteria its peers own, and nothing that needs a peer is promised there.
-`metadata.assay-optional-skills` records optional collaborators for Assay
-checks; no client is expected to install dependencies from this field. The source gate copies the collection and each
-singleton into temporary layouts to check Markdown resource boundaries; it does
-not simulate a third-party installer. See [composition](explanation/skill-composition.md).
+| What you want | Method | What it adds |
+| --- | --- | --- |
+| Automatic reminders and checks before delegation | [Codex](#codex) or [Claude Code](#claude-code) plugin from GitHub | All skills and hooks. Claude Code also gets both agent profiles. |
+| Skills for one project or for your account | [Skills CLI](#skills-cli) with Node.js or [Gemini CLI](#gemini-cli) | Skill folders without plugin hooks or profiles |
+| A specific release without a package manager | [Manual installation](#manual-installation) | Skill folders you copy and update yourself |
+| Live edits or just the Codex agent profiles | [Link a checkout](#the-symlink-installer) | Skill links or generated profiles, with no hooks |
 
-Hook-backed features — the per-request skill check, the session reminder and the
-routing guard — exist only where
-`hooks/runtime` and `skills/route-subagents/scripts` are present: the two plugin
-routes and a full checkout. On a skills-only route, invoke a method explicitly in
-the client's usual way; nothing else needs installing to continue.
+Install the full collection to keep [links between skills](explanation/skill-composition.md)
+working. A single skill can run its own checks. Other skills named in
+`metadata.assay-optional-skills` are optional and aren't installed automatically.
+
+Plugin hooks require Python 3.11+ as `python`. They can block subagent launches
+that don't follow your [routing rules](#route-table). The Claude Code routing
+guard needs Claude Code 2.1.292+. See [hook setup](how-to/hooks.md) for
+dependencies and trust settings. The [OpenAI directory ZIP](architecture.md#openai-directory-package)
+contains skills and their supporting files only.
+
+## Codex
+
+Run both commands in a terminal.
+
+```sh
+codex plugin marketplace add Muratovnik/assay
+codex plugin add assay@assay
+```
+
+For the menu instead, run only the first command. Open `/plugins` in Codex CLI,
+or select the **Assay** source in the desktop app's [Plugins Directory](https://developers.openai.com/plugins/build/plugins).
+Choose **Assay** and select **Install**. Use this path if `codex plugin --help`
+doesn't list `add`. Restart Codex.
+
+```sh
+codex plugin list --marketplace assay
+```
+
+Look for `assay@assay` marked installed and enabled. Type `$` in a new session
+and look for `test-audit`. [Check the hook definitions and permissions](how-to/hooks.md#check-the-codex-plugin-after-installation)
+separately. For the two agent profiles in `~/.codex/agents/`, follow the
+[profile-only steps](#the-symlink-installer).
+
+## Claude Code
+
+By default, the plugin is available across your projects. Add `--scope local` to
+the install command to enable it for yourself in this repository. Use
+`--scope project` for a shared settings entry. Each collaborator still installs
+the plugin in their clone. To pin the marketplace, append `#` and a
+[release tag](https://github.com/Muratovnik/assay/releases) to the source,
+for example `Muratovnik/assay#v0.58.0`. See [Claude Code plugin settings](https://code.claude.com/docs/en/plugins/install).
+
+Run these commands in a terminal.
+
+```sh
+claude plugin marketplace add Muratovnik/assay
+claude plugin install assay@assay
+```
+
+Or enter these lines one at a time in a Claude Code session.
+
+```text
+/plugin marketplace add Muratovnik/assay
+/plugin install assay@assay
+```
+
+Start a new session or run `/reload-plugins`. Open `/plugin` and check the
+installed tab for **Assay**. The plugin includes `evidence-reviewer` for checking
+a fixed set of materials and `official-docs-researcher` for primary-source research.
+
+## Skills CLI
+
+Run the [skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+from your project with Node.js and `npx`. Preview the available names first.
+
+```sh
+npx skills add Muratovnik/assay --list
+```
+
+Choose a client when prompted and confirm the destination.
+
+```sh
+npx skills add Muratovnik/assay --skill "*"
+```
+
+For one skill, replace `"*"` with `test-audit`. Use `-g` for a personal install.
+To target a client directly, pick one of these examples.
+
+### Cursor
+
+Run from your project with Node.js and `npx`. Add `-g` for a personal install.
+
+```sh
+npx skills add Muratovnik/assay -a cursor --skill "*"
+```
+
+Verify with `npx skills list` (or `npx skills list -g` for a personal install).
+
+### OpenCode
+
+Run from your project with Node.js and `npx`. Add `-g` for a personal install.
+
+```sh
+npx skills add Muratovnik/assay -a opencode --skill "*"
+```
+
+Verify with `npx skills list` (or `npx skills list -g` for a personal install).
+
+### GitHub Copilot
+
+With Node.js and `npx`, install for your account on this machine. For a shared
+VS Code project, use [manual installation](#manual-installation).
+
+```sh
+npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
+```
+
+Run `npx skills list -g` and check for `test-audit` in `~/.copilot/skills/`.
+See [other clients and installation paths](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+
+## Gemini CLI
+
+Gemini also reads `.agents/skills/`. Run `/skills list` first. If you already
+see Assay skills from another installation, skip this step.
+
+Point the [Gemini installer](https://geminicli.com/docs/cli/skills/) at the
+directory containing the skill folders. The default is your account. Append
+`--scope workspace` for the current project.
+
+```sh
+gemini skills install https://github.com/Muratovnik/assay.git --path skills
+```
+
+Review the proposed files before confirming. In Gemini, run `/skills reload`
+and `/skills list`. Check for `test-audit`.
+
+## Manual installation
+
+1. Download **Source code (zip)** from an [Assay release](https://github.com/Muratovnik/assay/releases/latest)
+   and extract it. Open the `skills/` folder.
+2. Copy the individual skill folders into **one** project directory below.
+   Keep the files beside each `SKILL.md` and the subfolders it uses. You can
+   omit `evals/`, which contains test cases. Stop if a target name already exists.
+3. Reopen the project and check for `test-audit` in your client's skill list.
+
+| Client | Destination in the project |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/), Gemini CLI, Cursor, [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
+| GitHub Copilot in VS Code | `.github/skills/` |
+| Claude Code | `.claude/skills/` |
+
+For example, the Codex project should contain this file.
+
+```text
+.agents/skills/test-audit/SKILL.md
+```
+
+In VS Code, select the intended agent, then run **Chat: Open Customizations**
+from the Command Palette and choose **Skills**. Check the [locations for that agent](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference)
+if a skill is missing.
+
+## What is verified and what is not
+
+The table describes what each installer provides. Assay's repository checks
+validate links in the full collection and in isolated skills. To confirm a
+particular installation, record the client version, Assay revision, installation
+method and what appeared in a fresh session. Seeing a skill listed doesn't
+show that the agent used it.
 
 ## Check what a session can use
 
+Open a new session and [try the example](../README.md#quick-start).
+
 - **Which copy is active.** Compare the skills the client itself lists with the
-  catalogue. A name listed twice means two installed copies; Codex keeps both,
+  [catalogue](../skills/README.md). Codex can show two copies of the same skill,
   so do not assume which one a session selects. Remove or disable the copy you
   do not intend to use, through its owning route.
-- **Hooks.** `python -I -B hooks/runtime/cli.py doctor --client claude` (or
-  `codex`) reports the hook configuration it can read, not trust, permissions or
-  native execution. For the full Codex plugin, also
+- **Plugin hooks only.** From the installed plugin root or a matching Assay
+  checkout, run `python -I -B hooks/runtime/cli.py doctor --client codex` or
+  replace `codex` with `claude`. This reports the configuration the command can
+  read. Verify trust and execution in the client. In Codex, also
   [check the client's hook inventory](how-to/hooks.md#check-the-codex-plugin-after-installation).
 - **Missing peers.** A link to a skill that is not installed marks that part of a
   method as unavailable. Continue with the available part and say what is
-  missing; do not install a peer in the middle of a task.
+  missing. Leave installation decisions until the task is over.
 - **Evidence levels.** An explicit invocation shows that the method can run on
   that route, not that the client would select it automatically.
 
@@ -86,91 +225,49 @@ See [hook configuration, doctor, client limits and offline replay](how-to/hooks.
 The guide separates installed/configured/observed evidence, explains optional state,
 rollback and overlapping hooks, and documents the custom-effort constraints.
 
-## Claude Code
+## The symlink installer
 
-```text
-claude plugin marketplace add Muratovnik/assay
-claude plugin install assay@assay
+Use a checkout you will keep, with Git and Python 3.11+. If you already have
+a checkout, run just the last line of this block from its root.
+
+```sh
+git clone https://github.com/Muratovnik/assay.git
+cd assay
+python -m venv .cache/assay-tools
 ```
 
-The slash equivalents are `/plugin marketplace add Muratovnik/assay` and
-`/plugin install assay@assay`. Add `--scope project` to install for one
-repository instead of your user account, and pin a release by adding a tag to the
-marketplace: `Muratovnik/assay@v0.2.0`.
+Activate the environment in the same terminal. Use `. .cache/assay-tools/bin/activate`
+on macOS/Linux or `.\.cache\assay-tools\Scripts\Activate.ps1` in PowerShell.
 
-Start a new session afterwards. Skills appear under their own names, and the two
-agent profiles arrive with the plugin.
-
-## Codex
-
-```text
-codex plugin marketplace add Muratovnik/assay
+```sh
+python -m pip install -r requirements-tools.txt
 ```
 
-Then open `/plugins` in the CLI and install assay from that marketplace. Restart
-Codex afterwards.
+**With the Codex plugin**, preview only the two profiles. This avoids duplicate
+skills. The Claude Code plugin already includes both profiles.
 
-Codex reads skills from `.agents/skills` in the project, walking up to the
-repository root, and from `$HOME/.agents/skills` for your user account. Its agent
-definitions live in `~/.codex/agents/*.toml`, which the plugin route does not
-write, because a Codex plugin cannot carry agent definitions. Add the two
-profiles with the symlink installer below, limited to them so that Codex does
-not list every skill twice:
+```sh
+python tools/assay.py plan --client codex --kind profile
+```
 
-```text
+If you see `FOREIGN`, an existing file differs from what Assay would write.
+Stop and [check the existing profiles](how-to/upgrade-linked-install.md).
+Otherwise, apply the same selection once you have reviewed the paths.
+
+```sh
 python tools/assay.py install-links --client codex --kind profile
 ```
 
-Starting with 0.176.0, Codex CLI lists skill names and locations for the model
-by default. If a task matches only a skill's description, use `/skills` or type
-`$` to select it explicitly. If the list exceeds its
-[context budget](https://learn.chatgpt.com/docs/build-skills#context-budget-for-the-initial-skill-list),
-Codex shortens any included descriptions first, then omits skills with a warning.
-That limit doesn't apply to the selected skill's `SKILL.md`.
+**Without either plugin**, preview the skills and profiles for both clients.
 
-## Any agent, through the skills CLI
-
-```text
-npx skills add Muratovnik/assay
-```
-
-Add `-a claude-code` or `-a codex` to target a client and `-g` for global scope.
-Use `--skill '*'` to select the full collection, the supported unit.
-`--skill <name>` installs one skill in a reduced mode: its core works, but the
-CLI does not install the peers it links to, so their criteria are missing.
-Check the destination shown by the installed CLI version against your client's
-current skill roots. If discovery misses, use a supported project installation
-or the explicit native link layout below; do not create guessed aliases.
-
-## Gemini CLI
-
-```text
-gemini skills install https://github.com/Muratovnik/assay.git --consent
-```
-
-Gemini reads `~/.agents/skills` and `.agents/skills` as aliases of its own skill
-roots, so the symlink installer works there too.
-
-## Cursor
-
-```text
-npx skills add Muratovnik/assay -a cursor
-```
-
-Cursor keeps personal skills in `~/.cursor/skills/`, and the skills CLI knows that
-path. Cursor's own repository import lives in the Dashboard under team
-marketplaces and is meant for a team administrator rather than a single install.
-
-## The symlink installer
-
-Use this when you want the agent profiles, or when you are editing a checkout and
-want your changes live immediately.
-
-```text
-git clone https://github.com/Muratovnik/assay.git
-cd assay
-python -m pip install -r requirements-tools.txt
+```sh
 python tools/assay.py plan
+```
+
+Review the paths first. If you see `FOREIGN`, preserve the existing files and
+[check how to upgrade](how-to/upgrade-linked-install.md) before proceeding.
+
+```sh
 python tools/assay.py install-links
 ```
 
@@ -224,6 +321,17 @@ an untrusted hook is skipped without an error.
 
 ## Uninstalling
 
+Use the method and scope you installed with.
+
+- **Codex** · `codex plugin remove assay@assay` or remove Assay in `/plugins`.
+- **Claude Code** · `claude plugin uninstall assay@assay`.
+- **Skills CLI** · `npx skills remove Muratovnik/assay`. Add `-g` for a personal install.
+- **Gemini CLI** · `gemini skills uninstall test-audit` removes one skill.
+  Repeat with the other installed names and the original scope.
+- **Manual copy** · remove only the folders you copied.
+- **Linked checkout** · from the original revision, repeat any `--client`
+  and `--kind` options on this command.
+
 ```text
 python tools/assay.py uninstall-links
 ```
@@ -234,10 +342,13 @@ uninstall cannot quietly discard your edit. Unrelated Markdown-format or
 render-drift errors do not block removal; the catalog, exact target ownership,
 profile identity and safe-parent checks still apply.
 
-For the plugin routes, use your client's own uninstall: `claude plugin uninstall
-assay@assay`, or the client's plugin manager.
-
 ## Upgrading
+
+For **Codex**, refresh the GitHub marketplace with `codex plugin marketplace upgrade assay`.
+Open `/plugins` to apply any available update, restart Codex and recheck hook trust.
+For the **skills CLI**, run `npx skills update test-audit` with the names you
+installed and the original scope. For **Gemini CLI** or a **manual copy**, back up
+local edits, remove the old copies and repeat the installation.
 
 On the Claude Code plugin route, refresh the marketplace's listing, then update
 the plugin. The new version loads in your next session, or after `/reload-plugins`

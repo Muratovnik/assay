@@ -56,70 +56,128 @@
 
 ## 安装
 
-[用于 OpenAI 目录的 ZIP 包](docs/architecture.md#openai-directory-package)
-包含技能及其所需文件，不含事件钩子或智能体配置。如需自动提醒和子智能体启动检查，
-请按下方说明从 GitHub 安装插件。
+[Codex](#codex) · [Claude Code](#claude-code) · [Cursor](docs/zh-CN/install.md#cursor) · [GitHub Copilot](docs/zh-CN/install.md#github-copilot) · [OpenCode](docs/zh-CN/install.md#opencode) · [Gemini CLI](#gemini-cli) · [手动安装](docs/zh-CN/install.md#手动安装)
 
-指令使用 Markdown。**GitHub 上 Claude Code 与 Codex 插件的提醒钩子**要求可通过 `python`
-调用的 Python 3.11+。基本会话和委派提醒只使用标准库；识别显式技能选择还需要在钩子所用
-解释器的隔离环境中安装 `hooks/requirements.txt` 中的 `markdown-it-py`。参见
-[钩子配置与诊断](docs/how-to/hooks.md)。符号链接安装器及仓库检查需要
-`requirements-tools.txt`。可选技能脚本另有依赖；读取指令不会安装这些依赖。
+**每个客户端只选一种方式**。GitHub 插件包含全部技能和钩子。钩子会提醒智能体
+使用合适的技能，也可能阻止子智能体启动。如果只需要指令和配套文件，请选择
+[仅安装技能](#仅安装技能)。
 
-| 客户端 | 命令 |
-| --- | --- |
-| Claude Code | `/plugin marketplace add Muratovnik/assay`，然后 `/plugin install assay@assay` |
-| 任意受支持的智能体 | `npx skills add Muratovnik/assay` |
-| Codex | `codex plugin marketplace add Muratovnik/assay`，然后从 `/plugins` 安装 |
-| Cursor | `npx skills add Muratovnik/assay -a cursor` |
-| Gemini CLI | `gemini skills install https://github.com/Muratovnik/assay.git --consent` |
+安装前请[检查脚本](SECURITY.md)。钩子需要能通过 `python` 调用的 Python 3.11+。
+[钩子设置指南](docs/how-to/hooks.md)介绍了信任设置、委派规则，以及识别显式
+技能选择所需的 `markdown-it-py` 依赖。
 
-第三方 skills CLI 安装选定的技能，不安装插件钩子或智能体配置。请安装完整集合
-（`--skill '*'`），这是受支持的安装单位。`--skill <名称>` 以精简模式只安装一个
-技能：其核心可用，但 CLI 不会安装它链接的关联技能，因此缺少这些技能的标准。
-检查当前 CLI 显示的目标路径。参见[安装指南](docs/zh-CN/install.md)。
+### Codex
+
+在终端运行以下命令，重启 Codex 后输入 `$` 查找 `test-audit`。
+
+```sh
+codex plugin marketplace add Muratovnik/assay
+codex plugin add assay@assay
+```
+
+想通过菜单安装？只运行第一条命令，然后在 Codex 中打开 `/plugins`，
+从 **Assay** 市场安装 **Assay**。
+[检查钩子信任设置或添加两个可选的智能体配置](docs/zh-CN/install.md#codex)。
+
+### Claude Code
+
+默认对所有项目生效。如需[仅在当前仓库](docs/zh-CN/install.md#claude-code)中使用，
+请在第二条命令后加上 `--scope local`。
+
+在终端运行以下命令，再开启新会话。插件还提供两个只读智能体，分别用于核查
+证据和查阅官方文档。
+
+```sh
+claude plugin marketplace add Muratovnik/assay
+claude plugin install assay@assay
+```
+
+<details>
+<summary>已打开 Claude Code？也可以直接在对话中安装</summary>
+
+逐条输入以下命令，再运行 `/reload-plugins` 或开启新会话。
+
+```text
+/plugin marketplace add Muratovnik/assay
+/plugin install assay@assay
+```
+
+</details>
+
+### 仅安装技能
+
+如果已安装 Node.js 和 `npx`，请在项目目录中运行以下命令。按提示选择客户端，
+确认安装位置。安装完整集合可保留技能之间的链接。
+
+```sh
+npx skills add Muratovnik/assay --skill "*"
+```
+
+<details>
+<summary>查看 Cursor、GitHub Copilot、OpenCode 和单个技能的安装命令</summary>
+
+**Cursor** · 当前项目
+
+```sh
+npx skills add Muratovnik/assay -a cursor --skill "*"
+```
+
+**GitHub Copilot** · 本机当前用户
+
+```sh
+npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
+```
+
+**OpenCode** · 当前项目
+
+```sh
+npx skills add Muratovnik/assay -a opencode --skill "*"
+```
+
+**先试用一个技能** · 按提示选择客户端。其他技能提供的检查将不可用。
+
+```sh
+npx skills add Muratovnik/assay --skill test-audit
+```
+
+</details>
+
+没有 Node.js 也可以[从发布版复制技能目录](docs/zh-CN/install.md#手动安装)。
+如果要修改 Assay 本身，可以[链接到本地仓库](docs/zh-CN/install.md#符号链接安装器)。
+
+### Gemini CLI
+
+Gemini 也会读取 `.agents/skills/`。如果 `/skills list` 中已有 Assay 的技能，
+请跳过此步。以下命令默认安装到个人目录。仅为当前项目安装时，请加上
+`--scope workspace`。
+
+```sh
+gemini skills install https://github.com/Muratovnik/assay.git --path skills
+```
+
+确认前先查看文件列表。安装后，在 Gemini 中运行 `/skills reload` 和 `/skills list`。
+
+[验证安装](docs/zh-CN/install.md#验证安装) · [升级](docs/zh-CN/install.md#升级) · [卸载](docs/zh-CN/install.md#卸载)
 
 ## 快速开始
 
-安装后请新开一个会话：客户端在启动时读取各自的技能目录。技能随后会以各自的名称
-出现——`test-writing`、`independent-audit` 等等。
-
-给智能体一个与其中某个技能相符的任务：
+开启新会话。如果客户端有技能选择器，请选中 `test-audit`。发送下面的示例，
+无需准备项目文件。
 
 ```text
-审查 tests/test_billing.py，告诉我它是真的能防止回归，还是仅仅能跑通。
+用 test-audit 检查这条规则仅有的两个测试。
+订单金额达到或超过 50 美元即可免运费。金额单位为美元。
+
+assert free_shipping(49) is False
+assert free_shipping(51) is True
+
+这两个测试可能漏掉什么错误？给出一个能发现它的测试。
 ```
 
-`test-audit` 适用于此任务：检查错误的预期、漏掉的缺陷和脆弱的断言。请确认
-实际加载情况；自动发现遗漏时可明确指定名称。加载本身不证明准则得到遵守。
+预期答案是 `assert free_shipping(50) is True`。如果实现中把 `>=` 写成了 `>`，
+这个测试就会失败。仅凭测试可以找出覆盖缺口，是否真的存在错误还需要查看实现。
 
-<details>
-<summary><b>符号链接安装器</b> —— 获取智能体配置，并让改动即时生效</summary>
-
-Claude Code 插件已包含两个智能体配置。符号链接安装器还提供 Codex 配置，
-并使检出目录中的修改无需重装即可生效。不要重复安装插件已提供的 Claude 条目：
-
-```text
-git clone https://github.com/Muratovnik/assay.git
-cd assay
-python -m pip install -r requirements-tools.txt
-python tools/assay.py plan
-python tools/assay.py install-links
-```
-
-`plan` 不写入任何内容。它会打印将要创建的每个目标，以及每个目标对应的精确回滚
-目标。随后 `install-links` 会把 `~/.agents/skills/<名称>` 链接到该检出目录并渲染
-配置适配器，且会先对整个计划做预检：真实目录、外来链接或被修改过的适配器都会在
-第一次写入之前中止本次运行。
-
-如果已安装 Codex 插件，请给 `plan` 和 `install-links` 加上
-`--client codex --kind profile`：技能已由插件提供，而 Codex 会把链接副本与插件
-自带的副本一同列出。
-
-在 Windows 上创建目录符号链接需要相应权限，通常是开发者模式或提升权限的终端。
-缺少该权限时安装器直接失败，而不会退回到调用 shell。
-
-</details>
+[真实补丁示例](docs/examples.md)展示了从补上缺失的测试到验证修复的完整过程。
 
 ## 文档
 

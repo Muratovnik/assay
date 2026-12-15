@@ -1,47 +1,183 @@
-# 安装 assay
-
-`route-subagents` 的子代理路由由客户端路由配置（schema 5）中的 `routes` 表决定：
-若干任务类别，每个类别指定模型和 effort。启用插件钩子后，它们会拒绝
-不遵循该表的 Claude 和 Codex 启动；`route-candidates` 根据缓存的基准数据提出候选组合。
-详见 [路由表](../../skills/route-subagents/references/route-table.md)。钩子通过
-`ASSAY_ROUTING_CONFIG` 或插件的 `routing.json` 绑定找到该配置；旧版安装需要
-[从 0.28 升级](../../skills/route-subagents/references/route-table.md#upgrade-from-028)。安装后请在每个
-客户端的新会话中确认一次拒绝：不受信任的钩子会被静默跳过。
-
-本地契约测试不能证明模型质量或配额节省。
-
-选择哪条安装路径，取决于你使用的客户端，以及你是否需要在技能之外再获得智能体
-配置。它们安装的都是同一份源。
+# 安装 Assay
 
 [English](../install.md) · [Русский](../ru/install.md) · **简体中文**
 
-英文版本为准。命令输出、规则名称与配置键不作翻译。
+## 选择安装方式
 
-## 当前交付边界
+每个客户端只选一种方式。安装前请[检查脚本](../../SECURITY.md)，
+并确认是否已有同名技能。
 
-Claude Code/Codex 插件提醒需要可通过 `python` 调用的 Python 3.11+，
-Claude Code 的子代理启动检查需要 2.1.292 及以上版本。
-skills CLI 与 `install-links` 不安装钩子；Claude 插件已包含两个配置。
-受支持的单位是完整集合，它保留方法之间的链接。单独安装的技能处于精简模式：
-保留核心约定，但不包含关联技能的标准，需要关联技能的部分不作保证。`assay-optional-skills`
-是 Assay 的检查元数据，不会自动安装依赖。历史文件检查不证明当前版本的
-加载或行为。参见[交付矩阵](../install.md#installation-surfaces)。
+| 需求 | 安装方式 | 安装内容 |
+| --- | --- | --- |
+| 自动提醒和委派前检查 | 从 GitHub 安装 [Codex](#codex) 或 [Claude Code](#claude-code) 插件 | 全部技能和钩子。Claude Code 还会获得两个智能体配置 |
+| 为项目或个人安装技能 | 使用 Node.js 运行 [Skills CLI](#skills-cli)，或使用 [Gemini CLI](#gemini-cli) | 技能目录，不含插件钩子或智能体配置 |
+| 无需包管理器即可使用指定版本 | [手动复制](#手动安装) | 自行维护的技能目录 |
+| 直接使用本地修改，或只添加 Codex 智能体配置 | [链接本地仓库](#符号链接安装器) | 技能链接或生成的配置文件，不含钩子 |
 
-提示词建议、会话提醒和路由守卫只在存在 `hooks/runtime` 与
-`skills/route-subagents/scripts` 的位置可用：两种插件路径和完整检出。仅安装技能时，
-请用客户端的常规方式显式调用方法。如何确认
-当前生效的技能副本、`doctor` 报告什么，以及缺少协作技能时如何继续，参见
-[英文版](../install.md#check-what-a-session-can-use)。
+安装完整集合可保留[技能之间的链接](../explanation/skill-composition.md)。
+单个技能可以执行自己的检查。`metadata.assay-optional-skills` 列出的协作技能
+不会自动安装。
+
+钩子需要能通过 `python` 调用的 Python 3.11+。如果子智能体启动参数不符合
+[模型选择规则](#子智能体的模型选择)，钩子可以阻止启动。Claude Code 的此项检查
+需要 2.1.292 或更高版本。参见[依赖和信任设置](../how-to/hooks.md)。
+[用于 OpenAI 目录的 ZIP 包](../architecture.md#openai-directory-package)
+仅包含技能及其配套文件。
+
+## Codex
+
+在终端运行以下两条命令。
+
+```sh
+codex plugin marketplace add Muratovnik/assay
+codex plugin add assay@assay
+```
+
+如果想使用菜单，或者 `codex plugin --help` 没有列出 `add`，请只运行第一条命令。
+在 Codex CLI 中打开 `/plugins`，或在桌面应用的[插件目录](https://developers.openai.com/plugins/build/plugins)
+中选择 **Assay** 来源。打开 **Assay**，选择 **Install**，然后重启 Codex。
+
+```sh
+codex plugin list --marketplace assay
+```
+
+确认 `assay@assay` 已安装并启用。在新会话中输入 `$` 查找 `test-audit`。
+请单独[检查钩子权限](../how-to/hooks.md#check-the-codex-plugin-after-installation)。
+如果要向 `~/.codex/agents/` 添加两个智能体配置，参见[仅安装配置的步骤](#符号链接安装器)。
+
+## Claude Code
+
+默认情况下，你可以在所有项目中使用插件。在安装命令后添加 `--scope local`，
+即可仅在当前仓库中为自己启用插件。`--scope project` 会写入共享的项目设置。
+每位协作者仍需在自己的仓库副本中安装插件。如需固定市场版本，请在来源后加上
+`#` 和[发布标签](https://github.com/Muratovnik/assay/releases)，
+例如 `Muratovnik/assay#v0.58.0`。参见 [Claude Code 插件指南](https://code.claude.com/docs/en/plugins/install)。
+
+在终端运行以下命令。
+
+```sh
+claude plugin marketplace add Muratovnik/assay
+claude plugin install assay@assay
+```
+
+也可以在 Claude Code 对话中逐条输入以下命令。
+
+```text
+/plugin marketplace add Muratovnik/assay
+/plugin install assay@assay
+```
+
+开启新会话或运行 `/reload-plugins`。打开 `/plugin`，在已安装的插件中查找
+**Assay**。插件包含 `evidence-reviewer` 和 `official-docs-researcher`，
+前者核查指定材料，后者查阅一手资料。
+
+## Skills CLI
+
+准备好 Node.js 和 `npx`，在项目目录中使用[安装工具](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+预览可用技能。
+
+```sh
+npx skills add Muratovnik/assay --list
+```
+
+运行以下命令安装完整集合。按提示选择客户端，确认目标路径。
+
+```sh
+npx skills add Muratovnik/assay --skill "*"
+```
+
+只安装一个技能时，把 `"*"` 换成 `test-audit`。添加 `-g` 可安装到个人目录。
+也可以用下面的命令直接指定客户端。
+
+### Cursor
+
+在项目目录中使用 Node.js 和 `npx` 运行以下命令。个人安装请加 `-g`。
+
+```sh
+npx skills add Muratovnik/assay -a cursor --skill "*"
+```
+
+用 `npx skills list` 检查项目安装，个人安装则用 `npx skills list -g`。
+
+### OpenCode
+
+在项目目录中使用 Node.js 和 `npx` 运行以下命令。个人安装请加 `-g`。
+
+```sh
+npx skills add Muratovnik/assay -a opencode --skill "*"
+```
+
+用 `npx skills list` 检查项目安装，个人安装则用 `npx skills list -g`。
+
+### GitHub Copilot
+
+使用 Node.js 和 `npx` 为本机当前用户安装技能。如需在 VS Code 中共享项目技能，
+请参见[手动安装](#手动安装)。
+
+```sh
+npx skills add Muratovnik/assay -g -a github-copilot --skill "*"
+```
+
+运行 `npx skills list -g`，确认 `~/.copilot/skills/` 中有 `test-audit`。
+参见[其他客户端和安装路径](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)。
+
+## Gemini CLI
+
+Gemini 也会读取 `.agents/skills/`。先运行 `/skills list`。如果已有通过其他方式
+安装的 Assay 技能，请跳过此步。
+
+向 [Gemini 安装工具](https://geminicli.com/docs/cli/skills/)指定包含各技能的目录。
+默认安装到个人目录。仅为当前项目安装时，请加上 `--scope workspace`。
+
+```sh
+gemini skills install https://github.com/Muratovnik/assay.git --path skills
+```
+
+确认前先查看文件列表。在 Gemini 中运行 `/skills reload` 和 `/skills list`，
+查找 `test-audit`。
+
+## 手动安装
+
+1. 从[发布页](https://github.com/Muratovnik/assay/releases/latest)下载 **Source code (zip)**，
+   解压后打开 `skills/`。
+2. 将各个技能目录复制到下表中的**一个**项目目录中。保留每个 `SKILL.md` 和配套的
+   子目录。可以跳过存放测试用例的 `evals/`。如果目标位置有同名目录，请先停止复制。
+3. 重新打开项目，在技能列表中查找 `test-audit`。
+
+| 客户端 | 项目中的目标目录 |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/)、Gemini CLI、Cursor、[OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills/` |
+| VS Code 中的 GitHub Copilot | `.github/skills/` |
+| Claude Code | `.claude/skills/` |
+
+例如，Codex 项目中应有以下文件。
+
+```text
+.agents/skills/test-audit/SKILL.md
+```
+
+在 VS Code 中选中目标智能体，通过命令面板运行 **Chat: Open Customizations**，
+然后选择 **Skills**。如果没有看到技能，请[核对该智能体的技能目录](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference)。
+
+## 验证安装
+
+将新会话中的技能列表与[目录](../../skills/README.md)对照。如果一个名称出现两次，
+请用原来的安装工具移除多余副本。运行[测试示例](../../README.zh-CN.md#快速开始)
+可以检查显式调用。自动选择技能的行为需要另行验证。
+
+**仅适用于插件。** 在插件或相同版本的 Assay 仓库根目录运行 `python -I -B hooks/runtime/cli.py doctor --client codex`，
+或将 `codex` 换成 `claude`。该命令显示可读取的配置。请在客户端确认信任设置和实际执行情况。
 
 ## 自动技能提醒
 
-完整插件为 Claude Code 和 Codex 分别生成 `hooks/hooks.json` 与
-`hooks/codex.json`。`UserPromptSubmit` 根据英文或俄文请求提供简短的技能建议，
-技能名称来自现有目录。会话和委派提醒仍然保留；建议不授权修改或委派，也不证明遵守。
+完整插件为 Claude Code 和 Codex 分别提供 [`hooks/hooks.json`](../../hooks/hooks.json)
+和 [`hooks/codex.json`](../../hooks/codex.json)。`UserPromptSubmit` 提醒智能体
+为任何语言的请求选择合适的技能。会话和委派提醒不授予修改或委派权限。
 
-客户端需提供 Python 3.11+ 的 `python` 命令。请求分类还需要在该解释器的隔离环境中
-安装 `hooks/requirements.txt`；插件不会自动安装依赖或调用模型、网络。
-Claude 强制路由守卫不依赖 Markdown 解析器，优先于建议。
+识别显式技能选择还需要在钩子使用的解释器隔离环境中安装 `hooks/requirements.txt`
+列出的依赖。提醒和子智能体启动检查无需 Markdown 解析器。钩子不会自行安装依赖、
+调用模型或访问网络。
+
 
 Claude Code 和 Codex 的来源检查会暂缓每轮首次向用户提问。对于每个选项，
 如果一两次查阅或工具调用就能查明决定该选项是否适用的事实，智能体应先核实，
@@ -56,83 +192,48 @@ Claude Code 和 Codex 的来源检查会暂缓每轮首次向用户提问。对�
 详见[配置、doctor、客户端限制及离线 replay](../how-to/hooks.md)。该指南区分文件存在、
 配置和运行观察，说明可选状态、回滚、重复 hooks 与 custom effort 限制。
 
-## Claude Code
+## 符号链接安装器
 
-```text
-claude plugin marketplace add Muratovnik/assay
-claude plugin install assay@assay
+需要 Git、Python 3.11+ 和长期保留的本地仓库。如果已有本地仓库，请在其根目录
+仅运行下面代码块的最后一行。
+
+```sh
+git clone https://github.com/Muratovnik/assay.git
+cd assay
+python -m venv .cache/assay-tools
 ```
 
-对应的斜杠命令是 `/plugin marketplace add Muratovnik/assay` 与
-`/plugin install assay@assay`。加上 `--scope project` 可只为某一个仓库安装，而
-不是为整个账号；在市场名称后附加标签即可固定到某个发布版本，例如
-`Muratovnik/assay@v0.2.0`。
+在同一终端激活环境。macOS/Linux 使用 `. .cache/assay-tools/bin/activate`，
+PowerShell 使用 `.\.cache\assay-tools\Scripts\Activate.ps1`。
 
-安装后请新开一个会话。技能会以各自的名称出现，两个智能体配置也随插件一同到位。
-
-## Codex
-
-```text
-codex plugin marketplace add Muratovnik/assay
+```sh
+python -m pip install -r requirements-tools.txt
 ```
 
-随后在 CLI 中打开 `/plugins`，从该市场安装 assay，并重启 Codex。
+**如果已安装 Codex 插件**，请仅预览两个智能体配置，避免重复安装技能。
+Claude Code 插件已包含两个配置。
 
-Codex 从项目中的 `.agents/skills` 读取技能，并逐级向上直到仓库根目录，账号级则
-读取 `$HOME/.agents/skills`。它的智能体定义位于 `~/.codex/agents/*.toml`，插件
-路径不会写入该位置，因为 Codex 插件无法携带智能体定义。请用下方的符号链接安装器
-只安装这两个配置，以免 Codex 把每个技能列出两次：
+```sh
+python tools/assay.py plan --client codex --kind profile
+```
 
-```text
+`FOREIGN` 表示现有文件与即将写入的内容不同。请先停止并[检查现有配置](how-to/upgrade-linked-install.md)。
+确认路径无误且没有冲突后，仅安装配置。
+
+```sh
 python tools/assay.py install-links --client codex --kind profile
 ```
 
-从 0.176.0 版起，Codex CLI 默认只向模型列出技能名称和路径。如果只有技能描述与任务
-匹配，请用 `/skills` 或输入 `$` 显式选择技能。如果列表超出
-[上下文预算](https://learn.chatgpt.com/docs/build-skills#context-budget-for-the-initial-skill-list)，
-Codex 会先缩短列表中包含的描述。如果仍然超限，Codex 会省略部分技能并发出警告。
-此限制不适用于所选技能的 `SKILL.md`。
+**如果两个插件都没有安装**，请预览两个客户端的技能和配置。
 
-## 通过技能 CLI 安装到任意智能体
-
-```text
-npx skills add Muratovnik/assay
-```
-
-使用 `-a claude-code` 或 `-a codex` 选择客户端，`-g` 选择全局范围。
-`--skill '*'` 选择完整集合，即受支持的单位。`--skill <名称>` 以精简模式只安装
-一个技能：其核心可用，但 CLI 不会安装它链接的关联技能，因此缺少这些技能的标准。
-
-根据客户端当前文档核对该 CLI 版本报告的目标路径。发现遗漏时使用受支持的
-项目级安装或下方明确的链接布局，不要猜测并创建额外别名。
-
-## Gemini CLI
-
-```text
-gemini skills install https://github.com/Muratovnik/assay.git --consent
-```
-
-Gemini 把 `~/.agents/skills` 与 `.agents/skills` 视为自身技能根目录的别名，因此
-符号链接安装器在这里同样适用。
-
-## Cursor
-
-```text
-npx skills add Muratovnik/assay -a cursor
-```
-
-Cursor 把个人技能放在 `~/.cursor/skills/`，技能 CLI 知道这个路径。Cursor 自身的
-仓库导入功能位于 Dashboard 中的团队市场，面向团队管理员，而不是个人安装。
-
-## 符号链接安装器
-
-当你需要智能体配置，或者你正在修改检出目录并希望改动立即生效时，使用这一方式。
-
-```text
-git clone https://github.com/Muratovnik/assay.git
-cd assay
-python -m pip install -r requirements-tools.txt
+```sh
 python tools/assay.py plan
+```
+
+如果出现 `FOREIGN`，请保留现有文件并先阅读[升级指南](how-to/upgrade-linked-install.md)。
+确认路径无误后再应用计划。
+
+```sh
 python tools/assay.py install-links
 ```
 
@@ -168,7 +269,26 @@ Claude 的技能链接经由 Codex 链接解析，因此单独安装 Claude 需�
 `python tools/assay.py uninstall-links --client codex --kind skill` 移除技能链接并
 保留配置。
 
+## 子智能体的模型选择
+
+客户端配置（架构版本 5）中的 `routes` 表为各类任务指定模型和推理强度。
+`route-candidates` 根据缓存的基准数据推荐组合。参见[路由表](../../skills/route-subagents/references/route-table.md)。
+钩子通过 `ASSAY_ROUTING_CONFIG` 或插件的 `routing.json` 找到配置。旧版安装需要
+[从 0.28 升级](../../skills/route-subagents/references/route-table.md#upgrade-from-028)。
+请在每个客户端的新会话中确认一次不符合配置的启动会被拒绝。客户端可能静默跳过不受信任的钩子。
+
 ## 卸载
+
+请使用原来的安装方式和作用范围。
+
+- **Codex** · 运行 `codex plugin remove assay@assay` 或在 `/plugins` 中移除。
+- **Claude Code** · `claude plugin uninstall assay@assay`。
+- **Skills CLI** · `npx skills remove Muratovnik/assay`。个人安装请加 `-g`。
+- **Gemini CLI** · `gemini skills uninstall test-audit` 移除一个技能。
+  在原作用范围内按名称逐个移除其余技能。
+- **手动复制** · 只移除当初复制的目录。
+- **符号链接** · 在原版本的仓库中运行以下命令，保留安装时的 `--client`
+  和 `--kind` 选项。
 
 ```text
 python tools/assay.py uninstall-links
@@ -177,10 +297,12 @@ python tools/assay.py uninstall-links
 只有链接目标或渲染字节仍与当前计划完全一致的条目才会被移除。你手工改动过的内容
 会被保留并在输出中列出：卸载不会悄悄丢弃你的修改。
 
-对于插件安装路径，请使用客户端自带的卸载方式：`claude plugin uninstall
-assay@assay`，或你所用客户端的插件管理器。
-
 ## 升级
+
+在 **Codex** 中运行 `codex plugin marketplace upgrade assay` 刷新市场。
+打开 `/plugins` 应用可用更新，重启 Codex 后重新检查钩子信任设置。
+使用 **Skills CLI** 时，运行 `npx skills update test-audit`，指定已安装的技能名称和原作用范围。
+对于 **Gemini CLI** 或**手动复制**的技能，先备份本地改动，再移除旧副本并重新安装。
 
 通过 Claude Code 插件安装时，先刷新 marketplace 的列表，再更新插件。新版本会在下一个会话中加载，
 在已运行的会话中则执行 `/reload-plugins` 后加载。
