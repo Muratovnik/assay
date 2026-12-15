@@ -87,10 +87,11 @@ Codex 从项目中的 `.agents/skills` 读取技能，并逐级向上直到仓�
 python tools/assay.py install-links --client codex --kind profile
 ```
 
-Codex 向模型展示的初始技能列表（名称与描述）上限约为上下文窗口的 2%，窗口未知时
-为 8,000 个字符；超出时先缩短描述，再省略部分技能并给出警告（已于 2026-10-06 对照
-Codex 文档核实）。Assay 的十四个描述约占 3,900 个字符，且每个描述都先说明何时使用、
-再说明何时跳过。
+从 0.176.0 版起，Codex CLI 默认只向模型列出技能名称和路径。如果只有技能描述与任务
+匹配，请用 `/skills` 或输入 `$` 显式选择技能。如果列表超出
+[上下文预算](https://learn.chatgpt.com/docs/build-skills#context-budget-for-the-initial-skill-list)，
+Codex 会先缩短列表中包含的描述。如果仍然超限，Codex 会省略部分技能并发出警告。
+此限制不适用于所选技能的 `SKILL.md`。
 
 ## 通过技能 CLI 安装到任意智能体
 

@@ -121,13 +121,12 @@ not list every skill twice:
 python tools/assay.py install-links --client codex --kind profile
 ```
 
-Codex shows the model an initial list of skill names and descriptions within a
-budget of about 2% of the context window, or 8,000 characters when the window is
-unknown. Past that budget it shortens descriptions first and then omits skills
-with a warning; a selected skill still loads its full `SKILL.md` (checked against
-[Codex skills documentation](https://developers.openai.com/codex/skills) on
-2026-10-06). Assay's fourteen descriptions take about 3,900 characters and state
-when to use a skill before when to skip it.
+Starting with 0.176.0, Codex CLI lists skill names and locations for the model
+by default. If a task matches only a skill's description, use `/skills` or type
+`$` to select it explicitly. If the list exceeds its
+[context budget](https://learn.chatgpt.com/docs/build-skills#context-budget-for-the-initial-skill-list),
+Codex shortens any included descriptions first, then omits skills with a warning.
+That limit doesn't apply to the selected skill's `SKILL.md`.
 
 ## Any agent, through the skills CLI
 
