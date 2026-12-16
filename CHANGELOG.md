@@ -7,6 +7,30 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.59.0](https://github.com/Muratovnik/assay/compare/v0.58.0...v0.59.0) (2026-12-16)
+
+Two runs of the same task can see different skills. Before comparing the
+results, you can now check which skills each run saw and which it used.
+
+If your Codex routing table uses hyphens in class names, rename those
+classes before upgrading. Start each name with a lowercase ASCII letter
+and use only lowercase ASCII letters and digits, up to 32 characters.
+
+### Features
+
+* **skill-evaluation:** Compare the skill lists, descriptions and files available to each run. Track token usage and spending across a series and stop further runs when the usage report is incomplete or unexpected. ([e465491](https://github.com/Muratovnik/assay/commit/e46549152eb43070194c95b8be4b17ae566ca2ff), [c9a40ff](https://github.com/Muratovnik/assay/commit/c9a40ff6c00515f5309c3029c37b19ca432647e1))
+
+### Bug Fixes
+
+* **routing:** Catch class names that Codex cannot launch and explain how to retry when another agent already has the requested name. ([3e20ad6](https://github.com/Muratovnik/assay/commit/3e20ad67361b3ea0d574328b3d504809457f466a), [ad8b91f](https://github.com/Muratovnik/assay/commit/ad8b91fa69c9bb78d992b3a236db97a64cb911d1))
+* **technical-writing:** Keep prerequisites when shortening setup instructions. Check cited results against their section headings, corrections and follow-up trials. ([6f32e8a](https://github.com/Muratovnik/assay/commit/6f32e8a6f385fb8d95ded2b3c08df9e6bd2e176f), [adaf083](https://github.com/Muratovnik/assay/commit/adaf0838ad3273109801281d59ae88afc61eec6f), [656f76e](https://github.com/Muratovnik/assay/commit/656f76ec60244ab03edb4edd2d53cd46a784af01))
+* **install:** Find an installed skill through the trusted Codex hook inventory. Compare Claude Code registry snapshots to detect changes to other plugins during an Assay update. ([cbc8c6c](https://github.com/Muratovnik/assay/commit/cbc8c6c8ca19778126b1867bf1d335528436635d), [78c5563](https://github.com/Muratovnik/assay/commit/78c55638d5780c9df982828da9e910d6114ce3db))
+
+### Documentation
+
+* **install:** Choose a client to see its plugin and skills installation options. ([d51435c](https://github.com/Muratovnik/assay/commit/d51435cbfec5a767ee1a0db27069eaffc9b6d6d0))
+* **readme:** Follow a completed comparison from the evaluation guide and browse skills by task on skills.sh. ([3db6715](https://github.com/Muratovnik/assay/commit/3db671527fa9365cf49922953bf889eda704469c), [b4adb2b](https://github.com/Muratovnik/assay/commit/b4adb2bdf0c2e63a8fc83b864c121383227c7576))
+
 ## [0.58.0](https://github.com/Muratovnik/assay/compare/v0.57.0...v0.58.0) (2026-12-15)
 
 You can now build a skills-only ZIP for the OpenAI directory from the same
