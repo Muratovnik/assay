@@ -46,14 +46,30 @@ class PilotTests(unittest.TestCase):
         for event in self.events:
             event["session_id"] = "next"
         self.series.run(self.replay, enforced_max=CAP)
+        self.assertEqual(self.series.token_totals, dict(inputTokens=44, cacheCreationInputTokens=8,
+                                                       cacheReadInputTokens=12, outputTokens=16))
         with self.assertRaises(ValueError):
             self.series.run(self.fail, enforced_max=Decimal("0.01"))
+
+    def test_totals_count_each_accepted_session_once(self):
+        self.events.insert(2, self.events[1])
+        self.usage[CLIENT.model].update(inputTokens=13, cacheCreationInputTokens=5,
+                                        cacheReadInputTokens=7, outputTokens=9)
+        self.series.run(self.replay, enforced_max=CAP)
+        expected = dict(inputTokens=24, cacheCreationInputTokens=7, cacheReadInputTokens=10, outputTokens=13)
+        self.assertEqual(self.series.token_totals, expected)
+        self.side["inputTokens"] = 100
+        with self.assertRaisesRegex(ValueError, "repeated"):
+            self.series.run(self.replay, enforced_max=CAP)
+        self.assertEqual(self.series.token_totals, expected)
 
     def test_failed_or_missing_receipt_locks_series(self):
         self.events.pop()
         with self.assertRaises(ValueError):
             self.series.run(self.replay, enforced_max=CAP)
         self.assertEqual(self.series.remaining, Decimal("0.30"))
+        self.assertEqual(self.series.token_totals, dict(inputTokens=0, cacheCreationInputTokens=0,
+                                                       cacheReadInputTokens=0, outputTokens=0))
         with self.assertRaises(ValueError):
             self.series.run(self.fail, enforced_max=Decimal("0.01"))
 
@@ -82,7 +98,8 @@ class PilotTests(unittest.TestCase):
             CLIENT.inspect(self.events, self.transcript)
 
     def test_no_inherited_mode_or_model(self):
-        for fields in [dict(permission="auto"), dict(permission=""), dict(model=""), dict(effort="")]:
+        for fields in [dict(permission="auto"), dict(permission=""), dict(model=""),
+                       dict(model="claude-"), dict(effort="")]:
             with self.assertRaises(ValueError):
                 replace(CLIENT, **fields).launch()
 
@@ -93,6 +110,11 @@ class ExposureTests(unittest.TestCase):
         a = Exposure("m", "low", "plan", {"r0": "C:/skills"}, (skill,))
         b = replace(a, roots={"r5": "C:\\skills"}, skills=(replace(skill, path="r5/review/SKILL.md"),))
         require_match(a, b)
+        for missing in ("", "  "):
+            for incomplete in (replace(a, roots={"r0": missing}),
+                               replace(a, skills=(replace(skill, description=missing),))):
+                with self.assertRaises(ValueError):
+                    require_match(incomplete, incomplete)
         for fields in [dict(name="extra"), dict(description="new"), dict(active=False),
                        dict(content=b"new rules"), dict(path="r0/other/SKILL.md")]:
             with self.subTest(fields=fields), self.assertRaises(ValueError):

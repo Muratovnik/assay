@@ -26,7 +26,8 @@ class Claude:
     max_turns: int
 
     def launch(self):
-        if (not self.model.startswith("claude-") or not self.model[7:].isascii()
+        if (not self.model.startswith("claude-") or not self.model.removeprefix("claude-")
+                or not self.model.isascii()
                 or any(c.isspace() for c in self.model)
                 or self.effort not in {"low", "medium", "high", "xhigh", "max"}
                 or self.permission not in {"default", "dontAsk", "plan"}
@@ -101,6 +102,15 @@ class Series:
         self.receipts = {}
         self.stopped = False
 
+    @property
+    def token_totals(self) -> dict[str, int]:
+        totals = dict.fromkeys(TOKEN_FIELDS, 0)
+        for usage in self.receipts.values():
+            for row in usage.values():
+                for field in TOKEN_FIELDS:
+                    totals[field] += row[field]
+        return totals
+
     def run(self, execute: Callable, *, enforced_max: Decimal):
         reserve = amount(enforced_max)
         if self.stopped or not self.sessions or not reserve or self.remaining < reserve:
@@ -113,7 +123,7 @@ class Series:
         session, cost, usage = self.client.inspect(events, transcript)
         if session in self.receipts or cost > reserve:
             raise ValueError("repeated session or external cap exceeded")
-        self.receipts[session] = usage
+        self.receipts[session] = {model: row.copy() for model, row in usage.items()}
         self.remaining += reserve - cost
         self.stopped = False
         return usage
@@ -128,10 +138,13 @@ class Skill:
 
     def identity(self, roots):
         if (not self.name.strip() or not self.path.strip() or not self.content
-                or type(self.active) is not bool or not isinstance(self.description, str)):
+                or type(self.active) is not bool or not isinstance(self.description, str)
+                or not self.description.strip()):
             raise ValueError("incomplete skill evidence")
         root, sep, suffix = self.path.replace("\\", "/").partition("/")
         if root in roots:
+            if not isinstance(roots[root], str) or not roots[root].strip():
+                raise ValueError("empty skill root")
             root = roots[root].replace("\\", "/").rstrip("/")
         elif root.startswith("r") and root[1:].isdigit():
             raise ValueError("unresolved skill root")
