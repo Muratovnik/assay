@@ -42,8 +42,10 @@ The table lives in the client's routing configuration (schema 5), next to
 }
 ```
 
-- 1–16 classes. A class name is lowercase letters, digits and hyphens, starting
-  with a letter; no underscore, because a Codex task name continues with one.
+- 1–16 classes. Start each name with a lowercase ASCII letter and use up to
+  32 characters in total. Codex accepts lowercase ASCII letters and digits
+  in class names (`bugfix` in `bugfix_parser_errors`). Claude Code also accepts
+  hyphens (`bug-fix`). Neither client uses underscores inside class names.
 - `model` is a value the client's spawn call accepts; `inherit` is refused.
 - `effort` is a level the client documents. A placeholder such as `default`,
   `auto`, `inherit` or `unspecified` is refused.

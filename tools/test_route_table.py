@@ -109,6 +109,24 @@ class RouteTableTests(unittest.TestCase):
         same = self.environment(routes=CLAUDE_TABLE, CLAUDE_CODE_EFFORT_LEVEL='high')
         self.assertIsNone(self.reason(launch, same, 'claude'))
 
+    def test_hyphenated_classes_are_only_valid_for_claude(self):
+        routes = {'classes': {'bug-fix': CLAUDE_TABLE['classes']['code']}}
+        claude = self.claude(description='bug-fix: parser errors', model='sonnet', effort='high')
+        self.assertIsNone(self.reason(claude, self.environment('claude', routes), 'claude'))
+        spawn = self.codex(task_name='bug-fix_parser_errors', model='sonnet',
+                           reasoning_effort='high', fork_turns='none')
+        env = self.environment('codex', routes)
+        with self.assertRaisesRegex(EvidenceError, 'routes.classes.*Codex.*hyphen'):
+            load_config(Path(env['ASSAY_ROUTING_CONFIG']))
+        self.assertIn('hyphen', self.reason(spawn, env, 'codex'))
+
+    def test_codex_requires_a_native_task_name_even_with_a_raw_table(self):
+        routes = {'classes': {'bug-fix': CODEX_TABLE['classes']['code'], **CODEX_TABLE['classes']}}
+        for label in ('bug-fix_parser_errors', 'code_parser-errors', 'code: parser'):
+            with self.subTest(label=label):
+                supplied = dict(task_name=label, model='gpt-6.1-sol', reasoning_effort='high', fork_turns='none')
+                self.assertIn('task_name', route_table.check_launch('codex', 'spawn_agent', supplied, routes))
+
     def test_a_codex_spawn_follows_its_class_without_inheriting(self):
         env = self.environment('codex', CODEX_TABLE)
         good = {'task_name': 'code_parser_fix', 'model': 'gpt-6.1-sol', 'reasoning_effort': 'high',

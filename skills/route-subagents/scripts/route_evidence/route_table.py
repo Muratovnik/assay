@@ -16,10 +16,11 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from .core import EvidenceError, identity
+from .core import ConfigurationProblem, EvidenceError, identity
 from .pipeline_config import EFFORT_ORDER, exempt_launch
 
 CLASS_NAME = re.compile(r"[a-z][a-z0-9-]{0,31}\Z")
+CODEX_CLASS_NAME = re.compile(r"[a-z][a-z0-9]{0,31}")
 # A label starts with the class and then a separator; a bare class is valid too.
 LABEL = re.compile(r"\s*([a-z][a-z0-9-]{0,31})(?:[\s:_]|\Z)")
 PLACEHOLDER_EFFORTS = frozenset({"default", "auto", "inherit", "unspecified"})
@@ -81,6 +82,10 @@ def settings(config: dict | None) -> dict | None:
         raise EvidenceError("invalid_route_table_classes")
     table = {}
     for name, entry in classes.items():
+        if client == "codex" and (not isinstance(name, str) or not CODEX_CLASS_NAME.fullmatch(name)):
+            raise ConfigurationProblem(
+                "routes.classes for Codex requires names of 1–32 lowercase ASCII letters or digits, "
+                "starting with a letter. Remove hyphens and reserve underscores for task_name separators.")
         if not isinstance(name, str) or not CLASS_NAME.fullmatch(name):
             raise EvidenceError("invalid_route_table_class_name")
         if not isinstance(entry, dict) or set(entry) != {"model", "effort", "when"}:
@@ -150,7 +155,10 @@ def check_launch(client: str, tool_name: Any, supplied: Any, table: dict, *, unr
     spec = SPAWN[client]
     environment = environment or {}
     field = spec["label"]
-    name = declared_class(supplied.get(field))
+    label = supplied.get(field)
+    if client == "codex" and isinstance(label, str) and not re.fullmatch(r"[a-z0-9_]+", label):
+        return "Codex `task_name` accepts only lowercase ASCII letters, digits and underscores."
+    name = declared_class(label)
     if name is None or name not in table["classes"]:
         example = next(iter(table["classes"])) + ("_..." if client == "codex" else ": ...")
         return (f"routing needs a task class at the start of this call's `{field}` (for example "
