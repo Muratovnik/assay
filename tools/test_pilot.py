@@ -1,0 +1,102 @@
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/skill-evaluation/scripts"))
+try:
+    from pilot import Claude, Exposure, Series, Skill, require_match
+finally:
+    sys.path.pop(0)
+
+
+CLIENT = Claude("claude-primary", "low", "dontAsk", 3)
+SIDE = "claude-haiku-5-5"
+CAP = Decimal("0.40")
+
+
+class PilotTests(unittest.TestCase):
+    def setUp(self):
+        self.series = Series(CLIENT, budget=Decimal("0.70"), sessions=2)
+        self.transcript = dict(effort=["low"], perTurnEffort=[], models=[CLIENT.model], advisorModel=[])
+        self.call = dict(type="tool_use", id="a", name="WebSearch")
+        self.message = dict(model=CLIENT.model, content=[self.call])
+        self.side = dict(inputTokens=11, cacheCreationInputTokens=2, cacheReadInputTokens=3,
+                         outputTokens=4, webSearchRequests=1, costUSD=0.1)
+        self.usage = {CLIENT.model: dict(self.side, webSearchRequests=0, costUSD=0.2), SIDE: self.side}
+        self.events = [
+            dict(type="system", subtype="init", model=CLIENT.model, permissionMode="dontAsk", session_id="s"),
+            dict(type="assistant", message=self.message, session_id="s"),
+            dict(type="result", subtype="success", is_error=False, total_cost_usd=0.3,
+                 modelUsage=self.usage, session_id="s")]
+
+    def replay(self, args, env, reserve):
+        self.assertEqual(reserve, CAP)
+        self.assertNotIn("--max-budget-usd", args)
+        self.assertEqual(env["CLAUDE_CODE_DISABLE_ADVISOR_TOOL"], "1")
+        for flag, value in [("--model", CLIENT.model), ("--effort", "low"), ("--permission-mode", "dontAsk")]:
+            self.assertEqual(args[args.index(flag) + 1], value)
+        return iter(self.events), self.transcript
+
+    def test_exact_reserve_and_session_limit(self):
+        self.events.insert(2, self.events[1])
+        self.assertEqual(self.series.run(self.replay, enforced_max=CAP)[SIDE], self.side)
+        self.assertEqual(self.series.remaining, CAP)
+        for event in self.events:
+            event["session_id"] = "next"
+        self.series.run(self.replay, enforced_max=CAP)
+        with self.assertRaises(ValueError):
+            self.series.run(self.fail, enforced_max=Decimal("0.01"))
+
+    def test_failed_or_missing_receipt_locks_series(self):
+        self.events.pop()
+        with self.assertRaises(ValueError):
+            self.series.run(self.replay, enforced_max=CAP)
+        self.assertEqual(self.series.remaining, Decimal("0.30"))
+        with self.assertRaises(ValueError):
+            self.series.run(self.fail, enforced_max=Decimal("0.01"))
+
+    def test_budget_checked_before_and_after(self):
+        for cap in ("0.71", "0", "NaN"):
+            with self.assertRaises(ValueError):
+                self.series.run(self.fail, enforced_max=Decimal(cap))
+        with self.assertRaisesRegex(ValueError, "exceeded"):
+            self.series.run(lambda *_: (self.events, self.transcript), enforced_max=Decimal("0.29"))
+
+    def test_unattributed_usage_stops(self):
+        for obj, key, wrong in [(self.call, "name", "Read"), (self.message, "model", SIDE),
+                                (self.side, "webSearchRequests", 0), (self.side, "webSearchRequests", 2),
+                                (self.side, "costUSD", -1), (self.side, "inputTokens", False),
+                                (self.events[0], "permissionMode", "auto"),
+                                (self.transcript, "advisorModel", ["extra"]),
+                                (self.transcript, "perTurnEffort", ["high"])]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                old, obj[key] = obj[key], wrong
+                try:
+                    CLIENT.inspect(self.events, self.transcript)
+                finally:
+                    obj[key] = old
+        self.usage["other"] = self.usage.pop(SIDE)
+        with self.assertRaisesRegex(ValueError, "unnamed"):
+            CLIENT.inspect(self.events, self.transcript)
+
+    def test_no_inherited_mode_or_model(self):
+        for fields in [dict(permission="auto"), dict(permission=""), dict(model=""), dict(effort="")]:
+            with self.assertRaises(ValueError):
+                replace(CLIENT, **fields).launch()
+
+
+class ExposureTests(unittest.TestCase):
+    def test_aliases_are_local_to_each_catalog(self):
+        skill = Skill("review", "r0/review/SKILL.md", "review changes", b"rules", True)
+        a = Exposure("m", "low", "plan", {"r0": "C:/skills"}, (skill,))
+        b = replace(a, roots={"r5": "C:\\skills"}, skills=(replace(skill, path="r5/review/SKILL.md"),))
+        require_match(a, b)
+        for fields in [dict(name="extra"), dict(description="new"), dict(active=False),
+                       dict(content=b"new rules"), dict(path="r0/other/SKILL.md")]:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                require_match(a, replace(a, skills=(replace(skill, **fields),)))
+        for fields in [dict(skills=()), dict(skills=(skill, skill)), dict(roots={}), dict(effort="high")]:
+            with self.assertRaises(ValueError):
+                require_match(a, replace(a, **fields))

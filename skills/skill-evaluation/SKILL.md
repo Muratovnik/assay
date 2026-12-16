@@ -71,7 +71,11 @@ Separate selection, exposure to the changed rule, its use and task success.
 For this supplement compare against ordinary authoring alone.
 
 Keep inputs, surrounding instructions, tools, permissions and model settings
-comparable. Include a failure case and a nearby valid control. Reserve a case
+comparable. Before accepting a pair, compare the actual visible skill lists,
+descriptions, content and activation from both runs. Separate unexplained
+differences or missing evidence from matched results. Keep spending controls
+outside the subject's context so the limit cannot cue a cheaper answer.
+Include a failure case and a nearby valid control. Reserve a case
 before tuning a material generalization. Repeated selection feedback is tuning
 evidence, not an independent final result; exposed cases become regression data.
 Test unintended activation with the actual enabled collection when discovery is

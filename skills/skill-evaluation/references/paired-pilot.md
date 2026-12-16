@@ -86,6 +86,47 @@ off, and confirm from the run's per-model usage that no unnamed model was called
 A tool can call a model of its own, as a web search does: attribute that usage
 to the tool's calls before treating it as an unnamed model.
 
+Check what the client actually exposed before admitting a pair. A fresh home,
+a plugin switch or a prompt preview cannot establish this. Capture each run's
+ordered catalog (for example Codex `skills_instructions`, or Claude's `init.skills`
+plus the transcript listing), exact descriptions, resolved paths and corresponding
+skill bytes at run time. Record activation from load events separately from
+availability. Report activation as an outcome when testing selection.
+
+Use [pilot controls](../scripts/pilot.py) from the evaluator, outside the
+subject's workspace. Construct one `Skill(name, path, description, content, active)`
+per visible entry, with raw bytes and observed activation. Give each
+`Exposure(model, effort, permission, roots, skills)` its own alias-to-path table.
+Map only proven equivalent working roots to the same location. Check the planned
+intervention against its frozen bytes separately, then call `require_match` on
+the surrounding conditions. Keep unmatched runs as separate observations.
+Missing traces or an unresolved listing leave comparability unknown. An empty
+control inventory requires separate positive evidence of absence.
+
+For Claude print mode, use `Claude(model, effort, permission, max_turns)` with
+the exact model ID. Its arguments disable automatic review by selecting a
+non-auto mode and its environment disables the advisor. Check the effective
+mode and transcript. A tool model needs both observed calls and matching
+per-model request counts. The WebSearch mapping covers an observed client
+configuration only. Revalidate it when changing clients or providers.
+
+Keep one `Series(client, budget=..., sessions=...)` for the authorized set.
+Call `run(execute, enforced_max=...)` once per session, in sequence. Use decimal
+dollar amounts. The existing executor receives arguments, environment overrides
+and the reserved maximum. Apply the overrides, pass the prompt on stdin and
+enforce the maximum externally. Never pass it through `--max-budget-usd`: the
+client can expose that value to the subject and change its decision to search.
+A terminal result reports money already spent. Without an independently
+enforced bound, decline a hard-cap run. Turn counts alone cannot guarantee it.
+
+Return decoded stream events and a transcript summary for that session with
+lists of observed `models`, `advisorModel`, `effort` and `perTurnEffort`.
+Retain the stream and reservation in the executor's ledger across interruptions.
+Reconcile before resuming. The in-memory series charges the final per-model
+totals once, including fresh input, cache writes, cache reads and output.
+An incomplete or unexpected result stops subsequent launches. Keep the failed
+attempt and its full reservation until reconciled.
+
 Before spending a session, exercise the critical tool chain from the
 subject's directory with its actual profile and restrictions. For browser
 work use a disposable page. Launch through the test runner, perform a real
