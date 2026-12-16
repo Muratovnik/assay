@@ -8,16 +8,11 @@ from pathlib import Path
 import shutil
 import sys
 
+from install_json import unique_object
+
 
 MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
 TIMEOUT = 15
-
-
-def unique_object(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise ValueError
-    return fields
 
 
 def expected_hooks():

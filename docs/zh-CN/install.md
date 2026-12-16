@@ -361,6 +361,11 @@ python tools/assay.py uninstall-links
 通过 Claude Code 插件安装时，先刷新 marketplace 的列表，再更新插件。新版本会在下一个会话中加载，
 在已运行的会话中则执行 `/reload-plugins` 后加载。
 
+更新前，请私下备份 `~/.claude/plugins/installed_plugins.json`（如已自定义 Claude 目录，请使用该目录）。
+更新后立即在 Assay 仓库中运行 `python -B tools/check_claude_update.py <备份> <当前文件>`。
+此命令会比较版本 2 注册表中除 `assay@assay` 以外的内容。如果发现变化（退出码 1）或无法检查（退出码 2），
+请停下并保留两个文件。恢复前，请检查是否有其他插件同时更新。
+
 ```text
 claude plugin marketplace update assay
 claude plugin update assay@assay

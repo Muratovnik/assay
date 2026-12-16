@@ -410,6 +410,14 @@ On the Claude Code plugin route, refresh the marketplace's listing, then update
 the plugin. The new version loads in your next session, or after `/reload-plugins`
 in a running one.
 
+Before updating, save a private copy of `~/.claude/plugins/installed_plugins.json`
+(use your configured Claude directory if different). Immediately after the update,
+from the Assay checkout run
+`python -B tools/check_claude_update.py <saved-copy> <current-file>`.
+It compares the v2 registry outside `assay@assay`. If it reports changed fields
+(exit 1) or cannot check the files (exit 2), stop and preserve both copies.
+Inspect concurrent updates before restoring anything.
+
 ```text
 claude plugin marketplace update assay
 claude plugin update assay@assay

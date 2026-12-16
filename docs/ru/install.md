@@ -398,6 +398,13 @@ python tools/assay.py uninstall-links
 Новая версия загрузится в следующей сессии, а в уже запущенной — после
 `/reload-plugins`.
 
+До обновления сохраните приватную копию `~/.claude/plugins/installed_plugins.json`
+(при другом каталоге Claude используйте его). Сразу после обновления из репозитория
+Assay запустите `python -B tools/check_claude_update.py <копия> <текущий-файл>`.
+Проверка сравнит реестр версии 2 за исключением `assay@assay`. При изменениях
+(код 1) или ошибке проверки (код 2) остановитесь и сохраните оба файла.
+Перед восстановлением проверьте, не обновлялись ли другие плагины параллельно.
+
 ```text
 claude plugin marketplace update assay
 claude plugin update assay@assay
