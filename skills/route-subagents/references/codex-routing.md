@@ -49,8 +49,8 @@ selection just to copy history. Recheck the callable schema if that changes.
 With a [route table](route-table.md) configured, start `task_name` with the class
 name, then an underscore, the child's [name](../SKILL.md#name-each-child) and its
 purpose in the field's underscore form (`code_parser_errors_fix`). The hook reads
-only the class, so it does not check the name. Without a table the task name
-starts with the name (`parser_errors_fix`). Pass that class's `model` and
+the class and checks the field's characters (lowercase ASCII letters, digits
+and underscores). Pass that class's `model` and
 `reasoning_effort` with `fork_turns="none"` or a bounded positive recent-turn
 count. Omitted or `"all"` fork turns inherit the
 parent's settings and ignore the requested ones, so the hook refuses them. A
@@ -58,6 +58,15 @@ custom agent file that sets `model` or `model_reasoning_effort` outranks the
 call; the hook reads the project's and the user's `.codex/agents/<agent_type>.toml`
 and refuses a pinned value that differs from the class's pair. A type in
 `pipeline.unrouted_agents` is not checked.
+
+Without a table, start with the child's name (`parser_errors_fix`). In either
+case, after a resume, a path absent from `list_agents` can still be taken.
+The hook cannot see reservations. If `spawn_agent` says the agent path
+`already exists`, check earlier assignments and results before retrying.
+Reuse completed work or follow up with the original child for a correction.
+For distinct work, retry with the distinguishing detail in `task_name`
+(`write_parser_public_guide` instead of `write_parser_guide`), keeping the
+same class and settings. A route admission alone does not confirm a launch.
 
 The Assay plugin registers `PreToolUse` for Codex, and current Codex
 documentation lists `spawn_agent` among the local function tools that hook can

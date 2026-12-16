@@ -211,9 +211,12 @@ class RouteTableTests(unittest.TestCase):
                             claude, 'claude')
         self.assertIn('admitted as class `code` (sonnet/high)', note)
         self.assertIn('why the work fits its class', note)
+        self.assertNotIn('already exists', note)
         note = self.context(self.codex(task_name='gather_logs', model='gpt-6-luna', reasoning_effort='medium',
                                        fork_turns='none'), codex, 'codex')
         self.assertIn('admitted as class `gather` (gpt-6-luna/medium)', note)
+        self.assertIn('already exists', note)
+        self.assertIn('task_name', note)
         # Exempt launches and launches without a table get no class note.
         self.assertNotIn('admitted as class', self.context(self.claude(subagent_type='fork'), claude, 'claude'))
         self.assertNotIn('admitted as class', self.context(
