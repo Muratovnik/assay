@@ -1,0 +1,42 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Plan a change",
+      "description": "Check assumptions, compare options and turn a decision into a plan.",
+      "skills": [
+        "critical-discussion",
+        "evidence-research",
+        "product-flow-mapping",
+        "software-architecture",
+        "implementation-planning"
+      ]
+    },
+    {
+      "title": "Build and revise",
+      "description": "Apply research to a change, edit code or build a user interface.",
+      "skills": ["research-driven-change", "code-change", "ui-delivery"]
+    },
+    {
+      "title": "Test and review",
+      "description": "Find gaps in tests, write regression tests and review work against its brief.",
+      "skills": ["test-audit", "test-writing", "independent-audit"]
+    },
+    {
+      "title": "Write and edit",
+      "description": "Prepare technical documentation or write for a specific audience.",
+      "skills": ["technical-writing", "text-writing"]
+    },
+    {
+      "title": "Improve agent workflows",
+      "description": "Maintain instructions, evaluate skills, delegate tasks and learn from past work.",
+      "skills": [
+        "instruction-maintenance",
+        "skill-evaluation",
+        "route-subagents",
+        "retrospective"
+      ]
+    }
+  ]
+}
