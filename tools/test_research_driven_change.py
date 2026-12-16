@@ -33,7 +33,10 @@ def hashes(root: Path) -> dict[str, str]:
 def runtime_paths(root: Path) -> set[str]:
     paths = [root / "SKILL.md", *(root / "references").rglob("*")]
     paths += list((root / "agents").glob("openai.yaml"))
-    return {p.relative_to(root).as_posix() for p in paths if p.is_file()}
+    expected = {p.relative_to(root).as_posix() for p in paths if p.is_file()}
+    if root.name == "skill-evaluation":
+        expected.update({"scripts/pilot.py", "scripts/requirements.txt"})
+    return expected
 
 
 class ResearchChangeIntegrationTests(unittest.TestCase):
@@ -182,8 +185,9 @@ class ResearchChangePacketTests(unittest.TestCase):
                                      {NAME, name})
                     for method in methods:
                         frozen = packet / "skill" / method.name
-                        self.assertEqual(set(hashes(frozen)), runtime_paths(method))
-                        for relative in runtime_paths(method):
+                        expected = runtime_paths(method)
+                        self.assertEqual(set(hashes(frozen)), expected)
+                        for relative in expected:
                             self.assertEqual((method / relative).read_bytes(),
                                              (frozen / relative).read_bytes())
                     self.assertFalse(any("evals" in p.relative_to(packet).parts
