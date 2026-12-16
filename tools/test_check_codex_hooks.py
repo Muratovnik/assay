@@ -35,7 +35,7 @@ class CodexHookCheck(unittest.TestCase):
             {"id": 2, "result": {"data": [self.entry]}},
         ]
 
-    def run_check(self, code, *args, hang=False):
+    def run_check(self, code, *args, hang=False, expected_path=None):
         process = Mock(returncode=None)
         process.stdout.read = AsyncMock(return_value=b"")
         process.stdin.wait_closed = AsyncMock()
@@ -64,12 +64,16 @@ class CodexHookCheck(unittest.TestCase):
         else:
             process.kill.assert_not_called()
             process.wait.assert_awaited_once()
-        self.assertNotIn("private", output.getvalue())
-        self.assertNotIn("runpy", output.getvalue())
-        self.assertNotIn(str(self.cwd), output.getvalue())
+        text = output.getvalue()
+        if expected_path is not None:
+            self.assertEqual(text, f"{expected_path}\n")
+        else:
+            self.assertNotIn("private", text)
+            self.assertNotIn("runpy", text)
+            self.assertNotIn(str(self.cwd), text)
         self.sent = [json.loads(call.args[0]) for call in process.stdin.write.call_args_list]
         self.start = start
-        return output.getvalue()
+        return text
 
     def test_only_inventory_rpc_and_no_execution_claim(self):
         self.hooks.append(dict(self.hooks[0], pluginId="other", command="private", enabled=False))
@@ -102,7 +106,7 @@ class CodexHookCheck(unittest.TestCase):
                 source, skill = install(version)
                 for hook in self.hooks[:-1]:
                     hook["sourcePath"] = source
-                self.assertEqual(self.run_check(0, "--skill-path", "code-change").strip(), str(skill))
+                self.run_check(0, "--skill-path", "code-change", expected_path=skill)
                 self.assertNotIn("SKILL.md", self.run_check(2, "--skill-path", "../code-change"))
                 skill.unlink()
                 self.assertNotIn("SKILL.md", self.run_check(2, "--skill-path", "code-change"))
