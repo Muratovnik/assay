@@ -406,9 +406,24 @@ For the **skills CLI**, run `npx skills update test-audit` with the names you
 installed and the original scope. For **Gemini CLI** or a **manual copy**, back up
 local edits, remove the old copies and repeat the installation.
 
+If a running Codex session still points to a removed version, run
+`python -B tools/check_codex_hooks.py --cwd <project> --skill-path code-change`
+from the updated checkout, substituting the skill name and using `--codex` for the
+target executable. This prints the skill file beside the trusted plugin hooks
+reported by that client. Read it again and resolve its references from there.
+On failure, restart and check plugin trust. Never pick the highest cache version.
+
 On the Claude Code plugin route, refresh the marketplace's listing, then update
 the plugin. The new version loads in your next session, or after `/reload-plugins`
 in a running one.
+
+Before updating, save a private copy of `~/.claude/plugins/installed_plugins.json`
+(use your configured Claude directory if different). Immediately after the update,
+from the Assay checkout run
+`python -B tools/check_claude_update.py <saved-copy> <current-file>`.
+It compares the v2 registry outside `assay@assay`. If it reports changed fields
+(exit 1) or cannot check the files (exit 2), stop and preserve both copies.
+Inspect concurrent updates before restoring anything.
 
 ```text
 claude plugin marketplace update assay

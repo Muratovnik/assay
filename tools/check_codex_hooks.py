@@ -3,21 +3,17 @@
 import argparse
 import asyncio
 import json
+import re
 from contextlib import suppress
 from pathlib import Path
 import shutil
 import sys
 
+from install_json import unique_object
+
 
 MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
 TIMEOUT = 15
-
-
-def unique_object(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise ValueError
-    return fields
 
 
 def expected_hooks():
@@ -38,7 +34,7 @@ def expected_hooks():
     return expected
 
 
-def problems(result, cwd, expected):
+def inspect_hooks(result, cwd, expected):
     entries = result["data"]
     if not isinstance(entries, list) or len(entries) != 1:
         raise ValueError
@@ -90,7 +86,18 @@ def problems(result, cwd, expected):
                     raise ValueError
                 if actual != value:
                     issues.append(f"{event} {field} changed")
-    return issues
+    return issues, next(iter(paths)) if not issues else None
+
+
+def skill_path(manifest, name):
+    if not re.fullmatch(r"[a-z0-9-]{1,64}", name):
+        raise ValueError
+    root = manifest.parents[1].resolve(strict=True)
+    skill = root / "skills" / name / "SKILL.md"
+    if (not manifest.is_file() or manifest.resolve(strict=True) != root / "hooks/codex.json"
+            or skill.resolve(strict=True) != skill or not skill.is_file()):
+        raise ValueError
+    return skill
 
 
 async def reply(stream, request_id):
@@ -169,11 +176,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex", default="codex")
     parser.add_argument("--cwd", type=Path, default=Path("."))
+    parser.add_argument("--skill-path", metavar="NAME",
+                        help="print only the installed SKILL.md path after verifying the hook inventory")
     args = parser.parse_args(argv)
     try:
         cwd = args.cwd.resolve(strict=True)
         expected = expected_hooks()
-        issues = problems(asyncio.run(query(args.codex, cwd)), cwd, expected)
+        issues, manifest = inspect_hooks(asyncio.run(query(args.codex, cwd)), cwd, expected)
     except TimeoutError:
         print("Assay hook check timed out.", file=sys.stderr)
         return 2
@@ -184,6 +193,13 @@ def main(argv=None):
     if issues:
         print(*issues, sep="\n", file=sys.stderr)
         return 1
+    if args.skill_path is not None:
+        try:
+            print(skill_path(manifest, args.skill_path))
+        except (OSError, ValueError, RuntimeError):
+            print("Cannot locate this skill in the reported Assay installation.", file=sys.stderr)
+            return 2
+        return 0
     print("Codex reports all declared Assay hooks enabled and trusted. Execution was not tested.")
     return 0
 

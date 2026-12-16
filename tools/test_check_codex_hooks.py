@@ -2,6 +2,7 @@ import asyncio
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
+import tempfile
 import sys
 from pathlib import Path
 import unittest
@@ -80,6 +81,36 @@ class CodexHookCheck(unittest.TestCase):
         self.assertEqual([msg["method"] for msg in self.sent], ["initialize", "initialized", "hooks/list"])
         self.assertEqual(self.sent[0]["params"]["capabilities"], {"experimentalApi": True})
         self.assertEqual(self.sent[2]["params"], {"cwds": [str(self.cwd)]})
+
+    def test_skill_path_tracks_the_reported_plugin_across_updates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory).resolve()
+
+            def install(version):
+                root = cache / version
+                manifest = root / "hooks/codex.json"
+                manifest.parent.mkdir(parents=True)
+                manifest.write_bytes(check.MANIFEST.read_bytes())
+                skill = root / "skills/code-change/SKILL.md"
+                skill.parent.mkdir(parents=True)
+                skill.write_text(version)
+                return str(manifest), skill
+
+            decoy, _ = install("9.0")
+            self.hooks.append(dict(self.hooks[0], pluginId="other", sourcePath=decoy))
+            for version in ("1.0", "1.1", "1.2"):
+                source, skill = install(version)
+                for hook in self.hooks[:-1]:
+                    hook["sourcePath"] = source
+                self.assertEqual(self.run_check(0, "--skill-path", "code-change").strip(), str(skill))
+                self.assertNotIn("SKILL.md", self.run_check(2, "--skill-path", "../code-change"))
+                skill.unlink()
+                self.assertNotIn("SKILL.md", self.run_check(2, "--skill-path", "code-change"))
+
+            self.hooks[0]["sourcePath"] = decoy
+            self.assertIn("multiple Assay manifests", self.run_check(1, "--skill-path", "code-change"))
+            self.hooks[0].update(sourcePath=source, trustStatus="untrusted")
+            self.assertIn("untrusted", self.run_check(1, "--skill-path", "code-change"))
 
     def test_child_exit_and_pipes_after_reply(self):
         child = """
