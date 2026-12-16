@@ -358,6 +358,11 @@ python tools/assay.py uninstall-links
 使用 **Skills CLI** 时，运行 `npx skills update test-audit`，指定已安装的技能名称和原作用范围。
 对于 **Gemini CLI** 或**手动复制**的技能，先备份本地改动，再移除旧副本并重新安装。
 
+如果当前 Codex 会话仍指向已删除的版本，请在更新后的仓库中运行
+`python -B tools/check_codex_hooks.py --cwd <项目> --skill-path code-change`。
+请替换技能名称，并用 `--codex` 指定目标可执行文件。命令会输出客户端报告的受信任钩子所属插件中的技能路径。
+重新阅读该文件并以它为基准打开引用文件。若失败，请重启客户端并检查信任设置。不要按缓存中的最高版本号选择。
+
 通过 Claude Code 插件安装时，先刷新 marketplace 的列表，再更新插件。新版本会在下一个会话中加载，
 在已运行的会话中则执行 `/reload-plugins` 后加载。
 
