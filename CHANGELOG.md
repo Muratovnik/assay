@@ -7,6 +7,14 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.59.1](https://github.com/Muratovnik/assay/compare/v0.59.0...v0.59.1) (2026-12-17)
+
+### Bug Fixes
+
+* **code-change:** Check the revision and configuration a caller uses before making a decision that depends on them. ([02c5379](https://github.com/Muratovnik/assay/commit/02c5379d76ebb451da06e9ff6cc00c76b9948de3))
+* **retrospective:** Follow incidents across issues, comments and summaries. Count a repeated incident separately from another report of the same event. ([01548b3](https://github.com/Muratovnik/assay/commit/01548b3f1661872d21617a7bf7f12348defa5ed2))
+* **technical-writing:** Match each required project check to its result before handing off a file change. A passing link check covers links alone. ([a64535c](https://github.com/Muratovnik/assay/commit/a64535c34db944bdc86884b3e2f546eb205bc92c))
+
 ## [0.59.0](https://github.com/Muratovnik/assay/compare/v0.58.0...v0.59.0) (2026-12-16)
 
 Two runs of the same task can see different skills. Before comparing the
