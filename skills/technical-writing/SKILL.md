@@ -227,9 +227,11 @@ document path. When shortening, moving or replacing a section, find references
 to it in scope. Read what they promise and check the destination still delivers
 it. Restore missing content or fix the promise within scope. Report any
 necessary change elsewhere.
-Choose an available, authorized project render or check path for the relevant
-concern. If the usual tool is missing, use a bounded permitted alternative when
-it can answer that concern; report what it establishes and what remains unchecked.
+For a file change, use the project's required checks for that change and
+your role. Match each to a valid result before handoff. A passing link
+check covers links alone. If a required check is unavailable or outside
+your authority, say what remains open and who can verify it. Use a permitted
+render or focused check for any remaining concern it can resolve.
 Distinguish observed results from checks not performed. Repeat a check to verify
 a repair or resolve a specific remaining uncertainty; do not rerun unchanged work
 merely to obtain a pass.
