@@ -52,20 +52,19 @@ log does not include its children's.
 Reopened items, guard overrides, blocked reasons and closing summaries that admit
 an omission are signals. An item that took long is not a signal by itself.
 
-## Friction digests and summary lines
+## Records of friction
 
-Some owners keep a digest of working-system friction, or end each task summary
-with a line naming the friction it met. Read both before transcripts: they are
-small and already point to their evidence. Each line is a candidate, not a
-finding, on equal terms with a signal found in a transcript:
+Start with the project's own records for the period. A tracker may use a
+label, an issue type or comments on an existing issue. Include closed work
+and check when the incident occurred. A new comment can document a repeat
+on an old issue. Where the project used a digest or task summaries, read
+the relevant entries there.
 
-- keep a line only if it names an external signal; drop one that records only an
-  impression, such as "felt slow";
-- count lines from one task as one incident, and a line that reinforces an
-  earlier one as a separate occurrence only when it comes from another task;
-- open a transcript or record only to confirm a line that decides a proposal;
-- a summary that says no friction shows only that nothing was recorded, and a
-  summary without the line is a gap in the reading ledger.
+Follow links back to the event. A digest entry moved to an issue and quoted
+in a summary still describes one incident. Separate occurrences can share
+one issue. Keep only signals supported by an observation, such as a measured
+wait or a failed call. Verify the record behind a consequential proposal.
+An empty summary tells you only what was recorded there.
 
 ## Memory stores
 

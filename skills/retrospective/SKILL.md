@@ -34,9 +34,10 @@ an external signal, there is no finding.
 
 Read each source by [evidence sources](references/evidence-sources.md): confirm
 the scope key returns known records, aggregate before sampling, and keep a list of
-what was read, sampled and not read. The owner's friction digest and the friction
-lines of task summaries are candidate sources alongside transcripts. An empty
-result is a scope or access question before it is an absence of problems.
+what was read, sampled and not read. Find where the project recorded friction
+during the review period, including issues in its tracker. If the source
+changed, follow the transition and count each incident once. Check scope
+and access before interpreting an empty result.
 
 ## Form candidates
 
