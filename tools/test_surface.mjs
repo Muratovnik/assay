@@ -92,6 +92,7 @@ test('a recipient reconciles each first-reading answer before accepting a handof
     exercise: () => reply, answer: () => reply,
   });
   const source = { ...expected, initial: structuredClone(report.initial) };
+  assert.equal(Object.hasOwn(source.initial, 'surface'), false);
   const [one, two] = report.explained.filter(q => q.kind === 'first-reading');
   const rest = report.explained.filter(q => q.kind !== 'first-reading');
   const send = (...rows) => ({ ...report, explained: [...rest, ...rows] });
@@ -124,6 +125,78 @@ test('a recipient reconciles each first-reading answer before accepting a handof
   check(send(one, { ...two, question: 'Which draft?' }), ['changed:1']);
   assert.equal(matchReview({ ...source, initial: undefined }, report).status, 'unresolved');
   assert.equal(matchReview(expected, send(one)).status, 'unresolved');
+});
+
+test('a successful task does not erase a surface question lost in transit', async () => {
+  await page.setContent('<main><button>×</button><button>×</button></main>');
+  const expected = { ...context, mode: 'narrow' };
+  const reply = { decision: 'explained', cue: 'panel', predicted: 'closed',
+    observed: 'closed', comparison: 'second exit closes the same panel' };
+  const report = await reviewTask(page, {
+    context, mode: expected.mode,
+    first: () => ({ choice: 'first', cue: reply.cue, predicted: reply.predicted }),
+    exercise: () => reply,
+  });
+  const source = { ...expected, initial: structuredClone(report.initial) };
+  const key = 'competing-controls';
+  const open = report.inconclusive.find(row => row.kind === key);
+  assert.ok(open);
+  const passed = { ...report, pass: true, inconclusive: [] };
+  const clean = { ...passed, explained: [...report.explained, ...report.inconclusive.map(q => ({ ...q, reply }))] };
+  const status = sent => matchReview(source, JSON.parse(JSON.stringify(sent))).status;
+  assert.equal(status(report), 'unresolved');
+  assert.equal(status(clean), 'checked');
+  const sent = (...rows) => ({ ...clean, explained: rows });
+  const answer = clean.explained.find(row => row.kind === key);
+  const rest = clean.explained.filter(row => row !== answer);
+  assert.equal(status(sent(...rest)), 'unresolved');
+  assert.equal(status(sent(...rest, { ...answer, atPx: [] })), 'unresolved');
+  assert.equal(status(sent(answer, ...rest, structuredClone(answer))), 'checked');
+  assert.equal(status(sent(...clean.explained, { ...answer, reply: { ...reply, cue: 'other' } })), 'unresolved');
+  assert.equal(status({ ...clean, initial: { ...clean.initial, surface: undefined } }), 'unresolved');
+  assert.doesNotMatch(reviewLine(source, clean), /surface|panel|controls/);
+});
+
+test('a measured scroll region can be explained and cannot be dropped', async () => {
+  await page.setContent('<div style="overflow:auto;height:45px"><ul>' +
+    '<li>Open</li>'.repeat(10) + '</ul></div>');
+  const expected = { ...context, mode: 'scroll' };
+  const reply = { decision: 'explained', cue: 'track', predicted: 'more',
+    observed: 'more', comparison: 'short list fits' };
+  const report = await reviewTask(page, {
+    context, mode: expected.mode,
+    first: () => ({ choice: 'scroll', cue: reply.cue, predicted: reply.predicted }),
+    exercise: () => reply, answer: () => reply,
+  });
+  const row = report.explained.find(q => q.rows?.measured === 10);
+  assert.ok(row);
+  assert.equal(matchReview(expected, report).status, 'checked');
+  const removed = { ...report, explained: report.explained.filter(q => q !== row) };
+  assert.equal(matchReview(expected, removed).status, 'unresolved');
+  const { surface, ...legacy } = report.initial;
+  assert.equal(matchReview({ ...expected, initial: legacy }, report).status, 'checked');
+  assert.equal(matchReview(expected, { ...report, initial: legacy }).status, 'checked');
+});
+
+test('equal measurements in separate panes keep separate answers', async () => {
+  const pane = text => '<div style="overflow:auto;height:45px"><ul>' +
+    ('<li>' + text + '</li>').repeat(10) + '</ul></div>';
+  await page.setContent(pane('Open') + pane('Done'));
+  const expected = { ...context, mode: 'two' };
+  const reply = { decision: 'explained', cue: 'track', predicted: 'more',
+    observed: 'more', comparison: 'short list fits' };
+  let ordinal = 0;
+  const report = await reviewTask(page, {
+    context, mode: expected.mode,
+    first: () => ({ choice: 'scroll', cue: reply.cue, predicted: reply.predicted }),
+    exercise: () => reply,
+    answer: q => q.rows ? { ...reply, cue: ++ordinal === 1 ? 'open' : 'done' } : reply,
+  });
+  const rows = report.explained.filter(q => q.rows);
+  assert.equal(rows.length, 2);
+  assert.equal(matchReview(expected, report).status, 'checked');
+  const exchanged = report.explained.map(row => row === rows[1] ? structuredClone(rows[0]) : row);
+  assert.equal(matchReview(expected, { ...report, explained: exchanged }).status, 'unresolved');
 });
 
 test('only the view order changes, the saved record and the feedback must follow the selection', async () => {

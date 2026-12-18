@@ -353,16 +353,22 @@ assert.equal(result.status, 'checked', result.gaps.join(', '));
 
 For a handoff, if you kept the original first reading, pass it as
 `expectedCase.initial` to both calls. Use the same shape as `report.initial`
-with `choice`, `cue`, `predicted` and an ordered `concerns` array of question
-strings. Otherwise the check uses the reading inside the report and cannot
+with `choice`, `cue`, `predicted`, an ordered `concerns` array of question
+strings and, when present, `surface`. This last field binds additional
+scan questions beyond the whole task to the original view, including their measured
+targets. Keep each `surfaceIndex` with its row even if two panels have
+identical measurements. A `surface` gap means a question was dropped, added or altered,
+or two copies have conflicting answers. Reordering and identical retries
+are harmless. Reports from before this field cannot establish that coverage.
+Without an independent original the check uses the reading in the report and cannot
 detect a coordinated edit to both halves. Each first-reading answer carries
 its zero-based `concernIndex`. For example, `missing:1` and `unknown:2` mean
 the second answer is missing and a third was unexpected. Inspect the other
 answers in the original report. Changed wording, conflicting replies or
 missing addresses leave gaps. For older reports without indexes, only unique
 question text identifies a concern. An identical retransmission is harmless.
-This checks the supplied reading and reply evidence, without proving the
-observations true or detecting a missing detector question.
+This checks the supplied reading and reply evidence. It cannot verify the
+truth of an answer or recover a question the scan and reader never raised.
 
 ## Vary one condition
 

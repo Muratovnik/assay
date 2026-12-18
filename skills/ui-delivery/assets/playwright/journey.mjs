@@ -1,5 +1,6 @@
 /** One measurement for an existing browser scenario. Product callbacks own
  * the safe action, resets, readiness and source-of-truth observations. */
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { evidenceContext } from './evidence.mjs';
 import { readSurface, reviewOutcome, reviewSurface } from './layout.mjs';
@@ -14,6 +15,14 @@ const identity = ({ mode, ...context }) => {
   }
   return subject;
 };
+
+// The same question can occur on two targets. Include its measurements, but
+// keep the receipt small and independent of wire order and later replies.
+const questionKey = ({ reply, ...question }) => JSON.stringify(question, (_, value) =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+const surfaceKey = keys => createHash('sha256')
+  .update(JSON.stringify([...keys].sort())).digest('base64url');
 
 /** Keep the first choice independent of detector questions and later outcomes.
  * Supply labels rather than customer data. A lost interaction must not erase the
@@ -39,7 +48,14 @@ export async function reviewTask(page, {
     outcome = undefined;
   }
   const { observed, comparison } = outcome ?? {};
+  const surface = [];
   const report = reviewSurface(view, question => {
+    if (question.kind !== 'first-reading' && question.kind !== 'task') {
+      // Separate identical measurements in different panes from a retry
+      // of one answer. These are local questions built by readSurface.
+      question.surfaceIndex = surface.length;
+      surface.push(questionKey(question));
+    }
     if (question.kind === 'task') return { decision: 'explained', cue, predicted, observed, comparison };
     return answer(question, outcome);
   }, questions);
@@ -47,6 +63,7 @@ export async function reviewTask(page, {
     report.inconclusive.push({ kind: 'journey', question: 'Which step or comparison was not reached?' });
     report.pass = false;
   }
+  if (surface.length) initial.surface = surfaceKey(surface);
   return { ...report, mode, initial };
 }
 
@@ -62,7 +79,12 @@ function readingGaps(initial, report) {
     for (const row of report[group]) if (!present(row?.kind) || !present(row.question)) return ['report'];
   }
   if (!validReading(initial) || !validReading(report.initial)) return ['reading'];
-  if (!isDeepStrictEqual(initial, report.initial)) gaps.add('initial');
+  // An older caller may supply only the reader's original fields. Still
+  // check the surface in the report, and never drop a supplied receipt.
+  const original = !Object.hasOwn(initial, 'surface') && Object.hasOwn(report.initial, 'surface')
+    ? { ...initial, surface: report.initial.surface } : initial;
+  if (!isDeepStrictEqual(original, report.initial)) gaps.add('initial');
+  const surface = Object.hasOwn(original, 'surface') ? new Map() : null;
   const indexed = groups.some(group => report[group].some(row => row.kind === 'first-reading' &&
     Object.hasOwn(row, 'concernIndex')));
   const legacy = new Map();
@@ -79,7 +101,14 @@ function readingGaps(initial, report) {
             (task && !isDeepStrictEqual(task, row))) gaps.add('task');
         task = row;
       }
-      if (row.kind !== 'first-reading') continue;
+      if (row.kind !== 'first-reading') {
+        if (surface && row.kind !== 'journey' && row.kind !== 'task') {
+          const key = questionKey(row);
+          if (surface.has(key) && !isDeepStrictEqual(surface.get(key), row.reply)) gaps.add('surface');
+          surface.set(key, row.reply);
+        }
+        continue;
+      }
       const index = indexed ? row.concernIndex : legacy.get(row.question);
       if (!Number.isSafeInteger(index)) {
         gaps.add('address');
@@ -91,6 +120,7 @@ function readingGaps(initial, report) {
       else seen.set(index, row);
     }
   }
+  if (surface && original.surface !== surfaceKey(surface.keys())) gaps.add('surface');
   for (const index of initial.concerns.keys()) if (!seen.has(index)) gaps.add(`missing:${index}`);
   return [...gaps];
 }

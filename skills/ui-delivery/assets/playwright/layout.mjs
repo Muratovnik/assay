@@ -136,7 +136,7 @@ async function completeSurface(page, view, scope, snapshot) {
     if (!port.maskOnScrollBox) continue;
     for (const [axis, gap] of [['x', port.horizontalGutter], ['y', port.verticalGutter]]) {
       if (gap === undefined) continue;
-      const observation = { question: 'Does the mask change the scrollbar strip?', target: port.target,
+      const observation = { kind: 'scrollbar-mask', question: 'Does the mask change the scrollbar strip?', target: port.target,
         axis, gap, paint: 'unmeasured' };
       view.review.push(observation);
       if (!snapshot || gap < 2 || probes >= 3) continue;
@@ -444,7 +444,7 @@ async function readLayout(page, provenance, options, action) {
         if (!contains(root, outer) || frameHeightsPx.length === 5) break;
         if (outer.clientHeight > frameHeightsPx.at(-1)) frameHeightsPx.push(outer.clientHeight);
       }
-      review.push({ question: 'How much of the surrounding panel is available to these rows on entry? What takes the rest?',
+      review.push({ kind: 'row-capacity', question: 'How much of the surrounding panel is available to these rows on entry? What takes the rest?',
         target, rows, frameHeight: element.clientHeight, contentHeight: element.scrollHeight,
         parentHeight: element.parentElement?.clientHeight, frameHeightsPx });
     };
@@ -1012,7 +1012,7 @@ async function readLayout(page, provenance, options, action) {
         const spread = number(group.at(-1)[side] - group[0][side]);
         if (spread <= 1) continue;
         group.sort((a, b) => a.top - b.top);
-        review.push({ question: 'Uneven frame starts. What visible hierarchy or confirmed rule explains each displacement?',
+        review.push({ kind: 'frame-starts', question: 'Uneven frame starts. What visible hierarchy or confirmed rule explains each displacement?',
           side, spread, targets: group.map((e) => e.target), frames: group.map((e) => e[side]),
           offsets: group.map((e) => number(e[side] - group[0][side])),
           text: group.map((e) => rtl ? e.textRight : e.textLeft) });
