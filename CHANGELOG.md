@@ -7,6 +7,17 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.59.2](https://github.com/Muratovnik/assay/compare/v0.59.1...v0.59.2) (2026-12-18)
+
+### Bug Fixes
+
+* **hooks:** Keep the first browser reminder available when a Python script writes a quoted screenshot example or a comment. ([2d80e91](https://github.com/Muratovnik/assay/commit/2d80e91505030c9f8dc3ed6af69e51132f331b47))
+* **skills:** Match requests, observations and caveats to decisions before summarizing a report or accepting work. ([bdc0695](https://github.com/Muratovnik/assay/commit/bdc06952fae93fe998ab0036a865d225800739f3))
+* **skills:** Check the original action and the result its recipient sees, including when a test uses a workaround. ([b785a90](https://github.com/Muratovnik/assay/commit/b785a90d55ae41f73a77035acdcaf196f34c8f5c))
+* **skills:** Check editable answers and thread resolutions when confirming a decision or resuming interrupted work. ([a3ea49f](https://github.com/Muratovnik/assay/commit/a3ea49fc8ff9799afbc85b5ea2e4caa4317d7d1c))
+* **ui-delivery:** Compare first-reading concerns with the review response and flag missing or repeated decisions. ([39b3b55](https://github.com/Muratovnik/assay/commit/39b3b550d6e39ad4ed96cd0b0d9cb7090f092454))
+* **validation:** Detect accidentally joined tables in skill catalogs while allowing separate groups. ([2ebc422](https://github.com/Muratovnik/assay/commit/2ebc422ffd15ea4b303817615b0868befd9ac3e7))
+
 ## [0.59.1](https://github.com/Muratovnik/assay/compare/v0.59.0...v0.59.1) (2026-12-17)
 
 ### Bug Fixes
