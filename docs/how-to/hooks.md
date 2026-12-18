@@ -129,10 +129,9 @@ Using `assay:code-change` and `assay:test-writing` to fix the parser and cover i
 
 It then loads each named skill it has not loaded yet before any other tool call.
 A missing tool does not make a skill inapplicable: a skill that needs one is still
-announced and loaded, and the agent says what is missing. When no skill applies, or the skills already in use still fit, as in a
-follow-up question, a turn after a subagent's notification or a continuation, it
-says nothing about skills, and it does not restate the sentence later in the
-turn. If it skips a skill the task obviously calls for, it says why in a few
+announced and loaded, and the agent says what is missing. If no skill applies
+or the same set still fits, it skips the opening sentence. If it skips a skill
+the task obviously calls for, it says why in a few
 words, without backticks, so the gate below does not read that as an
 announcement. The check lists every installed, enabled skill with a one-line cue
 from `hooks/activation-rules.toml`. The model judges relevance from the task in
@@ -180,6 +179,20 @@ compaction the current request's check may survive only in the summary.
 In Codex the check adds that Codex's own skill instructions already ask for such
 an announcement, so the agent makes one announcement with the exact
 `assay:<name>` names rather than two.
+
+After reading a skill, the main Codex agent can identify which procedure
+applies. When it selects a new one, it names the procedure and the skill
+once in an update it would already send. Use the section title for an inline
+step. Lead with the action, or with the reason when explaining a decision.
+In a longer update put the names on their own line. For example:
+
+> I'll check whether requiring the product name hides studies of the same
+> task on other systems. I'm using `search-and-coverage` from `assay:evidence-research`.
+
+The same check can continue without another mention. Keep exact output
+formats intact. This guidance adds no separate message or stop check.
+Naming a procedure does not establish that it was read or applied.
+
 A subagent's packet is not a user prompt, so subagents get a variant at their
 start instead, see [subagents](#subagents). The agent leaves the sentence out
 when a request fixes an exact output format. For scripted runs whose output must

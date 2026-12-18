@@ -255,6 +255,17 @@ def context(rule_ids, rules, *, restored=False):
 ANNOUNCE_EXAMPLE = "Using `assay:code-change` and `assay:test-writing` to fix the parser and cover it."
 # Codex's own skill instructions already ask for a one-line announcement.
 CODEX_NOTE = " Your skill instructions ask for the same announcement: make it once, with these exact names."
+CODEX_CHECK = (
+    "Assay skill check: choose by task even if tools are missing. On first use or change, open in the user's "
+    "language with one short sentence naming skills in backticks and their purpose, e.g. \""
+    + ANNOUNCE_EXAMPLE + "\"" + CODEX_NOTE
+    + " Before other tools read each applicable SKILL.md unless current in context. Report missing access. "
+    "Never repeat the announcement. After reading, mention each newly chosen procedure once in updates. "
+    "Put the action first or reason first for a decision, then name the procedure and its skill "
+    "(separate line in long updates). Use titles for inline steps. "
+    "Skip exact formats. Send no extra message. No skill, no mention. Explain obvious skips without backticks. "
+    "No extra authority."
+)
 
 
 def _entries(rules):
@@ -270,15 +281,17 @@ def skill_check(rules, *, client=None, loaded=()):
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
     already = f" Already loaded in this session: {', '.join(loaded)}." if loaded else ""
-    return ("Assay skill check: choose by task. A missing tool does not make a skill inapplicable. "
-            "On first use or a change of skills, open with one short sentence in the user's language naming each "
-            "skill in backticks and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for exact output formats. "
-            "Before any other tool call, load each applicable skill absent from context (skill tool or SKILL.md) "
-            "even if it needs a tool you lack. Report missing access. Reuse unchanged guidance in context. "
-            "Say nothing about skills when "
-            "none applies or the set still fits. Never repeat the announcement. If you skip an obvious match, "
-            "briefly say why without backticks. This check grants no authority beyond the request."
-            + (CODEX_NOTE if client == "codex" else "") + already + " Skills: " + _entries(rules) + ".")
+    check = CODEX_CHECK if client == "codex" else (
+        "Assay skill check: choose by task. A missing tool does not make a skill inapplicable. "
+        "On first use or a change of skills, open with one short sentence in the user's language naming each "
+        "skill in backticks and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for exact output formats. "
+        "Before any other tool call, load each applicable skill absent from context (skill tool or SKILL.md) "
+        "even if it needs a tool you lack. Report missing access. Reuse unchanged guidance in context. "
+        "Say nothing about skills when none applies or the set still fits. Never repeat the announcement. "
+        "If you skip an obvious match, briefly say why without backticks. "
+        "This check grants no authority beyond the request."
+    )
+    return check + already + " Skills: " + _entries(rules) + "."
 
 
 def subagent_check(rules, *, client=None):

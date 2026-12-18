@@ -111,6 +111,28 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertNotIn("same announcement", plain)
         self.assertEqual(self.listed(plain), self.listed(codex))
 
+    def test_codex_progress_names_the_chosen_procedure_without_an_extra_message(self):
+        request = {"hook_event_name": "UserPromptSubmit", "prompt": "Check the available evidence"}
+        text = activation.evaluate(request, self.rules, client="codex")["context"]
+        guidance = text.split(" Skills: ", 1)[0]
+        for cue in ("Before other tools", "unless current in context", "No extra authority",
+                    "After reading", "newly chosen procedure once in updates", "action first",
+                    "reason first", "separate line", "procedure and its skill",
+                    "no extra message", "exact formats"):
+            with self.subTest(cue=cue):
+                self.assertIn(cue, guidance)
+        self.assertNotIn("or the set still fits", guidance)
+        self.assertIn("Never repeat the announcement", guidance)
+        self.assertIn(activation.ANNOUNCE_EXAMPLE, guidance)
+        self.assertLessEqual(len(guidance), 845, "keep the pre-procedure Codex prompt budget")
+        for client, event in (("claude", request), ("codex", {"hook_event_name": "SubagentStart"})):
+            with self.subTest(client=client, event=event["hook_event_name"]):
+                other = activation.evaluate(event, self.rules, client=client)["context"]
+                self.assertIn("Assay skill check", other)
+                self.assertNotIn("newly chosen procedure", other)
+        disabled, _ = activation.load_rules(self.root, disabled_rules=["skill-check"])
+        self.assertEqual("", activation.evaluate(request, disabled, client="codex")["context"])
+
     def test_check_names_every_installed_skill_once(self):
         listed = self.listed(self.decide("anything")["context"])
         self.assertEqual(sorted(name.split("/", 1)[1] for name in self.skills), sorted(listed))
