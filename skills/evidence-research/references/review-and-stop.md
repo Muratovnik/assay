@@ -12,6 +12,12 @@ conclusions against their actual support. Does an omitted qualification change
 the recommendation? Does a validator check truth, behavior or only shape/counts?
 Keep unchecked claims visible; do not turn an inaccessible check into a pass.
 
+When a premise changes, trace its effects through conclusions and priorities
+to the table, short answer, plan or assignment that used it. Correct each
+affected version, flagging any earlier handoff that still needs correction.
+Keep independently supported findings and restore any useful lead dropped
+with a rejected claim. If the decision stands, say why.
+
 A separate verification pass can focus attention but is still self-review when
 performed by the same executor. If an authorized independent review exists, give
 it the original question and evidence boundary, not only your list of findings.
