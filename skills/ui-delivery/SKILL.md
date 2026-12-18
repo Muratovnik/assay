@@ -23,6 +23,9 @@ that can run even if a layout assertion fails. Would it still pass after
 a permitted reflow? Keep required visual checks separate. When focus or order could
 redirect the action, [vary one condition](assets/playwright/README.md#vary-one-condition)
 and verify which object changed on each path.
+When changing a form action, choose the starting focus from the user's task.
+For [keyboard submission](references/forms-and-input.md), Enter on an already
+focused button tests that button alone. Compare the resulting records.
 
 Leave room for a follow-up you can choose only after seeing the result.
 With JS Playwright, import the helpers
@@ -55,6 +58,10 @@ before automatic scrolling, then compare the effect with a nearby safe
 case. If you already have both observations, use them. Fix and retest a
 confirmed error within scope. An unanswered question stays open.
 
+Before adding a dismissal or wait to a failing check, [compare the revised
+scenario with the original obstacle](../implementation-planning/references/reconcile-inputs.md#check-known-points).
+Observe the affected state first or keep its effect unresolved.
+
 **Before splitting work across parts of one view**, walk one task through the
 assembled view or a rough sketch. When a component changes context, compare
 the actions, navigation and feedback it brings with those already there.
@@ -78,6 +85,12 @@ Try to disprove the first choice. Find a neighboring case that requires
 a different decision. Read the actual words and marks in both. Show the
 consequence for the task before prescribing a change. For text-heavy images see
 [local repeat candidates](references/visual-judgment.md#read-the-whole-view-before-the-explanation).
+
+If a cue recurs across screens, predict the action it suggests after using
+the other screen. Compare that expectation with the actual interaction and
+its keyboard path. A working alternative can leave the cue misleading.
+Only a reader who has yet to see the answer can supply a fresh first choice.
+Keep prompted reproduction separate from independent discovery.
 
 For an action, predict the target, scope and what must stay unchanged. Compare
 the visible result and actual data during the change, at completion and on return.

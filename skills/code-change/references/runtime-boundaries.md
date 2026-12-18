@@ -55,6 +55,12 @@ a second readiness or disposal policy here.
 
 ## Report the reached boundary
 
+After an authorized deployment or settings change, check which profile,
+configuration and version the intended running consumer actually selected,
+after a required restart where applicable. Keep build, installation and live
+use distinct. Where repeat or recovery matters, check the resulting state for
+duplicate effects and verify restoration within the authorized scope.
+
 Record the actual invocation, relevant input identity, furthest verified stage
 and outcome, using evidence from that boundary. Distinguish compilation, setup,
 consumer execution and its observed result when those stages can fail separately.

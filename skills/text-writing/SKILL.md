@@ -104,6 +104,11 @@ for its interface or user.
 
 ## References and delivery
 
+For a message, match the addressee and purpose to the brief. Drafting stops
+with the text. Only for a separately authorized send, verify the destination
+and report what the available receipt establishes. A queued message alone
+leaves delivery unknown.
+
 Read a reference only for the decision that needs it:
 [editorial core](references/editorial-core.md), [Russian](references/ru.md),
 [English](references/en.md), [Simplified Chinese](references/zh-cn.md),
