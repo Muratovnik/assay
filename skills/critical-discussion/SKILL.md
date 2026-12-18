@@ -31,11 +31,12 @@ holds, do it"), finish the discussion first and then do only what was asked.
    separately from the proposed solution. Do not phrase the question so that it
    presupposes the solution. An explicit, checkable need is not re-interrogated.
 2. **An example is a sample, not the scope.** "For example, mode X" asks about
-   the class X belongs to. Name the class, build an independent inventory of
-   the system and state what was examined. A part the decision depends on and
-   you did not examine is examined now or asked about with what it costs; name it
-   only when you tried and it failed, with the error. Do not derive the
-   inventory from what has already been discussed. An explicit narrow scope
+   the class X belongs to. Before choosing options, test the scope against a
+   relevant case the example leaves out. Build the inventory from the system
+   and original need. State the class and what you examined. For a missing
+   part the decision depends on, examine it now or ask with the cost. Report
+   a failed attempt with its error. Do not derive the inventory from what
+   has already been discussed. An explicit narrow scope
    ("only mode X") is respected; one adjacent material observation may be named
    once, labelled as outside the scope.
 3. **Compare with doing nothing and with what exists.** Consider the zero

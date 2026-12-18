@@ -11,11 +11,17 @@ boundaries and different terminology or communities. A history needs dated
 events, decision authority and changes. Do not turn one domain's lifecycle into
 a universal checklist.
 
-For a material new method, inspect suitable adjacent methods or topic outlines
-for overlooked questions. Keep only questions that can affect the user's task.
-An analogy suggests where to look; it does not prove applicability or authorize
-importing the analogue's features. Search beyond complaint wording when the
-request concerns the whole workflow. A narrow caption repair can reuse evidence.
+For a material new method, look for missing questions in adjacent methods.
+An analogy suggests where to look, without proving applicability or authorizing
+new features. Test a proposed split against the whole task before assigning
+work. For example, a survey of successful imports misses files that nobody could
+upload. If the goal is end-to-end reliability, include those attempts. For a
+question about parsing uploaded files alone, keep the narrower scope.
+
+An independent reviewer already assigned to assess scope can derive questions
+from the original material before seeing your grouping. Compare the two sets.
+Agreement is possible. Without such a review, test the strongest omission
+yourself. This does not require an extra reviewer.
 
 ## Test the search strategy
 
@@ -23,6 +29,12 @@ Start with a small set of distinct concepts and suitable source types. Vary
 synonyms, formal names, abbreviations and languages when relevant. Check whether
 mandatory generic terms, date/language/domain filters or search syntax exclude
 needed material. Use operators only where the search system supports them.
+
+For current performance, start with the actual configuration. If direct results
+are scarce, drop incidental product names and look for the same task and tools
+on recent alternatives across providers. State what differs. Keep a version
+the user explicitly requires. Older studies can still inform a method without
+establishing present performance.
 
 Where known relevant materials exist, use a diverse subset as a diagnostic probe.
 For a missed item distinguish query exclusion, different terminology, absent
@@ -45,9 +57,10 @@ a package overview cannot support a conclusion about every branch.
 
 ## Record the useful boundary
 
-Keep a compact map: question -> examined location/condition -> finding or gap ->
-next useful action. Distinguish sufficient evidence, missing guidance in the
-examined scope, generic guidance with a weak check, inapplicability, inaccessible
+In the existing question map, connect each finding or gap to where and under
+what conditions you looked and the next useful action. Distinguish sufficient
+evidence, missing guidance in the examined scope, generic guidance with a weak
+check, inapplicability, inaccessible
 and unexamined material. Record meaningful exclusions and actual queries/dates
 when repeatability matters. Do not use estimated search-engine hit totals as
 screened counts.
