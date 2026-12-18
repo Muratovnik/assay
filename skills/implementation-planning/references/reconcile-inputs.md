@@ -51,3 +51,11 @@ their reasons. Check additions separately, reopen affected conclusions and
 dependencies, and retain unaffected evidence. On conflicting edits merge by
 source location and keep disagreements visible. Resume at the first open
 action after [checking actual effects](continuation.md#reconcile-before-continuing).
+
+If a reversible decision and its input check cannot be recorded together,
+use the confirmation or recovery read to compare the original answers and
+thread resolutions as well as later messages. An unchanged parent revision
+or an empty notification list can hide an edit. Keep the last checked versions
+and who will reconcile them until then. Check whether a write took effect
+before retrying it. An irreversible action still needs current authority
+before it runs.
