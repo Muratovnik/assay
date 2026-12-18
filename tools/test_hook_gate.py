@@ -86,6 +86,22 @@ FULL = [
 
 
 class PredicateTests(unittest.TestCase):
+    def test_python_inline_quotes_keep_the_call_and_exclude_examples(self):
+        for shell, command, expected in [
+            ("Bash", r'python -c "page.screenshot(path=\"x.png\")"', "capture"),
+            ("Bash", "python -c \"page.screenshot(path='x.png')\"", "capture"),
+            ("Bash", r'python -c "print(\"page.screenshot()\")"', None),
+            ("Bash", "python -c \"print('page.screenshot()')\"", None),
+            ("Bash", r'python -c "print(\"x\")"; echo "page.screenshot()"', None),
+            ("Bash", r'python -c "print(\"x\"); page.aria_snapshot()"', "capture"),
+            ("PowerShell", 'python -c "page.screenshot(path=`"x.png`")"', "capture"),
+            ("PowerShell", 'python -c "print(`"page.screenshot()`")"', None),
+            ("PowerShell", 'python -c "page.screenshot(path=""x.png"")"', "capture"),
+            ("PowerShell", 'python -c "print(""page.screenshot()"")"', None),
+        ]:
+            with self.subTest(shell=shell, command=command):
+                self.assertEqual(expected, predicates.browser_observation(shell, {"command": command}))
+
     def test_browser_capture_belongs_to_the_script(self):
         def classify(command):
             return predicates.browser_observation("Bash", {"command": command})

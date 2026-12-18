@@ -41,7 +41,36 @@ _CAPTURE = re.compile(r"(?:\bpage\s*\.\s*screenshot|\.\s*(?:ariaSnapshot|aria_sn
 _SURFACE = re.compile(r"\bawait\s+(?:\w+\.)?readSurface\s*\(")
 
 
-def _browser_script(command, invocation):
+def _python_argument(tail, inline, tool):
+    """Unquote one literal shell argument before tokenizing Python. Never expand shell expressions."""
+    quote = inline[1]
+    if len(quote) != 1:
+        return tail[inline.end():].partition(quote)[0]
+    if tool == "Bash":
+        import shlex
+
+        try:
+            return shlex.shlex(tail[inline.start(1):], posix=True, punctuation_chars=True).get_token() or ""
+        except ValueError:
+            return ""
+    # PowerShell doubles the surrounding quote or escapes it with a backtick.
+    code = []
+    i = inline.end()
+    while i < len(tail):
+        ch = tail[i]
+        if ch == quote:
+            if not tail.startswith(quote * 2, i):
+                return "".join(code)
+            i += 1
+        elif quote == '"' and ch == "`" and i + 1 < len(tail):
+            i += 1
+            ch = tail[i]
+        code.append(ch)
+        i += 1
+    return ""
+
+
+def _browser_script(command, invocation, tool):
     """Only sample the program argument or body. A separate search can quote the same code."""
     # A PowerShell here-string piped to an interpreter, directly or via a script file.
     for quote in ("'", '"'):
@@ -55,6 +84,8 @@ def _browser_script(command, invocation):
         marker = first.split("<<", 1)[1].strip().strip("'\"")
         return body.partition("\n" + marker)[0] if marker else ""
     inline = _EVAL.match(tail)
+    if inline and invocation[1].lower().startswith("py"):
+        return _python_argument(tail, inline, tool)
     return tail[inline.end():].partition(inline[1])[0] if inline else ""
 
 
@@ -106,7 +137,7 @@ def browser_observation(tool, data):
         invocation = _SCRIPT.search(script)
         if not invocation:
             return None
-        script = _browser_script(script, invocation)
+        script = _browser_script(script, invocation, tool)
         if invocation[1].lower().startswith("py"):
             script = _python_code(script)
     if _SURFACE.search(script):
