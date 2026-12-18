@@ -37,6 +37,11 @@ criteria inside it rather than starting a competing process.
 
 ## Connect results, not ritual stages
 
+Before reducing feedback, changing a scenario or delivering, the recipient
+[checks original inputs against decisions](../implementation-planning/references/reconcile-inputs.md).
+Even working alone, keep an observed obstacle open if a new path only bypasses
+it. Carry limits on favorable evidence into the delivered claim.
+
 At each transition carry the decision, evidence pointer, remaining gap and
 authorized next effect. Reuse an accepted result while its inputs and scope
 hold. Recheck affected claims and any checks the owner requires. Consult the

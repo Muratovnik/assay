@@ -125,6 +125,12 @@ replacement.
 
 ## Challenge suspected findings
 
+On recheck, distinguish omissions found against the brief from the disposition
+of known points. For a fresh reading preserve the initial judgment before
+consulting known findings. [Match original inputs to decisions](../implementation-planning/references/reconcile-inputs.md)
+within the permitted evidence. Report each independent counterexample or limit
+at its source location even when the overall verdict is favorable.
+
 Seek counterevidence in callers, configuration, compatibility, history and actual
 consumers. For absence, inactivity or hidden coupling, corroborate search results
 with loading/dependency analysis or observed behavior. Prefer known-invalid and

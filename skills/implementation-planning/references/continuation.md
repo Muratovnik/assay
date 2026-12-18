@@ -51,6 +51,9 @@ Recurrence is a reason to investigate, not a fixed retry count authorizing a rew
 
 ## Reconcile before continuing
 
+For open or changed feedback, [match the original passage to its decision](reconcile-inputs.md)
+before relying on a checkpoint.
+
 A short continuation request refers back to selected work; it does not by itself
 identify a new project or prove that every previous permission still applies.
 Recover the task and its next unresolved decision from the available conversation

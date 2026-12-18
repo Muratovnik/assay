@@ -71,6 +71,8 @@ fallback in this skill does not override that requirement.
 Read owner instructions and target state first. Give the outcome, sourced
 premises, revision, minimum read scope, write ownership, dependencies and
 exclusions. Preserve each distinct outcome's check through handoff.
+Ask for source locations for independent observations, including limits on
+successful results. A worker returns anything outside its ownership to the primary.
 Name the skills the work needs. The worker loads them before the work and
 announces them once in its first message unless the packet fixes an exact
 format. See [packet examples](references/packet-contracts.md).
@@ -209,6 +211,12 @@ useful return; no repository-wide inventory, interface-version ceremony or
 full delivery review is implied. References add only the relevant guarantees.
 
 ## Verify and finish
+
+Before shortening returns or sending a repair, the primary
+[matches inputs to decisions](../implementation-planning/references/reconcile-inputs.md).
+Compare every available original reply with the handoff, including caveats under
+`ship` and outside required fixes. Keep unmatched effects open even if the
+review chain is complete.
 
 Where writers touched different paths to the same decision, compare the
 integrated implementations even after a clean merge. Resolve repeated policy

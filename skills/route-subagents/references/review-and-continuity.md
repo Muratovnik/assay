@@ -176,6 +176,11 @@ separate reviewer.
 
 ## Repair proportionately
 
+Send the original observations with their locations for a targeted recheck.
+For a fresh independent reading, first preserve the unprompted result, then
+reveal known points. Distinguish new omissions from the disposition of each
+prior effect when [reconciling returns](../../implementation-planning/references/reconcile-inputs.md).
+
 Give each material finding a location, violated contract, consequence and
 supported correction or discriminating check. Track its disposition using the
 owner's existing record: resolved, rejected with evidence, explicitly deferred
@@ -210,7 +215,10 @@ contract, location and cause while retaining decisive evidence.
 ## Resume the exact work
 
 Use identities returned by the client, not titles, guessed IDs or "last task".
-Send the correction and unchanged scope to that worker. If resume is unavailable,
+If a worker disappears, check actual writes and other effects before replay or
+replacement. Resume at the first safe open action, keeping uncertain effects
+out of retries. Send the correction and unchanged scope to that worker.
+If resume is unavailable,
 start a fresh bounded packet and disclose the lost continuity.
 
 When needed, a checkpoint records the objective, owner task, relevant source
