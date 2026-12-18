@@ -30,8 +30,11 @@ Question type, known validity threats and dependency policy can come from the
 For substantial work, map the questions in the existing task or notes before
 choosing sources or dividing work. Distinguish the decision from the current
 question. What case could the search miss, even beyond the examples given?
-If it matters to the original goal, include it. Update affected questions
-when the brief changes. Respect an explicit limit. A small correction needs
+If it matters to the goal, include it. When the focus shifts, update only
+what changed. In a progress report or interim conclusion about the task,
+distinguish the current finding from what remains and carry on with the
+available work. Answer a narrow question directly. Respect explicit limits
+and replace the old goal when the user changes it. A small correction needs
 no survey.
 
 ## Read the relevant procedure

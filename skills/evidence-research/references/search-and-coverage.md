@@ -4,7 +4,8 @@ Use when choosing search scope, investigating omissions or assessing a landscape
 
 ## Derive the questions
 
-Choose answer families from the user's task. A comparison needs viable options,
+For a decision, identify what observation would change it before choosing
+search filters. Derive questions from the user's task. A comparison needs viable options,
 shared criteria and disqualifying constraints; an explanation needs observations,
 plausible mechanisms and discriminating evidence; a landscape needs inclusion
 boundaries and different terminology or communities. A history needs dated
@@ -18,10 +19,11 @@ work. For example, a survey of successful imports misses files that nobody could
 upload. If the goal is end-to-end reliability, include those attempts. For a
 question about parsing uploaded files alone, keep the narrower scope.
 
-An independent reviewer already assigned to assess scope can derive questions
-from the original material before seeing your grouping. Compare the two sets.
-Agreement is possible. Without such a review, test the strongest omission
-yourself. This does not require an extra reviewer.
+When an assigned independent review could change a costly choice, give the
+reviewer the original brief and material first. Get their questions before
+showing your grouping, then compare. The sets may agree. Keep any required
+final review. Otherwise test the strongest omission yourself. This does
+not require an extra reviewer.
 
 ## Test the search strategy
 
