@@ -57,8 +57,8 @@ original as verified.
 Keep source IDs, qualifiers and uncertainty with notes through compression and
 synthesis. Before a material conclusion, reopen its support if the note omits
 conditions or joins different sources. A summary is not an independent source.
-Record consequential corrections and revisit dependent conclusions. A corrected
-bibliography alone does not repair a recommendation built on the old claim.
+Record consequential corrections and revisit dependent conclusions, including
+any recommendation that relied on the original claim.
 
 ## Check the actual assertion
 
@@ -67,7 +67,16 @@ events. Distinguish an event, an actor's stated reason and an established causal
 mechanism. A quote proves what was said only if attribution and context match;
 it does not by itself establish the speaker's causal explanation.
 
+Compare the claimed action and outcome with the task and scoring rule.
+What did the subject actually do, on what material and with what help?
+Check differences in setting, model, observation date and comparator where
+they affect the answer.
+For instance, recognizing a defect after being shown where to look measures
+assisted recognition. Independent discovery remains untested.
+
 For numbers verify units, denominator, period, sample, baseline and computation.
+Keep the unit and denominator even in a short table. If they will not fit,
+omit the number rather than letting a share of visits become a share of people.
 Read table headers, footnotes and supplements when decisive. Do not invent
 precision or compare incompatible conditions. If extraction loses columns or a
 figure carries the evidence, inspect a faithful visual representation with an

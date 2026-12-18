@@ -37,8 +37,9 @@ criteria inside it rather than starting a competing process.
 
 ## Connect results, not ritual stages
 
-Before reducing feedback, changing a scenario or delivering, the recipient
-[checks original inputs against decisions](../implementation-planning/references/reconcile-inputs.md).
+Before reducing feedback, revising a scenario, changing stages or delivering,
+the recipient [checks original inputs against decisions](../implementation-planning/references/reconcile-inputs.md).
+Reuse that comparison while current, including which messages the request covers.
 Even working alone, keep an observed obstacle open if a new path only bypasses
 it. Carry limits on favorable evidence into the delivered claim.
 

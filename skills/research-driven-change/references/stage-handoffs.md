@@ -25,8 +25,10 @@ be blocked by publication capability. Tool availability does not grant permissio
 Check consequential capability early enough to avoid silently promising an
 unavailable endpoint; an untried relevant tool is not proof of unavailability.
 
-At a material transition, carry the next unresolved decision, sufficient input,
-continuing constraints, applicable evidence and the criteria needed before that
+At a material transition, reuse the recipient's comparison with the originals.
+Carry forward the checks for each effect even when one change serves several.
+Include the next unresolved decision, sufficient input, continuing constraints,
+applicable evidence and the criteria needed before that
 decision. Keep this in the existing task or handoff; a short paragraph can suffice.
 Load missing applicable criteria before choosing the mechanism, not afterward to
 justify it. Reuse criteria already read and still applicable. A present report or

@@ -8,6 +8,14 @@ second log or a required tool call.
 
 ## Find omissions
 
+For “all these points”, a stage change or a substantive dispute, establish
+what the request refers to before grouping. Check the immediately preceding
+reply in full, including your own suggestions. Which earlier exchanges does
+it build on or revise? Follow those references to the originals, including
+successful examples, refusals and superseded proposals. Even a complete list
+may cover just one source. Reconstruct the full history only if requested or
+needed to establish scope.
+
 Start from the request and updates, original returns (including partial, late
 and favorable ones), general and inline comments, replies, failures and results.
 Check what actually arrived against expected replies, pages and output limits.
@@ -18,7 +26,9 @@ version or extent of each source. Missing or truncated material leaves a gap.
 Separate effects that could remain unresolved independently. Preserve the force
 of each request, observation, doubt, suggestion or limit. Trace each to its
 decision or open question and each obligation back to its authority. A proposed
-remedy alone creates no requirement.
+remedy alone creates no requirement. Distinguish facts from hypotheses and
+show which proposals were accepted, replaced, rejected, already implemented
+or still undecided. Keep withdrawn proposals out of current commitments.
 
 For multiple points, a handoff, interruption, workaround, dispute or remaining
 gap, keep the source location, condition, expectation and discrepancy or
@@ -31,15 +41,21 @@ meaning or an allowed fingerprint separate from the revision under test.
 ## Check known points
 
 At the same location give the decision and its basis for each effect. Before
-accepting a changed scenario, ask whether the original problem could still make
-it fail. If a workaround bypasses it, retain a distinguishing check, cite the
-decision changing the requirement or keep the problem open. Check a plausible
+accepting a changed scenario or a response to an objection, compare the
+revised version with the original effect, even if every identifier matches.
+Could the check pass for a different actor, action, outcome or degree of
+certainty? Try a case where this effect fails while the others hold. A rename
+or merge works if each such failure remains detectable. Check a plausible
 valid alternative where the same rule could reject it.
+
+If a workaround bypasses the difficulty, keep it open with a distinguishing
+check unless an authorized decision changed the requirement. Cite that decision.
 
 - For a fix, show the original effect on the relevant revision and distinguish
   cause from symptom. For retention, rejection or replacement, give the
   counterexample or governing decision and preserve any remaining difficulty.
-- For transfer, point to accessible open work, its owner or unassigned status,
+- For transfer, verify the original effect and check appear in the receiving
+  work. Point to that accessible open work, its owner or unassigned status,
   and the condition for continuing. Transfer alone satisfies no requirement.
 - For unresolved or unverified work, name the obstacle, who acts next and
   what would settle it. Withhold only dependent claims and actions. Overall

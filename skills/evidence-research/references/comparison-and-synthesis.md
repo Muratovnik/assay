@@ -44,6 +44,13 @@ decimal weights or a source-vote count create false precision.
 
 ## Transfer only what fits
 
+Ask whether the reported result could hold even if the proposed conclusion
+were false. Repeated reports could all concern an issue still on file.
+To establish a loss, follow the same issue from the first report to
+the next decision. To credit a remedy, compare outcomes with an alternative.
+Keep indirect evidence for the risk it suggests. A preference study can answer
+which design people favor while leaving task completion time open.
+
 Separate outcome criteria, platform standards, implementation choices and local
 execution policy. Test a proposed rule against both the protected failure and a
 nearby legitimate case. A publication ban does not imply banning local optional
