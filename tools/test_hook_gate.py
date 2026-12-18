@@ -92,12 +92,17 @@ class PredicateTests(unittest.TestCase):
 
         for search in ['node --version; rg -F "page.screenshot(" docs',
                        'python read.py && echo "await page.ariaSnapshot()"',
-                       'node -e "console.log(1)"; rg -F "page.screenshot(" docs']:
+                       'node -e "console.log(1)"; rg -F "page.screenshot(" docs',
+                       """python -c 'print("page.screenshot()")'""",
+                       "py - <<'PY'\n# page.aria_snapshot()\nx = r'''await readSurface(page)'''\nPY",
+                       "@'\nf.write('''page.screenshot()\n'@ | python3 -"]:
             with self.subTest(search=search):
                 self.assertIsNone(classify(search))
         for script in ['node -e "await ready(); await page.screenshot()"',
                        "python -c 'page.screenshot()'",
                        "python - <<'PY'\npage.aria_snapshot()\nPY",
+                       "@'\nf.write('''await readSurface(page)''')\npage.screenshot()\n'@ | python3.11 -",
+                       "python -c 'print(f\"{page.screenshot()}\")'",
                        "@'\nawait page.screenshot()\n'@ | node --input-type=module",
                        "@'\nawait page.screenshot()\n'@ | Set-Content shot.cjs\nnode shot.cjs",
                        "echo ok;" + "\n" * 26_000 + "node -e 'await page.screenshot()'"]:
@@ -396,6 +401,11 @@ class EntryTests(unittest.TestCase):
         capture = {"command": f"node -e 'await page.screenshot({{path: \"{private}\"}})'"}
         for client, tool in (("codex", "Bash"), ("claude", "PowerShell")):
             with self.subTest(client=client):
+                writer = {"command": "@'\nwith open('sample.spec.ts', 'a') as f:\n"
+                          "    f.write(\"\"\"\nawait page.screenshot()\n\"\"\")\n'@ | python -"}
+                before = raw(event(tool, writer, turn_id="first", prompt_id="first"))
+                code, stdout, errors, _ = self.run_entry(before, client)
+                self.assertEqual((0, {}, []), (code, json.loads(stdout), errors))
                 payload = raw(event(tool, capture, turn_id="first", prompt_id="first"))
                 code, stdout, errors, _ = self.run_entry(payload, client)
                 self.assertEqual((0, []), (code, errors))

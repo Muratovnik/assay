@@ -1,4 +1,4 @@
-"""Decide from one tool call alone whether a hook check can apply to it; regular expressions only.
+"""Decide from one tool call alone whether a hook check can apply to it.
 
 The Claude hook runs before every tool call, and most calls are ones no check
 answers or records. These predicates let the hook entry tell those calls apart
@@ -35,17 +35,14 @@ MAX_COMMAND = 65_536
 
 # A visible Playwright call in a local script, not a guess based on a test or file name.
 _BROWSER_TOOL = re.compile(r"mcp__.+__browser_(?:snapshot|take_screenshot)")
-_SCRIPT = re.compile(r"(?:^|[;&|\r\n])[ \t]*(?:node(?:\.exe)?|python(?:3(?:\.\d+)?)?|py|bun|deno)(?=[ \t\r\n]|$)", re.I)
+_SCRIPT = re.compile(r"(?:^|[;&|\r\n])[ \t]*(node(?:\.exe)?|python(?:3(?:\.\d+)?)?|py|bun|deno)(?=[ \t\r\n]|$)", re.I)
 _EVAL = re.compile(r"""(?:-[ec]|--eval)[ \t]+(\\?["'])""")
 _CAPTURE = re.compile(r"(?:\bpage\s*\.\s*screenshot|\.\s*(?:ariaSnapshot|aria_snapshot))\s*\(")
 _SURFACE = re.compile(r"\bawait\s+(?:\w+\.)?readSurface\s*\(")
 
 
-def _browser_script(command):
+def _browser_script(command, invocation):
     """Only sample the program argument or body. A separate search can quote the same code."""
-    invocation = _SCRIPT.search(command)
-    if not invocation:
-        return ""
     # A PowerShell here-string piped to an interpreter, directly or via a script file.
     for quote in ("'", '"'):
         start = command.find("@" + quote)
@@ -59,6 +56,31 @@ def _browser_script(command):
         return body.partition("\n" + marker)[0] if marker else ""
     inline = _EVAL.match(tail)
     return tail[inline.end():].partition(inline[1])[0] if inline else ""
+
+
+def _python_code(script):
+    """Keep calls outside quoted examples without executing or compiling the input."""
+    import io
+    import tokenize
+
+    parts = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(script).readline):
+            if token.type == tokenize.ERRORTOKEN:
+                return ""
+            if token.type == tokenize.COMMENT:
+                continue
+            if token.type == tokenize.STRING:
+                # Python 3.11 returns an entire f-string as one token, including executable expressions.
+                if not token.string.lower().startswith(("f", "rf")):
+                    parts.append("''")
+                    continue
+            if tokenize.tok_name[token.type] in {"FSTRING_MIDDLE", "TSTRING_MIDDLE"}:
+                continue
+            parts.append(token.string)
+    except (tokenize.TokenError, SyntaxError, UnicodeError):
+        return ""
+    return " ".join(parts)
 
 
 def browser_observation(tool, data):
@@ -81,7 +103,12 @@ def browser_observation(tool, data):
     if tool in SHELLS:
         if not any(term in script for term in ("screenshot", "ariaSnapshot", "aria_snapshot", "readSurface")):
             return None
-        script = _browser_script(script)
+        invocation = _SCRIPT.search(script)
+        if not invocation:
+            return None
+        script = _browser_script(script, invocation)
+        if invocation[1].lower().startswith("py"):
+            script = _python_code(script)
     if _SURFACE.search(script):
         return "surface"
     return "capture" if _CAPTURE.search(script) else None
