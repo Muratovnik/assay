@@ -34,9 +34,12 @@ agreed decision without new evidence.
 
 ## Build the minimum sufficient plan
 
-Before grouping feedback, revising a scenario or handing off, the recipient
+Before grouping feedback, revising a scenario, resolving a dispute or handing
+off, the recipient identifies which messages the request covers, including
+the immediately preceding reply and any proposals in it, then
 [checks original inputs against decisions](references/reconcile-inputs.md).
-Keep each independent effect traceable through acceptance, even working alone.
+Even working alone, trace each independent effect to its decision and check,
+and each commitment back to its authority. A clear exchange can suffice.
 
 For each unit give its outcome, purpose, dependencies, affected parts, approach
 and observable acceptance. Preserve shared contracts and stable identifiers
