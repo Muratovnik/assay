@@ -7,6 +7,12 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.59.3](https://github.com/Muratovnik/assay/compare/v0.59.2...v0.59.3) (2026-12-18)
+
+### Bug Fixes
+
+* **hooks:** Recognize inline Python browser calls with escaped quotes in Bash and PowerShell. Quoted examples still leave the reminder available for the first capture. ([f5be4fe](https://github.com/Muratovnik/assay/commit/f5be4fe80df20b195bf878b19974baefb9fd86d4))
+
 ## [0.59.2](https://github.com/Muratovnik/assay/compare/v0.59.1...v0.59.2) (2026-12-18)
 
 ### Bug Fixes
