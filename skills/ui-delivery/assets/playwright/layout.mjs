@@ -77,6 +77,16 @@ export async function readSurfaceAfter(page, { context, scope = 'body' } = {}, a
   return readLayout(page, evidenceContext(context), { scope: selector(scope, 'scope') }, action);
 }
 
+const present = value => typeof value === 'string' && value.trim().length > 0;
+
+export function reviewOutcome(reply) {
+  if (reply?.decision === 'defect' && present(reply.evidence)) return 'findings';
+  if (reply?.decision === 'explained' && [reply.cue, reply.predicted, reply.observed, reply.comparison].every(present)) {
+    return reply.predicted === reply.observed ? 'explained' : 'findings';
+  }
+  return 'inconclusive';
+}
+
 /** Reconcile the original view with the reader's own questions and completed
  * observations. Without answers this produces the open questions for review.
  * The caller supplies evidence, including the same outcome vocabulary on both sides. */
@@ -89,19 +99,13 @@ export function reviewSurface(view, answer = () => undefined, concerns = []) {
     question: 'From the whole view, what can the user decide? Test the closest alternative.' });
   if (view.omitted) questions.push({ kind: 'omitted', count: view.omitted,
     question: 'What did a narrower or direct inspection of the remaining candidates establish?' });
-  const findings = [], inconclusive = [], explained = [];
-  const present = value => typeof value === 'string' && value.trim().length > 0;
+  const report = { findings: [], inconclusive: [], explained: [] };
   for (const question of questions) {
     if (!present(question?.question)) throw new TypeError('each surface question needs text');
     const reply = answer(question, context);
-    const record = { ...question, reply };
-    if (reply?.decision === 'defect' && present(reply.evidence)) findings.push(record);
-    else if (reply?.decision === 'explained' && [reply.cue, reply.predicted, reply.observed, reply.comparison].every(present)) {
-      if (reply.predicted === reply.observed) explained.push(record);
-      else findings.push(record);
-    } else inconclusive.push(record);
+    report[reviewOutcome(reply)].push({ ...question, reply });
   }
-  return { context, pass: !findings.length && !inconclusive.length, findings, inconclusive, explained };
+  return { context, pass: !report.findings.length && !report.inconclusive.length, ...report };
 }
 
 async function completeSurface(page, view, scope, snapshot) {

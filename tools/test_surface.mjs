@@ -80,6 +80,52 @@ test('capture the original choice before showing candidates, even when both exit
   assert.doesNotMatch(JSON.stringify(gap) + reviewLine(label, open), /private-|which level/);
 });
 
+test('a recipient reconciles each first-reading answer before accepting a handoff', async () => {
+  await page.setContent('<main>Draft</main>');
+  const expected = { ...context, mode: 'phone' };
+  const reply = { decision: 'explained', cue: 'badge', predicted: 'saved', observed: 'saved',
+    comparison: 'The other record did not change' };
+  const report = await reviewTask(page, {
+    mode: expected.mode, context,
+    first: () => ({ choice: 'save', cue: 'badge', predicted: 'saved',
+      concerns: [{ question: 'Which draft?' }, { question: 'Which folder?' }] }),
+    exercise: () => reply, answer: () => reply,
+  });
+  const source = { ...expected, initial: structuredClone(report.initial) };
+  const [one, two] = report.explained.filter(q => q.kind === 'first-reading');
+  const rest = report.explained.filter(q => q.kind !== 'first-reading');
+  const send = (...rows) => ({ ...report, explained: [...rest, ...rows] });
+  const check = (returned, gaps) => {
+    const result = matchReview(source, returned);
+    assert.equal(result.status, gaps.length ? 'unresolved' : 'checked');
+    assert.deepEqual(result.gaps.sort(), gaps.sort());
+    const line = reviewLine(source, returned);
+    assert.equal(JSON.parse(line.slice('ASSAY_UI_REVIEW '.length)).status, result.status);
+    assert.doesNotMatch(line, /Which|folder|draft/);
+  };
+  check(send(one), ['missing:1']);
+  check(send(two, one, structuredClone(one)), []);
+  const legacy = [one, two].map(({ concernIndex, ...row }) => row);
+  check(send(...legacy), []);
+  check(send(one, legacy[1]), ['address', 'missing:1']);
+  check(send(one, { ...two, concernIndex: 2 }), ['missing:1', 'unknown:2']);
+  check(send(one, { ...two, question: 'Changed?' }), ['changed:1']);
+  check(send(one, { ...two, concernIndex: [0, 1] }), ['address', 'missing:1']);
+  check(send(one, one), ['missing:1']);
+  check(send(one, two, { ...two, reply: { ...reply, cue: 'different' } }), ['conflict:1']);
+  check(send(one, { ...two, reply: {} }), ['evidence:1']);
+  check(send(one, { ...two, reply: { ...reply, observed: 'lost' } }), ['evidence:1']);
+  check({ ...send(one), initial: { ...report.initial, concerns: ['Which draft?'] } }, ['initial', 'missing:1']);
+  check({ ...report, explained: [...rest, null] }, ['report']);
+  check({ ...report, initial: null }, ['reading']);
+  check({ ...report, initial: null, findings: [null], inconclusive: [null] }, ['report']);
+  check({ ...report, initial: { ...report.initial, concerns: ['Which draft?', 'Edited?'] },
+    explained: [...rest, one, { ...two, question: 'Edited?' }] }, ['initial', 'changed:1']);
+  check(send(one, { ...two, question: 'Which draft?' }), ['changed:1']);
+  assert.equal(matchReview({ ...source, initial: undefined }, report).status, 'unresolved');
+  assert.equal(matchReview(expected, send(one)).status, 'unresolved');
+});
+
 test('only the view order changes, the saved record and the feedback must follow the selection', async () => {
   const expected = { selected: 'saved', neighbor: 'open', feedback: 'north' };
   const flow = (wrong, silent) => comparePaths(page, { context, expected,

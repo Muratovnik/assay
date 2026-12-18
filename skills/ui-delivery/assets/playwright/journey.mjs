@@ -1,7 +1,8 @@
 /** One measurement for an existing browser scenario. Product callbacks own
  * the safe action, resets, readiness and source-of-truth observations. */
+import { isDeepStrictEqual } from 'node:util';
 import { evidenceContext } from './evidence.mjs';
-import { readSurface, reviewSurface } from './layout.mjs';
+import { readSurface, reviewOutcome, reviewSurface } from './layout.mjs';
 
 const present = value => typeof value === 'string' && value.trim().length > 0;
 const identity = ({ mode, ...context }) => {
@@ -25,10 +26,10 @@ export async function reviewTask(page, {
   const reading = await first(page);
   const { choice, cue, predicted, concerns = [] } = reading ?? {};
   if (![choice, cue, predicted].every(present) || !Array.isArray(concerns) ||
-      !concerns.every(item => present(item?.question))) {
+      ![...concerns].every(item => present(item?.question))) {
     throw new TypeError('a first choice, visible cue, prediction and any open questions are required');
   }
-  const questions = concerns.map(({ question }) => ({ question, kind: 'first-reading' }));
+  const questions = concerns.map(({ question }, concernIndex) => ({ question, kind: 'first-reading', concernIndex }));
   const initial = { choice, cue, predicted, concerns: questions.map(q => q.question) };
   let outcome;
   try {
@@ -49,6 +50,51 @@ export async function reviewTask(page, {
   return { ...report, mode, initial };
 }
 
+const validReading = reading => [reading?.choice, reading?.cue, reading?.predicted].every(present) &&
+  Array.isArray(reading.concerns) && [...reading.concerns].every(present);
+
+function readingGaps(initial, report) {
+  const gaps = new Set();
+  const seen = new Map();
+  const groups = ['explained', 'inconclusive', 'findings'];
+  for (const group of groups) {
+    if (!Array.isArray(report[group])) return ['report'];
+    for (const row of report[group]) if (!present(row?.kind) || !present(row.question)) return ['report'];
+  }
+  if (!validReading(initial) || !validReading(report.initial)) return ['reading'];
+  if (!isDeepStrictEqual(initial, report.initial)) gaps.add('initial');
+  const indexed = groups.some(group => report[group].some(row => row.kind === 'first-reading' &&
+    Object.hasOwn(row, 'concernIndex')));
+  const legacy = new Map();
+  if (!indexed) initial.concerns.forEach((text, index) => legacy.set(text, legacy.has(text) ? null : index));
+  let task;
+  for (const group of groups) {
+    for (const row of report[group]) {
+      if (reviewOutcome(row.reply) !== group) {
+        gaps.add(row.kind === 'first-reading' && Number.isSafeInteger(row.concernIndex)
+          ? `evidence:${row.concernIndex}` : 'evidence');
+      }
+      if (row.kind === 'task') {
+        if (row.reply?.cue !== initial.cue || row.reply?.predicted !== initial.predicted ||
+            (task && !isDeepStrictEqual(task, row))) gaps.add('task');
+        task = row;
+      }
+      if (row.kind !== 'first-reading') continue;
+      const index = indexed ? row.concernIndex : legacy.get(row.question);
+      if (!Number.isSafeInteger(index)) {
+        gaps.add('address');
+        continue;
+      }
+      if (index < 0 || index >= initial.concerns.length) gaps.add(`unknown:${index}`);
+      else if (row.question !== initial.concerns[index]) gaps.add(`changed:${index}`);
+      if (seen.has(index) && !isDeepStrictEqual(seen.get(index), row)) gaps.add(`conflict:${index}`);
+      else seen.set(index, row);
+    }
+  }
+  for (const index of initial.concerns.keys()) if (!seen.has(index)) gaps.add(`missing:${index}`);
+  return [...gaps];
+}
+
 /** Match before reading a verdict. Name the missing dimensions without leaking their values. */
 export function matchReview(expected, report) {
   const subject = identity(expected);
@@ -56,21 +102,20 @@ export function matchReview(expected, report) {
   const gaps = Object.keys(subject).filter(key =>
     subject[key] !== (key === 'mode' ? report.mode : report.context?.[key]));
   if (gaps.length) return { status: 'unresolved', gaps };
-  if (!Array.isArray(report.findings) || !Array.isArray(report.inconclusive)) {
-    return { status: 'unresolved', gaps: ['report'] };
-  }
-  if (report.findings.length) return { status: 'defect', gaps: report.inconclusive.map(q => q.kind) };
-  if (report.pass !== true || report.inconclusive.length || !present(report.initial?.choice) ||
-      !Array.isArray(report.explained) || !report.explained.some(q => q.kind === 'task')) {
-    return { status: 'unresolved', gaps: ['reading'] };
-  }
-  return { status: 'checked', gaps: [] };
+  const initial = Object.hasOwn(expected, 'initial') ? expected.initial : report.initial;
+  const differences = readingGaps(initial, report);
+  if (differences.includes('report')) return { status: 'unresolved', gaps: differences };
+  if (report.findings.length) return { status: 'defect', gaps: [...differences, ...report.inconclusive.map(q => q.kind)] };
+  if (differences.length) return { status: 'unresolved', gaps: differences };
+  if (report.pass !== true || report.inconclusive.length ||
+      !report.explained.some(q => q.kind === 'task')) gaps.push('reading');
+  return { status: gaps.length ? 'unresolved' : 'checked', gaps };
 }
 
 /** A log line omits the reading and is never a certificate of coverage. */
 export function reviewLine(expected, report) {
   const subject = identity(expected);
-  const { status } = matchReview(subject, report);
+  const { status } = matchReview(expected, report);
   return 'ASSAY_UI_REVIEW ' + JSON.stringify({ ...subject, status });
 }
 
