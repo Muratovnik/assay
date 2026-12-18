@@ -213,7 +213,7 @@ class RegistrationGateTests(unittest.TestCase):
             aa.check(self.root),
         )
 
-    def test_added_skill_needs_its_row_in_every_readme(self) -> None:
+    def register_second_skill(self) -> None:
         write_fixture(self.root, CATALOG + EXPLICIT_SKILL)
         add_explicit_skill(self.root)
         adapter = self.root / "skills/explicit-example/agents/openai.yaml"
@@ -225,6 +225,27 @@ class RegistrationGateTests(unittest.TestCase):
             newline="\n",
         )
         aa.write_rendered(self.root)
+
+    def test_installation_table_must_be_separate_from_skill_groups(self) -> None:
+        self.register_second_skill()
+        path = self.root / "README.ru.md"
+        groups = (
+            readme_with_rows("route-subagents")
+            + "\n| Ещё | Пример |\n| :--- | ---: |\n"
+            "| [explicit-example](skills/explicit-example/SKILL.md) | Example |\n"
+        )
+        install = "| Client | Command | Notes |\n| --- | :---: | --- |\n| CLI | install | Local |\n"
+        path.write_text(groups + "\n" + install, encoding="utf-8", newline="\n")
+        self.assertEqual([], aa.check(self.root))
+
+        path.write_text(groups + install, encoding="utf-8", newline="\n")
+        self.assertEqual(
+            ["README.ru.md:10: another table header inside the skill table"],
+            aa.check(self.root),
+        )
+
+    def test_added_skill_needs_its_row_in_every_readme(self) -> None:
+        self.register_second_skill()
         self.assertEqual([], aa.check(self.root))
         path = self.root / "README.zh-CN.md"
         path.write_text(readme_with_rows("route-subagents"), encoding="utf-8", newline="\n")

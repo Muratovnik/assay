@@ -81,6 +81,9 @@ that it did not rerun it. A profile requesting
 read-only mode does not prove the effective session boundary; inherited runtime
 overrides and client behavior must be checked. Never relax settings yourself.
 If a necessary probe cannot run, report that gap without labeling it successful.
+Identify the missing observation yourself, including the state and moment
+that distinguish the competing outcomes. Ask the primary for that evidence
+on the same snapshot within the available reporting channel.
 
 Frozen read roots also bound listings, searches and Git discovery. Identify a
 snapshot by its manifest/digests; do not recover missing paths or history from

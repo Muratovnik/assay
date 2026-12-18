@@ -192,6 +192,10 @@ A reference is read to resolve a decision, not to prove effort.
 
 ## Deliver and check the artifact
 
+When a table supports a decision, check units and denominators in the delivered
+file. Trace a row where inclusion or rounding could change the answer back to
+the inputs. A correct calculation elsewhere cannot establish what was exported.
+
 For `draft/edit`, return one finished document or a brief summary after an
 authorized file edit. Keep a material unresolved claim visible where needed,
 without turning a clean document into a service log. For `review`, report real

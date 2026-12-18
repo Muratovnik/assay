@@ -22,16 +22,16 @@ if __package__:
     from .plugin_package import codex_interface, write_package
     from .skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
-        markdown_problems, published_tree, tree_paths, unreachable_problems,
-        validate_plain_tree,
+        embedded_table_headers, markdown_problems, published_tree, tree_paths,
+        unreachable_problems, validate_plain_tree,
     )
 else:
     from asset_formats import ContractError, frontmatter, openai_adapter_document
     from plugin_package import codex_interface, write_package
     from skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
-        markdown_problems, published_tree, tree_paths, unreachable_problems,
-        validate_plain_tree,
+        embedded_table_headers, markdown_problems, published_tree, tree_paths,
+        unreachable_problems, validate_plain_tree,
     )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -699,12 +699,15 @@ README_SKILL_TABLES = ("README.md", "README.ru.md", "README.zh-CN.md")
 
 def readme_registration_problems(root: Path, catalog: Catalog,
                                  known: set[str] | None = None) -> list[str]:
-    """Name each catalogued skill that a README skill table does not list.
+    """Check README skill tables for missing entries and merged tables.
 
     The tables are hand-written and translated, so this checks presence of the
     row ``| [name](skills/name/SKILL.md) | ...`` and never generates it.
     """
-    skills = [asset for asset in catalog.assets if asset.kind == "skill"]
+    rows = {}
+    for asset in skill_assets(catalog):
+        link = f"[{asset.name}]({asset.path}/SKILL.md)"
+        rows[f"| {link} |"] = (asset.name, link)
     problems: list[str] = []
     for readme in README_SKILL_TABLES:
         path = root / readme
@@ -712,16 +715,14 @@ def readme_registration_problems(root: Path, catalog: Catalog,
             problems.append(f"{readme}: missing; it must list every catalogued skill")
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        for asset in skills:
-            row = re.compile(
-                rf"^\| \[{re.escape(asset.name)}\]\({re.escape(asset.path)}/SKILL\.md\) \|",
-                re.MULTILINE,
-            )
-            if not row.search(text):
-                problems.append(
-                    f"{readme}: skill table has no row for {asset.name} "
-                    f"([{asset.name}]({asset.path}/SKILL.md))"
-                )
+        for row, (name, link) in rows.items():
+            if not re.search("^" + re.escape(row), text, re.MULTILINE):
+                problems.append(f"{readme}: skill table has no row for {name} ({link})")
+        try:
+            for line in embedded_table_headers(text, tuple(rows)):
+                problems.append(f"{readme}:{line}: another table header inside the skill table")
+        except ContractError as error:
+            problems.append(f"{readme}: {error}")
     return problems
 
 

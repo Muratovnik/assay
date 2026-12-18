@@ -121,7 +121,7 @@ class _HTMLReferences(HTMLParser):
             )
 
 
-def _parse(text: str) -> list:
+def _markdown_parser():
     try:
         from markdown_it import MarkdownIt
     except ImportError as error:
@@ -129,10 +129,42 @@ def _parse(text: str) -> list:
             "Markdown validation requires markdown-it-py; install "
             "requirements-tools.txt in your tooling environment"
         ) from error
+    return MarkdownIt("commonmark")
+
+
+def _parse(text: str) -> list:
     match = FRONTMATTER.match(text)
     if match:
         text = text[match.end():]
-    return MarkdownIt("commonmark").parse(text)
+    return _markdown_parser().parse(text)
+
+
+def embedded_table_headers(text: str, row_prefixes: tuple[str, ...]) -> list[int]:
+    """Locate second headers swallowed as body rows in tables of interest."""
+    lines = text.split("\n")
+    candidates = {
+        i for i, line in enumerate(lines)
+        if i and "|" in lines[i - 1] and "-" in line and not line.strip(" \t|:-")
+    }
+    if len(candidates) < 2:
+        return []
+
+    parser = _markdown_parser().enable("table").disable("inline")
+    headers = []
+    for token in parser.parse(text):
+        if token.type != "table_open":
+            continue
+        start, end = token.map
+        if not any(line.startswith(row_prefixes) for line in lines[start + 2:end]):
+            continue
+        for i in range(start + 3, end):
+            if i not in candidates:
+                continue
+            # Reparse the pair alone to recover columns truncated by the outer table.
+            pair = parser.parse(lines[i - 1] + "\n" + lines[i])
+            if pair and pair[0].type == "table_open":
+                headers.append(i)
+    return headers
 
 
 # Use the same heading rules in the standalone skill and the project gate.

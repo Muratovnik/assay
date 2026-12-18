@@ -90,6 +90,13 @@ For shared mutable setup, growing suites or relocated tests, read
 
 ## Implement without manufacturing success
 
+Before repairing a failing check, compare the original action and observation
+with the proposed ones. Would the same failure still be visible after changing
+input, substituting a mock, adding a click, wait or retry, or narrowing the
+sample? Setup that restores a missing precondition is valid. If it removes the
+obstacle under investigation, check the effect before that step or report the
+lost coverage separately. Keep an authorized change of requirement explicit.
+
 Make setup, the actual action and observations distinguishable. Setup must not
 perform the behavior the application is supposed to provide. Await asynchronous
 work and assertions, and verify that the intended test is discovered and runs.

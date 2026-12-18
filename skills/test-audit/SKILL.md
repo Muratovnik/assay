@@ -61,6 +61,11 @@ expectations). Include supporting fixtures, mocks, helpers, discovery filters,
 skips, expected failures, retries and relevant CI configuration. Determine what
 actually runs and whether its asserted effect is reachable.
 
+For a repaired test, compare the old and new paths at the first changed step
+using the [test repair criteria](../test-writing/SKILL.md#implement-without-manufacturing-success).
+Distinguish a restored precondition from a bypass even when both runs end
+with the same assertions.
+
 For fixture isolation, suite structure or test relocation, verify the applicable
 [test-writing maintenance criteria](../test-writing/references/suite-maintenance.md)
 against actual fixture lifetimes, preserved scenarios, collection and required
