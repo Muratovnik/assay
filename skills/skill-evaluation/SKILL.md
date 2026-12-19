@@ -1,6 +1,6 @@
 ---
 name: skill-evaluation
-description: Diagnose skill failures and evaluate whether a proposed method improves task outcomes. Use for behavioral skill assessment, not routine authoring or metadata edits.
+description: Evaluate a new skill or a material change before choosing test tasks. Diagnose misfires and check whether a method improves real outcomes. Skip routine packaging, typos and inert metadata edits.
 license: MIT
 metadata:
   assay-optional-skills: "code-change evidence-research implementation-planning research-driven-change route-subagents test-audit"
@@ -11,6 +11,20 @@ metadata:
 Evaluate the useful difference a skill makes. Use the client's ordinary
 authoring workflow for packaging and metadata; this method supplies behavioral
 diagnosis and evidence criteria. Routine skill authoring is a different task.
+
+Before choosing examples for a new skill or behavior change, identify the
+decision a user needs to get right and where its effect can first be checked.
+Keep a focused probe for diagnosis. To claim improvement in everyday work,
+start from an ordinary request without the answer or route, follow the actual
+result through handoff and any correction, and include work where the skill
+never fired. A supplied scenario cannot show independent discovery.
+
+Before spending a comparison, check that each task can reject a convincing
+miss despite nearby success, accept a different valid solution and leave
+missing evidence unknown. If the check fails or even perfect remaining results
+cannot support the decision, stop selection. Keep the diagnostic evidence.
+Use [evaluation design](references/eval-design.md) for those checks. Reuse
+sufficient evidence. This does not require a campaign for every edit.
 
 ## Locate the failure
 

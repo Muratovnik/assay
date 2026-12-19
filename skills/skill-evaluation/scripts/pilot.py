@@ -170,3 +170,29 @@ class Exposure:
 def require_match(left: Exposure, right: Exposure):
     if left.identity() != right.identity():
         raise ValueError("unmatched pilot conditions")
+
+
+def require_calibration(tasks: dict[str, dict[str, str]],
+                        observations: Iterable[tuple[str, str, str]],
+                        *, visible: Iterable[str]) -> None:
+    """Compare frozen answer identities with separately observed control grades."""
+    verdicts = {"original": "pass", "alternative": "pass",
+                "shortcut": "fail", "incomplete": "unknown"}
+    expected = {}
+    exposed = set(visible)
+    if not tasks:
+        raise ValueError("empty calibration")
+    for task, controls in tasks.items():
+        if not task.strip() or controls.keys() != verdicts.keys():
+            raise ValueError("missing or unexpected control")
+        for role, digest in controls.items():
+            key = task, digest
+            if not digest.strip() or key in expected or digest in exposed:
+                raise ValueError("missing, repeated or exposed control")
+            expected[key] = verdicts[role]
+    for task, digest, verdict in observations:
+        key = task, digest
+        if key not in expected or expected.pop(key) != verdict:
+            raise ValueError("unexpected control or wrong verdict")
+    if expected:
+        raise ValueError("missing calibration observations")

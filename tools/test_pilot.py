@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/skill-evaluation/scripts"))
 try:
-    from pilot import Claude, Exposure, Series, Skill, require_match
+    from pilot import Claude, Exposure, Series, Skill, require_calibration, require_match
 finally:
     sys.path.pop(0)
 
@@ -102,6 +102,35 @@ class PilotTests(unittest.TestCase):
                        dict(model="claude-"), dict(effort="")]:
             with self.assertRaises(ValueError):
                 replace(CLIENT, **fields).launch()
+
+
+class CalibrationTests(unittest.TestCase):
+    tasks = {"move": dict(original="one", alternative="two", shortcut="three", incomplete="four")}
+    scores = [("move", "two", "pass"), ("move", "four", "unknown"),
+              ("move", "three", "fail"), ("move", "one", "pass")]
+
+    def test_equivalent_route_and_unrelated_visible_input(self):
+        require_calibration(self.tasks, reversed(self.scores), visible=["brief"])
+
+    def test_equal_counts_cannot_hide_a_replacement_or_false_acceptance(self):
+        for bad in [("move", "other", "pass"), ("rename", "one", "pass"),
+                    self.scores[0], ("move", "one", "unknown")]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                require_calibration(self.tasks, self.scores[:-1] + [bad], visible=[])
+        for i in (1, 2):
+            scores = self.scores.copy()
+            scores[i] = (*scores[i][:2], "pass")
+            with self.assertRaises(ValueError):
+                require_calibration(self.tasks, scores, visible=[])
+
+    def test_no_credit_for_leaks_or_incomplete_tasks(self):
+        for tasks, rows, visible in [
+                ({}, [], []), (self.tasks, [], []), (self.tasks, self.scores, ["three"]),
+                (self.tasks, self.scores[:-1], []), ({"move": {}}, [], []),
+                ({"move": dict(self.tasks["move"], alternative="one")}, self.scores, []),
+                (dict(self.tasks, copy=self.tasks["move"]), self.scores, [])]:
+            with self.subTest(tasks=tasks, visible=visible), self.assertRaises(ValueError):
+                require_calibration(tasks, rows, visible=visible)
 
 
 class ExposureTests(unittest.TestCase):
