@@ -103,14 +103,6 @@ the surrounding conditions. Keep unmatched runs as separate observations.
 Missing traces or an unresolved listing leave comparability unknown. An empty
 control inventory requires separate positive evidence of absence.
 
-For a selection test, match availability before the decision. A choice
-to skip the skill under equal conditions is an outcome. Keep that choice
-out of the matched inputs. An unrelated difference in available tools or
-permissions makes the pair ineligible for a win. Retain the attempt, cost
-and potential harm in the original denominator and test both directions
-for an unknown result. Check the same input on both sides to distinguish
-an intended change in behavior from accidental drift.
-
 For Claude print mode, use `Claude(model, effort, permission, max_turns)` with
 the exact model ID. Its arguments disable automatic review by selecting a
 non-auto mode and its environment disables the advisor. Check the effective
