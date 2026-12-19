@@ -7,6 +7,19 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.60.0](https://github.com/Muratovnik/assay/compare/v0.59.3...v0.60.0) (2026-12-19)
+
+### Features
+
+* **hooks:** Ask Codex to explain what it will check and name the procedure and skill once in an existing progress update. Lead with the reason when explaining a decision, or put the names on a separate line in a long update. ([1a775c2](https://github.com/Muratovnik/assay/commit/1a775c2d43e9278200bea9a7150924c1208b5da1))
+
+### Bug Fixes
+
+* **research:** Check whether search filters exclude part of the original question. When reporting interim results, distinguish the current finding from what remains open. ([83d2ee1](https://github.com/Muratovnik/assay/commit/83d2ee18e585aa0ef2640d8e3da84de5a5e43884), [894209f](https://github.com/Muratovnik/assay/commit/894209f4b1f785f86398a485f5c45743dd74b4a5))
+* **evidence-research:** Distinguish finding a problem independently from recognizing it after a hint. Check what each study measured and whether multiple reports used the same sample. ([54dc1a5](https://github.com/Muratovnik/assay/commit/54dc1a5c34ca76f9f4b887d734c3106b5e937be1))
+* **planning:** Check each requested outcome against the original discussion before combining items or handing off a plan. Keep proposals distinct from decisions. ([8c1b27a](https://github.com/Muratovnik/assay/commit/8c1b27a349e2d55c3a52006b0cdfaa52209ae304))
+* **ui-delivery:** Flag missing or changed scan questions when comparing a review with the original screen measurements. Reordered answers and identical retries still pass. ([dc9909d](https://github.com/Muratovnik/assay/commit/dc9909d23b152588b98a50702e2ec70b9df8dd8f))
+
 ## [0.59.3](https://github.com/Muratovnik/assay/compare/v0.59.2...v0.59.3) (2026-12-18)
 
 ### Bug Fixes
