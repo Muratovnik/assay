@@ -7,6 +7,13 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.61.0](https://github.com/Muratovnik/assay/compare/v0.60.0...v0.61.0) (2026-12-19)
+
+### Features
+
+* **ui-delivery:** Compare two ways to finish an open-ended task using the same difficult data. Check which visual cues help people choose the right item. Record where a first attempt went wrong even when a retry succeeds. ([df582a8](https://github.com/Muratovnik/assay/commit/df582a88db1a6b3fa153537e700c08bf331db897))
+* **skill-evaluation:** Start with the decision a skill should help someone make. Follow the result through handoff and corrections. Check whether an evaluation accepts a valid alternative, rejects a plausible shortcut and leaves missing evidence unresolved. The new `require_calibration` helper checks recorded control identities and verdicts. ([9f25bc4](https://github.com/Muratovnik/assay/commit/9f25bc43c6a0be52a43a8568b254df1231238d0d), [df582a8](https://github.com/Muratovnik/assay/commit/df582a88db1a6b3fa153537e700c08bf331db897))
+
 ## [0.60.0](https://github.com/Muratovnik/assay/compare/v0.59.3...v0.60.0) (2026-12-19)
 
 ### Features
