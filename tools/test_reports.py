@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -79,6 +80,49 @@ class LineTests(unittest.TestCase):
             with self.subTest(row=row):
                 self.assertFalse(reports.VERIFIED.search(row))
 
+    def test_chinese_labels_count_as_a_line_a_table_row_and_a_heading(self):
+        for text in ("已验证：单元测试 — 本地 — 解析器修复之后", "- 未验证: Linux — 没有运行器", "**已验证**：测试",
+                     "| 已验证 | 单元测试 | 通过 |", "| **未验证** | CI | 无权限 |"):
+            with self.subTest(text=text):
+                self.assertTrue(reports.VERIFIED.search("完成。\n\n" + text))
+        # The header row and a status word inside a sentence or a later cell are no report line.
+        for text in ("| 状态 | 检查 | 结果 |", "我已验证：解析器", "| 测试 | 已验证 |", "已验证了解析器"):
+            with self.subTest(text=text):
+                self.assertFalse(reports.VERIFIED.search(text))
+        # A Chinese heading can go on without a space, as an English one does after one.
+        for heading in ("## 已有什么", "### 2. 已有什么", "## 已有什么与取舍"):
+            with self.subTest(heading=heading):
+                self.assertTrue(reports.EXISTING.search("# 计划\n\n" + heading + "\n- x"))
+        self.assertFalse(reports.EXISTING.search("已有什么：无"))
+
+    def test_the_skills_name_the_forms_the_check_reads_and_no_others(self):
+        def passage(skill, marker):
+            """The skill's text from the marker to the end of the clause that names the English fallback."""
+            text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            found = re.findall(re.escape(marker) + r".*?any other language[^.;:)]*", text, re.S)
+            self.assertEqual(1, len(found), (skill, marker))
+            return found[0]
+
+        def localized(text):
+            """The forms in code spans that are not ASCII, a table header split into its column names."""
+            spans = re.findall(r"`([^`\n]+)`", text)
+            return {name.strip() for span in spans for name in span.split("|") if not name.strip().isascii()}
+
+        report = passage("code-change", "Write the labels and column names")
+        plan = passage("implementation-planning", "section headed `What already exists`")
+        table = ("Status", "Check", "Result", "Verified", "Not verified")
+        self.assertEqual({form for label in table for form in reports.LABELS[label]}, localized(report))
+        self.assertEqual(set(reports.LABELS["What already exists"]), localized(plan))
+        for text in (report, plan):
+            for language in reports.LANGUAGES:
+                self.assertIn(language, text)
+            self.assertIn("English", text)
+        self.assertEqual(set(reports.LABELS), {*table, "What already exists"})
+        # Each form is in the language the table puts it under, so a swapped pair fails.
+        for russian, chinese in reports.LABELS.values():
+            self.assertRegex(russian, r"^[А-Яа-яЁё ]+$")
+            self.assertRegex(chinese, r"^[\u4e00-\u9fff]+$")
+
     def test_the_activation_list_matches_the_module(self):
         self.assertEqual(reports.RULES, activation.REPORT_RULES)
         self.assertEqual(frozenset(reports.RULES), activation.load_rules(ROOT)[0].report_rules)
@@ -117,7 +161,7 @@ class StopTests(unittest.TestCase):
                 text = self.note(self.stop(prompt(), edit(path)))
                 self.assertIn("this turn edited " + path.split("\\")[-1], text)
                 self.assertIn("a table `Status | Check | Result`", text)
-                self.assertIn("labels in the reply's language", text)
+                self.assertIn("labels in the reply's language if it is Russian or Chinese, otherwise in English", text)
                 # Cost counts in minutes of the role's level: a whole suite is one call, not a cheap check.
                 self.assertIn("a check of your role's level that finishes within minutes is run now", text)
                 self.assertNotIn("a call or two", text)

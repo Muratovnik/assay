@@ -824,8 +824,9 @@ A hook cannot judge whether a check was the right one or whether a ready-made
 solution existed, but it can see that the line stating it is missing. `code-change`
 asks for a table `Status | Check | Result` after editing code, with a `Verified` row
 per material check and a `Not verified` row for a check that was tried and failed or
-cannot be known yet, labels in the reply's language; `ui-delivery` refers to it, and
-`implementation-planning` asks a plan file for a `What already exists` section.
+cannot be known yet; `ui-delivery` refers to it, and `implementation-planning` asks
+a plan file for a `What already exists` section. Each skill names its labels in
+Russian and Chinese too and keeps the English ones in any other language.
 
 At `Stop` and `SubagentStop`, the hook reads the turn back to its start and stops
 at a compaction. The turn continues once with one note listing each missing line:
@@ -849,8 +850,10 @@ check reports no decision; `report-reuse`, the ID of the removed row, is still
 accepted in `disabled_rules` and does nothing.
 
 A label counts as the first cell of a table row, or before a colon at the start of a
-line, in a list item or in bold; `Проверено`, `Не проверено` and `Что уже есть` count
-too. Files are named
+line, in a list item or in bold, a full-width colon `：` included. The Russian
+`Проверено`, `Не проверено` and `Что уже есть` and the Chinese `已验证`, `未验证`
+and `已有什么` count too; the hook reads them from the same table the skills are
+checked against, so a label in another language is not recognised. Files are named
 by their last path part, and the classes of files are the mid-turn note's. A shell
 edit is seen only through the files the turn stages with `git add`. A subagent's
 report and a queued task notification do not start a turn, so an edit that an earlier

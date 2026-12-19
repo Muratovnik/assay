@@ -52,8 +52,9 @@ independently. Where their answers must agree, name the rule's owner, permitted
 variation and the observation that checks agreement across consumers. Leave
 unshared implementation choices to each unit.
 
-A plan written to a file has a section headed `What already exists` (a localized
-heading such as `Что уже есть` serves the same): the project and platform
+A plan written to a file has a section headed `What already exists` (in a Russian
+plan `Что уже есть`, in a Chinese one `已有什么`, in any other language the English
+heading): the project and platform
 capabilities and maintained external solutions the plan relies on or rejects,
 where they were looked for and why each fits or does not. When the plan adds no
 capability, one line saying so is the whole section.

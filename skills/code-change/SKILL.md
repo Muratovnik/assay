@@ -238,8 +238,10 @@ what closing it costs, and leave out the rest; do not explain a check you did no
 try, since a reason written afterwards cannot be checked. When the check the request
 named covers the change, write none. Keep cells short and put longer detail under
 the table.
-Write the labels and column names in the reply's language, such as `Проверено`,
-`Не проверено` and `Статус | Проверка | Итог`. When the change modified or removed
+Write the labels and column names in the reply's language when it is Russian
+(`Проверено`, `Не проверено`, `Статус | Проверка | Итог`) or Chinese (`已验证`,
+`未验证`, `状态 | 检查 | 结果`); in any other language keep the English ones.
+When the change modified or removed
 existing tests, add `Tests changed: <tests> — <why>` under the table. Include the
 [reuse line](references/reuse-and-migration.md#report-the-reuse-decision)
 only when a reuse decision was taken: own code written or kept for behavior that

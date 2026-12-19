@@ -7,7 +7,8 @@ written plan must carry: a table row or a line labelled `Verified` or `Not
 verified` after editing code, a `What already exists` section in a plan file.
 A file named like a plan is a plan only when the agent has loaded
 implementation-planning, counted as the skill gate counts loads: a file of
-verdicts named `plans.md` is not one. Localized labels count.
+verdicts named `plans.md` is not one. The Russian and Chinese labels the skills
+name count too; see LABELS.
 There is no row for the reuse line: whether a reuse decision was taken is not
 visible in the tool calls, and a `Reuse: not applicable` line written to satisfy
 the check reports no decision. On Stop or SubagentStop the turn
@@ -37,7 +38,8 @@ class Row:
 
 ROWS = (
     Row("report-verification", "code-change", "the final message has no verification report",
-        "a table `Status | Check | Result` with a `Verified` row per material check, labels in the reply's language"),
+        "a table `Status | Check | Result` with a `Verified` row per material check, labels in the reply's language "
+        "if it is Russian or Chinese, otherwise in English"),
     Row("plan-existing", "implementation-planning", "the plan has no section on what already exists",
         "a `What already exists` section: capabilities and solutions considered, where they were looked for, why "
         "each fits or not"),
@@ -46,13 +48,34 @@ RULES = tuple(row.rule for row in ROWS)
 
 MAX_TEXT = 65_536
 MAX_ITEMS = 3
-# A label at the start of a line, optionally in a list item or bold.
-LABEL = r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|__)?(?:{})(?:\*\*|__)?[ \t]*:"
+# The labels the skills name, in English with their forms in LANGUAGES. A report or plan in any other
+# language keeps the English ones. code-change names the table's labels and implementation-planning the
+# heading; a test holds both passages to this table. The check reads the two statuses and the heading.
+LANGUAGES = ("Russian", "Chinese")
+LABELS = {
+    "Status": ("Статус", "状态"),
+    "Check": ("Проверка", "检查"),
+    "Result": ("Итог", "结果"),
+    "Verified": ("Проверено", "已验证"),
+    "Not verified": ("Не проверено", "未验证"),
+    "What already exists": ("Что уже есть", "已有什么"),
+}
+
+
+def _forms(*labels):
+    """An alternation of every form of the labels, a space matching any run of spaces or tabs."""
+    return "|".join(re.escape(form).replace("\\ ", "[ \\t]+") for label in labels for form in (label, *LABELS[label]))
+
+
+# A label at the start of a line, optionally in a list item or bold; Chinese text ends it with a full-width colon.
+LABEL = r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|__)?(?:{})(?:\*\*|__)?[ \t]*[:：]"
 # The same label as the first cell of a table row.
 CELL = r"^[ \t]*\|[ \t]*(?:\*\*|__)?(?:{})(?:\*\*|__)?[ \t]*\|"
-STATUS = r"not[ \t]+verified|verified|не[ \t]+проверено|проверено"
+STATUS = _forms("Not verified", "Verified")
 VERIFIED = re.compile(LABEL.format(STATUS) + "|" + CELL.format(STATUS), re.I | re.M)
-EXISTING = re.compile(r"^[ \t]*#{1,6}[ \t]+(?:\d+[.)][ \t]*)?(?:what already exists|что уже есть)\b", re.I | re.M)
+# A heading may go on after the label; Chinese, written without spaces, needs no word boundary there.
+EXISTING = re.compile(r"^[ \t]*#{1,6}[ \t]+(?:\d+[.)][ \t]*)?(?:" + _forms("What already exists")
+                      + r")(?:(?<![\u4e00-\u9fff])\b|(?<=[\u4e00-\u9fff]))", re.I | re.M)
 # A file that holds behavior: source, a test or an interface.
 CODE = frozenset({"midturn-code-change", "midturn-test-writing", "midturn-ui-delivery"})
 # What the client answers when a launched command or agent keeps running after the call returns, or when
