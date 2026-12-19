@@ -8,6 +8,7 @@ This method specifies decisions and evidence, not a runner or a grading service.
 ## Contents
 
 - [Define the decision and the population](#define-the-decision-and-the-population)
+- [Follow the work to its recipient](#follow-the-work-to-its-recipient)
 - [Separate development, selection and final evidence](#separate-development-selection-and-final-evidence)
 - [Calibrate the evaluator before trusting its verdict](#calibrate-the-evaluator-before-trusting-its-verdict)
 - [Freeze a usable measurement](#freeze-a-usable-measurement)
@@ -33,6 +34,50 @@ intended outcome; a saturated capability set may no longer distinguish quality
 improvements. Preserve the regression set and consider a separately justified
 challenge set or a cost objective with quality constraints, not harder grading
 for its own sake. Do not prescribe a universal pass-rate threshold.
+
+## Follow the work to its recipient
+
+Recover the request, obligations and project state before the relevant
+decision. Preserve competing options, unfinished work, realistic data,
+permissions, nearby working behavior and ordinary distractions. Match the
+distribution of roles, difficulty, transitions and available tools to the
+intended work or narrow the claim. Withhold later complaints, fixes and
+answer-bearing examples until their original point. Use safe copies. Test
+read access to the actual instructions, permitted changes, denied access
+to other runs and keys, and restoration under the participant's permissions.
+Verify that replacements for live services preserve the effect in question.
+
+Use separate copies across conditions. Within each, pass the actual output
+and ordinary context to the next role. Preserve first attempts, workarounds,
+first delivery and what reached the recipient. Introduce a scheduled event
+only when its condition occurs. Record missing transitions. Give both sides
+the same opportunity to respond to later feedback. Keep pre-delivery help
+separate from returns after delivery. A later fix cannot earn earlier credit.
+Do not add a reviewer to work normally completed alone.
+
+Separate the following claims when they matter.
+
+| Claim | Observation |
+| --- | --- |
+| Design | Reach the intended goal on the author's own result, including recovery and the path without failure. Check the exact objects and repeated input. |
+| Clarity | Record an unaided first choice and its basis before testing the transition. A second independent first view needs a fresh reader. Model choices cannot establish human perception. |
+| Discovery | Of reachable situations, which were independently chosen and reached before help? Distinguish no attempt, failed attempt, obstruction and missing traces. |
+| Recognition | On identical evidence, separate explained difficulty despite success, misses, false alarms and justified uncertainty. Also count independent discovery followed by recognition. |
+| Continuity | Recover each distinct condition from the sources. Check its meaning at capture, handoff, resumption and delivery, including qualifications in approvals. Identify the first loss and count false closures among claimed fixes. |
+
+Check a changed route against the goal. Prevention, a missing capability
+and an unobserved action are different outcomes. None earns recognition
+credit. A live handoff with an owner and next check preserves an obligation
+but does not resolve it. Verify the original effect on the delivered version
+or justify dismissal. Revisit conclusions affected by a correction. Keep
+unaffected decisions when only spelling changed.
+
+For ordinary work sample incoming requests before reading results. Keep
+simple, interrupted, unassisted and no-complaint cases in view, including
+non-use. Reconcile inclusion counts and account for unequal selection.
+Use comparable groups and equal time for returns. Where the full set of
+possible issues is unknown, report tasks with confirmed unexpected finds
+and first user corrections separately. Silence cannot establish success.
 
 ## Separate development, selection and final evidence
 
@@ -87,6 +132,25 @@ their results with the measurement. A task whose correct control fails is broken
 or unsolvable as set: repair or exclude it before the comparison and record why.
 One whose shortcut passes cannot show the claimed improvement; keep it only as a
 guard. Controls on some tasks vouch for no other task.
+
+For a comparison that will select a method, also try a valid alternative
+and a record lacking the decisive observation. Shuffle the examples.
+For instance, replace one selected object while retaining the count,
+then reach the original set by a different path. Check which object the
+recipient got. Test whether a qualification vanished under an unchanged
+identifier. Compare independent readings against primary evidence.
+Keep a disputed outcome unknown until the evidence settles it.
+
+Where the evaluation already records control identities and verdicts, use
+[pilot controls](../scripts/pilot.py) outside the subject's workspace.
+Give `require_calibration` a frozen mapping from task IDs to the four
+control content digests keyed by `original`, `alternative`, `shortcut` and
+`incomplete`. Supply observed (task ID, digest, verdict) rows in any order
+and the digests accessible to the subject. Reject exposed controls and
+incomplete, substituted or misgraded sets before selection. This checks
+recorded identities and decisions. It cannot judge meaning or establish
+isolation on its own. Do not include an answer digest for material that
+belongs in the ordinary input.
 
 For receipt-based acceptance, identify the claim, actual subject/input identity,
 operation and discriminating observation. Reading an evidence file or receiving
@@ -155,6 +219,17 @@ analysis tools. Account for grouped tasks, repeated trials and adaptive selectio
 more decimal places or a naive interval do not fix dependence. When the available
 sample cannot distinguish a worthwhile change from noise, limit the claim or
 propose a budgeted extension rather than declaring equivalence or a winner.
+
+Before each expensive selection pair, test all required thresholds against
+the best remaining outcome without opening final evidence. Stop an impossible
+branch. Do not declare an early winner. Report paired wins, losses, joint
+successes, joint failures, partial results and unknowns by family. Show
+whether disputed or missing observations could reverse the decision. Ties at
+the ceiling cannot demonstrate equivalence or transfer. Keep diagnostics on
+their agreed schedule. Count time to first useful output and completion,
+coordination, corrections, user actions, overlapping waits only once and
+cached input separately. Separate evaluation cost from recurring overhead.
+Do not retain extra steps on unmeasured cost or evidence of harm.
 
 Changing tasks, grading requirements, judge settings, population weights or the
 failure-accounting policy changes the measurement. Keep the previous task/grader

@@ -298,6 +298,14 @@ the same hard state and name the observation that would change the choice.
 Keep accepted choices with the existing product decision. Routine local repairs
 use the established layout.
 
+On the built view, check which signal wins against the others. If simplifying
+a busy area, remove just one competing label, boundary or accent on a copy.
+Can the person still pick the right item, compare its value with its peers
+and find the next action? Restore the smallest cue that changes a wrong
+reading. Compare all three readings at the width or state where they diverge.
+Keep useful density, including color that supports a comparison. With no
+demonstrable gain, keep the original.
+
 ## Optional composition pilot for new surfaces
 
 When the composition will spread to other views, build a representative working

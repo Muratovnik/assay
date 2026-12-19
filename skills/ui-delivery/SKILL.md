@@ -28,6 +28,10 @@ For [keyboard submission](references/forms-and-input.md), Enter on an already
 focused button tests that button alone. Compare the resulting records.
 
 Leave room for a follow-up you can choose only after seeing the result.
+For a consequential path, pick a plausible wrong outcome that could pass
+the current check. Which ordinary change of conditions would expose it?
+Try that route while the clue is still observable. Distinguish reaching
+it on your own from replaying a supplied path.
 With JS Playwright, import the helpers
 from [layout.mjs](assets/playwright/layout.mjs) relative to this skill.
 After your own first look, read the [initial view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
@@ -61,6 +65,13 @@ confirmed error within scope. An unanswered question stays open.
 Before adding a dismissal or wait to a failing check, [compare the revised
 scenario with the original obstacle](../implementation-planning/references/reconcile-inputs.md#check-known-points).
 Observe the affected state first or keep its effect unresolved.
+
+**When designing a workflow**, start with what the person knows. If the route
+is open, compare two ways to finish the same job on the same difficult data,
+including the current route where one exists. Trace the intended object through
+a wrong turn or failure and back. Which route avoids a search, a decision from
+memory or repeated input without hiding the scope of a write? What would reverse
+the choice? For a fixed design or local repair, check the agreed step instead.
 
 **Before splitting work across parts of one view**, walk one task through the
 assembled view or a rough sketch. When a component changes context, compare

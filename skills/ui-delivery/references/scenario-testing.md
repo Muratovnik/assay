@@ -44,12 +44,28 @@ for detail. Do not turn this into every-device testing for a local repair. A
 fresh combination such as filter + pagination + return or edit + row switch +
 late save can reveal gaps that isolated complaint cases miss.
 
+Choose the next probe by how often the path is used, what could go wrong
+and how hard it is to undo. Start with one change. Combine it with a second
+when the first changes its effect. For instance, narrowing a result list
+matters differently when the first group is empty. Follow leads from the
+actual view. Preserve what was visible before help or a workaround. A risk
+you named but couldn't reach stays open. Use the brief throughout and finish
+the supplied cases even if exploration took another route.
+
 ## Choose distinguishing checks
 
 Give the goal and starting view without the click path. Record the first
 choice, the cue for it and any detour or help needed. Why take this step now?
 What shows progress? A different successful route can be valid. A script that
 already knows where to click cannot establish discoverability.
+
+When the operation succeeds, look back at the first attempt. What did the
+person expect, what happened instead and how did they recover? Someone may
+try a status, get no response and then find the link that opens the correct
+record. Identify the lost step even though the destination and data are
+right. A direct alternative or a deliberate confirmation can be valid.
+Without an observed attempt, describe the risk and what would disprove it.
+Do not infer a person's intentions from a scripted action.
 
 Choose a pair that forces a different answer. For example, an equipment
 panel shows the same serial number before and after a handover. Which team

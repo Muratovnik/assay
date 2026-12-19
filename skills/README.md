@@ -12,7 +12,7 @@ Declared automatic activation is eligibility, not a successful-run receipt.
 | [ui-delivery](ui-delivery/SKILL.md) | automatic | Design, build, transfer, edit or review UI and its design artifacts, from operational screens to mockups, component libraries and their code. |
 | [product-flow-mapping](product-flow-mapping/SKILL.md) | automatic | Reconstruct, document, review or update existing product journeys and their screens, states and controls for redesign, handoff or coverage analysis. |
 | [independent-audit](independent-audit/SKILL.md) | automatic | Audit a requested plan, change, architecture, repository, release or migration against its brief and evidence. |
-| [skill-evaluation](skill-evaluation/SKILL.md) | automatic | Diagnose skill failures and evaluate whether a proposed method improves task outcomes. |
+| [skill-evaluation](skill-evaluation/SKILL.md) | automatic | Evaluate a new skill or a material change before choosing test tasks. |
 | [evidence-research](evidence-research/SKILL.md) | automatic | Investigate questions or compare options using source-grounded research and synthesis. |
 | [research-driven-change](research-driven-change/SKILL.md) | automatic | Coordinate research-backed changes across requested stages, from comparing existing solutions and choosing an approach to planning, implementation, review and delivery. |
 | [test-writing](test-writing/SKILL.md) | automatic | Write or repair automated tests for justified behavior and meaningful regression protection. |
