@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 from runtime.activation import evaluate, load_rules
 from runtime.events import recognized
 from runtime.predicates import reading_profile
-from runtime import state, routing_binding, skill_gate, sources, branches, midturn, reruns, reports, handback
+from runtime import (state, routing_binding, skill_gate, sources, branches, midturn, reruns, reports, handback,
+                     changed_tests)
 from route_evidence.client_capabilities import contract, codex_route_check
 from route_evidence.core import ConfigurationProblem, loads
 from route_evidence import route_table
@@ -293,6 +294,17 @@ def _joined(note, refusal):
     return {"hookSpecificOutput": {**refusal["hookSpecificOutput"], "permissionDecisionReason": first + "\n\n" + reason}}
 
 
+def _added(note, extra):
+    """`note` that also carries the text of `extra`, a note that never refuses; a refusal carries it first."""
+    if not extra or not note:
+        return note or extra
+    output = note["hookSpecificOutput"]
+    if output.get("permissionDecision") == "deny":
+        return _joined(extra, note)
+    text = output["additionalContext"] + "\n\n" + extra["hookSpecificOutput"]["additionalContext"]
+    return {"hookSpecificOutput": {**output, "additionalContext": text}}
+
+
 def _stop_note(event, rules, enabled, settings, kwargs, legacy):
     """The continuation of a Claude turn or worker that stops, or {}."""
     # A report already handed back reached the parent; a continuation cannot change it. A subagent
@@ -305,8 +317,8 @@ def _stop_note(event, rules, enabled, settings, kwargs, legacy):
 def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
     """The note or refusal of a Claude tool call, or {}.
 
-    The launch reminder owns its call: beside it the skill note, the rerun note and the question
-    refusal stay silent. The hand-back hold does not depend on it.
+    The launch reminder owns its call: beside it the skill note, the rerun note, the test note and the
+    question refusal stay silent. The hand-back hold does not depend on it.
     """
     state_dir = settings["state_dir"]
     if rules.handback_hold and handback.handing_back(event):
@@ -323,6 +335,9 @@ def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
     # A rerun of one scenario while its reference is unread; a skill note on the same call goes first.
     if not note and rules.rerun_rules and not legacy:
         note = reruns.checked(event, rules.rerun_rules, enabled, state_dir, **kwargs)
+    # An edit that changes an existing test; its note joins any other the call gets.
+    if rules.test_change_note and not legacy:
+        note = _added(note, changed_tests.checked(event, enabled, state_dir, **kwargs))
     # A question to the owner, refused once so its numbers and claims rest on sources checked for it.
     if rules.question_sources and not legacy:
         note = _joined(note, sources.asked(event, state_dir, **kwargs))

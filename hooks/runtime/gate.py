@@ -17,7 +17,7 @@ import json
 import sys
 
 from .predicates import (LAUNCHES, LOADED_SKILL, QUESTION, SHELLS, WEB, WRITES, classify, external, owner_question,
-                         browser_observation, reading_profile, signature)
+                         browser_observation, reading_profile, signature, test_file)
 
 MAX_INPUT = 1024 * 1024
 # The command lines of a Claude event run that argparse reads exactly as written here.
@@ -83,7 +83,8 @@ def _quiet(event):
         path = data.get("file_path")
         return not (isinstance(path, str) and LOADED_SKILL.search(path))
     if tool in WRITES:
-        return classify(data.get("notebook_path" if tool == "NotebookEdit" else "file_path")) is None
+        path = data.get("notebook_path" if tool == "NotebookEdit" else "file_path")
+        return classify(path) is None and not test_file(path)
     if tool in SHELLS:
         command = data.get("command")
         return external(command) is None and signature(command) is None

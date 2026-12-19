@@ -783,6 +783,41 @@ ordinary work. Replayed over two weeks of one owner's Claude sessions, the note 
 in 11 sessions at five; the loop that prompted the rule was caught at every threshold
 before the owner intervened.
 
+### Test note in Claude Code
+
+`code-change` asks a report whose work modified or removed existing tests to name
+them under its checks table: `Tests changed: <tests> — <why>`. The skill says so
+when it loads, the report is written much later, and reports, most often those of
+subagents, left the line out.
+
+At `PreToolUse`, when an edit tool call removes or changes a non-blank line of an
+existing test file, the hook adds one note: ``Assay test note: this call changes or
+removes existing lines of a test file (test_app.py). The assay:code-change report
+names each existing test the work modified or removed, and why, under its checks
+table: `Tests changed: <tests> — <why>`. This note appears once per agent.`` The rule
+is `test-change-note`. Nothing reads the reply, and no stop check asks for the line.
+
+The call's input decides. An `Edit`, or one edit of a `MultiEdit`, changes a test
+when its `old_string` holds a non-blank line, counted with its repeats, that its
+`new_string` lacks; trailing spaces do not count. A `Write` changes it when its
+content lacks a line of the file on disk, and a `NotebookEdit` when it replaces or
+deletes a cell, since the input does not show the old cell. An addition that keeps
+every old line gets no note. A test file is named as in the mid-turn note's
+`midturn-test-writing` row, with any extension, so a fixture under `tests` and
+`Panel.test.tsx` count; generated output and scratch directories do not.
+
+A call to a file that does not exist yet creates it. The hook keeps a hashed key of
+the session and the path, and later edits of that file by any agent of the session
+get no note. A file created by a shell command or in an earlier session is not
+known as new, and an edit made with a shell command is not seen.
+
+The note comes at most once per session transcript: once in the main session and
+once in each subagent, kept as one hashed key in the plugin data directory. It joins
+a skill note on the same call, and under the `deny` form the refusal carries it; the
+repeated call passes without either. A launch reminder or a routing reply on the
+call takes priority. It does not depend on the skill check; a disabled `code-change`
+skill or the rule ID turns it off. Codex gets no note.
+
 ### Report check in Claude Code
 
 A hook cannot judge whether a check was the right one or whether a ready-made
@@ -896,7 +931,8 @@ explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
 `"fetch-note"`, `"truncation-note"`, `"search-note"` and `"read-claims"` the Claude
-source checks, `"question-sources"` the question check in both clients,
+source checks, `"test-change-note"` the note on an edit that changes an existing
+test, `"question-sources"` the question check in both clients,
 `"ui-rendered-review"` the UI notes, `"handback-hold"`
 the refusal of a subagent's first hand-back, `"report-form"` the report language and
 budget a subagent is told at its start, `"wait-form"` how a Claude Code subagent is

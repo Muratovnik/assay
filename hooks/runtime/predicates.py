@@ -3,7 +3,7 @@
 The Claude hook runs before every tool call, and most calls are ones no check
 answers or records. These predicates let the hook entry tell those calls apart
 before it loads the rules, the routing modules and the stores. The checks that
-own them (the mid-turn note, the rerun note, the skill gate) import them from
+own them (the mid-turn note, the rerun note, the test note, the skill gate) import them from
 here, so the entry and the checks cannot disagree about which calls they read.
 """
 from __future__ import annotations
@@ -234,6 +234,16 @@ def classify(path):
     if SOURCE.search(path):
         return "midturn-test-writing" if TEST.search(path) else "midturn-code-change"
     return None
+
+
+def test_file(path):
+    """Whether a written file is a test by the names `TEST` knows, outside generated output and scratch directories.
+
+    Wider than the test row of `classify`: a fixture under a test directory and an interface test such as
+    `Panel.test.tsx` count too.
+    """
+    return (isinstance(path, str) and 0 < len(path) <= MAX_PATH and not GENERATED.search(path)
+            and not is_scratch(path) and bool(TEST.search(path)))
 
 
 def external(command):

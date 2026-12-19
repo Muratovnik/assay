@@ -75,6 +75,8 @@ FULL = [
     ("Edit", {"file_path": "/work/src/app.py"}), ("Write", {"file_path": "/work/tests/test_app.py"}),
     ("MultiEdit", {"file_path": "/work/README.md"}), ("Edit", {"file_path": "/work/web/Panel.vue"}),
     ("NotebookEdit", {"notebook_path": "/work/src/model.py"}), ("Write", {"file_path": "/work/skills/x/SKILL.md"}),
+    # Test files the mid-turn note has no row for: the test note reads them.
+    ("Edit", {"file_path": "/work/tests/fixtures/expected.json"}), ("Edit", {"file_path": "/work/web/Panel.test.tsx"}),
     ("Bash", {"command": "curl -sL https://docs.example.dev/guide/hooks -o guide.html"}),
     ("Bash", {"command": "pytest -q tools"}), ("Bash", {"command": "uv run python tools/check.py"}),
     ("PowerShell", {"command": "pwsh -NoProfile -File tmp/e2e/run.ps1"}),
@@ -218,7 +220,7 @@ class GateRuleTests(unittest.TestCase):
 class ParityTests(unittest.TestCase):
     """Whenever the gate answers, the full path answers {} and changes no stored record."""
 
-    STORES = ("", "profile-boundaries", "skill-gate", "skill-note", "rerun-note")
+    STORES = ("", "profile-boundaries", "skill-gate", "skill-note", "rerun-note", "test-change")
 
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()

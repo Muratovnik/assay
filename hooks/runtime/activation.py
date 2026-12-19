@@ -25,6 +25,8 @@ SEARCH_NOTE = "search-note"
 # The note on a WebFetch result that covers only part of a long page.
 TRUNCATION_NOTE = "truncation-note"
 READ_CLAIMS = "read-claims"
+# The Claude note on an edit that changes an existing test; repeated from changed_tests.RULE, kept equal by a test.
+TEST_CHANGE_NOTE = "test-change-note"
 # Refuse a turn's first question to the owner, naming the sources its claims need.
 QUESTION_SOURCES = "question-sources"
 UI_REVIEW = "ui-rendered-review"
@@ -63,7 +65,7 @@ class RuleSet(list):
     def __init__(self, rules, skill_check, skill_gate=False, skills_root="", fetch_note=False, read_claims=False,
                  branch_rules=(), midturn_rules=(), rerun_rules=(),
                  report_rules=(), handback_hold=False, search_note=False, report_form=False, wait_form=False,
-                 question_sources=False, truncation_note=False, ui_review=False):
+                 question_sources=False, truncation_note=False, ui_review=False, test_change_note=False):
         super().__init__(rules)
         self.skill_check = skill_check
         # The Claude stop gate holds a reply to the skills its check line names.
@@ -76,6 +78,8 @@ class RuleSet(list):
         self.truncation_note = truncation_note
         self.read_claims = read_claims
         self.question_sources = question_sources
+        # Independent of the skill check: it names a report line, not a skill to load.
+        self.test_change_note = test_change_note
         self.ui_review = ui_review and skill_check
         # Rows of the stop check that hold a turn to the references its own actions call for.
         self.branch_rules = frozenset(branch_rules)
@@ -99,7 +103,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
         raise ValueError("invalid skill map document")
     assets = {asset["id"]: asset for asset in catalog["assets"] if asset["kind"] == "skill"}
     known = {SKILL_CHECK, SKILL_GATE, FETCH_NOTE, SEARCH_NOTE, READ_CLAIMS, QUESTION_SOURCES, TRUNCATION_NOTE,
-             HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW,
+             HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW, TEST_CHANGE_NOTE,
              *BRANCH_RULES,
              *MIDTURN_RULES, *RERUN_RULES, *REPORT_RULES}
     if set(disabled_rules) - RETIRED_RULES - known or set(disabled_skills) - set(assets):
@@ -133,7 +137,8 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
                      REPORT_FORM not in disabled_rules, WAIT_FORM not in disabled_rules,
                      question_sources=QUESTION_SOURCES not in disabled_rules,
                      ui_review=UI_REVIEW not in disabled_rules,
-                     truncation_note=TRUNCATION_NOTE not in disabled_rules)
+                     truncation_note=TRUNCATION_NOTE not in disabled_rules,
+                     test_change_note=TEST_CHANGE_NOTE not in disabled_rules)
     # The installation path is the owner's; bound the text the catalog controls.
     if longest_check(rules) > MAX_CHECK:
         raise ValueError("skill check exceeds its context bound")
