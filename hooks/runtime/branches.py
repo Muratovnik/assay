@@ -2,13 +2,14 @@
 
 Each row of BRANCHES pairs a reference with the condition its SKILL.md names
 for reading it and a sign of that condition in the turn's own actions or words:
-an edited .vue file for code-change's Vue structure, a plan file written for
+a component split for code-change's Vue structure, a plan file written for
 implementation-planning's units, a line saying that nothing qualifies for
 evidence-research's coverage reference. On Stop or SubagentStop, when a sign
 appears in this turn, the session or subagent loaded the skill since the latest
 compaction and the reference's delivery is unconfirmed, the turn continues
-once with one note naming every such reference. It is never a block, runs no
-model and stores nothing. A condition the transcript cannot show, such as
+once with one note naming every such reference. PreToolUse advice on proposed
+writes has a separate bounded reminder key. Neither check blocks a tool call.
+A condition the transcript cannot show, such as
 whether a comparison is consequential, has no row; a write made through a shell
 command is not seen. It reads the transcript tail the skill gate reads. A
 session's turn opened by a relayed message, a task notification or another
@@ -19,10 +20,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
+import time
 
+from .midturn import _path
+from .predicates import INTERFACE, SEPARATOR, SOURCE, TEST, TEST_CLASS, WRITES, page_reader, test_file
 from .receipts import Reads
 from .scratch import is_scratch
 from .skill_gate import HANDBACK, UNCHANGED, _lines, _prompt, _relayed_entry, _tool_result
+from .sources import _first
 
 
 @dataclass(frozen=True)
@@ -32,6 +37,7 @@ class Branch:
     references: tuple
     condition: str  # The reading condition, as SKILL.md names it.
     sign: str  # What this turn did, completed by its evidence.
+    advice: str = ""
 
 
 COVERAGE = "coverage-claims"
@@ -39,7 +45,8 @@ BRANCHES = (
     Branch(COVERAGE, "evidence-research", ("search-and-coverage.md",),
            "a landscape or a claim of completeness", "says something is absent or that none qualifies"),
     Branch("branch-vue-structure", "code-change", ("vue-structure.md",),
-           "Vue components, reactive state or composables", "edited"),
+           "Vue components, reactive state or composables", "edited",
+           "For a Vue split, check which part owns the state and how the parts communicate."),
     Branch("branch-quality-checks", "code-change", ("effective-quality-checks.md",),
            "quality-tool changes, relocated files or claims that checks enforce a rule",
            "changed check configuration or moved files"),
@@ -49,13 +56,15 @@ BRANCHES = (
            "multi-unit decomposition, shared interfaces or meaningful acceptance", "wrote a plan"),
     Branch("branch-ui-acceptance", "ui-delivery", ("scenario-testing.md", "visual-judgment.md"),
            "acceptance evidence after the last write and judging the composed result", "edited interface files"),
+    Branch("branch-test-boundary", "test-writing", ("boundary-choices.md",),
+           "UI tests", "edited a UI test",
+           "For a UI test, check which user behavior it protects and what failure it would catch."),
     Branch("branch-languages", "technical-writing", ("languages.md",),
            "prose in Russian, English or Chinese", "wrote documentation in Russian or Chinese"),
 )
 RULES = tuple(row.rule for row in BRANCHES)
 
 SHELLS = frozenset({"Bash", "PowerShell"})
-WRITES = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 AGENTS = frozenset({"Agent", "Task"})
 MAX_ITEMS = 2
 MAX_LINE = 2_000
@@ -90,9 +99,23 @@ MANIFEST = re.compile(r"(?:^|[\\/])(?:pyproject\.toml|setup\.cfg)$", re.I)
 TOOL_SECTION = re.compile(r"^\s*\[(?:tool\.|tool:pytest\b|flake8\b|mypy\b|pycodestyle\b)", re.M)
 MOVE = re.compile(r"\bgit\s+mv\b")
 VUE = re.compile(r"\.vue$", re.I)
-INTERFACE = re.compile(r"\.(?:vue|svelte|[jt]sx|css|scss|sass|less|html?)$", re.I)
-# A test of an interface is checked by running it, not by judging a rendered screen.
-TEST = re.compile(r"\.(?:test|spec)\.\w+$|[\\/]__tests__[\\/]", re.I)
+SCRIPT = re.compile(r"\.[cm]?[jt]sx?$", re.I)
+COMPOSABLE = re.compile(r"(?:^|[\\/])(?:composables[\\/]|use[A-Z][\w-]*\.)")
+VUE_IMPORT = re.compile(r"""\bfrom\s*['"]vue['"]""")
+REACTIVITY = re.compile(
+    r"\b(?:ref|shallowRef|computed|reactive|watch|watchEffect|onMounted|onUnmounted|provide|inject|"
+    r"defineComponent|defineProps|defineEmits|defineModel|defineExpose)\s*(?:<|\()")
+COMPONENT = re.compile(
+    r"<(?:script|template|slot|component|[A-Z][\w.]*|[a-z]+-[\w-]+)\b|\buse[A-Z]\w*\s*\("
+    r"""|(?:v-[\w:-]+|[@:][\w.-]+)\s*=\s*["'][^"'\n]*["']""")
+UI_TEST = re.compile(
+    r"""\bfrom\s+['"]?(?:@playwright/test|playwright\b|@testing-library/|@vue/test-utils|selenium\b)"""
+    r"|\b(?:page\.(?:goto|locator|click|fill|waitForSelector|wait_for_selector|query_selector|screenshot)"
+    r"|cy\.(?:visit|get|contains)|browser\.(?:new_page|newPage)|userEvent\.(?:click|type))\s*\("
+    r"|\b(?:get|query|find)(?:All)?By(?:Role|Text|LabelText|TestId|PlaceholderText)\s*\("
+    r"|\bget_by_(?:role|text|label|test_id|placeholder)\s*\(|\b(?:mount|shallowMount|render)\s*\(\s*<[A-Z]"
+    r"|\b(?:mount|shallowMount)\s*\(\s*[A-Z]\w*"
+    r"|\.(?:toBeVisible|toBeFocused|toHaveFocus|toBeInTheDocument|to_be_visible|to_be_focused)\s*\(")
 # Plurals and a subject such as "planning" can name research about plans.
 PLAN = re.compile(r"(?:^|[\\/])plans?[\\/][^\\/]+\.md$|(?:^|[\\/._-])plan(?:[._-][^\\/]*)?\.md$", re.I)
 PLAN_SUBJECT = re.compile(r"(?:^|[\\/._-])plan(?:s|ning)(?:[._-][^\\/]*)?\.md$", re.I)
@@ -105,7 +128,6 @@ REVIEW = re.compile(r"\b(?:review|reviewer|audit|auditor)\b|ревью|ауди�
 # A worker that fixes or implements review findings is not the review.
 REPAIR = re.compile(r"\bfix|\bimplement|^code\b|исправ|реализ", re.I)
 REVIEWER = re.compile(r"review|audit", re.I)
-SEPARATOR = re.compile(r"[\\/]")
 
 
 def _claims(line):
@@ -117,15 +139,36 @@ def _absent(text):
     return [line for line in text.splitlines() if _claims(line)] if isinstance(text, str) else []
 
 
-def _written(tool, data):
-    """The text a write tool adds, bounded."""
+def _written(tool, data, *, old=False):
+    """Bounded text from one side of the proposed change."""
+    field = "old_string" if old else "new_string"
     if tool == "MultiEdit":
         edits = data.get("edits") if isinstance(data.get("edits"), list) else []
-        text = "\n".join(edit["new_string"] for edit in edits
-                         if isinstance(edit, dict) and isinstance(edit.get("new_string"), str))
+        parts, remaining = [], MAX_TEXT
+        for edit in edits:
+            if isinstance(edit, dict) and isinstance(edit.get(field), str):
+                parts.append(edit[field][:remaining])
+                remaining -= len(parts[-1]) + 1
+                if remaining <= 0:
+                    break
+        return "\n".join(parts)
+    elif old:
+        text = data.get(field) if tool == "Edit" else ""
     else:
         text = data.get({"Write": "content", "Edit": "new_string", "NotebookEdit": "new_source"}.get(tool, ""))
     return text[:MAX_TEXT] if isinstance(text, str) else ""
+
+
+def _vue_change(path, old, new, tool):
+    if VUE.search(path):
+        # A whole component write has no before image. Edits can carry unchanged controls around a label.
+        return (tool == "Write" or COMPONENT.findall(old) != COMPONENT.findall(new)
+                or REACTIVITY.findall(old) != REACTIVITY.findall(new))
+    if not SCRIPT.search(path):
+        return False
+    return (VUE_IMPORT.findall(old) != VUE_IMPORT.findall(new)
+            or ((COMPOSABLE.search(path) or VUE_IMPORT.search(old) or VUE_IMPORT.search(new))
+                and REACTIVITY.findall(old) != REACTIVITY.findall(new)))
 
 
 def plan_document(path, text):
@@ -150,12 +193,18 @@ def signs(tool, data):
             return []
         name, text = SEPARATOR.split(path)[-1], _written(tool, data)
         found = []
-        if VUE.search(path):
-            found.append(("branch-vue-structure", name))
+        old = _written(tool, data, old=True)
+        if TEST.search(path) or TEST_CLASS.search(path):
+            if (test_file(path) and (SOURCE.search(path) or SCRIPT.search(path))
+                    and (UI_TEST.search(text) or UI_TEST.search(old))):
+                found.append(("branch-test-boundary", name))
+        else:
+            if _vue_change(path, old, text, tool):
+                found.append(("branch-vue-structure", name))
+            if INTERFACE.search(path):
+                found.append(("branch-ui-acceptance", name))
         if QUALITY.search(path) or (MANIFEST.search(path) and TOOL_SECTION.search(text)):
             found.append(("branch-quality-checks", name))
-        if INTERFACE.search(path) and not TEST.search(path):
-            found.append(("branch-ui-acceptance", name))
         # Editing an existing plan, such as ticking a step, does not decompose work.
         if tool == "Write" and plan_document(path, text):
             found.append(("branch-implementation-units", name))
@@ -171,6 +220,26 @@ def signs(tool, data):
         if REVIEWER.search(agent[:200]) or (REVIEW.search(description) and not REPAIR.search(description)):
             return [("branch-bounded-review", description[:80] or agent[:80])]
     return []
+
+
+def checked(event, rules, names, directory, *, clock=time.time):
+    """Conditional advice about the proposed edit, independent of successful writes at Stop."""
+    tool = event.get("tool_name")
+    if (event.get("hook_event_name") != "PreToolUse" or not directory or not isinstance(tool, str)
+            or tool not in WRITES or page_reader(event)):
+        return {}
+    found = dict(signs(tool, event.get("tool_input")))
+    for row in BRANCHES:
+        if not row.advice or row.rule not in found or row.rule not in rules or row.skill not in names:
+            continue
+        scan = ledger(_path(event), [row], event=event, material_only=True)
+        if scan and (row.skill, row.references[0]) in scan[2]:
+            continue
+        if _first(event, directory, "branch-note", clock, event.get("cwd"), row.rule):
+            message = (f"Assay branch note: {row.advice} If needed, see "
+                       f"{row.skill}/references/{row.references[0]}.")
+            return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": message}}
+    return {}
 
 
 def opened_by_relay(path):
@@ -214,7 +283,7 @@ def opened_by_relay(path):
     return opened
 
 
-def ledger(path, rows, *, event, needed=False):
+def ledger(path, rows, *, event, needed=False, material_only=False):
     """(evidence, loaded, read) from a transcript's tail, or None when it cannot be read.
 
     Evidence maps each row's rule to what this turn showed for it: lines of
@@ -230,7 +299,7 @@ def ledger(path, rows, *, event, needed=False):
     wanted = {(row.skill, reference) for row in rows for reference in row.references}
     rules = {row.rule for row in rows}
     reads = Reads(wanted | {(name, None) for name in skills}, event=event)
-    evidence, in_turn = {}, True
+    evidence, in_turn = {}, not material_only
 
     def note(rule, items):
         if rule in rules and items:
@@ -250,6 +319,8 @@ def ledger(path, rows, *, event, needed=False):
             if not reads.owns(entry):
                 continue
             completed = reads.observe(entry)
+            if material_only:
+                continue
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
             if kind == "user" and in_turn and _prompt(entry, content):

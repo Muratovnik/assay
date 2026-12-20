@@ -33,7 +33,7 @@ UI_REVIEW = "ui-rendered-review"
 # The Claude stop check of skill references a turn's own actions call for, one rule per row.
 # This file is also loaded standalone, so it repeats branches.RULES; a test keeps the two equal.
 BRANCH_RULES = ("coverage-claims", "branch-vue-structure", "branch-quality-checks", "branch-bounded-review",
-                "branch-implementation-units", "branch-ui-acceptance", "branch-languages")
+                "branch-implementation-units", "branch-ui-acceptance", "branch-test-boundary", "branch-languages")
 # The Claude note on a tool call that shows a skill the session has not loaded, one rule per row.
 # Repeated from midturn.RULES for the same reason; a test keeps the two equal.
 MIDTURN_RULES = ("midturn-evidence-research", "midturn-code-change", "midturn-test-writing", "midturn-ui-delivery",

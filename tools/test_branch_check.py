@@ -289,7 +289,7 @@ class BranchTableTests(TranscriptCase):
 
     def test_a_vue_edit_calls_for_vue_structure(self):
         text = self.feedback(self.stop(prompt(), load("assay:code-change"),
-                                       write("C:\\app\\src\\App.vue", kind="Edit"), said("Done.")))
+                                       write("C:\\app\\src\\App.vue", "<SearchPanel />", kind="Edit"), said("Done.")))
         self.assertIn("code-change: references/vue-structure.md", text)
         self.assertIn("(App.vue)", text)
         self.assertNotIn("ui-delivery", text)  # Not loaded, so not held to its references.
@@ -301,6 +301,61 @@ class BranchTableTests(TranscriptCase):
         self.assertEqual({}, self.stop(prompt(), load("assay:code-change"),
                                        read(reference("code-change", "vue-structure.md")),
                                        write("C:\\app\\src\\App.vue"), said("Done.")))
+
+    def test_structure_in_components_and_extracted_logic_but_not_labels(self):
+        vue = "branch-vue-structure"
+        for path, old, new in (
+                ("Panel.vue", "<input />", '<Editor v-model="draft" />'),
+                ("Panel.vue", "const draft = ref('')", "const draft = useDraft()"),
+                ("src/useDraft.ts", "", "export function useDraft() { return reactive({}) }"),
+                ("src/composables/filter.js", "watch(query, update)", ""),
+                ("store.ts", "", "import { computed } from 'vue'\nconst label = computed(read)")):
+            with self.subTest(path=path):
+                tool = "Edit" if old else "Write"
+                data = {"file_path": path, "old_string": old, "new_string": new, "content": new}
+                self.assertIn((vue, path.split("/")[-1]), branches.signs(tool, data))
+        for path, old, new in (
+                ("Panel.vue", "Save", "Submit"),
+                ("Panel.vue", '<Button @click="save">Save</Button>', '<Button @click="save">OK</Button>'),
+                ("src/useDraft.ts", "Save", "OK"),
+                ("src/useDraft.ts", "const enabled = false", "const enabled = true"),
+                ("src/store.ts", "ref(1)", "ref(2)")):
+            with self.subTest(path=path, old=old):
+                pairs = branches.signs("Edit", {"file_path": path, "old_string": old, "new_string": new})
+                self.assertNotIn(vue, dict(pairs))
+
+    def test_ui_test_boundary_for_creation_replacement_and_removal(self):
+        expected = "branch-test-boundary"
+        for path, tool_name, data in (
+                ("Panel.test.tsx", "Write", {"content": "render(<Panel />)"}),
+                ("tests/browser/menu.spec.ts", "Write", {"content": "await page.goto('/')"}),
+                ("tests/browser/menu.spec.ts", "Edit", {"new_string": "await expect(menu).toBeFocused()"}),
+                ("tests/browser/menu.spec.ts", "Edit", {"new_string": "await expect(menu).toBeVisible()"}),
+                ("tests/test_save.py", "Edit", {"new_string": "page.get_by_role('button').click()"}),
+                ("web/save.spec.ts", "Edit", {"old_string": "await page.locator('#save').click()", "new_string": ""}),
+                ("__tests__/panel.jsx", "MultiEdit", {"edits": [{"old_string": "screen.getByText('Save')"}]})):
+            with self.subTest(path=path):
+                self.assertEqual([(expected, path.split("/")[-1])],
+                                 branches.signs(tool_name, {"file_path": path, **data}))
+        for path, text in (("unit.spec.ts", "expect(sum(1,2)).toBe(3)"),
+                           ("tests/unit.test.tsx", "expect(normalize('Save')).toBe('save')"),
+                           ("tests/fixtures/Panel.vue", "<template>Save</template>"),
+                           ("dist/Panel.spec.tsx", "render(<Panel />)"),
+                           ("tests/fixtures/labels.json", """{"example": "page.goto('/')"}"""),
+                           ("tests/labels.ts", "const label = 'browser page Playwright'"),
+                           ("tests/browser.spec.ts", "Submit"),
+                           ("src/useBrowser.ts", "page.locator('a')")):
+            with self.subTest(path=path):
+                self.assertEqual([], branches.signs("Write", {"file_path": path, "content": text}))
+
+    def test_failed_edit_gives_no_stop_evidence_but_a_successful_retry_does(self):
+        call, failure = write("save.spec.ts", "await page.getByRole('button').click()", kind="Edit")
+        failure["message"]["content"][0]["is_error"] = True
+        prefix = (prompt(), load("assay:test-writing"), call, failure)
+        self.assertEqual({}, self.stop(*prefix))
+        retry = write("save.spec.ts", "await page.getByRole('button').click()", "retry", "Edit")
+        self.assertIn("test-writing: references/boundary-choices.md", self.feedback(self.stop(*prefix, retry)))
+        self.assertEqual({}, self.stop(*prefix, retry, read(reference("test-writing", "boundary-choices.md"))))
 
     def test_check_configuration_and_moves_call_for_effective_quality_checks(self):
         signals = (write("C:\\repo\\ruff.toml"),
@@ -389,7 +444,7 @@ class BranchTableTests(TranscriptCase):
 
     def test_several_rows_share_one_note(self):
         text = self.feedback(self.stop(prompt(), load("assay:code-change", "s1"), load("assay:ui-delivery", "s2"),
-                                       write("C:\\app\\src\\App.vue", kind="Edit"), said(CLAIM_EN)))
+                                       write("C:\\app\\src\\App.vue", "defineProps<Props>()", kind="Edit"), said(CLAIM_EN)))
         self.assertEqual(2, text.count("\n- "))
         self.assertIn("vue-structure.md", text)
         self.assertIn("visual-judgment.md", text)
@@ -407,6 +462,33 @@ class BranchTableTests(TranscriptCase):
         rest = [rule for rule in branches.RULES if rule != "branch-vue-structure"]
         self.assertEqual({}, branches.stopped(event, rest))
         self.assertEqual({}, branches.stopped(event, branches.RULES, {"ui-delivery", "evidence-research"}))
+
+
+class BranchAdviceTests(TranscriptCase):
+    def test_first_call_only_and_only_for_missing_material(self):
+        event = {**self.base, "hook_event_name": "PreToolUse", "tool_name": "Write", "prompt_id": "p1",
+                 "tool_input": {"file_path": "Panel.test.tsx", "content": "render(<Panel />)"}}
+
+        def check(**extra):
+            return branches.checked({**event, **extra}, branches.RULES, {"test-writing"}, self.directory)
+
+        self.assertEqual({}, check(transcript_path=self.transcript(
+            prompt(), read(reference("test-writing", "boundary-choices.md")))))
+        event["transcript_path"] = self.transcript(prompt())
+        self.assertEqual({}, branches.checked(event, (), {"test-writing"}, self.directory))
+        self.assertEqual({}, branches.checked(event, branches.RULES, set(), self.directory))
+        self.assertIn("test-writing/references/boundary-choices.md", self.feedback(check(), "PreToolUse"))
+        self.assertEqual({}, check(tool_use_id="retry"))
+        self.assertIn("boundary-choices.md", self.feedback(check(prompt_id="p2"), "PreToolUse"))
+
+    def test_structural_advice_never_refuses_even_after_a_failed_read(self):
+        call, error = read(reference("code-change", "vue-structure.md"))
+        error["message"]["content"][0]["is_error"] = True
+        event = {**self.base, "hook_event_name": "PreToolUse", "tool_name": "Edit",
+                 "transcript_path": self.transcript(prompt(), load("assay:code-change"), call, error),
+                 "tool_input": {"file_path": "App.vue", "new_string": "const draft = ref(null)"}}
+        note = branches.checked(event, branches.RULES, {"code-change"}, self.directory)
+        self.assertIn("code-change/references/vue-structure.md", self.feedback(note, "PreToolUse"))
 
 
 class ScratchPathSignTests(unittest.TestCase):
@@ -475,6 +557,15 @@ class CoverageCheckRuntimeTests(unittest.TestCase):
         self.assertEqual(({}, None), process(stop, "claude", self.configured(
             disabled_rules=["branch-vue-structure", "report-verification"])))
         self.assertEqual(({}, None), process(stop, "claude", self.configured(disabled_skills=["skill/code-change"])))
+
+    def test_the_test_boundary_rule_can_be_disabled_independently(self):
+        stop = self.stop_event(prompt(), load("assay:test-writing"), write("save.spec.ts", "page.goto('/')"))
+        text = process(stop, "claude", self.environment)[0]["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("boundary-choices.md", text)
+        for settings in (dict(disabled_rules=["branch-test-boundary"]), dict(disabled_skills=["skill/test-writing"])):
+            result, error = process(stop, "claude", self.configured(**settings))
+            self.assertIsNone(error)
+            self.assertNotIn("boundary-choices.md", result.get("hookSpecificOutput", {}).get("additionalContext", ""))
 
     def test_a_contradicted_read_claim_goes_first(self):
         source = "C:\\work\\src\\researcher.py"
