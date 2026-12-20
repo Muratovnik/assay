@@ -283,8 +283,9 @@ the reset cannot restore it while the reset record is retained.
 
 On compaction the hook keeps a position and a fingerprint of the transcript
 tail in the same bounded record. This separates old material from new even
-when the transcript marker arrives late. If the position is unavailable,
-the check needs a visible boundary or a new prompt with a usable transcript.
+when the transcript marker arrives late. If the position is unavailable or
+the transcript has been replaced, an older marker cannot date the reset.
+The next prompt with a usable transcript establishes a new starting point.
 Earlier commands can still count toward a repeated run. Their output cannot
 supply a missing reference to the new context. With no record, the check
 relies on the transcript's own compaction marker.

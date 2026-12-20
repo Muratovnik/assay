@@ -538,8 +538,42 @@ class SkillGateTests(unittest.TestCase):
         process({**self.base, "hook_event_name": "SessionStart", "source": "compact"}, "claude", env, **clock)
         stop = {"transcript_path": path}
         self.feedback(self.stop("Assay: code-change", **stop))
+        # A marker already on disk might predate this missing checkpoint.
         self.transcript(*earlier, BOUNDARY, reattached("code-change"), prompt("New request"))
+        self.feedback(self.stop("Assay: code-change", **stop))
+        process({**self.base, "hook_event_name": "UserPromptSubmit", "prompt": "Next",
+                 "transcript_path": path}, "claude", env, **clock)
+        self.transcript(*earlier, BOUNDARY, reattached("code-change"), prompt("New request"),
+                        BOUNDARY, reattached("code-change"), prompt("Next"))
         self.assertEqual({}, self.stop("Assay: code-change", **stop))
+
+    def test_missing_reset_path_cannot_use_an_earlier_stop_as_the_cut(self):
+        earlier = [prompt(), *delivery("code-change")]
+        path = self.transcript(*earlier)
+        event = {**self.base, "transcript_path": path}
+        self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
+        earlier.extend([prompt("Still before reset"), *delivery("code-change", ident="late")])
+        self.transcript(*earlier)
+        env = {"PLUGIN_DATA": str(self.directory)}
+        for name, extra in (("SessionStart", {"source": "compact", "transcript_path": None}),
+                            ("UserPromptSubmit", {"prompt": "Continue"})):
+            process({**event, "hook_event_name": name, **extra}, "claude", env, clock=lambda: self.now)
+        self.transcript(*earlier, prompt("Continue"))
+        self.feedback(self.stop("Assay: code-change", transcript_path=path))
+        self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, clock=lambda: self.now))
+
+    def test_prompt_can_anchor_a_replaced_or_truncated_transcript(self):
+        path = self.transcript(prompt(), *delivery("test-writing"))
+        event = {**self.base, "transcript_path": path}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        process({**event, "hook_event_name": "SessionStart", "source": "compact"}, "claude", env,
+                clock=lambda: self.now)
+        self.transcript()
+        process({**event, "hook_event_name": "UserPromptSubmit", "prompt": "Continue"}, "claude", env,
+                clock=lambda: self.now)
+        self.transcript(prompt("Continue"), *delivery("code-change", ident="new"))
+        self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
+        self.assertEqual(["code-change"], skill_gate.loaded(event, NAMES, self.directory, clock=lambda: self.now))
 
     def test_an_unknown_cut_cannot_accept_a_lone_old_read_and_can_recover(self):
         earlier = [prompt(), *delivery("code-change")]

@@ -119,7 +119,7 @@ def _lines(path, event):
     """Complete transcript lines, newest first, from at most MAX_TRANSCRIPT trailing bytes."""
     with Path(path).expanduser().open("rb") as stream:
         position = stream.seek(0, 2)
-        start = claude_context.start(stream, position, event, MAX_TRANSCRIPT)
+        start = claude_context.start(stream, position, event)
         end = position
         floor, rest = max(0, position - MAX_TRANSCRIPT), b""
         while position > floor:
@@ -287,7 +287,7 @@ def loaded(event, names, directory, *, clock=time.time):
 def _remember(directory, key, stamp, skills, clock, event):
     from route_evidence.pipeline_store import PipelineStore
     window = claude_context.record(event)
-    record = {**window, "snapshot": stamp, "skills": skills, "end": claude_context.cursor(event)}
+    record = {**window, "snapshot": stamp, "skills": skills}
     with PipelineStore(Path(directory), clock=clock).transaction() as tx:
         current = tx.get(SKILL_SNAPSHOT, key) or {}
         if current.get("closed") or current.get("generation") != window.get("generation"):
