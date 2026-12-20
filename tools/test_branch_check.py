@@ -284,6 +284,25 @@ def launch(description, agent="general-purpose", ident="a1"):
 
 
 class BranchTableTests(TranscriptCase):
+    def test_coordinator_resume_keeps_skill_loads_but_only_unfinished_branch_checks(self):
+        prefix = (prompt("packet"), load("assay:test-writing"), write("save.spec.ts", "page.goto('/')"),
+                  tool("SubagentHandback", {"message": "Verified: tests passed."}, "h1"))
+        resume = {**prompt("Reply YES."), "isMeta": True, "origin": {"kind": "coordinator"}}
+        success = returned("h1", "Delivered.")
+
+        def check(*tail):
+            path = self.transcript(sidechain(*prefix, *tail))
+            return branches.stopped({**self.base, "hook_event_name": "SubagentStop", "agent_id": "worker",
+                                     "agent_transcript_path": path, "last_assistant_message": "YES"})
+
+        self.assertEqual({}, check(success, resume))
+        for tail in ([resume], [{**success, "agentId": "other"}, resume], [resume, success]):
+            with self.subTest(tail=tail):
+                self.assertIn("save.spec.ts", self.feedback(check(*tail), "SubagentStop"))
+        note = self.feedback(check(success, resume, write("new.spec.ts", "page.goto('/')")), "SubagentStop")
+        self.assertIn("new.spec.ts", note)
+        self.assertNotIn("save.spec.ts", note)
+
     def test_the_activation_list_matches_the_table(self):
         self.assertEqual(branches.RULES, activation.BRANCH_RULES)
         self.assertEqual(len(branches.RULES), len(set(branches.RULES)))

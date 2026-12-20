@@ -173,6 +173,17 @@ def _scoped_entries(path, reads, *, history=False):
 RELAYED_ORIGINS = frozenset({"task-notification", "peer"})
 
 
+def delivered_report(block, completed):
+    """Report carried by a hand-back with a matching successful result in its own packet."""
+    if (isinstance(block, dict) and block.get("type") == "tool_use"
+            and block.get("name") == HANDBACK and block.get("id") in completed):
+        data = block.get("input")
+        message = data.get("message") if isinstance(data, dict) else None
+        if isinstance(message, str) and message.strip():
+            return message
+    return None
+
+
 def _relayed_entry(entry, content):
     """Whether a user entry is a message the client relayed: a notification, a hand-back or a peer's message."""
     origin = entry.get("origin")

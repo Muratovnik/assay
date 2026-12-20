@@ -22,7 +22,7 @@ import time
 from .midturn import _identity, _path
 from .receipts import Reads
 from .reports import packet_entries
-from .skill_gate import HANDBACK
+from .skill_gate import HANDBACK, delivered_report
 
 TTL = 86_400
 MAX_RECORDS = 128
@@ -94,12 +94,8 @@ def handed_back(event):
     try:
         for entry, content in packet_entries(path, reads):
             completed = reads.observe(entry)
-            if not completed:
-                continue
-            for block in content:
-                if (isinstance(block, dict) and block.get("type") == "tool_use"
-                        and block.get("name") == HANDBACK and block.get("id") in completed):
-                    return True
+            if completed and any(delivered_report(block, completed) for block in content):
+                return True
     except (OSError, ValueError):
         return False
     return False

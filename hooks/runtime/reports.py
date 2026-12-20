@@ -26,7 +26,7 @@ from .branches import WRITES, plan_document
 from .patches import MAX_FILE, edited as _edited
 from .midturn import SEPARATOR, SHELLS, classify
 from .receipts import Reads, packet
-from .skill_gate import _prompt, _scoped_entries, transcript
+from .skill_gate import _prompt, _scoped_entries, delivered_report, transcript
 
 
 @dataclass(frozen=True)
@@ -279,6 +279,8 @@ def turn(path, *, subagent=False, event=None):
     message that follows it. A notification delivered as a prompt starts one, unless
     a background launch of this turn comes before it: a stop made to wait for that
     launch asked for nothing, so the edits before the notification are still due.
+    A coordinator can also interrupt unfinished work. Across that boundary a
+    successfully delivered hand-back counts like a message with the same line.
     """
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
@@ -286,6 +288,7 @@ def turn(path, *, subagent=False, event=None):
     plan_edits = {}
     results = Reads((), event=event)
     verified = False  # A later message of the turn already carries the line.
+    previous_packet = False
     try:
         entries = _entries(path, subagent, results)
         oldest, running = _background(entries)
@@ -296,6 +299,8 @@ def turn(path, *, subagent=False, event=None):
             if entry.get("type") == "user":
                 if _prompt(entry, content) and index >= oldest:
                     break
+                if subagent and packet(entry, content):
+                    previous_packet = True
                 continue
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
@@ -326,6 +331,10 @@ def turn(path, *, subagent=False, event=None):
                             plans[target] = name
                     elif tool in ("Edit", "MultiEdit"):
                         plan_edits.setdefault(target, []).append((tool, data))
+            # A report cannot cover another call in its own batch.
+            if previous_packet and completed and not verified:
+                verified = any(has_verification(report) for block in content
+                               if (report := delivered_report(block, completed)))
     except (OSError, ValueError):
         return None
     return _oldest_first(edited), _oldest_first(list(plans.values())), running

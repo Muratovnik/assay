@@ -34,8 +34,9 @@ def packet(text="Fix the parser and report through your tools."):
     return {"type": "user", "isSidechain": True, "message": {"role": "user", "content": text}}
 
 
-def edited():
-    return [tool("Edit", {"file_path": APP, "old_string": "a", "new_string": "b"}, "e1"), returned("e1", UPDATED.format(APP))]
+def edited(path=APP, ident="e1"):
+    return [tool("Edit", {"file_path": path, "old_string": "a", "new_string": "b"}, ident),
+            returned(ident, UPDATED.format(path))]
 
 
 def said(text):
@@ -154,6 +155,51 @@ class HoldTests(unittest.TestCase):
                 self.assertIn("Assay report check", output.get("additionalContext", ""))
         self.worker(packet(), *edited(), call, success, success)
         self.assertEqual({}, self.run_hook(self.stopping()))
+        self.worker(packet(), *edited(), tool("SubagentHandback", {"message": " "}, "h1"), success)
+        self.assertIn("this turn edited parser.py", self.checked())
+
+    def test_resumed_worker_owes_only_edits_after_the_last_delivered_verification(self):
+        call = tool("SubagentHandback", {"message": "Verified: account check passed."}, "h1")
+        previous = [packet(), *edited("account.py"), call, returned("h1", "Delivered.")]
+        request = packet("Reply YES only.")
+        resumed = {**request, "isMeta": True, "origin": {"kind": "coordinator"}}
+        for boundary in (request, resumed):
+            with self.subTest(boundary=boundary):
+                self.worker(*previous, boundary)
+                self.assertEqual({}, self.run_hook(self.handing_back("YES")))
+                self.assertEqual({}, self.run_hook(self.stopping("YES")))
+        for position, tail in enumerate(([resumed, *edited(APP, "e2")], [*edited(APP, "e2"), resumed])):
+            with self.subTest(position=position):
+                self.worker(*previous, *tail)
+                output = self.run_hook(self.handing_back("YES", prompt=f"new{position}"))["hookSpecificOutput"]
+                self.assertEqual("deny", output["permissionDecision"])
+                self.assertIn("this turn edited parser.py", output["permissionDecisionReason"])
+                self.assertNotIn("account.py", output["permissionDecisionReason"])
+        self.worker(*previous, resumed, *edited("account.py", "e2"))
+        self.assertIn("this turn edited account.py", self.checked())
+        self.worker(*previous)
+        repeated = self.run_hook(self.handing_back("YES", prompt="again"))["hookSpecificOutput"]
+        self.assertIn("this turn edited account.py", repeated["permissionDecisionReason"])
+
+    def test_coordinator_message_does_not_clear_unfinished_edits(self):
+        call = tool("SubagentHandback", {"message": VERIFIED}, "h1")
+        resume = {**packet("Continue."), "isMeta": True, "origin": {"kind": "coordinator"}}
+        for index, attempt in enumerate(([], [call], [call, returned("h1", error=True)],
+                                         [call, {**returned("h1"), "agentId": "other"}],
+                                         [{**call, "promptId": "a"}, {**returned("h1"), "promptId": "b"}],
+                                         [call, resume, returned("h1")])):
+            with self.subTest(attempt=attempt):
+                self.worker(packet(), *edited(), *attempt, resume)
+                event = self.handing_back("YES", prompt=f"resume{index}")
+                output = self.run_hook(event)["hookSpecificOutput"]
+                self.assertEqual("deny", output["permissionDecision"])
+                self.assertIn("this turn edited parser.py", output["permissionDecisionReason"])
+                self.assertEqual({}, self.run_hook(event))
+                self.assertIn("this turn edited parser.py", self.checked())
+        edit, result = edited()
+        edit["message"]["content"].extend(call["message"]["content"])
+        self.worker(packet(), edit, result, returned("h1"), resume)
+        self.assertIn("this turn edited parser.py", self.checked())
 
     def test_after_a_refused_hand_back_the_stop_still_speaks(self):
         self.worker(packet(), *edited(), tool("SubagentHandback", {"message": REPORT}, "h1"),

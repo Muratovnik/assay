@@ -26,7 +26,7 @@ from .predicates import (INTERFACE, MANIFEST, QUALITY, SEPARATOR, SOURCE, TEST, 
                          page_reader, test_file)
 from .receipts import Reads
 from .scratch import is_scratch
-from .skill_gate import HANDBACK, UNCHANGED, _prompt, _relayed_entry, _scoped_entries, _tool_result
+from .skill_gate import HANDBACK, UNCHANGED, _prompt, _relayed_entry, _scoped_entries, _tool_result, delivered_report
 from .sources import _first
 
 
@@ -292,28 +292,38 @@ def ledger(path, rows, *, event, needed=False, material_only=False):
         for entry, content in _scoped_entries(path, reads):
             kind = entry.get("type")
             completed = reads.observe(entry)
-            if material_only:
+            if not in_turn:
                 continue
-            if kind == "user" and in_turn and _prompt(entry, content):
+            if kind == "user" and _prompt(entry, content):
                 in_turn = False
                 if not evidence and not needed:
                     break  # Nothing to check: earlier loads and reads would go unused.
             if kind != "assistant" or not isinstance(content, list):
                 continue
+            delivered = False
             for block in content:
                 if not isinstance(block, dict):
                     continue
                 data = block.get("input")
-                if block.get("type") == "text" and in_turn:
+                if block.get("type") == "text":
                     note(COVERAGE, _absent(block.get("text")))
                 if block.get("type") != "tool_use" or not isinstance(data, dict):
                     continue
                 tool = block.get("name")
-                if tool == HANDBACK and in_turn:
-                    note(COVERAGE, _absent(data.get("message")))
-                if in_turn and block.get("id") in completed:
+                if tool == HANDBACK:
+                    if not reads.current_turn and delivered_report(block, completed):
+                        delivered = True
+                    else:
+                        note(COVERAGE, _absent(data.get("message")))
+                if block.get("id") in completed:
                     for rule, item in signs(tool, data):
                         note(rule, [item])
+            # A coordinator message can interrupt a task. Keep earlier signs until
+            # its delivery is confirmed, and keep looking for skill loads beyond it.
+            if delivered:
+                in_turn = False
+                if not evidence and not needed:
+                    break
     except (OSError, ValueError):
         return None
     return evidence, reads.available, wanted & (reads.confirmed | reads.supplied)
