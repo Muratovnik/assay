@@ -187,8 +187,12 @@ LOCAL = re.compile(r"^(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?|[^.]*
 # Options whose argument can itself be a URL without being the download target.
 _VALUE = frozenset({"-H", "-e", "-A", "-d", "-F", "-w", "-b", "-x", "-u", "-T", "-D",
                     "--header", "--referer", "--user-agent", "--data", "--data-raw", "--data-binary",
-                    "--data-urlencode", "--form", "--cookie", "--proxy", "--user", "--write-out",
-                    "--post-data", "--body-data", "--upload-file", "--dump-header"})
+                    "--data-ascii", "--data-urlencode", "--json", "--url-query", "--request-target",
+                    "--form", "--form-string", "--cookie", "--cookie-jar", "--proxy", "--proxy-header",
+                    "--user", "--write-out", "--post-data", "--body-data", "--upload-file", "--dump-header"})
+# curl bundles short flags up to the first option taking an argument. An
+# attached value belongs to that option, even when it contains flag letters.
+_CURL_ARG = frozenset("-A -C -D -E -F -H -K -P -Q -T -U -X -Y -b -c -d -e -m -o -r -t -u -w -x -y -z".split())
 _OUTPUT = frozenset({"-o", "--output", "--output-document", ">", ">>"})
 # Match quoted examples before looking for actual shell command boundaries.
 _BOUNDARY = re.compile(r"""'(?:[^']*)'|"(?:[^"\\]|\\.)*"|\\.|(?P<end>[;&|\r\n]+|(?<!\S)#[^\r\n]*)""")
@@ -267,6 +271,17 @@ def test_file(path):
             and not README.search(path) and bool(TEST.search(path) or TEST_CLASS.search(path)))
 
 
+def _option(token, curl):
+    if curl and token.startswith("-") and not token.startswith("--"):
+        for offset, flag in enumerate(token[1:], 2):
+            if flag in "IhMV":
+                return "-" + flag, None
+            if "-" + flag in _CURL_ARG:
+                return "-" + flag, token[offset:] or None
+    flag, equals, attached = token.partition("=")
+    return flag, attached if equals else None
+
+
 def _targets(part):
     """Literal HTTP operands only. Headers, request data and probes are not reads."""
     invocation = FETCH.match(part)
@@ -280,22 +295,24 @@ def _targets(part):
     args = iter(lexer)
     targets = []
     for token in args:
-        flag, equals, attached = token.partition("=")
+        flag, attached = _option(token, curl)
         lower = flag.lower()
-        if flag in ("--head", "--spider") or (curl and re.fullmatch(r"-[sfLSki]*I[a-zA-Z]*", flag)):
+        if (flag in ("--head", "--spider", "--version", "--help", "--manual")
+                or (curl and flag in ("-I", "-h", "-M", "-V"))):
             return []
         if flag in _OUTPUT or lower == "-outfile" or (not curl and flag == "-O"):
-            if (attached if equals else next(args, "")).lower() in ("/dev/null", "nul", "$null"):
+            if (attached if attached is not None else next(args, "")).lower() in ("/dev/null", "nul", "$null"):
                 return []
         elif flag in ("-X", "--request", "--method") or lower == "-method":
-            if (attached if equals else next(args, "")).upper() == "HEAD":
+            if (attached if attached is not None else next(args, "")).upper() == "HEAD":
                 return []
-        elif flag in _VALUE or lower in ("-headers", "-body", "-useragent", "-proxy", "-infile"):
-            if not equals:
+        elif (flag in _VALUE or (curl and flag in _CURL_ARG)
+              or lower in ("-headers", "-body", "-useragent", "-proxy", "-infile")):
+            if attached is None:
                 next(args, None)
         else:
             if flag == "--url" or lower == "-uri":
-                token = attached if equals else next(args, "")
+                token = attached if attached is not None else next(args, "")
             if URL.match(token) and not re.search(r"\s", token):
                 targets.append(token)
     return targets

@@ -376,6 +376,7 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
     denied = protected.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
     outcome = "deny" if denied else "guard" if protected else None
     legacy = {}
+    notice = {}
     try:
         # Basic reminders do not depend on prompt rules, the parser or state.
         # Keep them as a fallback; a routing reply always remains authoritative.
@@ -411,9 +412,12 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
                 note["hookSpecificOutput"]["additionalContext"] += "\n\n" + edit["hookSpecificOutput"]["additionalContext"]
             else:
                 note = note or edit
-        if note and (client != "codex" or "systemMessage" in note
-                     or note.get("hookSpecificOutput", {}).get("permissionDecision")):
+        if note and (client != "codex" or note.get("hookSpecificOutput", {}).get("permissionDecision")):
             return note, None
+        if "systemMessage" in note:
+            # A UI warning owns the Stop reply. Still retire this turn before
+            # the next tool, even if the client omits the next prompt.
+            notice, note = note, {}
         decision = ({"rule_ids": [], "context": ""} if protected
                     else evaluate(event, rules, client=client, loaded=loaded))
         if legacy:
@@ -423,9 +427,10 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         if settings["state_dir"]:
             kwargs = {"clock": clock} if clock else {}
             decision = state.apply(event, client, decision, rules, fingerprint, settings["state_dir"],
-                                   outcome=outcome, loaded=loaded, review=settings["codex_report_review"], **kwargs)
-        if protected:
-            return protected, None  # One voice; no competing permission/argument writers.
+                                   outcome=outcome, loaded=loaded,
+                                   review=settings["codex_report_review"] and not notice, **kwargs)
+        if protected or notice:
+            return protected or notice, None  # One voice; no competing permission/argument writers.
         if decision.get("continuation"):
             return {"decision": "block", "reason": decision["continuation"]}, None
         if decision["context"]:
@@ -433,9 +438,9 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
                                           "additionalContext": decision["context"]}}, None
         return {}, None
     except RemovedOptions as exc:
-        return protected or legacy, str(exc)
+        return protected or legacy or notice, str(exc)
     except Exception:
-        return protected or legacy, "Assay: optional hints unavailable; routing decision and basic reminders retained. Run hooks doctor."
+        return protected or legacy or notice, "Assay: optional hints unavailable; routing decision and basic reminders retained. Run hooks doctor."
 
 
 OBSERVED_EVENTS = frozenset({"PreToolUse", "PostToolUse", "PostToolUseFailure", "SubagentStop"})

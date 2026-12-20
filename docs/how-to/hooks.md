@@ -938,6 +938,12 @@ has run. It cannot establish that the agent saw it before making a choice.
 | Fifth matching command | Check why it needs repeating and whether an input changed. | Plain output signals an attempt. A failed program can print the same text as a successful one. |
 | Matched, successful patch | Report checks for code and tests. Explain changes or removals of existing test lines. Check existing options in a new plan. | Assay cannot tell whether an assertion still protects the same behavior or whether a reported result is true. |
 
+One patch can raise several distinct branch notes. A configuration change
+and a UI test in the same patch keep both references. Repeated files do
+not repeat the same reference. A successful download with a separate
+status can quiet the general source prompt for the turn. Plain output can
+only quiet a repeat with the same input. A known failure allows a retry.
+
 Assay pairs the proposed operation with its tool ID, original input and
 result for the same recipient and turn. A pending result supplies no
 confirmation. Conflicting results, an incomplete file list, a failure or
@@ -959,6 +965,11 @@ old entries at the limit. A new turn, compaction, resume or revision
 change clears text matches and outstanding operations. Recent identifiers
 can still rule out a replay. Test origins and the single test reminder
 belong to the recipient's session.
+
+An explicit prompt protects its turn against late tool events from other
+turns. A new prompt can replace it. A matching stop without a continuation
+allows a new turn to start with a tool. If the client omits both the stop
+and the next prompt, an unrelated tool ID cannot safely make that switch.
 
 The corresponding `branch-` and `midturn-` rules and the `fetch-note`,
 `rerun-diagnostic-reproducer`, `test-change-note`, `plan-existing` and

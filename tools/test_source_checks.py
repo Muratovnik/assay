@@ -322,7 +322,9 @@ class SourceCheckTests(unittest.TestCase):
         claim = said("I read PMC12042776 in full.")
         for pattern in ('curl -sL -H "Referer: {other}" {target}',
                         "curl --referer '{other}' --url '{target}'",
-                        "curl -d '{other}' {target}",
+                        "curl -d '{other}' {target}", "curl -sd {other} {target}",
+                        "curl --json {other} {target}", "curl -sLe{other} {target}",
+                        "curl --url-query {other} --url={target}",
                         "wget --referer={other} {target}",
                         "Invoke-WebRequest -Headers @{{Referer='{other}'}} -Uri '{target}'"):
             for target, other in ((elsewhere, PAGE), (PAGE, elsewhere)):
@@ -336,7 +338,9 @@ class SourceCheckTests(unittest.TestCase):
                         self.assertIn("only through WebFetch", self.feedback(reply))
         for command in (f"printf '%s' 'example; curl {PAGE}'", f"curl -sI {PAGE}",
                         f"echo ok # example; wget {PAGE}", f"wget --spider {PAGE}",
-                        f"printf '%s' ';' curl {PAGE}", f"curl {PAGE} >/dev/null"):
+                        f"printf '%s' ';' curl {PAGE}", f"curl {PAGE} >/dev/null",
+                        f"curl -sX HEAD {PAGE}", f"curl -o/dev/null {PAGE}",
+                        f"curl -sLoNUL {PAGE}", f"curl --version {PAGE}"):
             with self.subTest(command=command):
                 shell = [tool("Bash", {"command": command}, "b"), returned("b", "data")]
                 self.assertIn("only through WebFetch", self.feedback(self.stop(prompt(), fetch, shell, claim)))

@@ -434,6 +434,20 @@ class CodexGuidance(unittest.TestCase):
         self.assertFalse(broken)
         self.assertIn("unavailable", reason)
 
+    def test_ui_warning_finishes_the_request_even_when_review_is_enabled(self):
+        self.options(ui_edit_review=True, codex_report_review=True)
+        self.send("UserPromptSubmit", prompt="Rename the button")
+        path = "src/Form.vue"
+        self.edit(delta(path, "@@\n-<button>Open</button>\n+<button>Show</button>"), saved(path))
+        stop = self.send("Stop", stop_hook_active=False,
+                         last_assistant_message="| Status | Check | Result |\n|---|---|---|\n| Verified | smoke | |")
+        self.assertEqual({"systemMessage"}, set(stop))
+        self.assertIn("No review", stop["systemMessage"])
+        self.actor["turn_id"] = "next"
+        before, after = self.edit(delta(), saved())
+        self.assertIn("boundary-choices.md", before)
+        self.assertIn("Tests changed:", after)
+
     def test_delayed_completion_is_consumed_once_and_aborted_commands_do_not_count(self):
         for _ in range(5):
             self.call("Bash", {"command": RUN}, {"running": True, "session_id": 45})
