@@ -63,10 +63,11 @@ class ManifestCopyTests(unittest.TestCase):
         blob = self.repository / ".git" / "objects" / name[:2] / name[2:]
         blob.rename(self.repository / "absent-blob")
 
-    def restore_cli(self, repository: Path) -> int:
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return mc.main(["--restore", str(self.output), "--repository", str(repository),
-                            "--output", str(self.restored)])
+    def assert_restore(self, repository: Path, expected: int = 0) -> None:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as errors:
+            result = mc.main(["--restore", str(self.output), "--repository", str(repository),
+                              "--output", str(self.restored)])
+        self.assertEqual(expected, result, errors.getvalue())
 
     def make_link(self, path: Path, target: str | Path, *, directory: bool = False):
         try:
@@ -132,7 +133,7 @@ class ManifestCopyTests(unittest.TestCase):
 
         mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
         self.assertEqual(set(), self.copied())
-        self.assertEqual(0, self.restore_cli(self.repository))
+        self.assert_restore(self.repository)
         self.assertEqual("missing-target", os.readlink(self.restored / "AGENTS.md"))
         self.assertEqual(stat.S_IMODE(path.stat().st_mode),
                          stat.S_IMODE((self.restored / "tools/run.py").stat().st_mode))
@@ -148,7 +149,7 @@ class ManifestCopyTests(unittest.TestCase):
         with self.assertRaises(mc.UnusableInput):
             mc.release_pin(self.repository, other)
         git(self.repository, "show-ref", "--verify", second["pin"])
-        self.assertEqual(0, self.restore_cli(self.repository))
+        self.assert_restore(self.repository)
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(0, mc.main(["--release-pin", str(self.output), "--repository", str(self.repository)]))
         refs = subprocess.check_output(["git", "-C", str(self.repository), "for-each-ref", "--format=%(refname)"])
@@ -161,7 +162,7 @@ class ManifestCopyTests(unittest.TestCase):
         self.assertEqual("standalone", report["storage"])
         self.assertIn("fallback", report)
         self.assertEqual(set(TRACKED), self.copied())
-        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+        self.assert_restore(self.output / "no-repository")
         self.assertEqual(TRACKED["AGENTS.md"], (self.restored / "AGENTS.md").read_bytes())
 
     def test_repository_inside_the_replaced_tree_cannot_keep_a_pin(self):
@@ -169,7 +170,7 @@ class ManifestCopyTests(unittest.TestCase):
         self.assertEqual("standalone", report["storage"])
         self.assertIn("inside", report["fallback"])
         self.assertEqual(set(TRACKED), self.copied())
-        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+        self.assert_restore(self.output / "no-repository")
 
     def test_hook_environment_cannot_redirect_a_pin(self):
         env = dict(os.environ, GIT_DIR=str(self.output / "not-git"),
@@ -177,12 +178,55 @@ class ManifestCopyTests(unittest.TestCase):
         with patch.object(os, "environ", env):
             report = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
         git(self.repository, "show-ref", "--verify", report["pin"])
-        self.assertEqual(0, self.restore_cli(self.repository))
+        self.assert_restore(self.repository)
+
+    def test_rename_retries_a_windows_hold_without_rebuilding_the_tree(self):
+        error = PermissionError("open file in directory")
+        error.winerror = 5
+        rename = Path.rename
+        calls = []
+
+        def held_once(source, target):
+            calls.append((source, target))
+            if len(calls) == 1:
+                raise error
+            return rename(source, target)
+
+        with patch.object(Path, "rename", held_once), patch.object(mc, "sleep") as wait:
+            mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        wait.assert_called_once()
+        self.assertEqual([calls[0], calls[0]], calls)
+        self.assert_restore(self.repository)
+
+    def test_retry_never_replaces_an_output_that_appears_while_waiting(self):
+        error = PermissionError("sharing violation")
+        error.winerror = 32
+        with patch.object(Path, "rename", side_effect=error) as rename, \
+                patch.object(mc, "sleep", side_effect=lambda _: self.output.mkdir()):
+            with self.assertRaisesRegex(mc.UnusableInput, "output already exists"):
+                mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        rename.assert_called_once()
+        self.assertEqual([], list(self.output.iterdir()))
+        refs = subprocess.check_output(["git", "-C", str(self.repository), "for-each-ref", "refs/assay/"])
+        self.assertEqual(b"", refs)
+
+    def test_unrelated_permission_error_is_immediate(self):
+        with patch.object(Path, "rename", side_effect=PermissionError("not a Windows hold")), \
+                patch.object(mc, "sleep") as wait:
+            with self.assertRaisesRegex(PermissionError, "not a Windows hold"):
+                with mc.new_directory(self.output, self.installed):
+                    pass
+        wait.assert_not_called()
 
     def test_failed_publication_leaves_no_ref_or_tree(self):
-        with patch.object(Path, "rename", side_effect=PermissionError("blocked publication")):
-            with self.assertRaises(PermissionError):
+        error = PermissionError("blocked publication")
+        error.winerror = 5
+        with patch.object(Path, "rename", side_effect=error), patch.object(mc, "sleep") as wait:
+            with self.assertRaises(PermissionError) as caught:
                 mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+        self.assertIs(error, caught.exception)
+        self.assertGreater(wait.call_count, 0)
+        self.assertLessEqual(sum(call.args[0] for call in wait.call_args_list), 1.0)
         refs = subprocess.check_output(["git", "-C", str(self.repository), "for-each-ref", "refs/assay/"])
         self.assertEqual(b"", refs)
         self.assertFalse(self.output.exists())
@@ -199,7 +243,7 @@ class ManifestCopyTests(unittest.TestCase):
     def test_missing_blob_after_capture_stops_before_publishing_a_tree(self):
         mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
         self.remove_fixture_blob()
-        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assert_restore(self.repository, expected=2)
         self.assertFalse(self.restored.exists())
 
     def test_old_full_copy_needs_no_repository(self):
@@ -214,7 +258,7 @@ class ManifestCopyTests(unittest.TestCase):
             {"path": "tools/run.py", "status": "missing", "expected": "a" * 40}],
             "links": {}, "unlisted": []}
         (self.output / "manifest.json").write_text(json.dumps(old), "utf-8")
-        self.assertEqual(0, self.restore_cli(self.output / "no-repository"))
+        self.assert_restore(self.output / "no-repository")
         self.assertEqual(data, (self.restored / "AGENTS.md").read_bytes())
         self.assertFalse((self.restored / "tools/run.py").exists())
 
@@ -223,12 +267,12 @@ class ManifestCopyTests(unittest.TestCase):
         report = mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output, standalone=True)
         saved = self.output / "tree/tools/run.py"
         saved.write_bytes(b"corrupt")
-        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assert_restore(self.repository, expected=2)
         self.assertFalse(self.restored.exists())
         saved.write_bytes(b"different")
         report["links"]["../escape"] = "elsewhere"
         (self.output / "manifest.json").write_text(json.dumps(report), "utf-8")
-        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assert_restore(self.repository, expected=2)
         self.assertFalse(os.path.lexists(self.output.parent / "escape"))
         self.assertFalse(self.restored.exists())
 
@@ -236,7 +280,7 @@ class ManifestCopyTests(unittest.TestCase):
         mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
         self.restored = self.installed
         self.add("AGENTS.md", b"intervening edit")
-        self.assertEqual(2, self.restore_cli(self.repository))
+        self.assert_restore(self.repository, expected=2)
         self.assertEqual(b"intervening edit", (self.installed / "AGENTS.md").read_bytes())
 
     def test_unusable_inputs_are_refused_with_their_own_exit_code(self):

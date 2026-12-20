@@ -20,6 +20,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from time import sleep
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,9 +126,18 @@ def new_directory(output: Path, source: Path) -> Iterator[Path]:
         staging = Path(temp) / "ready"
         staging.mkdir(mode=0o700)
         yield staging
-        if os.path.lexists(output):
-            raise UnusableInput(f"output already exists: {output}")
-        staging.rename(output)
+        # Windows can refuse a directory rename while a newly written file
+        # is open. Retry only the rename, never replace an intervening tree.
+        for delay in (0.01, 0.05, 0.1, 0.25, 0.5, None):
+            if os.path.lexists(output):
+                raise UnusableInput(f"output already exists: {output}")
+            try:
+                staging.rename(output)
+                break
+            except PermissionError as error:
+                if delay is None or getattr(error, "winerror", None) not in (5, 32):
+                    raise
+                sleep(delay)
 
 
 def unlisted_paths(source: Path, manifest: dict[str, tuple[str, str]]) -> list[dict[str, object]]:
