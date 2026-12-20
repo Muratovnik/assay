@@ -48,6 +48,14 @@ Within already-authorized delegation:
    file count or an arbitrary fraction of the task. The primary retains
    acceptance, shared decisions and integration. Before dividing a rendered
    view, settle the [shared outcome](references/packet-contracts.md#packets-for-interface-work).
+   Before splitting, match the role's tools, file access, browser, language,
+   limits and independence to the task. For images or audio check actual
+   receipt on this route and client. A model setting alone cannot show it.
+   If unknown, start with the smallest useful part of the authorized work
+   and confirm access before assigning the rest. On failure keep that part
+   on a capable authorized path or mark it blocked. Never silently switch
+   models or start a separate probe. For long recordings see
+   [handling segments](references/packet-contracts.md#recordings).
 2. Compare the benefit of independent progress, specialist evidence, context
    isolation or independent verification with briefing, coordination and repair.
    A sequential worker can be useful; parallelism is a separate decision.
@@ -71,6 +79,9 @@ fallback in this skill does not override that requirement.
 Read owner instructions and target state first. Give the outcome, sourced
 premises, revision, minimum read scope, write ownership, dependencies and
 exclusions. Preserve each distinct outcome's check through handoff.
+Put the decision that cannot wait in the packet, with its source. For long
+reads check the actual returned sections and recover only gaps. If a gap
+persists, change the slice or delivery method before continuing.
 Ask for source locations for independent observations, including limits on
 successful results. A worker returns anything outside its ownership to the primary.
 Name the skills the work needs. The worker loads them before the work and
@@ -211,6 +222,12 @@ useful return; no repository-wide inventory, interface-version ceremony or
 full delivery review is implied. References add only the relevant guarantees.
 
 ## Verify and finish
+
+Check before the **first dependent action**, even on an early return.
+Match the actual version, caveats, failures and permissions to that use.
+An early revision may allow inspection while acceptance still needs a
+passing record. Pass these limits to the next recipient and verify how
+they used the result. Revisit affected uses when a correction arrives.
 
 Before shortening returns or sending a repair, the primary
 [matches inputs to decisions](../implementation-planning/references/reconcile-inputs.md).

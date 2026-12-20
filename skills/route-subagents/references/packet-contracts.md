@@ -10,6 +10,7 @@ explicit record. The worker's final result follows the separate
 
 - [Fields](#fields)
 - [Skills and authority](#skills-and-authority)
+- [Recordings](#recordings)
 - [Returns](#returns)
 - [Waiting for a long run](#waiting-for-a-long-run)
 - [Resumed, review and repair packets](#resumed-review-and-repair-packets)
@@ -84,6 +85,15 @@ Distinguish decisions the worker must preserve from local choices it can make.
 The worker must not spawn additional agents or change task/memory coordination
 state; the primary owns those decisions. Write ownership alone grants no
 publication, installation or external-action authority.
+
+## Recordings
+
+Split at changes of subject and overlap the transition. Return time ranges,
+key moments, disputed passages and any holes. Check joins and match speech
+to the action on the same object. Treat times as approximate. A nearby
+frame from another record cannot establish the target. Preserve retractions,
+qualifications and criticism within praise. Resolve a dispute with the
+smallest passage that includes the decision and what followed.
 
 ## Returns
 

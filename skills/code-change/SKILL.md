@@ -11,6 +11,10 @@ metadata:
 Make the requested change easier to understand and safely change again. Assess
 the resulting code and its consumers, not just the patch size or green commands.
 
+**If a check might change**, capture the original action and failure before
+editing. In the [final review](#inspect-the-final-structure), explain what
+still catches that failure, including when a script made the edit.
+
 For writing, editing or assessing source comments and docstrings, read
 [comments and docstrings](references/comments-and-docstrings.md) before changing
 them. For a comment-only request, use that bounded procedure with the working
@@ -201,6 +205,23 @@ this implementation skill neither grants repair authority to an auditor nor
 requires an audit or delegation for every edit.
 
 ## Inspect the final structure
+
+Review the cumulative change from the task's verified base, including
+commits made before a handoff. In Git start with
+`git diff --no-renames --numstat BASE HEAD`. Inspect relevant hunks, moves,
+staged, unstaged and new files against the initial working state. Separate
+other writers' changes. For other artifacts compare the original and delivered
+versions. Verify any required order from actual operations. A final diff
+cannot show an edit that was undone.
+
+For affected checks, include changes to fixtures, helpers, selection,
+timeouts and configuration. An insertion alone can skip a whole suite.
+Explain the original action and observation, why they changed and how the
+old failure would surface now. A short report can point to that evidence.
+At integration repeat this comparison for changes since handoff. Derive
+the required checks from the project's rules and actual range before
+crediting receipts. Verify coverage, applicable inputs and success separately
+before the first use requiring them.
 
 Read the resulting affected units with their important callers and tests.
 Compare the decisions, mutable state, dependencies and failure handling each

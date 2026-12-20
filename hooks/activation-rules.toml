@@ -6,7 +6,7 @@ schema = 2
 
 [[skills]]
 skill = "skill/evidence-research"
-cue = "research, current facts, existing solutions or comparing options"
+cue = "research, current facts, existing solutions, comparisons"
 
 [[skills]]
 skill = "skill/code-change"
@@ -30,7 +30,7 @@ cue = "architecture, boundaries, contracts or file placement"
 
 [[skills]]
 skill = "skill/technical-writing"
-cue = "documentation, README, guides or release notes"
+cue = "documentation, README, guides, release notes"
 
 [[skills]]
 skill = "skill/text-writing"
@@ -46,11 +46,11 @@ cue = "design, build or audit UI screens, artifacts and usability"
 
 [[skills]]
 skill = "skill/critical-discussion"
-cue = "challenge ideas, scope, coverage, plans or approaches"
+cue = "challenge ideas, scope, coverage, plans, approaches"
 
 [[skills]]
 skill = "skill/product-flow-mapping"
-cue = "tracing existing product journeys, screens and states"
+cue = "trace product journeys, screens and states"
 
 [[skills]]
 skill = "skill/independent-audit"

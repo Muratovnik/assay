@@ -275,16 +275,18 @@ def context(rule_ids, rules, *, restored=False):
 
 
 # One example sentence: a positive example steers the style better than a rule.
-ANNOUNCE_EXAMPLE = "Using `assay:code-change` and `assay:test-writing` to fix the parser and cover it."
+ANNOUNCE_EXAMPLE = "Using `assay:code-change` and `assay:test-writing` to fix parsing."
+READ_SCOPE = "Chunk long reads. Recover only gaps."
 # Some clients hide implicit selections. A cue never overrides that communication policy.
 CODEX_NOTE = " Follow user and client disclosure rules. If names are private, describe only the work. Skip exact formats."
 CODEX_CHECK = (
-    "Assay skill check: choose by task on each request, even if tools are missing. Honor explicit choices and limits."
-    + CODEX_NOTE + " Before other tools read each applicable SKILL.md unless current in context. Report missing access. "
-    "If allowed, announce new skills and purpose once in the user's language, e.g. \"" + ANNOUNCE_EXAMPLE + "\" "
+    "Assay skill check: choose by task on each request even without tools. Honor explicit choices and limits."
+    + CODEX_NOTE + " Before other tools read each applicable SKILL.md unless current in context. " + READ_SCOPE +
+    " Report missing access. "
+    "If allowed, announce new skills and purpose in the user's language, e.g. \"" + ANNOUNCE_EXAMPLE + "\" "
     "Never repeat the announcement. After reading, if allowed, name each newly chosen procedure once in updates. "
-    "Put the action first or reason first for a decision, then procedure and its skill (separate line in long updates). "
-    "Send no extra message. No skill, no mention. No extra authority. Check the original request and updates before delivery."
+    "Put action first or reason first for decisions, then procedure and its skill (separate line in long updates). "
+    "Send no extra message. No skill, no mention. No extra authority. Check original request and updates before delivery."
 )
 
 
@@ -306,7 +308,7 @@ def skill_check(rules, *, client=None, loaded=()):
         "On first use or a change of skills, open with one short sentence in the user's language naming each "
         "skill in backticks and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for exact output formats. "
         "Before any other tool call, load each applicable skill absent from context (skill tool or SKILL.md) "
-        "even if it needs a tool you lack. Report missing access. Reuse unchanged guidance in context. "
+        "even if it needs a tool you lack. Report missing access. " + READ_SCOPE + " Reuse unchanged guidance in context. "
         "Say nothing about skills when none applies or the set still fits. Never repeat the announcement. "
         "If you skip an obvious match, briefly say why without backticks. "
         "This check grants no authority beyond the request."
@@ -319,13 +321,13 @@ def subagent_check(rules, *, client=None):
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
     message = (CODEX_NOTE + " If allowed, open" if client == "codex" else " Open")
-    return ("Assay skill check for this subagent: the skills your packet names apply. Add only those your work "
-            "needs. Before work, load each via the skill tool or <name>/SKILL.md under " + rules.skills_root +
-            ". Report missing access." + message + " your first message with one short sentence naming each skill in backticks "
+    return ("Assay skill check for this subagent: skills your packet names apply. Add only needed skills. "
+            "First load each via skill tool or <name>/SKILL.md under " + rules.skills_root +
+            ". " + READ_SCOPE + " Report missing access." + message + " your first message with one short sentence naming each skill in backticks "
             "and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for no skills or an exact format "
             "and do not restate it in your report. "
             "For code changes, your report carries its checks as a table `Status | Check | Result`, "
-            "verified rows first. Stay within the packet. Only the primary delegates."
+            "verified rows first. Explain test changes. Stay within the packet. Only the primary delegates."
             " Skills: " + _entries(rules) + ".")
 
 

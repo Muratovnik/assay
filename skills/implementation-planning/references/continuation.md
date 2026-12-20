@@ -74,6 +74,9 @@ checks still apply and refresh only affected evidence.
 
 Before repeating an interrupted operation, determine whether its effects already
 occurred. A missing success receipt is not evidence that an operation failed.
+Match a late reply to its attempt and input revision. A cancelled or superseded
+attempt can still have had an effect. Check it without crediting its reply
+to the new attempt.
 For a potentially committed migration, remote creation or submission, inspect the
 actual effect or use the owner's supported idempotency/reconciliation mechanism.
 If the state cannot be determined, block that replay and identify the next safe

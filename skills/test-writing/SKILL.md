@@ -12,6 +12,10 @@ Protect the intended contract without freezing accidental implementation.
 Passing tests are evidence of the assertions exercised, not approval of the
 requirements or proof that the whole product works.
 
+Before changing a check, pick the old failure it must still expose. Restoring
+access to a page can repair setup. Signing in again before checking session
+retention hides the failure. [Compare actions and observations](#implement-without-manufacturing-success).
+
 ## Establish the oracle and authority
 
 Read the task, owner instructions, affected interface and existing test setup.

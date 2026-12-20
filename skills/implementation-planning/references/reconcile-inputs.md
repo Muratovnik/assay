@@ -6,6 +6,11 @@ observations with the proposed next step. For a point settled directly in one
 reply, the exchange suffices. Use the authorized record or reply, without a
 second log or a required tool call.
 
+At first use and each transfer, verify the revision, limitations, failed
+checks and authority needed for the next action. For permitted reversible
+preparation, name what still cannot be relied on. Establish every prerequisite
+before an irreversible action. Check the recipient's actual use.
+
 ## Find omissions
 
 For “all these points”, a stage change or a substantive dispute, establish
@@ -75,3 +80,9 @@ or an empty notification list can hide an edit. Keep the last checked versions
 and who will reconcile them until then. Check whether a write took effect
 before retrying it. An irreversible action still needs current authority
 before it runs.
+
+When a late correction changes an effect already used, pause dependent
+actions. Trace the effect through further recipients and earlier conclusions.
+Check whether a safe correction or rollback is authorized, notify the owner
+of material consequences and correct affected claims. Leave unrelated work
+and evidence intact.
