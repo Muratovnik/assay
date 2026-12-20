@@ -7,6 +7,23 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.62.0](https://github.com/Muratovnik/assay/compare/v0.61.0...v0.62.0) (2026-12-20)
+
+### Features
+
+* **hooks:** Codex can point to the relevant guidance when a patch changes a UI test or splits a Vue component. One patch can raise several distinct notes. Codex also flags repeated commands and prompts for verification after a confirmed edit. ([a8a167c](https://github.com/Muratovnik/assay/commit/a8a167ccd6ad9914cf865bd63f951c17ec2e13e1), [a95c800](https://github.com/Muratovnik/assay/commit/a95c8002f06da539dde4a528baca196b37d870f5), [8e5b9ab](https://github.com/Muratovnik/assay/commit/8e5b9ab5aa28b01149e0d3f6b90e98ef015aa1af))
+* **hooks:** Codex and Claude Code can remind you to explain changes to existing test lines. Inserting a new test alone does not trigger this note. ([0b769b9](https://github.com/Muratovnik/assay/commit/0b769b9960c98f17e629a6bd20bc6cb501a0171e), [5d01a8c](https://github.com/Muratovnik/assay/commit/5d01a8c62e03eca16821b036dfafb946f9a3fa9f), [9cb94d7](https://github.com/Muratovnik/assay/commit/9cb94d777ede8bee1e053b18ecc2555ff7dbc30e))
+* **hooks:** Codex registers `SubagentStop`. The optional `codex_report_review` setting can request one continuation when a verification table has an unfinished row after a confirmed code edit. It defaults to `false`. Review plugin hook trust after upgrading. ([a95c800](https://github.com/Muratovnik/assay/commit/a95c8002f06da539dde4a528baca196b37d870f5), [9cb94d7](https://github.com/Muratovnik/assay/commit/9cb94d777ede8bee1e053b18ecc2555ff7dbc30e), [97693d4](https://github.com/Muratovnik/assay/commit/97693d4b881897012814098a4caa620564908af7))
+* **hooks:** Recognize verification reports in English, Russian and Chinese. Count filled rows outside code examples. ([44554b2](https://github.com/Muratovnik/assay/commit/44554b24f679513ce0f687ce1dfc03b6b37b358d), [00f60bc](https://github.com/Muratovnik/assay/commit/00f60bce4c0284bd2add73d929eb07a72b2cccbb))
+
+### Bug Fixes
+
+* **hooks:** Check the current skill text in tool results. Keep evidence with the recipient and discard stale matches after a context reset or package change. A command that only names a path cannot confirm that its contents arrived. ([f1d7c6f](https://github.com/Muratovnik/assay/commit/f1d7c6f9e798c321835c10aa48cc5344a95cc726), [0ba75b0](https://github.com/Muratovnik/assay/commit/0ba75b0f455b2da3b0b4c68a5956ce6da246adad), [ef8347d](https://github.com/Muratovnik/assay/commit/ef8347d5107a108a18e57f62a6cc91295653224c), [651d06a](https://github.com/Muratovnik/assay/commit/651d06ad662622a7d2c83f90390aaec7d66c43f0), [f067541](https://github.com/Muratovnik/assay/commit/f0675418586c35115738c4a9f54f5b883c674fd1))
+* **hooks:** Match edits and retries to their original calls. Ignore conflicting results, unfinished operations and apparent downloads that only quote a URL in a header or example. ([2cb7e21](https://github.com/Muratovnik/assay/commit/2cb7e214fab094baabd90716f6e14ac704ecabc5), [515609b](https://github.com/Muratovnik/assay/commit/515609bb18818ee56cc517f8a2d7937172a1aa54), [d405e29](https://github.com/Muratovnik/assay/commit/d405e29a91cc91ef3cf80c99d900202048cfe800), [84df0ad](https://github.com/Muratovnik/assay/commit/84df0ad2cfa50e4f1abbd1454aaf897b57392e61), [3c47f20](https://github.com/Muratovnik/assay/commit/3c47f204a50795652848eae54f9138195126236d))
+* **hooks:** Keep unfinished checks across a coordinator message without applying an earlier completed handoff to a new task. Remind the parent to check the delivered version against the original request and revisit later corrections and caveats. ([9531621](https://github.com/Muratovnik/assay/commit/9531621f9ca7ede25f9a4f743466ee05393f291e), [f7a9718](https://github.com/Muratovnik/assay/commit/f7a9718287565a5e006dd0cf7f7b4fe02c4b4e0c))
+* **hooks:** Follow the host's disclosure rules in the Codex skill reminder. Warn when inspecting a cached Git checkout can change the fingerprint Codex uses for trust. ([9b09f08](https://github.com/Muratovnik/assay/commit/9b09f087047f14030aafb6b3df3c9200518ae902), [a49b1af](https://github.com/Muratovnik/assay/commit/a49b1af7438817357c46227c011df94e762a72fb))
+* **skills:** Clarify where to run evaluation probes, which checks to report and how to inspect a handoff against its original requirements. ([9291cdb](https://github.com/Muratovnik/assay/commit/9291cdb902c159bba3ec42820db75bff866d6e90))
+
 ## [0.61.0](https://github.com/Muratovnik/assay/compare/v0.60.0...v0.61.0) (2026-12-19)
 
 ### Features
