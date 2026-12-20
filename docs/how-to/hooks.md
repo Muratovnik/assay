@@ -617,7 +617,7 @@ own actions or words show:
 | `branch-vue-structure` | `code-change` → `vue-structure` | an edited `.vue` file |
 | `branch-quality-checks` | `code-change` → `effective-quality-checks` | an edited linter, formatter, type-checker, test-runner, hook or CI configuration file, a tool section written into `pyproject.toml` or `setup.cfg`, or `git mv` |
 | `branch-bounded-review` | `independent-audit` → `bounded-review` | an agent launched as a reviewer or auditor, by its type or its description; a worker that fixes or implements findings does not count |
-| `branch-implementation-units` | `implementation-planning` → `implementation-units` | a new plan file written with `Write`: one under a `plans` directory or named for a plan |
+| `branch-implementation-units` | `implementation-planning` → `implementation-units` | a new plan written with `Write`, using the same path and title test as `plan-existing` |
 | `branch-ui-acceptance` | `ui-delivery` → `scenario-testing` and `visual-judgment` | an edited component, markup or style file other than a test |
 | `branch-languages` | `technical-writing` → `languages` | a documentation file written with at least forty Cyrillic or Chinese characters, except agent memory notes |
 
@@ -833,12 +833,20 @@ at a compaction. The turn continues once with one note listing each missing line
 | `report-verification` | `code-change` | an edit or write of a source, test or interface file, or a `git add` of one | a table row or a line labelled `Verified` or `Not verified` in the final message |
 | `plan-existing` | `implementation-planning` | a `Write` of a plan file, as the branch check recognises one, by an agent that has loaded `implementation-planning` | a `What already exists` heading in that plan, written then or by a later edit |
 
-A plan file is known by its name, so the skill decides what it is: the session or
-subagent has loaded `implementation-planning` since the latest compaction, counted as
-the skill gate counts loads. A table of review verdicts written to `plans.md` by an agent
-with only `independent-audit` loaded is not asked for the section. The cost is that a
-plan written without the skill is not asked for it either; the skill check is what
-asks for the skill.
+The branch and report checks look for a matching successful result in the
+recipient's transcript before counting an operation. A failed edit cannot
+supply a missing section. A missing result leaves the change unconfirmed.
+The checks cannot verify the final file on disk.
+
+A plan needs both a delivery of `implementation-planning` since compaction
+and a document sign. A Markdown file in a `plan` or `plans` directory or
+a singular name such as `release-plan.md` supplies that sign. For ambiguous
+names such as `planning.md` and `plans.md`, and for scratch files in the
+report check, the opening title must identify a plan, for example `# Plan`
+or `# План работ`. A table of skill findings under those names stays a
+table even if the researcher read the whole planning skill. The branch
+check skips scratch paths. Other titles, a plan without the skill and
+changes made outside the observed calls can pass without a reminder.
 
 The check has no row for the reuse line. Whether a reuse decision was taken is not
 visible in the tool calls, and a `Reuse: not applicable` line written to satisfy a

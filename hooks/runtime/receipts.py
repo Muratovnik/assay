@@ -131,6 +131,7 @@ class Reads:
             self._results[ident] = result
 
     def _call(self, block, prompt):
+        """Return the call id only when its later matching result reports success."""
         data, ident = block.get("input"), block.get("id")
         if not isinstance(data, dict) or not isinstance(block.get("name"), str):
             return
@@ -150,11 +151,12 @@ class Reads:
         elif error is False:
             for pair in targets:
                 self._match(pair, output)
+            return ident
 
     def observe(self, entry):
-        """Consume a matching entry. The caller stops at the latest compact boundary."""
+        """Consume one entry, returning its successful call ids. Stop at the latest compact boundary."""
         if not self.owns(entry):
-            return
+            return ()
         kind = entry.get("type")
         attachment = entry.get("attachment")
         if kind == "attachment" and isinstance(attachment, dict) and attachment.get("type") == "invoked_skills":
@@ -164,10 +166,10 @@ class Reads:
                 match = NAME.fullmatch(name) if isinstance(name, str) else None
                 if match:
                     self._match((match[1], None), _text(skill.get("content")), supplied=True)
-            return
+            return ()
         message = entry.get("message")
         if not isinstance(message, dict) or message.get("role", kind) != kind:
-            return
+            return ()
         content, prompt = message.get("content"), entry.get("promptId", entry.get("prompt_id"))
         blocks = [part for part in content if isinstance(part, dict)] if isinstance(content, list) else []
         if kind == "assistant":
@@ -184,15 +186,18 @@ class Reads:
                     self.attempted.clear()
                     self.failed.clear()
                     self._results.clear()
-                    return
+                    return ()
                 if ident in ids:
                     self._results.pop(ident, None)
                 ids.add(ident)
+        completed = []
         for block in blocks:
             if kind == "user" and block.get("type") == "tool_result":
                 self._result(block, prompt)
             if kind == "assistant" and block.get("type") == "tool_use":
-                self._call(block, prompt)
+                ident = self._call(block, prompt)
+                if ident:
+                    completed.append(ident)
         if kind == "user" and (text := _text(content)):
             if not entry.get("isMeta"):
                 self._results.clear()  # No pairing across requests.
@@ -200,3 +205,4 @@ class Reads:
             if "\n#" in "\n" + text:
                 for pair in self.wanted - self.confirmed - self.supplied:
                     self._match(pair, text, supplied=True)
+        return tuple(completed)

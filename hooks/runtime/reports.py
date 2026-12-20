@@ -5,9 +5,9 @@ already existed, but it can see that the line stating it is missing. Each row
 pairs a sign in the turn's own tool calls with a line the final message or the
 written plan must carry: a table row or a line labelled `Verified` or `Not
 verified` after editing code, a `What already exists` section in a plan file.
-A file named like a plan is a plan only when the agent has loaded
-implementation-planning, counted as the skill gate counts loads: a file of
-verdicts named `plans.md` is not one. The Russian and Chinese labels the skills
+An ambiguous filename needs a plan title even if implementation-planning
+was delivered. Researchers may read the entire skill to classify it.
+The Russian and Chinese labels the skills
 name count too; see LABELS.
 There is no row for the reuse line: whether a reuse decision was taken is not
 visible in the tool calls, and a `Reuse: not applicable` line written to satisfy
@@ -23,8 +23,9 @@ from dataclasses import dataclass
 import json
 import re
 
-from .branches import PLAN, WRITES, _written
+from .branches import WRITES, _written, plan_document
 from .midturn import SEPARATOR, SHELLS, classify
+from .receipts import Reads
 from .skill_gate import _lines, _prompt, transcript
 
 
@@ -254,7 +255,7 @@ def waiting(event):
     return _background(entries[:packet])[1]
 
 
-def turn(path, *, subagent=False):
+def turn(path, *, subagent=False, event=None):
     """(edited code files, plans without the section, whether a background launch still runs) of the turn at a tail.
 
     None when the transcript cannot be read. Files are named by their last path part.
@@ -268,11 +269,15 @@ def turn(path, *, subagent=False):
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
     edited, plans, written = [], {}, set()
+    results = Reads((), event=event)
     verified = False  # A later message of the turn already carries the line.
     try:
         entries = _entries(path, subagent)
         oldest, running = _background(entries)
         for index, entry in enumerate(entries):
+            if not results.owns(entry):
+                continue
+            completed = results.observe(entry)
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
             if entry.get("type") == "user":
@@ -286,7 +291,7 @@ def turn(path, *, subagent=False):
                 if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
                     verified = verified or has_verification(block["text"])
                     continue
-                if not isinstance(block, dict) or block.get("type") != "tool_use":
+                if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("id") not in completed:
                     continue
                 tool, data = block.get("name"), block.get("input")
                 if not isinstance(data, dict):
@@ -301,11 +306,12 @@ def turn(path, *, subagent=False):
                 name, kind, text = SEPARATOR.split(target)[-1], classify(target), _written(tool, data)
                 if kind in CODE and not verified:
                     edited.append(name)
-                if PLAN.search(target) and target not in written:
-                    if has_existing(text):
-                        written.add(target)  # This write or a later edit holds the section.
-                    elif tool == "Write":
-                        plans.setdefault(target, name)
+                if target not in written and target.lower().endswith(".md"):
+                    if tool == "Write":
+                        if plan_document(target, text) and not has_existing(text):
+                            plans[target] = name
+                        written.add(target)  # A rewrite supersedes every earlier version.
+                    elif has_existing(text):
                         written.add(target)
     except (OSError, ValueError):
         return None
@@ -324,12 +330,12 @@ def stopped(event, rules=RULES, skills=None):
     if not rows or not isinstance(last, str):
         return {}
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
-    scan = turn(path, subagent=name == "SubagentStop")
+    scan = turn(path, subagent=name == "SubagentStop", event=event)
     if not scan:
         return {}
     edited, plans, running = scan
     if plans:
-        # Without the planning skill a file named like a plan is some other record; loads count as the gate counts them.
+        # A delivered skill alone does not establish the purpose of the document.
         planner = next(row.skill for row in ROWS if row.rule == "plan-existing")
         loads = transcript(path, {planner}, event=event)
         plans = plans if loads and planner in loads[1].available else []

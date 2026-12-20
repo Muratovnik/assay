@@ -348,6 +348,18 @@ class BranchTableTests(TranscriptCase):
         self.assertEqual({}, self.stop(prompt(), load("assay:implementation-planning"),
                                        write("C:\\repo\\docs\\explanation.md"), said("Done.")))
 
+    def test_only_completed_plans_make_the_branch_due(self):
+        path = "docs/research/planning.md"
+        plan = load("assay:implementation-planning")
+        for title in ("# Review of plans", "Notes\n\n" + chr(96) * 3 + "\n# Plan", "# Планирование"):
+            self.assertEqual({}, self.stop(prompt(), plan, write(path, title), said("Done.")))
+        for title in ("# Plan", "# План работ", "# 实施计划", "# Implementation plan"):
+            self.assertIn("implementation-units.md", self.feedback(self.stop(prompt(), plan, write(path, title))))
+        call, failure = write("docs/plans/changes.md")
+        failure["message"]["content"][0]["is_error"] = True
+        self.assertEqual({}, self.stop(prompt(), plan, call, failure))
+        self.assertEqual({}, self.stop(prompt(), plan, call))
+
     def test_an_interface_edit_calls_for_both_acceptance_references(self):
         text = self.feedback(self.stop(prompt(), load("assay:ui-delivery"),
                                        write("C:\\app\\src\\Panel.tsx", kind="Edit"), said("Done.")))

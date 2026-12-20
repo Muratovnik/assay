@@ -321,7 +321,7 @@ class StopTests(unittest.TestCase):
         self.assertIn("2026-10-ingest.md", self.note(self.stop(
             prompt(), PLANNING, write(PLAN, text="## What already exists\n- x"), write(PLAN, "w2", text="# Plan v2"))))
 
-    def test_a_file_named_like_a_plan_is_held_only_when_the_planning_skill_wrote_it(self):
+    def test_a_research_table_is_not_a_plan_even_after_reading_the_planner(self):
         verdicts = "| Finding | Verdict |\n| --- | --- |\n| F1 | holds |\n"
         review = "C:\\work\\tmp\\review\\plans.md"
         # A reviewer with only the audit skill writes its verdicts to a file named like a plan.
@@ -329,8 +329,7 @@ class StopTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual("", self.note(self.stop(
                     prompt("Review the plans"), load("assay:independent-audit"), write(path, text=verdicts))))
-        # Loaded by the Skill tool, by a Read of its SKILL.md, in an earlier turn of this context or re-attached by a
-        # compaction, the skill makes it a plan.
+        # A researcher can receive the entire skill as the subject of their analysis.
         read = [tool("Read", {"file_path": "C:\\cache\\assay\\skills\\implementation-planning\\SKILL.md"}, "r1"),
                 returned("r1", material("implementation-planning"))]
         compacted = [{"type": "system", "subtype": "compact_boundary"},
@@ -340,10 +339,29 @@ class StopTests(unittest.TestCase):
         for entries in ([prompt(), PLANNING], [prompt(), read], [PLANNING, prompt("earlier"), said("Ok."), prompt()],
                         [PLANNING, *compacted, prompt()]):
             with self.subTest(entries=entries):
-                self.assertIn("this turn wrote plans.md", self.note(self.stop(*entries, write(review, text=verdicts))))
+                for path in (review, "C:\\work\\research\\planning.md", "docs/planning-results.md"):
+                    self.assertEqual("", self.note(self.stop(*entries, write(path, text=verdicts))))
+                self.assertIn("this turn wrote plans.md",
+                              self.note(self.stop(*entries, write(review, text="# Implementation plan\n\n1. Import"))))
         # A load that a compaction did not keep is gone.
         self.assertEqual("", self.note(self.stop(PLANNING, {"type": "system", "subtype": "compact_boundary"}, prompt(),
-                                                 write(review, text=verdicts))))
+                                                 write(review, text="# Plan\n"))))
+
+    def test_report_requires_a_successful_call_in_the_same_recipient(self):
+        for action in (write(PLAN, text="# Plan"), edit(APP)):
+            call, result = action
+            failure = json.loads(json.dumps(result))
+            failure["message"]["content"][0]["is_error"] = True
+            for other in ([], [failure], [{**result, "agentId": "other"}], [returned("other")],
+                          [result, failure], [{**result, "sessionId": "other"}]):
+                with self.subTest(call=call, other=other):
+                    self.assertEqual("", self.note(self.stop(prompt(), PLANNING, call, *other)))
+            self.assertTrue(self.note(self.stop(prompt(), PLANNING, call, failure, call, result)))
+
+    def test_a_failed_edit_does_not_add_the_missing_plan_section(self):
+        call, failure = edit(PLAN, text="## What already exists\nRenderer")
+        failure["message"]["content"][0]["is_error"] = True
+        self.assertIn("this turn wrote", self.note(self.stop(prompt(), PLANNING, write(PLAN), call, failure)))
 
     def test_all_missing_lines_come_in_one_note(self):
         text = self.note(self.stop(prompt(), PLANNING, write(APP), write(PLAN, "w2", text="# Plan")))

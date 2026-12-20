@@ -93,8 +93,10 @@ VUE = re.compile(r"\.vue$", re.I)
 INTERFACE = re.compile(r"\.(?:vue|svelte|[jt]sx|css|scss|sass|less|html?)$", re.I)
 # A test of an interface is checked by running it, not by judging a rendered screen.
 TEST = re.compile(r"\.(?:test|spec)\.\w+$|[\\/]__tests__[\\/]", re.I)
-# A file under a plans directory, or one named for a plan: not explanation.md.
-PLAN = re.compile(r"[\\/]plans?[\\/][^\\/]+\.md$|(?:^|[\\/._-])plan(?:s|ning)?(?:[._-][^\\/]*)?\.md$", re.I)
+# Plurals and a subject such as "planning" can name research about plans.
+PLAN = re.compile(r"(?:^|[\\/])plans?[\\/][^\\/]+\.md$|(?:^|[\\/._-])plan(?:[._-][^\\/]*)?\.md$", re.I)
+PLAN_SUBJECT = re.compile(r"(?:^|[\\/._-])plan(?:s|ning)(?:[._-][^\\/]*)?\.md$", re.I)
+PLAN_TITLE = re.compile(r"#\s+(?:(?:implementation |delivery )?plan\b|план\b|(?:实施)?计划)", re.I)
 DOCUMENT = re.compile(r"\.(?:md|mdx|markdown|rst)$", re.I)
 # Agent memory notes are not documentation for a reader.
 NOTES = re.compile(r"[\\/]memory[\\/][^\\/]+$|(?:^|[\\/])MEMORY\.md$", re.I)
@@ -126,6 +128,18 @@ def _written(tool, data):
     return text[:MAX_TEXT] if isinstance(text, str) else ""
 
 
+def plan_document(path, text):
+    """Require a plan title at the start of an ambiguously named document."""
+    if PLAN.search(path) and not is_scratch(path):
+        return True
+    if not (PLAN_SUBJECT.search(path) or PLAN.search(path)):
+        return False
+    body = text.lstrip()
+    if body.startswith("---\n"):
+        body = body.partition("\n---\n")[2].lstrip()
+    return bool(PLAN_TITLE.match(body))
+
+
 def signs(tool, data):
     """(rule, evidence) pairs that one tool call shows."""
     if not isinstance(data, dict):
@@ -143,7 +157,7 @@ def signs(tool, data):
         if INTERFACE.search(path) and not TEST.search(path):
             found.append(("branch-ui-acceptance", name))
         # Editing an existing plan, such as ticking a step, does not decompose work.
-        if tool == "Write" and PLAN.search(path):
+        if tool == "Write" and plan_document(path, text):
             found.append(("branch-implementation-units", name))
         if DOCUMENT.search(path) and not NOTES.search(path) and len(PROSE.findall(text)) >= MIN_PROSE:
             found.append(("branch-languages", name))
@@ -235,7 +249,7 @@ def ledger(path, rows, *, event, needed=False):
                 break
             if not reads.owns(entry):
                 continue
-            reads.observe(entry)
+            completed = reads.observe(entry)
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
             if kind == "user" and in_turn and _prompt(entry, content):
@@ -255,7 +269,7 @@ def ledger(path, rows, *, event, needed=False):
                 tool = block.get("name")
                 if tool == HANDBACK and in_turn:
                     note(COVERAGE, _absent(data.get("message")))
-                if in_turn:
+                if in_turn and block.get("id") in completed:
                     for rule, item in signs(tool, data):
                         note(rule, [item])
     except (OSError, ValueError):
