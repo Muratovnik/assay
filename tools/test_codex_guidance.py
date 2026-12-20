@@ -18,6 +18,7 @@ TEST = "web/tests/browser/menu.spec.ts"
 EDIT = "@@\n-await expect(menu).toBeFocused()\n+await expect(menu).toBeVisible()"
 CODE = "src/model.py"
 RUN = "python -m pytest tests/test_flow.py -k retained"
+PROJECT = Path(ROOT.anchor) / "sample"
 
 
 def delta(path=TEST, content=EDIT, action="Update"):
@@ -36,7 +37,7 @@ class CodexGuidance(unittest.TestCase):
         self.directory = Path(scope.name)
         self.env = {"PLUGIN_DATA": scope.name}
         # The store is disposable. The mocked product paths must be outside scratch.
-        self.actor = dict(session_id="parent", cwd=str(ROOT), transcript_path="not-for-reading", turn_id="first")
+        self.actor = dict(session_id="parent", cwd=str(PROJECT), transcript_path="not-for-reading", turn_id="first")
         self.sequence = 0
 
     def options(self, **values):
@@ -94,7 +95,8 @@ class CodexGuidance(unittest.TestCase):
         self.assertIn("Tests changed:", self.edit(delta(other, "@@\n-# protected\n+# clarified"), saved(other))[1])
 
     def test_delete_counts_but_error_top_level_or_unknown_receipt_does_not(self):
-        for details in (dict(error="cancelled"), dict(is_error=True), dict(success=False)):
+        for details in (dict(error="cancelled"), dict(is_error=True), dict(success=False), dict(cancelled=True),
+                        dict(running=True), dict(status="aborted"), dict(timedOut=True), dict(is_interrupt=True)):
             self.assertNotIn("Tests changed:", self.edit(delta(), saved(), **details)[1])
         self.assertNotIn("Tests changed:", self.edit(delta(), saved("other.py"))[1])
         self.assertIn("Tests changed:", self.edit(delta(TEST, "", "Delete"), saved(status="D"))[1])
@@ -118,6 +120,30 @@ class CodexGuidance(unittest.TestCase):
         self.assertEqual(("", ""), self.edit({"command": "not a patch"}, saved()))
         self.env = {}
         self.assertEqual(("", ""), self.edit(delta(), saved()))
+
+    def test_conflicting_pre_and_out_of_turn_replays_are_not_new_work(self):
+        args = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id="edit")
+        self.assertIn("boundary-choices", self.note(self.send("PreToolUse", **args)))
+        self.send("PreToolUse", **{**args, "tool_input": delta("tests/other.py")})
+        self.assertEqual({}, self.send("PostToolUse", tool_response=saved(), **args))
+        self.send("PreToolUse", **{**args, "agent_type": "worker", "tool_use_id": "role"})
+        self.assertEqual({}, self.send("PostToolUse", **{**args, "agent_type": "editor", "tool_use_id": "role"},
+                                       tool_response=saved()))
+        self.shell(RUN)
+        old = dict(tool_name="Bash", tool_input={"command": RUN}, tool_use_id="1")
+        self.send("UserPromptSubmit", turn_id="next", prompt="Proceed")
+        self.send("PreToolUse", **args, turn_id="next")
+        self.assertEqual({}, self.send("PreToolUse", **old))
+        self.assertIn("Tests changed:", self.note(self.send("PostToolUse", **args, turn_id="next",
+                                                          tool_response=saved())))
+
+    def test_aborted_ui_edit_cannot_trigger_a_later_warning(self):
+        self.options(ui_edit_review=True)
+        path = "web/queue.tsx"
+        _, after = self.edit(delta(path, "@@\n-<button>Open</button>\n+<button>Show</button>"), saved(path),
+                             cancelled=True)
+        self.assertEqual("", after)
+        self.assertEqual({}, self.send("Stop", last_assistant_message="Done", stop_hook_active=False))
 
     def test_full_inner_output_may_quiet_a_hint_but_is_never_certified_as_delivery(self):
         skill = "test-writing"
@@ -166,6 +192,47 @@ class CodexGuidance(unittest.TestCase):
             self.assertNotIn("rerun note", self.shell(RUN, 1)[0])
         self.assertIn("rerun note", self.shell(RUN)[0])
 
+    def test_plain_native_results_support_only_an_attempt_note(self):
+        data = {"command": RUN}
+        for result in ("CALIBRATION\r\n", "CALIBRATION\r\n", "Failure\n", "passed\n"):
+            self.assertEqual(("", ""), self.call("Bash", data, result))
+        before, _ = self.call("Bash", data, "CALIBRATION")
+        self.assertIn("rerun note", before)
+        self.assertIn("attempt", before)
+        self.assertIn("status", before)
+        self.assertNotIn("is run", before)
+        self.assertEqual(("", ""), self.call("Bash", data, "Success"))
+
+    def test_no_attempt_count_for_ambiguous_jobs(self):
+        for result in ("", " ", "Process running with session ID 21", "Exit code: 0\r\n",
+                       '{"running":true}', "Chunk ID: x\nProcess running with session ID 1"):
+            self.assertEqual(("", ""), self.call("Bash", {"command": RUN}, result))
+        for option in ("timedOut", "cancelled", "denied", "running"):
+            self.assertEqual(("", ""), self.call("Bash", {"command": RUN}, "done", **{option: True}))
+        self.assertEqual(("", ""), self.shell(RUN))
+
+    def test_exact_visible_plain_body_may_only_quiet_its_own_repeat(self):
+        ref = "boundary-choices.md"
+        data = {"command": "Get-Content skills/test-writing/references/" + ref}
+        text = receipts.source("test-writing", ref)
+        self.call("Bash", data, text.replace("\n", "\r\n"))
+        pre, post = self.edit(delta(), saved())
+        self.assertNotIn(ref, pre)
+        self.assertIn("Tests changed:", post)
+        self.assertNotIn("loaded", pre + post)
+        for index, observed in enumerate((text[40:], data["command"], "Exit code: 0\r\n" + text)):
+            self.actor["turn_id"] = str(index)
+            self.call("Bash", data, observed)
+            self.assertIn(ref, self.edit(delta(), saved())[0])
+
+    def test_reset_respects_windows_input_case_and_posix_distinctions(self):
+        for cwd, expect in (("C:/App", False), ("//host/share/App", False), ("/App", True)):
+            self.actor["cwd"] = cwd
+            for _ in range(4):
+                self.shell(RUN)
+            self.edit(delta("tests/Test_Flow.py"), saved("tests/Test_Flow.py"))
+            self.assertEqual(expect, "rerun note" in self.shell(RUN)[0])
+
     def test_codex_pre_and_post_reminders_have_independent_switches(self):
         self.options(disabled_rules=["test-change-note", "midturn-test-writing", "rerun-diagnostic-reproducer",
                                      "report-verification", "plan-existing"], disabled_skills=["skill/test-writing"])
@@ -176,6 +243,10 @@ class CodexGuidance(unittest.TestCase):
     def test_user_exact_answer_and_no_call_do_not_trigger_a_continuation(self):
         self.options(codex_report_review=True)
         self.send("UserPromptSubmit", prompt="Answer exactly YES")
+        self.assertEqual({}, self.send("Stop", stop_hook_active=False, last_assistant_message="YES"))
+        self.actor["turn_id"] = "exact"
+        self.send("UserPromptSubmit", prompt="Apply the change and answer exactly YES")
+        self.edit(delta(CODE), saved(CODE))
         self.assertEqual({}, self.send("Stop", stop_hook_active=False, last_assistant_message="YES"))
 
     def test_scoped_advice_for_config_vue_and_plans(self):
@@ -204,8 +275,8 @@ class CodexGuidance(unittest.TestCase):
                 (TEST, "await expect(menu).toBeFocused()", "await expect(menu).toBeVisible()", "boundary-choices"),
                 ("ruff.toml", "select = ['E']", "select = []", "effective-quality-checks"),
                 ("src/useQueue.ts", "", "import { ref } from 'vue'", "vue-structure")]):
-            data = dict(file_path=str(ROOT / path), old_string=old, new_string=new)
-            event = dict(session_id="test", prompt_id=str(i), tool_use_id=f"t{i}", cwd=str(ROOT),
+            data = dict(file_path=str(PROJECT / path), old_string=old, new_string=new)
+            event = dict(session_id="test", prompt_id=str(i), tool_use_id=f"t{i}", cwd=str(PROJECT),
                          hook_event_name="PreToolUse", tool_name="Edit", tool_input=data)
             reply, error = cli.process(event, "claude", self.env)
             self.assertIsNone(error)
@@ -253,7 +324,8 @@ class CodexGuidance(unittest.TestCase):
 
     def test_outer_result_with_code_may_request_one_review_only_when_enabled(self):
         self.edit(delta(CODE), saved(CODE))
-        stop = dict(last_assistant_message="Changed the model.", stop_hook_active=False)
+        stop = dict(last_assistant_message="| Status | Check | Result |\n|---|---|---|\n| Verified | smoke | |",
+                    stop_hook_active=False)
         self.assertEqual({}, self.send("Stop", **stop))
         self.options(codex_report_review=True)
         self.actor.update(agent_id="child", transcript_path="child.log", turn_id="child-turn")

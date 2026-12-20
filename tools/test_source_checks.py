@@ -12,7 +12,7 @@ import unittest.mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
-from runtime import gate, predicates, sources
+from runtime import gate, predicates, skill_gate, sources
 from runtime.cli import process
 from hook_material import delivery, failed_read
 
@@ -329,7 +329,7 @@ class SourceCheckTests(unittest.TestCase):
 
     def test_a_turn_without_a_claim_stops_reading_at_its_start(self):
         consumed = []
-        original = sources._lines
+        original = skill_gate._lines
 
         def counted(path):
             for line in original(path):
@@ -337,7 +337,7 @@ class SourceCheckTests(unittest.TestCase):
                 yield line
 
         earlier = [prompt("first"), *read("r0", 1, 200, 900, limit=200), said("ok")]
-        with unittest.mock.patch.object(sources, "_lines", counted):
+        with unittest.mock.patch.object(skill_gate, "_lines", counted):
             self.assertEqual({}, self.stop(*earlier, prompt(), said("Done.")))
             self.assertEqual(2, len([line for line in consumed if line.strip()]))  # the reply and its prompt
             consumed.clear()
@@ -345,6 +345,28 @@ class SourceCheckTests(unittest.TestCase):
             text = self.feedback(self.stop(*earlier, prompt(), said("Done."), last="I read researcher.py in full."))
         self.assertIn("only lines 1-200 of 900", text)
         self.assertGreater(len([line for line in consumed if line.strip()]), 2)
+
+    def test_partial_outer_read_overrides_a_full_inner_file_record(self):
+        call, result = read("r", 1, 200, 200)
+        claim = said("I read researcher.py in full.")
+        result["message"]["content"][0]["content"] = numbered(1, 5)
+        self.assertIn("only lines 1-5 of 200", self.feedback(self.stop(prompt(), call, result, claim)))
+        result["message"]["content"][0]["content"] = "Read " + SOURCE
+        self.assertEqual({}, self.stop(prompt(), call, result, claim))
+
+    def test_agent_failure_and_an_intervening_prompt_do_not_confirm_a_source(self):
+        call, result = read("r", 1, 5, 200, limit=5)
+        claim = said("I read researcher.py in full.")
+        self.assertEqual({}, self.stop(prompt(), call, {**result, "agentId": "other"}, claim))
+        boundary = {**prompt([{"type": "text", "text": "next"}, {"type": "image"}]), "cwd": "another"}
+        self.assertEqual({}, self.stop(prompt(), call, boundary, result, claim))
+        result["message"]["content"][0]["is_error"] = True
+        self.assertEqual({}, self.stop(prompt(), call, result, claim))
+        fetch = tool("WebFetch", {"url": PAGE}, "w")
+        self.assertEqual({}, self.stop(prompt(), fetch, said("I read PMC12042776 in full.")))
+        shell = tool("Bash", {"command": f"curl {PAGE}"}, "unused")
+        self.assertIn("only through WebFetch", self.feedback(self.stop(
+            prompt(), fetch, returned("w", "summary"), shell, said("I read PMC12042776 in full."))))
 
     def test_an_unreadable_transcript_stays_silent(self):
         event = {**self.base, "hook_event_name": "Stop", "transcript_path": str(self.directory / "missing.jsonl"),

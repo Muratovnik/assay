@@ -110,7 +110,8 @@ class NoteTests(unittest.TestCase):
                        {"tool_response": "failed"}, {"tool_response": None}, {"tool_response": {}},
                        {"tool_response": {"filePath": TEST, "success": False}},
                        {"tool_response": {"filePath": TEST, "is_error": True}},
-                       {"tool_response": {"filePath": "another.py"}}, {"is_error": True},
+                       {"tool_response": {"filePath": "another.py"}}, {"is_error": True}, {"cancelled": True},
+                       {"timedOut": True}, {"status": "aborted"}, {"is_interrupt": True}, {"running": True},
                        {"tool_input": {"file_path": TEST, "old_string": "oops", "new_string": "changed"}}):
             with self.subTest(result=result):
                 event = self.pre()
@@ -125,7 +126,8 @@ class NoteTests(unittest.TestCase):
         event = self.pre()
         self.run_event(event)
         self.file(TEST, OLD.replace("== 1", "== 2"))
-        for mismatch in ({"tool_use_id": "unpaired"}, {"session_id": "other"}, {"agent_id": "other"}):
+        for mismatch in ({"tool_use_id": "unpaired"}, {"session_id": "other"}, {"agent_id": "other"},
+                         {"agent_type": "helper"}, {"prompt_id": "later"}):
             self.assertNotIn(MARK, json.dumps(self.run_event(self.post(event, **mismatch))))
         self.assertIn(MARK, self.context(self.run_event(self.post(event))))
         self.assertNotIn(MARK, json.dumps(self.run_event(self.post(event))))

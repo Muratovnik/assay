@@ -86,9 +86,9 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
                     put_bounded(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
         elif name == "SessionStart" and event.get("source") in {"startup", "clear", "fork"}:
             tx.delete("hook-context", key)
-        if client == "codex" and outcome is None and not duplicate:
+        if client == "codex" and outcome is None and (not duplicate or name == "PreToolUse"):
             from . import codex_turn
-            codex_turn.observe(tx, key, now, event, rules, fingerprint, decision, review=review)
+            codex_turn.observe(tx, key, now, event, rules, fingerprint, decision, review=review, duplicate=duplicate)
         # A guard response takes precedence over context. Do not consume an
         # undelivered hint (or its deduplication key) when a guard owns the reply.
         if seen and not duplicate and outcome is None and (name == "UserPromptSubmit" or decision["context"]):

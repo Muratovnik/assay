@@ -95,7 +95,7 @@ def _scenario(event, command, rules, enabled):
     return reruns.scenario(command, cwd, event["tool_name"])
 
 
-def _run(record, scenario):
+def _run(record, scenario, result):
     paths, docs = scenario.inputs()
     if len(paths) > MAX_INPUTS:
         return
@@ -106,6 +106,8 @@ def _run(record, scenario):
         runs[scenario.key] = {"count": 0, "inputs": [_key(path) for path in paths],
                               "docs": _key(docs) if docs else None}
     runs[scenario.key]["count"] += 1
+    if not result.structured:
+        runs[scenario.key]["uncertain"] = True
 
 
 def _changed(record, change, cwd):
@@ -153,12 +155,12 @@ def _review(record, event, decision):
     last = event.get("last_assistant_message")
     if (not record.get("code") or record.get("reviewed") or event.get("stop_hook_active") is not False
             or not isinstance(last, str) or not last.strip() or len(last) > reports.MAX_TEXT
-            or reports.has_verification(last) or record.get("pending")):
+            or not reports.incomplete_verification(last) or record.get("pending")):
         return
     record["reviewed"] = True
     decision["continuation"] = (
         "Assay report check: a code edit completed. Recheck the original request, the actual checks and remaining "
-        "caveats. If the requested format allows, add the missing Status | Check | Result rows using only existing "
+        "caveats. If the requested format allows, complete the unfinished Status | Check | Result row using existing "
         "evidence. Preserve exact formats. No new tools or actions are authorized.")
 
 
@@ -193,7 +195,7 @@ def _tool(record, event, rules, enabled, decision):
             run = record.get("runs", {}).get(scenario.key, {})
             if (run.get("count", 0) >= reruns.THRESHOLD - 1 and not run.get("warned")
                     and not _matched(record, reruns.SKILL, reruns.REFERENCE)):
-                _add(decision, reruns.text(scenario.label, run["count"] + 1))
+                _add(decision, reruns.text(scenario.label, run["count"] + 1, uncertain=run.get("uncertain")))
                 call["rerun"] = True
         if patch or research:
             candidates = ([_paths(c, event["cwd"]) for c in patches.requested(data) if c.kind != "Delete"]
@@ -218,11 +220,11 @@ def _tool(record, event, rules, enabled, decision):
             return True
         _patch_result(record, changes, event, rules, enabled, decision)
     else:
-        result = shell_results.finish(event)
+        result = shell_results.finish(event, include_plain=True)
         if not result:
             return True
         if scenario:
-            _run(record, scenario)
+            _run(record, scenario, result)
             if call.get("rerun") and scenario.key in record.get("runs", {}):
                 record["runs"][scenario.key]["warned"] = True
         if result.status:
@@ -231,7 +233,7 @@ def _tool(record, event, rules, enabled, decision):
             for pair in shell_results.material(command, result, _wanted(rules, enabled)):
                 record.setdefault("material", {})[_key(*pair)] = {
                     "revision": _key(receipts.source(*pair)), "structured": result.structured}
-        if call.get("source"):
+        if call.get("source") and result.structured:
             record["source"] = True
     if call.get("hint"):
         shown = record.setdefault("shown", [])
@@ -242,14 +244,14 @@ def _tool(record, event, rules, enabled, decision):
     return True
 
 
-def observe(tx, actor, now, event, rules, fingerprint, decision, *, review):
+def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, duplicate=False):
     """Within the event transaction retain only test provenance and the one-time reminder across turns."""
     name = event["hook_event_name"]
     if name == "SessionEnd" or (name == "SessionStart" and event.get("source") in {"startup", "clear", "fork"}):
         tx.delete(KIND, actor)
         return
     record = tx.get(KIND, actor) or {}
-    keep = {key: record[key] for key in ("created", "notified") if key in record}
+    keep = {key: record[key] for key in ("created", "notified", "retired") if key in record}
     if name in {"PostCompact", "SessionStart"}:
         if record:
             put_bounded(tx, KIND, actor, keep, now)
@@ -257,9 +259,21 @@ def observe(tx, actor, now, event, rules, fingerprint, decision, *, review):
     if name not in {PRE, POST, "Stop", "SubagentStop", "UserPromptSubmit"} or not _token(event.get("turn_id")):
         return
     turn = _key(event["turn_id"], fingerprint)
+    if duplicate:
+        # A previous hint suppresses output, not the check for two inputs under one ID.
+        if turn == record.get("turn") and name == PRE:
+            pending = record.get("pending", {}).get(_key(event.get("tool_use_id")))
+            if pending and pending["digest"] != _key(event.get("tool_name"), event.get("tool_input")):
+                pending["digest"] = None
+                put_bounded(tx, KIND, actor, record, now)
+        return
     if record.get("turn") != turn:
+        if turn in keep.get("retired", []):
+            return
         if name not in {PRE, "UserPromptSubmit"} and not (name == POST and "turn" not in record):
             return
+        if "turn" in record:
+            keep["retired"] = [*keep.get("retired", [])[-63:], record["turn"]]
         record = {**keep, "turn": turn}
     if name == "UserPromptSubmit":
         if not tx.get(KIND, actor):

@@ -38,8 +38,10 @@ import re
 import time
 from urllib.parse import urlsplit, urlunsplit
 
+from .patches import failed
 from .predicates import browser_observation, owner_question, page_reader
-from .skill_gate import HANDBACK, _lines, _prompt
+from .receipts import Reads
+from .skill_gate import HANDBACK, _prompt, _scoped_entries
 from .state import put_bounded
 
 MAX_CLAIMS = 3
@@ -50,7 +52,7 @@ SHELLS = frozenset({"Bash", "PowerShell"})
 # A line claiming a whole source was read; the reference must sit on the same line.
 CLAIM = re.compile(r"целиком|полностью|in full\b|in its entirety|entire(?:ly)?\b|end to end|cover to cover"
                    r"|from start to finish|whole (?:file|page|paper|article|document|text|source)", re.I)
-NUMBERED = re.compile(r"^\s*(\d+)\t", re.M)
+NUMBERED = re.compile(r"^[ \t]*(\d{1,8})(?:\t|→)", re.M)
 # The parts of a claim line that say which file it is about; see _tied.
 SENTENCE = re.compile(r"[;|]|[.!?](?=\s)")
 # A parenthesis, but not the target of a Markdown link, which belongs to the text around it.
@@ -238,8 +240,7 @@ def ui_change(event, directory, *, client, clock=time.time):
     identity = _identity(event, client) if directory else None
     cwd = event.get("cwd")
     if (not identity or not identity[-1] or not isinstance(cwd, str) or not 0 < len(cwd) <= 4096
-            or event.get("stop_hook_active") or event.get("is_error") or event.get("error")
-            or event.get("success", True) is not True):
+            or event.get("stop_hook_active") or failed(event, envelope=True)):
         return {}
     from route_evidence.pipeline_store import PipelineStore
     from .ui_events import activity, edits
@@ -313,9 +314,19 @@ def _range(data, result, text):
     """(first, last, total, ranged) lines one Read returned; total is None when the transcript omits it."""
     ranged = isinstance(data, dict) and (data.get("offset") is not None or data.get("limit") is not None)
     file = result.get("file") if isinstance(result, dict) else None
-    if isinstance(file, dict) and all(isinstance(file.get(k), int) for k in ("startLine", "numLines", "totalLines")):
-        return file["startLine"], file["startLine"] + file["numLines"] - 1, file["totalLines"], ranged
     numbers = [int(n) for n in NUMBERED.findall(text or "")]
+    if numbers and any(last != first + 1 for first, last in zip(numbers, numbers[1:])):
+        return None  # A gap is not a continuous range. Do not invent its contents.
+    if isinstance(file, dict) and all(type(file.get(k)) is int for k in ("startLine", "numLines", "totalLines")):
+        if file.get("filePath", data["file_path"]) != data["file_path"]:
+            return None
+        first, total = file["startLine"], file["totalLines"]
+        end = first + file["numLines"] - 1
+        if numbers and first <= numbers[0] <= numbers[-1] <= end <= total:
+            return numbers[0], numbers[-1], total, ranged or numbers[0] > first
+        if text and text == file.get("content") and 0 < first <= end <= total:
+            return first, end, total, ranged
+        return None
     if not numbers:
         return None
     limit = data.get("limit") if isinstance(data, dict) else None
@@ -345,7 +356,7 @@ def _text(content):
     return "\n".join(part.get("text", "") for part in content or [] if isinstance(part, dict))
 
 
-def ledger(path, *, subagent=False, needed=False):
+def ledger(path, *, event, needed=False):
     """(claims, reads, fetched, shell) from a transcript's tail, or None when it cannot be read.
 
     Claims: lines of this turn's messages that say something was read in full.
@@ -358,23 +369,18 @@ def ledger(path, *, subagent=False, needed=False):
         return None
     claims, reads, fetched_urls, shell, results, in_turn = [], {}, set(), [], {}, True
     try:
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
-                continue
-            if not isinstance(entry, dict) or (entry.get("isSidechain") and not subagent):
-                continue
+        scope = Reads((), event=event)
+        for entry, content in _scoped_entries(path, scope):
+            completed = scope.observe(entry)
             kind = entry.get("type")
-            if kind == "system" and entry.get("subtype") == "compact_boundary":
-                break
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
             if kind == "user":
-                if in_turn and _prompt(entry, content):
+                if _prompt(entry, content):
+                    results.clear()
                     in_turn = False
                     if not claims and not needed:
                         break  # Nothing to check: earlier reads would go unused.
+                if not scope.in_directory(entry):
+                    continue
                 for block in content if isinstance(content, list) else []:
                     # An id that is not a string names no call.
                     if (isinstance(block, dict) and block.get("type") == "tool_result"
@@ -393,9 +399,10 @@ def ledger(path, *, subagent=False, needed=False):
                     continue
                 elif block.get("name") == HANDBACK and in_turn and isinstance(data.get("message"), str):
                     claims += [line for line in data["message"].splitlines() if CLAIM.search(line[:MAX_LINE])]
+                elif block.get("id") not in completed:
+                    continue
                 elif block.get("name") == "Read" and isinstance(data.get("file_path"), str):
-                    ident = block.get("id")
-                    span = _range(data, *(results.get(ident) if isinstance(ident, str) else None) or (None, None))
+                    span = _range(data, *results.pop(block["id"], (None, None)))
                     if span:
                         reads.setdefault(data["file_path"], []).append(span)
                 elif block.get("name") == FETCH and isinstance(data.get("url"), str):
@@ -601,7 +608,7 @@ def stopped(event):
     final = ([line for line in last[:65_536].splitlines() if CLAIM.search(line[:MAX_LINE])]
              if isinstance(last, str) else [])
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
-    scan = ledger(path, subagent=name == "SubagentStop", needed=bool(final))
+    scan = ledger(path, event=event, needed=bool(final))
     if not scan:
         return {}
     claims, reads, fetched_urls, shell = scan

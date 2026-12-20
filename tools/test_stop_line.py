@@ -110,14 +110,15 @@ class StopLineTests(unittest.TestCase):
                 event = stop_event(self.directory, entries, last, stop_hook_active=True)
                 self.assertEqual(({}, None), process(event, "claude", self.environment))
 
-    def test_codex_output_does_not_change(self):
+    def test_registered_codex_stops_do_not_continue_from_claude_transcripts(self):
         for name, (_, entries, last) in cases().items():
             with self.subTest(name):
                 event = stop_event(self.directory, entries, last)
                 self.assertEqual(({}, None), process(event, "codex", self.environment))
         manifest = json.loads((ROOT / "hooks/codex.json").read_text(encoding="utf-8"))["hooks"]
         self.assertEqual(1, len(manifest["Stop"]))
-        self.assertNotIn("SubagentStop", manifest)
+        self.assertEqual(1, len(manifest["SubagentStop"]))
+        self.assertEqual(".*", manifest["SubagentStop"][0]["matcher"])
 
     def test_the_printed_reply_holds_the_note_and_the_line_in_one_object(self):
         checks, entries, last = cases()["report"]

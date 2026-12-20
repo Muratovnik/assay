@@ -23,7 +23,7 @@ from dataclasses import dataclass
 import re
 
 from .branches import WRITES, plan_document
-from .changed_tests import MAX_FILE, _edited
+from .patches import MAX_FILE, edited as _edited
 from .midturn import SEPARATOR, SHELLS, classify
 from .receipts import Reads
 from .skill_gate import _prompt, _scoped_entries, transcript
@@ -133,6 +133,23 @@ def has_verification(text):
 
 def has_existing(text):
     return any(EXISTING.match(line) for line in _report_lines(text))
+
+
+def incomplete_verification(text):
+    """Only a visibly begun checks table with a missing value, never arbitrary prose or exact short output."""
+    header = False
+    labels = ("Status", "Check", "Result")
+    for line in _report_lines(text):
+        if header and (match := CELL.match(line)):
+            cells = DIVIDER.split(line[match.end():], maxsplit=2)
+            if len(cells) >= 2 and not all(_filled(cell) for cell in cells[:2]):
+                return True
+        fields = [s.strip().strip("*_") for s in DIVIDER.split(line.strip().strip("|"))]
+        if len(fields) == 3 and all(field in (key, *LABELS[key]) for key, field in zip(labels, fields)):
+            header = True
+        elif not line.strip() or "|" not in line:
+            header = False
+    return False
 
 
 def _staged(command):

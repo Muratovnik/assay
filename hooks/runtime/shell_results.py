@@ -7,6 +7,7 @@ import re
 from route_evidence.core import loads
 
 from . import receipts
+from .patches import unresolved as _unresolved
 from .predicates import MAX_COMMAND, SHELLS
 
 _TIME = r"Wall time: [0-9]+(?:\.[0-9]+)? seconds\n"
@@ -15,24 +16,16 @@ _HEADER = re.compile(
     rf"(?:Exit code: {_CODE}{_TIME}|Chunk ID: [\w-]+\n{_TIME}Process exited with code {_CODE}"
     r"(?:Original token count: [0-9]+\n)?)(?:Final output|Output):\n"
 )
-_INCOMPLETE = ("error", "is_error", "isError", "interrupted", "cancelled", "canceled",
-               "denied", "pending", "timed_out", "timedOut", "backgroundTaskId", "running")
 
 
 @dataclass(frozen=True)
 class Result:
-    status: int
+    status: int | None
     output: str
     structured: bool
 
 
-def _unresolved(part):
-    return (any(part.get(key) for key in _INCOMPLETE)
-            or part.get("status", "completed") != "completed"
-            or part.get("success", True) is not True)
-
-
-def finish(event) -> Result | None:
+def finish(event, *, include_plain=False) -> Result | None:
     """Only a host object carries status separately. Even an entire string envelope can be printed."""
     if not isinstance(event, dict) or event.get("hook_event_name") != "PostToolUse" or _unresolved(event):
         return None
@@ -51,7 +44,12 @@ def finish(event) -> Result | None:
         response = response.replace("\r\n", "\n")
         if match := _HEADER.match(response):
             return Result(int(match[1] or match[2]), response[match.end():], False)
-        if not response.startswith("{"):
+        if not response.lstrip().startswith("{"):
+            # Some clients give the hook only stdout, including on failure. An
+            # attempt and an exact text match can inform a hint, never a gate.
+            if (include_plain and response.strip() and
+                    not re.search(r"(?im)^\s*(?:Exit code:|Chunk ID:|Process running with session ID)", response)):
+                return Result(None, response, False)
             return None
         try:
             response = loads(response)
@@ -75,8 +73,8 @@ def finish(event) -> Result | None:
 
 
 def material(command, result, wanted):
-    """Report only requested sources whose entire current body occurs in successful output."""
-    if (result is None or result.status != 0 or not result.output
+    """Full text observed at the tool, excluding an indicated failure. Never a delivery receipt."""
+    if (result is None or result.status not in (0, None) or not result.output
             or not isinstance(command, str) or len(command) > MAX_COMMAND):
         return set()
     return {pair for pair in receipts.path_targets(command, wanted)

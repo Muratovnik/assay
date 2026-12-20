@@ -45,7 +45,8 @@ def _resolve(cwd, path):
     path = path.replace("\\", "/")
     if not re.match(r"^[A-Za-z]:/", path):
         path = posixpath.join(cwd.replace("\\", "/"), path)
-    return posixpath.normpath(path)
+    path = posixpath.normpath(path)
+    return path.casefold() if re.match(r"^(?:[A-Za-z]:/|//)", path) else path
 
 
 @dataclass(frozen=True)
@@ -191,7 +192,11 @@ def _key(*parts):
     return hashlib.sha256(json.dumps(["rerun-note", *parts]).encode()).hexdigest()
 
 
-def text(wanted, number):
+def text(wanted, number, *, uncertain=False):
+    if uncertain:
+        return (f"Assay rerun note: {number - 1} matching attempts returned output in this turn. "
+                "Check their actual status and what changed before repeating. "
+                f"For tracing prerequisites see {SKILL}/references/{REFERENCE}.")
     return (f"Assay rerun note: this call is run {number} of the same scenario ({wanted[:MAX_EVIDENCE]}) since the "
             f"owner's last message. The assay:{SKILL} reference references/{REFERENCE} governs when repeated runs "
             "should give way to tracing the consumer's prerequisites. Delivery in this context is unconfirmed.")

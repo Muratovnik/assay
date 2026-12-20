@@ -15,13 +15,43 @@ CODEX_OUTPUT = re.compile(r"\A(?:Exit code: 0\nWall time: [0-9]+(?:\.[0-9]+)? se
                           r"(?:Original token count: \d+\n)?)(?:Final output|Output):\n")
 
 
+MAX_FILE = 4 * 1024 * 1024
+
+
+def unresolved(response):
+    """Overrides a positive-looking body on either the event or the result."""
+    return (any(response.get(k) for k in ("error", "is_error", "isError", "interrupted", "is_interrupt",
+                                          "cancelled", "canceled", "denied", "pending", "timed_out", "timedOut",
+                                          "running", "backgroundTaskId"))
+            or response.get("status", "completed") != "completed"
+            or response.get("success", True) is not True)
+
+
 def failed(response, *, envelope=False):
-    return (any(response.get(k) for k in ("error", "is_error", "isError", "interrupted", "cancelled",
-                                          "canceled", "denied", "pending", "timed_out", "backgroundTaskId"))
-            or (not envelope and response.get("session_id"))
-            or response.get("success", True) is not True
+    return (unresolved(response) or (not envelope and response.get("session_id"))
             or any(type(response[k]) is not int or response[k] != 0
                    for k in ("exit_code", "exitCode") if k in response))
+
+
+def edited(tool, data, source):
+    if tool == "Write":
+        return data.get("content")
+    edits = data.get("edits") if tool == "MultiEdit" else [data]
+    if not isinstance(edits, list):
+        return None
+    for edit in edits:
+        if not isinstance(edit, dict):
+            return None
+        old, new = edit.get("old_string"), edit.get("new_string")
+        if not isinstance(old, str) or not old or not isinstance(new, str):
+            return None
+        count = source.count(old)
+        if not count or (count > 1 and edit.get("replace_all") is not True):
+            return None
+        if len(source) + count * (len(new) - len(old)) > MAX_FILE:
+            return None
+        source = source.replace(old, new)
+    return source
 
 
 def _lines(text):

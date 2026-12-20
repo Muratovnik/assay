@@ -45,6 +45,10 @@ def identity(event, client):
     if client == "codex" and not agent and not transcript:
         return None  # Parent session alone cannot distinguish Codex workers.
     values = [client, session, cwd, agent, transcript]
+    if client == "codex" and event.get("agent_type") is not None:
+        if not isinstance(event["agent_type"], str) or not event["agent_type"]:
+            return None
+        values.append(event["agent_type"])
     if any(isinstance(v, str) and len(v) > 4096 for v in values):
         return None
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()

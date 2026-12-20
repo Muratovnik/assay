@@ -11,13 +11,12 @@ import os
 from pathlib import Path
 import time
 
-from .patches import failed as _failed, loses
+from .patches import MAX_FILE, edited as _edited, failed as _failed, loses
 from .predicates import SEPARATOR, WRITES, test_file as is_test
 from .state import MAX_OWN_RECORDS, put_bounded
 
 RULE = "test-change-note"
 SKILL = "code-change"
-MAX_FILE = 4 * 1024 * 1024
 MAX_EVIDENCE = 80
 # Leave headroom for JSON around the hashed keys in a 512 KiB session record.
 MAX_KEYS = 6000
@@ -29,27 +28,6 @@ def _read(path):
     if len(raw) > MAX_FILE:
         raise ValueError("file too large")
     return raw.decode("utf-8-sig").replace("\r\n", "\n")
-
-
-def _edited(tool, data, source):
-    if tool == "Write":
-        return data.get("content")
-    edits = data.get("edits") if tool == "MultiEdit" else [data]
-    if not isinstance(edits, list):
-        return None
-    for edit in edits:
-        if not isinstance(edit, dict):
-            return None
-        old, new = edit.get("old_string"), edit.get("new_string")
-        if not isinstance(old, str) or not old or not isinstance(new, str):
-            return None
-        count = source.count(old)
-        if not count or (count > 1 and edit.get("replace_all") is not True):
-            return None
-        if len(source) + count * (len(new) - len(old)) > MAX_FILE:
-            return None
-        source = source.replace(old, new)
-    return source
 
 
 def _candidate(tool, data, path):
@@ -77,9 +55,7 @@ def _candidate(tool, data, path):
 def _confirmed(event, pending, path):
     response = event.get("tool_response")
     if (event["hook_event_name"] != "PostToolUse" or not isinstance(response, dict)
-            or not response or _failed(response) or response.get("is_interrupt")
-            or event.get("error") or event.get("is_error") or event.get("interrupted")
-            or event.get("is_interrupt") or event.get("isError") or event.get("success", True) is not True):
+            or not response or _failed(response) or _failed(event, envelope=True)):
         return False
     reported = response.get("filePath", response.get("notebookPath"))
     if reported is not None and (not isinstance(reported, str) or _full(event, reported) != path):
@@ -130,7 +106,7 @@ def checked(event, names, directory, *, clock=time.time):
     candidate = _candidate(tool, data, full) if name == "PreToolUse" else None
     from route_evidence.pipeline_store import PipelineStore
     key, once, created = _key(session), _key("agent", agent), _key("file", full)
-    operation = _key(session, agent, call, tool, full)
+    operation = _key(session, agent, call, tool, full, event.get("cwd"), event.get("prompt_id"), event.get("agent_type"))
     with PipelineStore(Path(directory) / "test-change", clock=clock).transaction() as tx:
         if name == "PreToolUse":
             if candidate:
