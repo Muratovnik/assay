@@ -294,6 +294,59 @@ class CodexGuidance(unittest.TestCase):
         self.edit(delta(CODE), saved(CODE))
         self.assertEqual({}, self.send("Stop", stop_hook_active=False, last_assistant_message="YES"))
 
+    def test_joint_edits_keep_each_specific_note_until_a_complete_result(self):
+        test = ("integration/signin.spec.ts", "@@\n-await page.goto('/disabled')\n+await page.goto('/active')")
+        config = ("pytest.ini", "@@\n-addopts = -q\n+addopts = -v")
+        vue = ("web/Queue.vue", "@@\n-<OldPanel />\n+<QueuePanel />")
+        cases = [(config, test), (test, config), (vue, test), (test, vue),
+                 (config, vue, test, (TEST, EDIT))]
+        for i, edits in enumerate(cases):
+            with self.subTest(paths=[path for path, _ in edits]):
+                body = "".join(f"*** Update File: {path}\n{content}\n" for path, content in edits)
+                data = {"command": "*** Begin Patch\n" + body + "*** End Patch"}
+                result = ("Exit code: 0\nWall time: 0.5 seconds\nOutput:\nSuccess. Updated the following files:\n"
+                          + "".join(f"M {path}\n" for path, _ in edits))
+                turn = f"joint-{i}"
+                failed, after = self.edit(data, saved(edits[0][0]), turn_id=turn)
+                self.assertEqual("", after)
+                before, after = self.edit(data, result, turn_id=turn)
+                self.assertEqual(failed, before)
+                self.assertEqual(1, before.count("boundary-choices.md"))
+                self.assertEqual(int(config in edits), before.count("effective-quality-checks.md"))
+                for ref in ("vue-structure.md", "scenario-testing.md", "visual-judgment.md"):
+                    self.assertEqual(int(vue in edits), before.count(ref))
+                self.assertNotIn("Assay skill note", before)
+                self.assertIn("Assay report check", after)
+                self.assertEqual("", self.edit(data, result, turn_id=turn)[0])
+
+    def test_joint_edits_filter_individual_references_and_disabled_rules(self):
+        self.options(disabled_rules=["branch-quality-checks"])
+        ref = "scenario-testing.md"
+        self.shell("cat skills/ui-delivery/references/" + ref, output=receipts.source("ui-delivery", ref))
+        data = {"command": "*** Begin Patch\n*** Delete File: pytest.ini\n"
+                           "*** Update File: web/Queue.vue\n@@\n-<OldPanel />\n+<QueuePanel />\n*** End Patch"}
+        before, _ = self.edit(data, saved("pytest.ini", "D") + "M web/Queue.vue\n")
+        self.assertIn("visual-judgment.md", before)
+        self.assertIn("vue-structure.md", before)
+        self.assertNotIn(ref, before)
+        self.assertNotIn("effective-quality-checks.md", before)
+
+    def test_context_can_identify_a_ui_test_without_a_vue_structure_change(self):
+        self.shell("cat skills/test-writing/SKILL.md", output=receipts.source("test-writing"))
+        path = "integration/signin.spec.ts"
+        body = "@@\n-await seed('disabled')\n+await seed('active')\n await expect(page.getByRole('heading')).toBeVisible()"
+        self.assertIn("boundary-choices.md", self.edit(delta(path, body), saved(path))[0])
+        path = "web/Queue.vue"
+        body = "@@\n <Panel>\n-<button>Open</button>\n+<button>Show</button>\n </Panel>"
+        self.assertNotIn("vue-structure.md", self.edit(delta(path, body), saved(path))[0])
+
+    def test_deleted_check_configuration_uses_path_evidence_only(self):
+        for path in ("pytest.ini", ".github/workflows/test.yml", "pyproject.toml", "tmp/pytest.ini"):
+            with self.subTest(path=path):
+                before, _ = self.edit(delta(path, "", "Delete"), saved(path, "D"), turn_id=path)
+                self.assertEqual(path in ("pytest.ini", ".github/workflows/test.yml"),
+                                 "effective-quality-checks.md" in before)
+
     def test_scoped_advice_for_config_vue_and_plans(self):
         examples = [
             ("pyproject.toml", "@@\n [tool.pytest.ini_options]\n-flag = true\n+flag = false", "effective-quality-checks"),

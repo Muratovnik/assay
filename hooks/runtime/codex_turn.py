@@ -57,32 +57,35 @@ def _paths(change, cwd):
     if change.kind == "Add":
         return "Write", {"file_path": path, "content": change.new}
     old = change.old
-    if branches.MANIFEST.search(path) and change.context:
+    if change.context and (branches.MANIFEST.search(path) or test_file(path)):
         old += "\n" + change.context
     return "Edit", {"file_path": path, "old_string": old, "new_string": change.new}
 
 
 def _guidance(record, candidates, rules, enabled):
     shown = record.get("shown", [])
-    by_rule = {row.rule: row for row in branches.BRANCHES}
-    general = {row.rule: row for row in midturn.ROWS}
-    for tool, data in candidates:
-        for rule, _ in branches.signs(tool, data):
-            row = by_rule[rule]
-            if rule not in rules.branch_rules or row.skill not in enabled or rule in shown:
-                continue
-            missing = [ref for ref in row.references if not _matched(record, row.skill, ref)]
-            if missing:
-                refs = ", ".join(f"{row.skill}/references/{ref}" for ref in missing)
-                advice = row.advice or f"Check whether this involves {row.condition}."
-                yield rule, f"Assay branch note: {advice} If needed, see {refs}."
+    matches = {rule for tool, data in candidates for rule, _ in branches.signs(tool, data)}
+    specific = {}
+    for row in branches.BRANCHES:
+        if (row.rule not in matches or row.rule not in rules.branch_rules
+                or row.skill not in enabled or row.rule in shown):
+            continue
+        missing = [ref for ref in row.references if not _matched(record, row.skill, ref)]
+        if missing:
+            refs = ", ".join(f"{row.skill}/references/{ref}" for ref in missing)
+            advice = row.advice or f"Check whether this involves {row.condition}."
+            specific[row.rule] = f"Assay branch note: {advice} If needed, see {refs}."
     # A specific reference on any file takes priority over a generic reminder.
+    if specific:
+        return specific
+    general = {row.rule: row for row in midturn.ROWS}
     for tool, data in candidates:
         for rule, _ in midturn.signs(tool, data):
             row = general[rule]
             if (rule in rules.midturn_rules and row.skill in enabled and rule not in shown
                     and not _matched(record, row.skill)):
-                yield rule, f"Assay skill note: this call {row.action}. Check {row.decision} with {row.skill}/SKILL.md if needed."
+                return {rule: f"Assay skill note: this call {row.action}. Check {row.decision} with {row.skill}/SKILL.md if needed."}
+    return {}
 
 
 def _scenario(event, command, rules, enabled):
@@ -198,12 +201,13 @@ def _tool(record, event, rules, enabled, decision):
                 _add(decision, reruns.text(scenario.label, run["count"] + 1, uncertain=run.get("uncertain")))
                 call["rerun"] = True
         if patch or research:
-            candidates = ([_paths(c, event["cwd"]) for c in patches.requested(data) if c.kind != "Delete"]
+            candidates = ([_paths(c, event["cwd"]) for c in patches.requested(data)
+                           if c.kind != "Delete" or branches.QUALITY.search(os.path.join(event["cwd"], c.path))]
                           if patch else [("Bash", {"command": command})])
-            hint = next(_guidance(record, candidates, rules, enabled), None)
-            if hint:
-                call["hint"], text = hint
-                _add(decision, text)
+            hints = _guidance(record, candidates, rules, enabled)
+            if hints:
+                call["hints"] = list(hints)
+                _add(decision, "\n\n".join(hints.values()))
             if research and rules.fetch_note and not record.get("source"):
                 _add(decision, "Assay source check: distinguish the actual retrieved passage from a search result, "
                                "summary or partial output. Limit claims to the evidence available.")
@@ -237,10 +241,11 @@ def _tool(record, event, rules, enabled, decision):
                     "revision": _key(receipts.source(*pair)), "structured": result.structured}
         if call.get("source") and result.structured:
             record["source"] = True
-    if call.get("hint"):
+    hints = call.get("hints") or ([call["hint"]] if call.get("hint") else [])
+    if hints:
         shown = record.setdefault("shown", [])
-        specific = {row.skill for row in branches.BRANCHES if row.rule == call["hint"]}
-        for rule in [call["hint"], *(row.rule for row in midturn.ROWS if row.skill in specific)]:
+        specific = {row.skill for row in branches.BRANCHES if row.rule in hints}
+        for rule in [*hints, *(row.rule for row in midturn.ROWS if row.skill in specific)]:
             if rule not in shown:
                 shown.append(rule)
     return True
