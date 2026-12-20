@@ -469,6 +469,9 @@ class SkillGateTests(unittest.TestCase):
         env = {"PLUGIN_DATA": str(self.directory)}
         for source in ("startup", "resume", "compact", "clear", "fork"):
             with self.subTest(source=source):
+                # Each trial begins with a fresh delivery, never the material
+                # that a previous trial's compaction has just discarded.
+                event = {**event, "session_id": "trial-" + source}
                 for actor in (event, other):
                     self.stop("Assay: code-change", **actor)
                     self.assertEqual(["code-change"], skill_gate.loaded(actor, NAMES, self.directory, **clock))
@@ -500,6 +503,83 @@ class SkillGateTests(unittest.TestCase):
             _, error = process({**event, "hook_event_name": boundary, "source": "resume"}, "claude", env, **clock)
             self.assertIsNone(error)
             self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, **clock))
+
+    def test_compact_event_limits_the_journal_even_before_a_marker_arrives(self):
+        clock = {"clock": lambda: self.now}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        earlier = [prompt(), *delivery("code-change")]
+        for with_path in (True, False):
+            with self.subTest(path=with_path):
+                path = self.transcript(*earlier)
+                actor = {**self.base, "session_id": str(with_path), "transcript_path": path}
+
+                def send(name, **extra):
+                    result, error = process({**actor, "hook_event_name": name, **extra}, "claude", env, **clock)
+                    self.assertIsNone(error)
+                    return result.get("hookSpecificOutput", {}).get("additionalContext", "")
+
+                stop = {"last_assistant_message": "Assay: code-change"}
+                self.assertEqual("", send("Stop", **stop))
+                self.assertIn("Already loaded", send("UserPromptSubmit", prompt="Next"))
+                send("SessionStart", source="compact", transcript_path=path if with_path else None)
+                self.assertNotIn("Already loaded", send("UserPromptSubmit", prompt="Next"))
+                self.transcript(*earlier, prompt("Next"))
+                self.assertIn("unconfirmed", send("Stop", **stop))
+                self.assertNotIn("Already loaded", send("UserPromptSubmit", prompt="Next"))
+                self.transcript(*earlier, prompt("Next"), *delivery("code-change", ident="new"))
+                self.assertEqual("", send("Stop", **stop))
+                self.assertIn("Already loaded", send("UserPromptSubmit", prompt="Next"))
+
+    def test_compaction_without_a_checkpoint_does_not_inherit_the_previous_request(self):
+        earlier = [prompt(), *delivery("code-change")]
+        path = self.transcript(*earlier, prompt("New request"))
+        clock = {"clock": lambda: self.now}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        process({**self.base, "hook_event_name": "SessionStart", "source": "compact"}, "claude", env, **clock)
+        stop = {"transcript_path": path}
+        self.feedback(self.stop("Assay: code-change", **stop))
+        self.transcript(*earlier, BOUNDARY, reattached("code-change"), prompt("New request"))
+        self.assertEqual({}, self.stop("Assay: code-change", **stop))
+
+    def test_an_unknown_cut_cannot_accept_a_lone_old_read_and_can_recover(self):
+        earlier = [prompt(), *delivery("code-change")]
+        path = self.transcript(*earlier)
+        clock = {"clock": lambda: self.now}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        process({**self.base, "hook_event_name": "SessionStart", "source": "compact"}, "claude", env, **clock)
+        self.feedback(self.stop("Assay: code-change", transcript_path=path))
+        process({**self.base, "hook_event_name": "UserPromptSubmit", "prompt": "Continue",
+                 "transcript_path": path}, "claude", env, **clock)
+        self.transcript(*earlier, prompt("Continue"), *delivery("code-change", ident="new"))
+        self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
+
+    def test_a_reset_survives_session_end_and_resume(self):
+        earlier = [prompt(), *delivery("code-change")]
+        path = self.transcript(*earlier)
+        event = {**self.base, "transcript_path": path}
+        for name, source in [("SessionStart", "compact"), ("SessionEnd", None), ("SessionStart", "resume")]:
+            process({**event, "hook_event_name": name, "source": source}, "claude",
+                    {"PLUGIN_DATA": str(self.directory)}, clock=lambda: self.now)
+        self.transcript(*earlier, prompt("Continue"))
+        self.feedback(self.stop("Assay: code-change", transcript_path=path))
+
+    def test_late_old_stop_cannot_publish_across_a_reset(self):
+        event = {**self.base, "transcript_path": self.transcript(prompt(), *delivery("code-change"))}
+        clock = {"clock": lambda: self.now}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        original = skill_gate._remember
+
+        def delayed(*args, **kwargs):
+            _, error = process({**event, "hook_event_name": "SessionStart", "source": "compact"},
+                               "claude", env, **clock)
+            self.assertIsNone(error)
+            return original(*args, **kwargs)
+
+        with patch.object(skill_gate, "_remember", side_effect=delayed) as write:
+            process({**event, "hook_event_name": "Stop", "last_assistant_message": "Assay: code-change"},
+                    "claude", env, **clock)
+        write.assert_called_once()
+        self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, **clock))
 
     def test_prompt_snapshot_belongs_to_the_role_that_received_the_body(self):
         call, result = delivery("code-change")

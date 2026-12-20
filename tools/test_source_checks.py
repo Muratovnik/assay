@@ -366,8 +366,8 @@ class SourceCheckTests(unittest.TestCase):
         consumed = []
         original = skill_gate._lines
 
-        def counted(path):
-            for line in original(path):
+        def counted(path, event):
+            for line in original(path, event):
                 consumed.append(line)
                 yield line
 

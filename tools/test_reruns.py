@@ -287,6 +287,13 @@ class NoteTests(unittest.TestCase):
         path = self.transcript(owner(), read(), runs(1, 2), *summary(), runs(3, 4), current(5))
         self.assertIn("run 5", self.note(self.run_event(self.pre(path))))
 
+    def test_compact_event_expires_the_reference_but_retains_attempts_without_a_marker(self):
+        path = self.transcript(owner(), read(), runs(1, 2))
+        self.run_event({"hook_event_name": "SessionStart", "source": "compact",
+                        "transcript_path": path, "session_id": "s1", "cwd": "work"})
+        self.transcript(owner(), read(), runs(1, 4), current(5))
+        self.assertIn("run 5", self.note(self.run_event(self.pre(path))))
+
     def test_a_mention_failed_read_or_missing_result_does_not_prove_delivery(self):
         failed = read()
         failed[-1]["message"]["content"][0]["is_error"] = True

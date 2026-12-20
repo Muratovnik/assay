@@ -277,8 +277,17 @@ A partial copy, an older version, an unreadable transcript or a delayed result
 can all leave delivery uncertain. Use any section already available. The gate
 cannot establish understanding, correct use or when a particular decision was
 made. Its optional prompt hint stores skill names and hashes for up to 24 hours.
-A session start clears the hint. The checks at tool calls and stops rely on
-the current transcript, even if an old record remains.
+To reuse the hint, the role, transcript evidence and matched revision must
+still agree. A session start clears the hint. A delayed result from before
+the reset cannot restore it while the reset record is retained.
+
+On compaction the hook keeps a position and a fingerprint of the transcript
+tail in the same bounded record. This separates old material from new even
+when the transcript marker arrives late. If the position is unavailable,
+the check needs a visible boundary or a new prompt with a usable transcript.
+Earlier commands can still count toward a repeated run. Their output cannot
+supply a missing reference to the new context. With no record, the check
+relies on the transcript's own compaction marker.
 
 A subagent's hand-back or another session's message that arrives after the turn
 ended opens a turn of its own, as a task notification does, so the reply to it is

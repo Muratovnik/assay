@@ -26,7 +26,7 @@ from runtime.activation import evaluate, load_rules
 from runtime.events import recognized
 from runtime.predicates import reading_profile
 from runtime import (state, routing_binding, skill_gate, sources, branches, midturn, reruns, reports, handback,
-                     changed_tests)
+                     changed_tests, claude_context)
 from route_evidence.client_capabilities import contract, codex_route_check
 from route_evidence.core import ConfigurationProblem, loads
 from route_evidence import route_table
@@ -390,6 +390,8 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         name = event["hook_event_name"]
         enabled = {rule["skill"].split("/", 1)[1] for rule in rules}
         kwargs = {"clock": clock} if clock else {}
+        if client == "claude" and name in {"PreToolUse", "Stop", "SubagentStop", "UserPromptSubmit"}:
+            event = claude_context.bind(event, settings["state_dir"], **kwargs)
         if client == "claude" and name == "UserPromptSubmit" and rules.skill_gate and settings["state_dir"]:
             loaded = skill_gate.loaded(event, enabled, settings["state_dir"], **kwargs)
         # A routing reply is the one voice of its event.

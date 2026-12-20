@@ -37,7 +37,7 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
     seen = hashlib.sha256(json.dumps([key, delivery]).encode()).hexdigest() if delivery else None
     if outcome is not None:
         decision = {"rule_ids": [], "context": ""}
-    elif client == "claude" and name == "PreToolUse" and not decision["context"]:
+    elif client == "claude" and name in {"PreToolUse", "Stop", "SubagentStop"} and not decision["context"]:
         # Only a Codex compaction leaves a restore for a tool call, and only a reply with
         # context is recorded as seen, so this call has nothing to read or write.
         return decision
@@ -45,7 +45,8 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
         # A restart or compaction invalidates even an otherwise identical
         # transcript snapshot. Keep this reset atomic with the context change.
         if client == "claude" and name in {"SessionStart", "SessionEnd"}:
-            tx.delete(SKILL_SNAPSHOT, key)
+            from . import claude_context
+            claude_context.reset(tx, key, event, now)
         duplicate = bool(seen and tx.get("hook-seen", seen))
         if duplicate:
             decision = {"rule_ids": [], "context": ""}
@@ -54,6 +55,9 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
             # session, which would destroy a different agent's current context.
             tx.delete("hook-context", key)
         elif name == "UserPromptSubmit" and outcome is None and not relayed(event.get("prompt")):
+            if client == "claude":
+                from . import claude_context
+                claude_context.checkpoint(tx, key, event, now)
             # A relayed report or notification is no request, so the owner's suggestion stays.
             previous = tx.get("hook-context", key)
             if (not decision["rule_ids"] and continuation_request(event.get("prompt"))

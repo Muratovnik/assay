@@ -14,7 +14,7 @@ import re
 import time
 
 from .activation import relay
-from . import receipts
+from . import claude_context, receipts
 from .receipts import prompt as _prompt
 from .events import identity
 from .state import SKILL_SNAPSHOT, put_bounded
@@ -115,10 +115,12 @@ def declared(text, names):
     return found
 
 
-def _lines(path):
+def _lines(path, event):
     """Complete transcript lines, newest first, from at most MAX_TRANSCRIPT trailing bytes."""
     with Path(path).expanduser().open("rb") as stream:
         position = stream.seek(0, 2)
+        start = claude_context.start(stream, position, event, MAX_TRANSCRIPT)
+        end = position
         floor, rest = max(0, position - MAX_TRANSCRIPT), b""
         while position > floor:
             size = min(BLOCK, position - floor)
@@ -126,8 +128,16 @@ def _lines(path):
             stream.seek(position)
             parts = (stream.read(size) + rest).split(b"\n")
             rest = parts.pop(0)
-            yield from reversed(parts)
+            for line in reversed(parts):
+                end -= len(line)
+                if start and end < start:
+                    yield None
+                    start = 0
+                yield line
+                end -= 1
         if floor == 0:
+            if start:
+                yield None
             yield rest  # A line cut by the byte bound is incomplete and skipped.
 
 
@@ -136,9 +146,13 @@ def _scoped_entries(path, reads, *, history=False):
     turn = receipts.Turn()
     relayed = False
     worker = bool(reads.event.get("agent_id"))
-    for raw in _lines(path):
+    for raw in _lines(path, reads.event):
         try:
-            entry = json.loads(raw) if raw.strip() else None
+            if raw is None:
+                # The hook observed a boundary not yet present in the journal.
+                entry = {"type": "system", "subtype": "compact_boundary"}
+            else:
+                entry = json.loads(raw) if raw.strip() else None
         except ValueError:
             continue
         if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
@@ -255,9 +269,8 @@ def loaded(event, names, directory, *, clock=time.time):
     if not key or not stamp:
         return []
     try:
-        from route_evidence.pipeline_store import PipelineStore
-        with PipelineStore(Path(directory), clock=clock).transaction() as tx:
-            record = tx.get(SKILL_SNAPSHOT, key)
+        event = claude_context.bind(event, directory, clock=clock)
+        record = claude_context.record(event)
         if record and record.get("snapshot") == stamp:
             # Matching metadata is only a reason to check. A replacement of
             # the same length can preserve the modification time as well.
@@ -271,10 +284,14 @@ def loaded(event, names, directory, *, clock=time.time):
     return []
 
 
-def _remember(directory, key, stamp, skills, clock):
+def _remember(directory, key, stamp, skills, clock, event):
     from route_evidence.pipeline_store import PipelineStore
-    record = {"snapshot": stamp, "skills": skills}
+    window = claude_context.record(event)
+    record = {**window, "snapshot": stamp, "skills": skills, "end": claude_context.cursor(event)}
     with PipelineStore(Path(directory), clock=clock).transaction() as tx:
+        current = tx.get(SKILL_SNAPSHOT, key) or {}
+        if current.get("closed") or current.get("generation") != window.get("generation"):
+            return
         put_bounded(tx, SKILL_SNAPSHOT, key, record, clock())
 
 
@@ -288,6 +305,7 @@ def apply(event, names, directory, *, clock=time.time):
     if (name == "SubagentStop") != bool(event.get("agent_id")):
         return {}
     announced = declared(event.get("last_assistant_message"), names)
+    event = claude_context.bind(event, directory, clock=clock)
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
     stamp = _snapshot(path, event) if name == "Stop" else None
     scan = transcript(path, names, event=event,
@@ -298,7 +316,7 @@ def apply(event, names, directory, *, clock=time.time):
         known = scan[1].available
         if key and stamp and known and stamp == _snapshot(path, event):
             try:
-                _remember(directory, key, stamp, scan[1].revisions, clock)
+                _remember(directory, key, stamp, scan[1].revisions, clock, event)
             except Exception:
                 pass  # Prompt hints never decide a stop.
     missing = [skill for skill in announced if skill not in known]
