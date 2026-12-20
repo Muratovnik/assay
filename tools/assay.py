@@ -1137,7 +1137,8 @@ def reminder_hooks(client: str = "claude") -> bytes:
                 "timeout": 5}
     session_end_hook = {**hook, "timeout": 3} if client == "codex" else hook
     spawn = "Agent|Task"
-    results = (f"{spawn}|WebFetch|WebSearch|Write|Edit|Bash|PowerShell" if client == "claude"
+    edits = "Write|Edit|NotebookEdit"
+    results = (f"{spawn}|WebFetch|WebSearch|{edits}|Bash|PowerShell" if client == "claude"
                else "apply_patch|Bash|exec_command")
     claude_only = {
         # A worker's report check reads its whole transcript: 33 of 1,018 live
@@ -1164,7 +1165,7 @@ def reminder_hooks(client: str = "claude") -> bytes:
         hooks["PreToolUse"] = [{"matcher": f"^({spawn})$", "hooks": [{**hook, "timeout": 10, "onFailure": "block"}]},
                                {"matcher": "^SubagentHandback$", "hooks": [{**hook, "timeout": 15}]},
                                {"matcher": f"^(?!(?:{spawn}|SubagentHandback)$)", "hooks": [hook]}]
-        hooks["PostToolUseFailure"] = [{"matcher": f"^({spawn})$", "hooks": [hook]}]
+        hooks["PostToolUseFailure"] = [{"matcher": f"^({spawn}|{edits})$", "hooks": [hook]}]
     else:
         hooks["PostCompact"] = [{"hooks": [hook]}]
     return json_document({"hooks": hooks})

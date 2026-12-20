@@ -790,33 +790,36 @@ them under its checks table: `Tests changed: <tests> — <why>`. The skill says 
 when it loads, the report is written much later, and reports, most often those of
 subagents, left the line out.
 
-At `PreToolUse`, when an edit tool call removes or changes a non-blank line of an
-existing test file, the hook adds one note: ``Assay test note: this call changes or
-removes existing lines of a test file (test_app.py). The assay:code-change report
-names each existing test the work modified or removed, and why, under its checks
-table: `Tests changed: <tests> — <why>`. This note appears once per agent.`` The rule
-is `test-change-note`. Nothing reads the reply, and no stop check asks for the line.
+Claude Code gets the `test-change-note` reminder with the first successful
+edit that changes an existing test file. Name the affected tests and explain
+why you changed or removed them. Assay never reads the reply to check this
+line. A skill note or refusal can still appear before the edit.
 
-The call's input decides. An `Edit`, or one edit of a `MultiEdit`, changes a test
-when its `old_string` holds a non-blank line, counted with its repeats, that its
-`new_string` lacks; trailing spaces do not count. A `Write` changes it when its
-content lacks a line of the file on disk, and a `NotebookEdit` when it replaces or
-deletes a cell, since the input does not show the old cell. An addition that keeps
-every old line gets no note. A test file is named as in the mid-turn note's
-`midturn-test-writing` row, with any extension, so a fixture under `tests` and
-`Panel.test.tsx` count; generated output and scratch directories do not.
+At `PreToolUse`, the hook predicts the result of `Edit` or `Write`. It checks
+whether the old nonblank lines still occur in order, including repeated lines.
+Trailing whitespace does not count. Moving or removing a line can trigger
+the note. An insertion alone stays silent, even when adding a `return` changes
+what a test does. For `NotebookEdit`, replacing or deleting a cell in a changed
+notebook counts. Inserting a cell stays silent.
 
-A call to a file that does not exist yet creates it. The hook keeps a hashed key of
-the session and the path, and later edits of that file by any agent of the session
-get no note. A file created by a shell command or in an earlier session is not
-known as new, and an edit made with a shell command is not seen.
+At `PostToolUse`, the hook checks the call ID, input and successful result
+against the file on disk. A failure, denial, missing result or mismatch leaves
+the reminder available. The comparison needs readable UTF-8 files up to 4 MiB
+and matching events. Concurrent edits or formatting can prevent a match.
+A confirmed `Write` to a new path exempts it for all agents in the session.
+Shell edits and creations are invisible to this check.
 
-The note comes at most once per session transcript: once in the main session and
-once in each subagent, kept as one hashed key in the plugin data directory. It joins
-a skill note on the same call, and under the `deny` form the refusal carries it; the
-repeated call passes without either. A launch reminder or a routing reply on the
-call takes priority. It does not depend on the skill check; a disabled `code-change`
-skill or the rule ID turns it off. Codex gets no note.
+The hook uses the test names in the `midturn-test-writing` row, plus classes
+such as `ParserTests.cs` and `ParserTest.java` (also Kotlin and Swift). It counts
+fixtures under `tests` and interface tests such as `Panel.test.tsx`. It ignores
+Markdown, reStructuredText, README files, scratch paths and generated output.
+
+The session record holds hashes for the main agent, each reminded subagent
+and newly created paths, up to 6,000 entries in total. Each agent gets at most
+one note while that record lasts. Each new entry renews the record for 24 hours.
+At capacity the hook skips new entries instead of evicting earlier ones.
+Pending calls have a separate limit of 128, with the oldest dropped first.
+Disabling `code-change` or `test-change-note` turns off this check.
 
 ### Report check in Claude Code
 

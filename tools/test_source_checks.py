@@ -418,11 +418,14 @@ class SourceCheckRuntimeTests(unittest.TestCase):
         claude = json.loads((ROOT / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"]
         codex = json.loads((ROOT / "hooks/codex.json").read_text(encoding="utf-8"))["hooks"]
         for manifest, names in ((claude, {"Agent", "Task", "WebFetch", "WebSearch", "Write", "Edit",
-                                         "Bash", "PowerShell"}), (codex, {"apply_patch", "Bash", "exec_command"})):
+                                         "NotebookEdit", "Bash", "PowerShell"}), (codex, {"apply_patch", "Bash", "exec_command"})):
             for name in ("Agent", "Task", "WebFetch", "WebSearch", "Write", "Edit", "Bash", "PowerShell",
-                         "apply_patch", "exec_command", "Read", "exec"):
+                         "apply_patch", "exec_command", "Read", "exec", "NotebookEdit"):
                 self.assertEqual(int(name in names), sum(len(group["hooks"]) for group in manifest["PostToolUse"]
                                                           if re.fullmatch(group["matcher"], name)), name)
+        for name in ("Agent", "Task", "Write", "Edit", "NotebookEdit", "Read"):
+            self.assertEqual(int(name != "Read"), sum(len(group["hooks"]) for group in claude["PostToolUseFailure"]
+                                                      if re.fullmatch(group["matcher"], name)), name)
 
 
 class UiEventTests(unittest.TestCase):

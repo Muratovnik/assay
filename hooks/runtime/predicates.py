@@ -236,14 +236,21 @@ def classify(path):
     return None
 
 
+TEST_CLASS = re.compile(r"(?:^|[\\/])[^\\/]+Tests?\.(?:cs|java|kt|swift)$")
+
+
 def test_file(path):
-    """Whether a written file is a test by the names `TEST` knows, outside generated output and scratch directories.
+    """Whether the test change note considers a path a maintained test or fixture.
 
     Wider than the test row of `classify`: a fixture under a test directory and an interface test such as
     `Panel.test.tsx` count too.
     """
-    return (isinstance(path, str) and 0 < len(path) <= MAX_PATH and not GENERATED.search(path)
-            and not is_scratch(path) and bool(TEST.search(path)))
+    if not isinstance(path, str) or not 0 < len(path) <= MAX_PATH or "\0" in path:
+        return False
+    import os
+    path = os.path.normpath(path)
+    return (not GENERATED.search(path) and not is_scratch(path) and not DOCUMENT.search(path)
+            and not README.search(path) and bool(TEST.search(path) or TEST_CLASS.search(path)))
 
 
 def external(command):

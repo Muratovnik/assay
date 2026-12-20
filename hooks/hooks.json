@@ -93,7 +93,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(Agent|Task|WebFetch|WebSearch|Write|Edit|Bash|PowerShell)$",
+        "matcher": "^(Agent|Task|WebFetch|WebSearch|Write|Edit|NotebookEdit|Bash|PowerShell)$",
         "hooks": [
           {
             "type": "command",
@@ -186,7 +186,7 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "^(Agent|Task)$",
+        "matcher": "^(Agent|Task|Write|Edit|NotebookEdit)$",
         "hooks": [
           {
             "type": "command",

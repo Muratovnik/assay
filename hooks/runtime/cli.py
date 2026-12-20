@@ -294,17 +294,6 @@ def _joined(note, refusal):
     return {"hookSpecificOutput": {**refusal["hookSpecificOutput"], "permissionDecisionReason": first + "\n\n" + reason}}
 
 
-def _added(note, extra):
-    """`note` that also carries the text of `extra`, a note that never refuses; a refusal carries it first."""
-    if not extra or not note:
-        return note or extra
-    output = note["hookSpecificOutput"]
-    if output.get("permissionDecision") == "deny":
-        return _joined(extra, note)
-    text = output["additionalContext"] + "\n\n" + extra["hookSpecificOutput"]["additionalContext"]
-    return {"hookSpecificOutput": {**output, "additionalContext": text}}
-
-
 def _stop_note(event, rules, enabled, settings, kwargs, legacy):
     """The continuation of a Claude turn or worker that stops, or {}."""
     # A report already handed back reached the parent; a continuation cannot change it. A subagent
@@ -317,7 +306,7 @@ def _stop_note(event, rules, enabled, settings, kwargs, legacy):
 def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
     """The note or refusal of a Claude tool call, or {}.
 
-    The launch reminder owns its call: beside it the skill note, the rerun note, the test note and the
+    The launch reminder owns its call: beside it the skill note, the rerun note and the
     question refusal stay silent. The hand-back hold does not depend on it.
     """
     state_dir = settings["state_dir"]
@@ -335,9 +324,6 @@ def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
     # A rerun of one scenario while its reference is unread; a skill note on the same call goes first.
     if not note and rules.rerun_rules and not legacy:
         note = reruns.checked(event, rules.rerun_rules, enabled, state_dir, **kwargs)
-    # An edit that changes an existing test; its note joins any other the call gets.
-    if rules.test_change_note and not legacy:
-        note = _added(note, changed_tests.checked(event, enabled, state_dir, **kwargs))
     # A question to the owner, refused once so its numbers and claims rest on sources checked for it.
     if rules.question_sources and not legacy:
         note = _joined(note, sources.asked(event, state_dir, **kwargs))
@@ -345,7 +331,7 @@ def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
 
 
 def _tool_result_note(event, rules, enabled, settings, kwargs, legacy):
-    """How a Claude fetch or search read its source, not which skill applies, or {}."""
+    """Notes for a completed Claude tool call."""
     state_dir = settings["state_dir"]
     # A fetch can show a summary and a cut page at once; one context carries both notes.
     parts = [part["hookSpecificOutput"]["additionalContext"] for part in (
@@ -403,6 +389,13 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
                 note = sources.browser_review(event, settings["state_dir"], client=client, **kwargs)
             elif settings["ui_edit_review"] and name in {"PostToolUse", "Stop"}:
                 note = sources.ui_change(event, settings["state_dir"], client=client, **kwargs)
+        if (client == "claude" and rules.test_change_note and not (protected or legacy)
+                and note.get("hookSpecificOutput", {}).get("permissionDecision") != "deny"):
+            edit = changed_tests.checked(event, enabled, settings["state_dir"], **kwargs)
+            if edit and note:
+                note["hookSpecificOutput"]["additionalContext"] += "\n\n" + edit["hookSpecificOutput"]["additionalContext"]
+            else:
+                note = note or edit
         if note:
             return note, None
         decision = ({"rule_ids": [], "context": ""} if protected

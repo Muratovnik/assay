@@ -1,106 +1,168 @@
-"""Remind a Claude agent that changes an existing test to name it in its report.
+"""Record test creations and remind each agent on its first confirmed test change.
 
-`code-change` asks a report whose work modified or removed existing tests for a
-line `Tests changed: <tests> — <why>` under its checks table. The rule is read
-when the skill loads and applied when the report is written; nothing named it at
-the edit, and reports left it out. On PreToolUse, when an edit tool call removes
-or changes a non-blank line of an existing test file, the agent gets one note
-naming the file and the line to write. The reply is never read.
-
-The tool input decides: an `Edit` or a `MultiEdit` edit whose `old_string` holds
-a non-blank line, counted with its repeats, that its `new_string` lacks; a
-`Write` whose content lacks a line of the file on disk; a `NotebookEdit` that
-replaces or deletes a cell. A pure addition keeps every old line and gets no note,
-and neither does a file created in this session, by any of its agents.
-
-At most one note per session transcript: the main session and each subagent,
-kept as one hashed key like the rerun note's. A created file is kept as a hashed
-key of the session and its path. It is never a block and runs no model.
+PreToolUse predicts the result without retaining file text. Only a matching
+successful PostToolUse can publish the note or establish that a file is new.
 """
 from __future__ import annotations
 
-from collections import Counter
 import hashlib
 import json
 import os
 from pathlib import Path
 import time
 
-from .predicates import SEPARATOR, WRITES, test_file
-from .state import put_bounded
+from .predicates import SEPARATOR, WRITES, test_file as is_test
+from .state import MAX_OWN_RECORDS, put_bounded
+from .ui_events import _failed
 
 RULE = "test-change-note"
 SKILL = "code-change"
 MAX_FILE = 4 * 1024 * 1024
 MAX_EVIDENCE = 80
+# Leave headroom for JSON around the hashed keys in a 512 KiB session record.
+MAX_KEYS = 6000
 
 
 def _lines(text):
-    return Counter(line.rstrip() for line in text.splitlines() if line.strip()) if isinstance(text, str) else Counter()
+    return (line.rstrip() for line in text.splitlines() if line.strip())
 
 
-def _loses(old, new):
-    """Whether a non-blank line of `old` is missing from `new`, counted with its repeats."""
-    return bool(_lines(old) - _lines(new))
+def loses(old, new):
+    """Pure additions preserve all old nonblank lines in order, including repeats."""
+    remaining = _lines(new)
+    return any(line not in remaining for line in _lines(old))
 
 
-def _changes(tool, data, path):
-    """Whether this call removes or changes a line of the existing file at `path`."""
-    if tool == "Edit":
-        return _loses(data.get("old_string"), data.get("new_string"))
-    if tool == "MultiEdit":
-        edits = data.get("edits")
-        return isinstance(edits, list) and any(
-            isinstance(edit, dict) and _loses(edit.get("old_string"), edit.get("new_string")) for edit in edits)
+def _read(path):
+    with open(path, "rb") as stream:
+        raw = stream.read(MAX_FILE + 1)
+    if len(raw) > MAX_FILE:
+        raise ValueError("file too large")
+    return raw.decode("utf-8-sig").replace("\r\n", "\n")
+
+
+def _edited(tool, data, source):
     if tool == "Write":
+        return data.get("content")
+    edits = data.get("edits") if tool == "MultiEdit" else [data]
+    if not isinstance(edits, list):
+        return None
+    for edit in edits:
+        if not isinstance(edit, dict):
+            return None
+        old, new = edit.get("old_string"), edit.get("new_string")
+        if not isinstance(old, str) or not old or not isinstance(new, str):
+            return None
+        count = source.count(old)
+        if not count or (count > 1 and edit.get("replace_all") is not True):
+            return None
+        if len(source) + count * (len(new) - len(old)) > MAX_FILE:
+            return None
+        source = source.replace(old, new)
+    return source
+
+
+def _candidate(tool, data, path):
+    try:
         try:
-            with open(path, "rb") as stream:
-                raw = stream.read(MAX_FILE + 1)
-        except OSError:
+            os.lstat(path)
+        except FileNotFoundError:
+            if tool == "Write" and isinstance(data.get("content"), str):
+                return {"created": True, "expected": _key(data["content"].replace("\r\n", "\n"))}
+            return None
+        if not os.path.isfile(path):
+            return None
+        old = _read(path)
+        if tool == "NotebookEdit":
+            if data.get("edit_mode", "replace") in ("replace", "delete"):
+                return {"notebook": _key(old)}
+            return None
+        new = _edited(tool, data, old)
+        if isinstance(new, str) and loses(old, new):
+            return {"expected": _key(new.replace("\r\n", "\n"))}
+    except (OSError, ValueError):
+        return None
+
+
+def _confirmed(event, pending, path):
+    response = event.get("tool_response")
+    if (event["hook_event_name"] != "PostToolUse" or not isinstance(response, dict)
+            or not response or _failed(response) or response.get("is_interrupt")
+            or event.get("error") or event.get("is_error") or event.get("interrupted")
+            or event.get("is_interrupt") or event.get("isError") or event.get("success", True) is not True):
+        return False
+    reported = response.get("filePath", response.get("notebookPath"))
+    if reported is not None and (not isinstance(reported, str) or _full(event, reported) != path):
+        return False
+    if response.get("type") in ("create", "update") and (response["type"] == "create") != bool(pending.get("created")):
+        return False
+    try:
+        if not os.path.isfile(path):
             return False
-        return len(raw) <= MAX_FILE and _loses(raw.decode("utf-8", "replace"), data.get("content"))
-    # The input does not hold a replaced cell's old source, so a replacement counts as a change.
-    return data.get("edit_mode") != "insert"
+        actual = _key(_read(path))
+    except (OSError, ValueError):
+        return False
+    return actual != pending["notebook"] if "notebook" in pending else actual == pending["expected"]
+
+
+def _full(event, path):
+    if not os.path.isabs(path):
+        cwd = event.get("cwd")
+        if not isinstance(cwd, str) or not os.path.isabs(cwd):
+            return None
+        path = os.path.join(cwd, path)
+    return os.path.normcase(os.path.abspath(path))
 
 
 def _key(*parts):
-    return hashlib.sha256(json.dumps(["test-change", *parts]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(["test-change", *parts], sort_keys=True).encode()).hexdigest()
 
 
 def text(name):
     return (f"Assay test note: this call changes or removes existing lines of a test file ({name[:MAX_EVIDENCE]}). "
             f"The assay:{SKILL} report names each existing test the work modified or removed, and why, under its "
-            "checks table: `Tests changed: <tests> — <why>`. This note appears once per agent.")
+            "checks table: `Tests changed: <tests> — <why>`. One reminder per agent while the session record lasts.")
 
 
 def checked(event, names, directory, *, clock=time.time):
-    """The note for the first edit of this agent that changes an existing test file; else {}.
-
-    A write that creates a test file is recorded instead, so the session's later edits of it stay silent.
-    """
     tool, data = event.get("tool_name"), event.get("tool_input")
-    if (event.get("hook_event_name") != "PreToolUse" or SKILL not in names or not directory or tool not in WRITES
-            or not isinstance(data, dict)):
+    name = event.get("hook_event_name")
+    if (name not in ("PreToolUse", "PostToolUse", "PostToolUseFailure") or SKILL not in names or not directory
+            or not isinstance(tool, str) or tool not in WRITES or not isinstance(data, dict)):
         return {}
-    session, agent = event.get("session_id"), event.get("agent_id")
-    if (not isinstance(session, str) or not session or len(session) > 200
-            or agent is not None and (not isinstance(agent, str) or not agent or len(agent) > 200)):
+    session, agent, call = event.get("session_id"), event.get("agent_id"), event.get("tool_use_id")
+    ids = (session, call) if agent is None else (session, call, agent)
+    if not all(isinstance(value, str) and 0 < len(value) <= 200 for value in ids):
         return {}
     path = data.get("notebook_path" if tool == "NotebookEdit" else "file_path")
-    cwd = event.get("cwd")
-    if not test_file(path) or not (os.path.isabs(path) or isinstance(cwd, str) and os.path.isabs(cwd)):
+    if not is_test(path) or not (full := _full(event, path)):
         return {}
-    full = os.path.normcase(os.path.abspath(os.path.join(cwd, path) if not os.path.isabs(path) else path))
-    exists = os.path.isfile(full)
-    if exists and not _changes(tool, data, full):
-        return {}
+    candidate = _candidate(tool, data, full) if name == "PreToolUse" else None
     from route_evidence.pipeline_store import PipelineStore
-    created, once = _key("created", session, full), _key("note", session, agent)
+    key, once, created = _key(session), _key("agent", agent), _key("file", full)
+    operation = _key(session, agent, call, tool, full)
     with PipelineStore(Path(directory) / "test-change", clock=clock).transaction() as tx:
-        if not exists:
-            put_bounded(tx, "created", created, {}, clock())
+        if name == "PreToolUse":
+            if candidate:
+                put_bounded(tx, "pending", operation, {**candidate, "input": _key(data)}, clock())
+            else:
+                tx.delete("pending", operation)
             return {}
-        if tx.get("created", created) or tx.get("note", once):
+        pending = tx.get("pending", operation)
+        if not pending:
             return {}
-        put_bounded(tx, "note", once, {}, clock())
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text(SEPARATOR.split(path)[-1])}}
+        tx.delete("pending", operation)
+        if pending["input"] != _key(data) or not _confirmed(event, pending, full):
+            return {}
+        record = tx.get("session", key)
+        if not record and len(tx.values("session")) >= MAX_OWN_RECORDS:
+            return {}
+        keys = record["keys"] if record else []
+        creation = pending.get("created")
+        if created in keys or len(keys) >= MAX_KEYS or (not creation and once in keys):
+            return {}
+        keys.append(created if creation else once)
+        put_bounded(tx, "session", key, {"keys": keys}, clock())
+        if creation:
+            return {}
+    return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": text(SEPARATOR.split(path)[-1])}}
