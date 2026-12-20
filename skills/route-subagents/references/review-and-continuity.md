@@ -44,7 +44,10 @@ These are subject verdicts, separate from whether the review assignment complete
 ## Preflight the review assignment
 
 For `evidence-reviewer`, put the review inputs in the packet before launching it,
-in either client. A `review_context` of this shape names them:
+in either client. Check the content before sending it. The reviewer reads
+the packet directly. Plain text works, and this optional `review_context`
+example shows the declarations only. Keep the packet out of the routing
+argument check, which cannot validate review inputs.
 
 ```json
 {
@@ -65,7 +68,9 @@ and oracle declaration are required. An executable oracle uses
 oracle is valid; receipts, when supplied, must name this exact snapshot.
 Missing mandatory evidence still limits the review verdict. The primary verifies
 the declarations and supplies real evidence; the object does not attest a
-contract revision or prove that a command is non-mutating.
+contract revision or prove that a command is non-mutating. If the reviewer
+cannot read the workspace, a snapshot ID and references alone still leave
+the packet incomplete. Include the texts described above.
 
 The packet carries these inputs, the task goal and criteria, and the reading
 boundary. The reviewer returns a receipt; the primary updates checklists and

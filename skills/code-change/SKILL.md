@@ -235,9 +235,10 @@ under `Result`, or that cannot be
 known yet, with what will settle it and the record that tracks it. Ask the user
 about any other gap that changes their trust in the result or their next step, with
 what closing it costs, and leave out the rest; do not explain a check you did not
-try, since a reason written afterwards cannot be checked. When the check the request
-named covers the change, write none. Keep cells short and put longer detail under
-the table.
+try, since a reason written afterwards cannot be checked. When the check named
+in the request covers the change, report its result in the table and ask about
+further checks only if a material gap remains. Keep cells short and put longer
+detail under the table.
 Write the labels and column names in the reply's language when it is Russian
 (`Проверено`, `Не проверено`, `Статус | Проверка | Итог`) or Chinese (`已验证`,
 `未验证`, `状态 | 检查 | 结果`); in any other language keep the English ones.

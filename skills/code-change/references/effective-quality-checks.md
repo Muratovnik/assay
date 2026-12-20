@@ -14,6 +14,8 @@ overrides. With ESLint, use the installed version's effective-config diagnostics
 for concrete paths and check rule severity and ignores. With a type checker,
 inspect selected projects, references, included files and the invoked check mode.
 A JS/JSDoc annotation can aid an editor without putting that file under CI checking.
+For ESLint and TypeScript, see the
+[optional probes](verification-scope.md#optional-evidence-tools).
 
 Keep discovery, static checking and execution distinct. After moving a spec or
 configuration file, verify that its tests are collected and that required lint

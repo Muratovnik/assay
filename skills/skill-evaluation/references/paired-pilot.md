@@ -68,7 +68,13 @@ the evidence. If the writer or read result is unclear, record that uncertainty.
 
 An executor that runs with a shell installs no packages or browsers and runs no
 `git`: say so in its packet and deny those commands in its tool permissions. Keep
-each run's working directory in the project's ignored scratch directory.
+each run in its own ignored directory inside the project. Use the project's
+usual scratch area unless the comparison includes plugin hooks. In that case
+choose comparable paths for all conditions that pass the
+[hook workspace check](eval-design.md#calibrate-the-evaluator-before-trusting-its-verdict),
+for example separate permitted task worktrees under `tmp/worktrees/<name>/`
+with no other scratch segment. If no permitted path qualifies, stop before
+the comparison. Keep the client's configuration isolated as below.
 
 A run also inherits the client's setup. Start each subject run with a new, empty
 client configuration directory, which keeps out the user's settings,
@@ -155,12 +161,9 @@ memory and tracking services. Mark those runs with one identifier the services
 store, keep the list of their sessions, and remove them with the user's
 permission when the runs end.
 
-When the plugin's hooks belong to a condition, keep each subject run's working
-directory off a path the hooks classify as scratch, and before the runs confirm
-with one smoke task that each hook class fires: a mid-turn note, a Stop check
-and the note after a web fetch. The
-[hook workspace check](eval-design.md#calibrate-the-evaluator-before-trusting-its-verdict)
-names the paths and where that classification is defined.
+Before measuring, complete the hook workspace check above with a smoke task
+in each hooked condition. Confirm the mid-turn note, Stop check and note
+after a web fetch in its transcript.
 
 For an untrusted or materially changed evaluation, use
 [evaluation design](eval-design.md) first. A pilot's few tasks need not be

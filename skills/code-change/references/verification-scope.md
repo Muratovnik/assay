@@ -40,6 +40,22 @@ Installed or generated runtime stages follow [runtime boundaries](runtime-bounda
 Read those only when their boundary matters. Reuse safe project tools and resources;
 choosing evidence grants no installation, live-data change or broader write scope.
 
+## Optional evidence tools
+
+Prefer the project's own checks. If an authorized Assay checkout is available,
+its `tools/README.md` gives commands and limits for these helpers. A standalone
+skill may have none of them. Use the same observations directly in that case.
+
+- `tools/command_receipt.py` records a command, output, exit status and changes
+  to named inputs. Keep the raw record private and its digest separately.
+- `tools/quality_scope.py` probes ESLint rule severity and optional controls
+  or TypeScript file selection. Selection alone says nothing about type errors.
+- `tools/repro_check.py` compares successful stdout with known good and bad
+  bytes. A crash or unfamiliar output leaves the case untestable.
+
+All three require `--execute` to run commands. Review the command, inputs,
+credentials and output location first. The helpers do not isolate effects.
+
 ## Expand only for a reason; stop only with sufficient evidence
 
 After a relevant input changes, identify which receipts no longer apply. A shared

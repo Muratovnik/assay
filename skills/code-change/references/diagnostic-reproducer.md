@@ -75,6 +75,8 @@ good and bad stdout bytes, limit that oracle to deterministic successful
 commands. Classify unfamiliar output, setup failures and timeouts as untestable
 (125); use an appropriate project-specific oracle for crashes and performance.
 Keep expected bytes and the checker stable across revisions.
+For this exact stdout comparison, Assay offers an
+[optional classifier](verification-scope.md#optional-evidence-tools).
 See [Git's bisect contract](https://git-scm.com/docs/git-bisect) for skip semantics.
 
 For a repair, before calling it complete, recheck the original unminimized scenario
