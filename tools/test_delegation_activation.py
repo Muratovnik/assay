@@ -198,6 +198,8 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertIn("Follow user and client disclosure rules", codex)
         self.assertIn("If names are private, describe only the work", codex)
         self.assertIn("If allowed, open", codex)
+        for variant in (text, codex):
+            self.assertIn("Only the primary delegates", variant)
         self.assertEqual(sorted(self.listed(text)), sorted(self.listed(codex)))
         self.assertIn(str((self.root / "skills").resolve()), text)
         self.assertEqual(sorted(name.split("/", 1)[1] for name in self.skills), sorted(self.listed(text)))
@@ -214,28 +216,31 @@ class SkillCheckActivationTests(unittest.TestCase):
                                         "agent_type": "general-purpose"}, rules, client=client)["context"]
         for client in (None, "codex"):
             text = start(self.rules, client)
-            self.assertIn("write your report to the agent that launched you in English", text)
-            self.assertIn("even when your other instructions name a reply language", text)
+            self.assertIn("report to the launcher in English", text)
+            self.assertIn("even under another reply language", text)
             # Only a language named for the report changes it: one named for a file or a comment does not.
-            self.assertIn("unless the packet names another language for the report itself;", text)
-            self.assertIn("a language it names for a file, a comment or other output does not change the report's",
-                          text)
+            self.assertIn("unless the packet sets the report language itself", text)
+            self.assertIn("A file or comment language does not set it", text)
             # Deliverables for people are not translated into English.
-            self.assertIn("translations you deliver keep the language their readers use", text)
+            self.assertIn("deliverables keep their readers' language", text)
             self.assertIn("within about 1,500 tokens unless the packet sets another budget", text)
             self.assertIn("keep every finding, evidence pointer, check and unresolved issue", text)
+            self.assertIn("original packet and updates", text)
+            self.assertIn("version and caveats", text)
             self.assertIn("When the packet fixes an exact output format, follow it instead", text)
             self.assertIn("Assay skill check for this subagent", text)
         # The main session keeps the owner's reply language.
         self.assertNotIn("Assay report form", self.decide("Найди готовые плагины")["context"])
         # Each rule turns off alone.
         without_check, _ = activation.load_rules(self.root, disabled_rules=["skill-check"])
-        self.assertEqual(activation.report_form(self.rules), start(without_check, "codex"))
+        self.assertIn(activation.report_form(self.rules), start(without_check, "codex"))
+        only_report, _ = activation.load_rules(self.root, disabled_rules=["skill-check", "wait-form"])
+        self.assertEqual(activation.report_form(self.rules), start(only_report, "codex"))
         without_form, _ = activation.load_rules(self.root, disabled_rules=["report-form"])
         self.assertNotIn("Assay report form", start(without_form))
         self.assertIn("Assay skill check for this subagent", start(without_form))
         # Every subagent pays for it at start; keep it short.
-        self.assertLess(len(activation.report_form(self.rules)), 900)
+        self.assertLess(len(activation.report_form(self.rules)) + len(activation.wait_form(self.rules, client="codex")), 850)
 
     def test_a_claude_subagent_is_told_how_to_wait_for_a_long_run_at_start(self):
         # A packet carries the wait only when its launcher foresaw one; the start reaches every worker.
@@ -257,12 +262,18 @@ class SkillCheckActivationTests(unittest.TestCase):
             self.assertIn("Assay skill check for this subagent", text)
             self.assertIn("Assay report form for this subagent", text)
         # Codex has no move to the background at 180 s nor this tool timeout.
-        self.assertNotIn("Assay wait form", start(self.rules, "codex"))
+        codex = start(self.rules, "codex")
+        self.assertIn("Assay wait form", codex)
+        self.assertIn("completion, failure or explicit handoff", codex)
+        self.assertIn("service", codex)
+        self.assertNotIn("run_in_background", codex)
+        self.assertNotIn("timeout 170", codex)
         # The main session gets no wait form.
         self.assertNotIn("Assay wait form", self.decide("Найди готовые плагины")["context"])
         # It turns off alone, and stays when the other two are off.
         without_wait, _ = activation.load_rules(self.root, disabled_rules=["wait-form"])
         self.assertNotIn("Assay wait form", start(without_wait))
+        self.assertNotIn("Assay wait form", start(without_wait, "codex"))
         self.assertIn("Assay report form for this subagent", start(without_wait))
         only_wait, _ = activation.load_rules(self.root, disabled_rules=["skill-check", "report-form"])
         self.assertEqual(activation.wait_form(self.rules), start(only_wait))

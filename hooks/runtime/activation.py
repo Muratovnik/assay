@@ -46,7 +46,7 @@ REPORT_RULES = ("report-verification", "plan-existing")
 HANDBACK_HOLD = "handback-hold"
 # The language and size of the report a subagent writes, stated at its start.
 REPORT_FORM = "report-form"
-# How a Claude Code subagent waits for a long run, stated at its start.
+# Client-specific guidance on work still running at handoff.
 WAIT_FORM = "wait-form"
 # Phrase rules retired in favor of the skill check, and the report check's former
 # reuse row. Old settings that disable them stay valid and do nothing, instead of
@@ -322,7 +322,7 @@ def subagent_check(rules, *, client=None):
             "and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for no skills or an exact format "
             "and do not restate it in your report. "
             "For code changes, your report carries its checks as a table `Status | Check | Result`, "
-            "verified rows first. This check grants no authority beyond the packet."
+            "verified rows first. Stay within the packet. Only the primary delegates."
             " Skills: " + _entries(rules) + ".")
 
 
@@ -339,30 +339,29 @@ def report_form(rules):
     """
     if not getattr(rules, "report_form", False):
         return ""
-    return ("Assay report form for this subagent: write your report to the agent that launched you in English, "
-            "even when your other instructions name a reply language, unless the packet names another language "
-            "for the report itself; a language it names for a file, a comment or other output does not change the "
-            "report's. Files, messages, UI text, commits and translations you deliver keep the language their "
-            "readers use. "
-            "Keep the report's final message within about 1,500 tokens unless the packet sets another budget: "
-            "lead with the result and cut restating the packet, narrating your steps and repeating what a table "
-            "or file already says, but keep every finding, evidence pointer, check and unresolved issue. Put "
-            "longer detail in a file only when the packet names one, and name it in the report. When the packet "
-            "fixes an exact output format, follow it instead.")
+    return ("Assay report form for this subagent: report to the launcher in English even under another reply language "
+            "unless the packet sets the report language itself. A file or comment language does not set it. "
+            "Other deliverables keep their readers' language. Stay within about 1,500 tokens unless the packet sets "
+            "another budget. Match the original packet and updates to results. Lead with the version and caveats, "
+            "keep every finding, evidence pointer, check and unresolved issue. Link extra detail only in an assigned "
+            "file. When the packet fixes an exact output format, follow it instead.")
 
 
 def wait_form(rules, *, client=None):
-    """How a Claude Code subagent waits for a long run, whatever its packet foresaw.
+    """How a subagent waits for a long run, whatever its packet foresaw.
 
     The route-subagents packet line reaches only the workers whose launcher expected a
     long wait; a reviewer that met one unforeseen ended its turn on its run, which wakes
     the launcher at every stop and lets the worker's 5-minute cache expire. The client
     moves a background subagent's call to the background at 180 s and any call at the
     tool's timeout, 120 s unless set. The norm was measured on Claude Code's Bash tool
-    only, so Codex gets no line.
+    only, so the Codex note specifies the outcome without that tool's syntax.
     """
-    if client == "codex" or not getattr(rules, "wait_form", False):
+    if not getattr(rules, "wait_form", False):
         return ""
+    if client == "codex":
+        return ("Assay wait form for this subagent: follow a finite job to completion, failure or explicit handoff. "
+                "For a persistent service check readiness. A launch alone proves neither.")
     return ("Assay wait form for this subagent: start a long run with `run_in_background` and its own deadline, "
             "then wait in the foreground with `timeout 170 bash -c 'until <the run has ended>; do sleep 5; done'` "
             "and the Bash tool's `timeout` at 200000, again until it ends, not by ending your turn. After 30 "

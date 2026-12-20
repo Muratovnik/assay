@@ -205,10 +205,12 @@ def admission(client: str, tool_name: Any, supplied: Any, table: dict, *, unrout
     entry = table["classes"].get(name) if name else None
     if entry is None:
         return None
-    note = f"Assay: launch admitted as class `{name}` ({entry['model']}/{entry['effort']}). {REASON} {CHOOSING}"
+    note = (f"Assay: launch admitted as class `{name}` ({entry['model']}/{entry['effort']}). {REASON} "
+            "Choose by task. If two classes fit, take the less demanding one. Before accepting, compare the actual "
+            "version with the original packet and updates, including caveats. Recheck later corrections.")
     if client == "codex":
-        note += (" If the agent path already exists, check prior assignments. For distinct work, "
-                 "retry with a more specific task_name and the same class and pair.")
+        note += (" If the path already exists, check prior assignments. Retry distinct work with a new task_name "
+                 "and the same class and pair.")
     return note
 
 
