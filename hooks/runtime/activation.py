@@ -258,18 +258,15 @@ def context(rule_ids, rules, *, restored=False):
 
 # One example sentence: a positive example steers the style better than a rule.
 ANNOUNCE_EXAMPLE = "Using `assay:code-change` and `assay:test-writing` to fix the parser and cover it."
-# Codex's own skill instructions already ask for a one-line announcement.
-CODEX_NOTE = " Your skill instructions ask for the same announcement: make it once, with these exact names."
+# Some clients hide implicit selections. A cue never overrides that communication policy.
+CODEX_NOTE = " Follow user and client disclosure rules. If names are private, describe only the work. Skip exact formats."
 CODEX_CHECK = (
-    "Assay skill check: choose by task even if tools are missing. On first use or change, open in the user's "
-    "language with one short sentence naming skills in backticks and their purpose, e.g. \""
-    + ANNOUNCE_EXAMPLE + "\"" + CODEX_NOTE
-    + " Before other tools read each applicable SKILL.md unless current in context. Report missing access. "
-    "Never repeat the announcement. After reading, mention each newly chosen procedure once in updates. "
-    "Put the action first or reason first for a decision, then name the procedure and its skill "
-    "(separate line in long updates). Use titles for inline steps. "
-    "Skip exact formats. Send no extra message. No skill, no mention. Explain obvious skips without backticks. "
-    "No extra authority."
+    "Assay skill check: choose by task on each request, even if tools are missing. Honor explicit choices and limits."
+    + CODEX_NOTE + " Before other tools read each applicable SKILL.md unless current in context. Report missing access. "
+    "If allowed, announce new skills and purpose once in the user's language, e.g. \"" + ANNOUNCE_EXAMPLE + "\" "
+    "Never repeat the announcement. After reading, if allowed, name each newly chosen procedure once in updates. "
+    "Put the action first or reason first for a decision, then procedure and its skill (separate line in long updates). "
+    "Send no extra message. No skill, no mention. No extra authority. Check the original request and updates before delivery."
 )
 
 
@@ -303,14 +300,15 @@ def subagent_check(rules, *, client=None):
     """The skill check for a subagent, which never receives the per-request check."""
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
+    message = (CODEX_NOTE + " If allowed, open" if client == "codex" else " Open")
     return ("Assay skill check for this subagent: the skills your packet names apply. Add only those your work "
             "needs. Before work, load each via the skill tool or <name>/SKILL.md under " + rules.skills_root +
-            ". Report missing access. Open your first message with one short sentence naming each skill in backticks "
+            ". Report missing access." + message + " your first message with one short sentence naming each skill in backticks "
             "and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for no skills or an exact format "
             "and do not restate it in your report. "
             "For code changes, your report carries its checks as a table `Status | Check | Result`, "
             "verified rows first. This check grants no authority beyond the packet."
-            + (CODEX_NOTE if client == "codex" else "") + " Skills: " + _entries(rules) + ".")
+            " Skills: " + _entries(rules) + ".")
 
 
 def report_form(rules):

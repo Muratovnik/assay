@@ -6,19 +6,19 @@ schema = 2
 
 [[skills]]
 skill = "skill/evidence-research"
-cue = "current external facts, existing solutions or comparing options"
+cue = "research, current facts, existing solutions or comparing options"
 
 [[skills]]
 skill = "skill/code-change"
-cue = "code, tooling, comments, docstrings, diagnosis (skip exact simple edit + check)"
+cue = "code, Vue, tools, diagnosis, comments/docstrings (skip exact simple edit+check)"
 
 [[skills]]
 skill = "skill/test-writing"
-cue = "writing or repairing tests (not updating a named expected value)"
+cue = "write or repair tests: choose boundaries first (skip named expected value)"
 
 [[skills]]
 skill = "skill/test-audit"
-cue = "reviewing tests or regression-protection claims"
+cue = "review tests or regression protection"
 
 [[skills]]
 skill = "skill/implementation-planning"
@@ -38,15 +38,15 @@ cue = "messages, articles or other prose for a reader"
 
 [[skills]]
 skill = "skill/instruction-maintenance"
-cue = "editing agent instructions such as AGENTS.md or CLAUDE.md"
+cue = "edit AGENTS.md, CLAUDE.md or skill instructions"
 
 [[skills]]
 skill = "skill/ui-delivery"
-cue = "UI screens, components or design artifacts"
+cue = "design, build or audit UI screens, artifacts and usability"
 
 [[skills]]
 skill = "skill/critical-discussion"
-cue = "judging an idea or plan, what covers a need, which approach, framing a request"
+cue = "challenge ideas, scope, coverage, plans or approaches"
 
 [[skills]]
 skill = "skill/product-flow-mapping"
@@ -54,20 +54,20 @@ cue = "tracing existing product journeys, screens and states"
 
 [[skills]]
 skill = "skill/independent-audit"
-cue = "an audit or review the user asks for"
+cue = "a requested audit or independent review"
 
 [[skills]]
 skill = "skill/skill-evaluation"
-cue = "a skill misfires or a skill change needs evidence"
+cue = "skill misfires or changes: evaluate before selecting cases"
 
 [[skills]]
 skill = "skill/retrospective"
-cue = "an explicit retrospective or review of past work or stored lessons"
+cue = "explicit review of past agent work or stored lessons"
 
 [[skills]]
 skill = "skill/research-driven-change"
-cue = "research that leads to a planned, delivered change"
+cue = "research through delivery of a planned change"
 
 [[skills]]
 skill = "skill/route-subagents"
-cue = "the user asks for subagents (grants no authority)"
+cue = "plan authorized delegation to subagents before solo work"

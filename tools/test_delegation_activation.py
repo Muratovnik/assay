@@ -107,15 +107,32 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertEqual(self.listed(plain), self.listed(loaded))
         codex = activation.evaluate({"hook_event_name": "UserPromptSubmit", "prompt": "anything"}, self.rules,
                                     client="codex")["context"]
-        self.assertIn("Your skill instructions ask for the same announcement: make it once", codex)
+        self.assertIn("Follow user and client disclosure rules", codex)
+        self.assertNotIn("same announcement", codex)
         self.assertNotIn("same announcement", plain)
         self.assertEqual(self.listed(plain), self.listed(codex))
+
+    def test_names_only_clients_get_decision_cues_without_silent_selection(self):
+        events = ("use test-writing", "Review the UI", "2 + 2", "use code-change")
+        for client in ("codex", "claude"):
+            choices = []
+            for prompt in events:
+                event = {"hook_event_name": "UserPromptSubmit", "prompt": prompt}
+                answer = activation.evaluate(event, self.rules, client=client)
+                choices.append(answer["rule_ids"])
+                self.assertIn("choose boundaries first", answer["context"])
+                self.assertIn("evaluate before selecting cases", answer["context"])
+                self.assertIn("authorized delegation", answer["context"])
+                self.assertIn("usability", answer["context"])
+            self.assertEqual([["explicit:skill/test-writing"], [], [], ["explicit:skill/code-change"]], choices)
 
     def test_codex_progress_names_the_chosen_procedure_without_an_extra_message(self):
         request = {"hook_event_name": "UserPromptSubmit", "prompt": "Check the available evidence"}
         text = activation.evaluate(request, self.rules, client="codex")["context"]
         guidance = text.split(" Skills: ", 1)[0]
-        for cue in ("Before other tools", "unless current in context", "No extra authority",
+        for cue in ("on each request", "Honor explicit choices and limits", "If allowed",
+                    "If names are private, describe only the work", "original request and updates",
+                    "Before other tools", "unless current in context", "No extra authority",
                     "After reading", "newly chosen procedure once in updates", "action first",
                     "reason first", "separate line", "procedure and its skill",
                     "no extra message", "exact formats"):
@@ -177,7 +194,10 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertNotIn("instructions ask for the same announcement", text)
         codex = activation.evaluate({"hook_event_name": "SubagentStart", "agent_id": "a1",
                                      "agent_type": "general-purpose"}, self.rules, client="codex")["context"]
-        self.assertIn("instructions ask for the same announcement: make it once", codex)
+        self.assertNotIn("same announcement", codex)
+        self.assertIn("Follow user and client disclosure rules", codex)
+        self.assertIn("If names are private, describe only the work", codex)
+        self.assertIn("If allowed, open", codex)
         self.assertEqual(sorted(self.listed(text)), sorted(self.listed(codex)))
         self.assertIn(str((self.root / "skills").resolve()), text)
         self.assertEqual(sorted(name.split("/", 1)[1] for name in self.skills), sorted(self.listed(text)))
@@ -254,12 +274,13 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertIn(loop, " ".join(line.removeprefix(">").strip() for line in routing.splitlines()))
 
     def test_skill_map_must_cover_the_catalog_with_short_ascii_cues(self):
+        cue = self.rules[0]["cue"]
         for label, transform in (
             ("missing", lambda text: text.replace('skill = "skill/code-change"', 'skill = "skill/test-writing"')),
             ("schema", lambda text: text.replace("schema = 2", "schema = 1")),
-            ("non-ascii", lambda text: text.replace("writing or repairing tests", "написание тестов")),
-            ("long", lambda text: text.replace("writing or repairing tests", "x" * (activation.MAX_CUE + 1))),
-            ("patterns", lambda text: text.replace('cue = "writing or repairing tests (not updating a named expected value)"',
+            ("non-ascii", lambda text: text.replace(cue, "написание тестов", 1)),
+            ("long", lambda text: text.replace(cue, "x" * (activation.MAX_CUE + 1), 1)),
+            ("patterns", lambda text: text.replace(f'cue = "{cue}"',
                                                    "cue = \"tests\"\npatterns = ['^x']")),
         ):
             with self.subTest(label=label):

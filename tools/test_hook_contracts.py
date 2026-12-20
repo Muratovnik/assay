@@ -193,11 +193,12 @@ class ActivationTests(unittest.TestCase):
 
     def test_invalid_skill_map_documents_are_errors(self):
         original = (ROOT/'hooks/activation-rules.toml').read_text(encoding='utf-8')
+        cue = tomllib.loads(original)['skills'][0]['cue']
         for replacement in (original.replace('skill/code-change', 'skill/unknown'),
                             original.replace('skill = "skill/test-writing"', 'skill = "skill/code-change"'),
                             original.replace('schema = 2', 'schema = 1'),
-                            original.replace('cue = "writing or repairing tests (not updating a named expected value)"', 'cue = "тесты"'),
-                            original.replace('cue = "writing or repairing tests (not updating a named expected value)"', 'cue = "' + 'x' * (activation.MAX_CUE + 1) + '"'),
+                            original.replace(cue, 'тесты', 1),
+                            original.replace(cue, 'x' * (activation.MAX_CUE + 1), 1),
                             original + '\n[[rules]]\nid = "code-change"\n'):
             with self.subTest(replacement=replacement[-100:]), tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp); (root/'hooks').mkdir()

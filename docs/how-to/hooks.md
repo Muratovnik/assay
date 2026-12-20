@@ -176,12 +176,15 @@ already loaded adds up to 0.3 KB more. A test keeps it under 2,700 characters
 with room for one more skill. It stays in the conversation until
 compaction. It is not re-sent when a session resumes or compacts, so after a
 compaction the current request's check may survive only in the summary.
-In Codex the check adds that Codex's own skill instructions already ask for such
-an announcement, so the agent makes one announcement with the exact
-`assay:<name>` names rather than two.
+Codex clients can differ in which descriptions they show and whether they
+allow naming an implicit selection. The short cues work with a names-only
+list. On each new request reconsider the task and explicit choices, even
+in an existing conversation. Communication rules of the user and client
+apply to the main conversation and to subagents. Where selection is private,
+describe only the work. Leave exact output formats intact.
 
 After reading a skill, the main Codex agent can identify which procedure
-applies. When it selects a new one, it names the procedure and the skill
+applies. Where disclosure is allowed, it names a new procedure and its skill
 once in an update it would already send. Use the section title for an inline
 step. Lead with the action, or with the reason when explaining a decision.
 In a longer update put the names on their own line. For example:
