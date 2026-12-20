@@ -15,6 +15,9 @@ The generated Claude manifest is `hooks/hooks.json`. Codex explicitly selects
 per matching event. `PreToolUse` matches every tool, because the reading-role
 boundary and the spawn checks need to see each call. Both clients register
 tool results and `Stop` for [UI review](#browser-review-in-claude-code-and-codex).
+For [Codex turn notes](#codex-turn-notes) the hook uses the events a client
+actually sends. It never opens a Codex conversation file. Both manifests also
+register `SubagentStop`. The two clients support different forms of feedback.
 Claude Code also watches native spawn results and failures, and `WebFetch`
 and `WebSearch` results for the [source check](#source-checks-in-claude-code).
 
@@ -140,6 +143,12 @@ the check. In Claude Code the check can also name skills whose text the last
 stop confirmed (`Already loaded in this session: code-change.`). This hint
 requires an unchanged transcript snapshot and matching skill bodies.
 
+An explicit selection can also bring a short reminder before a decision.
+For example, `Use test-writing` points to the boundary choices for UI tests.
+Other reminders cover Vue ownership, checks, the selection of evaluation
+examples and the scope and evidence needed for a conclusion without file
+edits. The hook cannot infer the same choice from every ordinary request.
+
 Claude Code also delivers a background task's notification and a subagent's
 hand-back as prompts. Such a prompt starts with `<task-notification>`, or carries
 `<agent-message` and `[Subagent hand-back]` in its first 600 characters, and gets
@@ -251,7 +260,9 @@ reply, so the gate reads the tail of the session transcript, as the
 the hook input alone cannot settle. It examines up to the last 16 MB for this
 recipient since the latest compaction. A matching `Skill`, `Read`, `Bash` or
 `PowerShell` call needs a successful `tool_result` with the same ID and the
-current skill body in its visible output. A command may return several files.
+current skill body in its visible output. Competing calls or conflicting
+results with the same ID cannot establish either success or failure. A later
+completed retry can supply fresh evidence. A command may return several files.
 Printing a path, starting a background job or retaining the text only in an
 internal result leaves delivery unconfirmed. A packet, slash command expansion
 or [reattachment after compaction](https://code.claude.com/docs/en/skills)
@@ -341,9 +352,10 @@ where the packet fixed a one-line report, the subagent kept that line. A
 subagent that stopped without handing back left its parent only a notice that
 no report was delivered and that a `SendMessage` can ask for it.
 `disabled_rules: ["handback-hold"]` turns off the refusal and leaves the stop
-checks. Codex `SubagentStop` accepts no feedback context, so the Codex manifest
-does not register it, and Codex has no hand-back hold: Codex subagents get the
-check only, at `SubagentStart`.
+checks. In Codex the [optional report review](#codex-turn-notes) can request
+one continuation. A message sent directly to the parent can arrive before
+this check. Reconcile what the parent actually received with the original
+request, changes and caveats, including later corrections.
 `disabled_rules: ["skill-check"]` turns off the subagent check as well.
 
 At the same start, in Claude Code and Codex, the hook states the report's form:
@@ -360,7 +372,7 @@ packet names for a file, a comment or other output does not change the report's.
 In one owner's sessions to 6 November 2026, with Russian set as the reply
 language, 113 of 387 reports on English packets that named no language came back
 in Russian, against 6 of 82 when the packet asked for English, and 14 of 591
-packets stated the budget. The text adds about 0.85 KB to each subagent's start. `disabled_rules: ["report-form"]` turns it off
+packets stated the budget. `disabled_rules: ["report-form"]` turns off the report form
 and keeps the skill check; `"skill-check"` keeps the report form.
 
 In Claude Code the same start also says how to wait for a long run, in the
@@ -373,10 +385,12 @@ the turn once and name the run's output file. A packet carries that line only
 when its author expected a long wait, and a worker that meets one anyway ends
 its turn on its run: each such stop wakes the agent that launched it, and a
 pause past five minutes makes the worker's next request write its whole context
-again. A packet that says how to wait wins. The norm was measured on Claude
-Code's Bash tool only, so Codex gets no such line. The text adds about 0.4 KB to
-each Claude Code subagent's start, waiting or not. `disabled_rules: ["wait-form"]` turns it off
-and keeps the other two.
+again. A packet that says how to wait wins.
+
+In Codex, follow a finite job through completion, failure or explicit
+handoff. Check readiness for a persistent service. Claude Code's timing and
+Bash command apply only to that client. `disabled_rules: ["wait-form"]`
+turns off the wait reminder independently of the other two.
 
 Phrase rules that matched English/Russian wording were retired: they missed
 paraphrases and every other language and needed a rule per phrasing. Only an
@@ -496,9 +510,10 @@ these forms:
 - in a parenthesis that also holds other words, as in "done in full (`tokenize` in
   `src/parser.py`)".
 
-The check fires only on positive evidence. A file printed with a shell command leaves
-no `Read` in the transcript, and a URL that a shell command also names counts as
-downloaded, so neither triggers it. Reads before the latest compaction are not
+The check fires only on positive evidence. Printing a file in a shell leaves
+no `Read` entry. A successful download command targeting a URL can explain a
+second source of evidence. A printed URL or an unsuccessful fetch cannot.
+Verify the passage separately. Reads before the latest compaction are not
 counted. A subagent's transcript records no line counts, so there a ranged read
 counts as reaching the end only when it returned fewer lines than its limit, and
 a plain `Read` counts as complete. The skill gate's feedback takes priority at the
@@ -617,11 +632,12 @@ own actions or words show:
 | Rule | Skill and reference | Sign in this turn |
 | --- | --- | --- |
 | `coverage-claims` | `evidence-research` → `search-and-coverage` | a line saying that no tool, skill, library or other solution exists, or that none of the candidates qualifies (`none of these skills`, `there is no maintained library`, `ни один из навыков`, `готового решения нет` and similar) |
-| `branch-vue-structure` | `code-change` → `vue-structure` | an edited `.vue` file |
+| `branch-vue-structure` | `code-change` → `vue-structure` | a component write or a structural or reactive change, including Vue imports and composables in script files |
 | `branch-quality-checks` | `code-change` → `effective-quality-checks` | an edited linter, formatter, type-checker, test-runner, hook or CI configuration file, a tool section written into `pyproject.toml` or `setup.cfg`, or `git mv` |
 | `branch-bounded-review` | `independent-audit` → `bounded-review` | an agent launched as a reviewer or auditor, by its type or its description; a worker that fixes or implements findings does not count |
 | `branch-implementation-units` | `implementation-planning` → `implementation-units` | a new plan written with `Write`, using the same path and title test as `plan-existing` |
 | `branch-ui-acceptance` | `ui-delivery` → `scenario-testing` and `visual-judgment` | an edited component, markup or style file other than a test |
+| `branch-test-boundary` | `test-writing` → `boundary-choices` | a new or changed UI test, including a change to an existing assertion |
 | `branch-languages` | `technical-writing` → `languages` | a documentation file written with at least forty Cyrillic or Chinese characters, except agent memory notes |
 
 A file written under a scratch directory (`tmp`, `temp`, `scratchpad`, `.private`) gives no sign from any row, as in the mid-turn note below; a task worktree under `tmp/worktrees/<name>` is a checkout, so its files do.
@@ -657,7 +673,11 @@ later: an agent downloaded documentation with `curl` without loading
 `evidence-research`, and nothing in the request had named research. The announcement rule above is
 a request to the agent; this note is a fact it can act on at the call itself.
 
-At `PreToolUse`, when a call shows a sign from the table below and the
+At `PreToolUse` the hook can point directly to the missing reference for
+a UI test, Vue structure or a quality check. A label change alone gives no
+Vue structure reminder. A proposal is already a choice. A note at this
+point can prompt a correction without proving the original choice was sound.
+When a call shows a sign from the table below and the
 transcript leaves delivery unconfirmed, a note names the action, the skill
 and the decision it governs. For example, an edit of `test_app.py` points
 to `assay:test-writing` and asks the agent to use the guidance already
@@ -715,14 +735,6 @@ of the first URL in the prompt, or `web-fetch` when the prompt has none. The rou
 guard neither checks that launch nor adds a note to it, and it gets no launch
 reminder, since the agent stands in for a tool; a routing guard's refusal, such as
 the one for a launch from a subagent, still comes first.
-
-Codex gets no note. A Codex agent reads a `SKILL.md` with a shell command such as
-`Get-Content`, often inside a longer command or the code-mode `exec` wrapper, and the gate keeps no load
-records for it. In a sample of Codex sessions from two weeks, 134 of 463 command items that name a
-`SKILL.md` carried Codex's own `read` classification; the other 329 were compound
-commands, searches and listings that name the file without loading it. Until the load can be
-recognised from the hook input and survives a compaction, a note would either
-sound every time or never, so no row is enabled there.
 
 The signs are narrow and approximate. Over two weeks of one owner's sessions, a
 sample of up to 20 notes per row had at least 80 % of its notes appropriate
@@ -815,7 +827,7 @@ The session record holds hashes for the main agent, each reminded subagent
 and newly created paths, up to 6,000 entries in total. Each agent gets at most
 one note while that record lasts. Each new entry renews the record for 24 hours.
 At capacity the hook skips new entries instead of evicting earlier ones.
-Pending calls have a separate limit of 128, with the oldest dropped first.
+Pending and retired calls each have a separate limit of 128, with the oldest dropped first.
 Disabling `code-change` or `test-change-note` turns off this check.
 
 ### Report check in Claude Code
@@ -891,7 +903,8 @@ at the earlier stop again.
 When the branch
 check also has a note for the same stop, both go out in one continuation, since a
 turn continues once. A disabled skill or the rule ID turns a row off; the check does
-not depend on the skill check. Codex gets no report check.
+not depend on the skill check. [Codex turn notes](#codex-turn-notes)
+use the event stream available in that client.
 
 Replayed over two weeks of one owner's Claude sessions, before the skills asked for
 these lines, 203 of 1,199 turns edited code and 197 of them ended without a
@@ -899,6 +912,60 @@ verification line; 14 turns created a source file without a reuse line and 13 wr
 a plan without the section. The note is the cost of that gap until the lines become
 routine. The reuse row counted in that replay has since been removed, as described
 above.
+
+## Codex turn notes
+
+Codex supplies events for local commands and `apply_patch`, including some
+calls inside wrappers. [Tool coverage](https://developers.openai.com/codex/hooks/#tool-coverage)
+does not extend to hosted web search or direct actions in an app. A note
+returned at `PreToolUse` can enter the model's next request after the tool
+has run. It cannot establish that the agent saw it before making a choice.
+
+| Observed event | What to check | Limit |
+| --- | --- | --- |
+| Proposed patch | A missing reference for a UI test, Vue structure, quality checks or another matching branch. Use the more general skill note when there is no specific one. | A patch contains only its hunks. An unchanged label or a plain addition can leave the underlying design unknown. |
+| External download command | Compare the actual source with the claim. Distinguish excerpts, summaries and search results. | The command cannot establish the quality or completeness of the source. |
+| Fifth matching command | Check why it needs repeating and whether an input changed. | Plain output signals an attempt. A failed program can print the same text as a successful one. |
+| Matched, successful patch | Report checks for code and tests. Explain changes or removals of existing test lines. Check existing options in a new plan. | Assay cannot tell whether an assertion still protects the same behavior or whether a reported result is true. |
+
+Assay pairs the proposed operation with its tool ID, original input and
+result for the same recipient and turn. A pending result supplies no
+confirmation. Conflicting results, an incomplete file list, a failure or
+an unmatched completion cannot confirm a patch. An insertion alone does
+not trigger the changed-test note. A test added earlier by this recipient
+is exempt while its creation record remains. Changes by other agents and
+shell edits can escape this check. The note does not require the report
+to repeat a particular sentence.
+
+For a shell read, a requested path and the complete current body in the
+tool output can quiet a redundant prompt for that text. A command string
+or a successful exit alone cannot. A wrapper can still shorten or discard
+the result before the next request. The record never certifies a read or
+causes a refusal. Check the original when the task requires it.
+
+Within one recipient's record the hook tracks up to 64 open calls, 128
+recent call IDs, 24 repeated scenarios and 256 new test paths. It drops
+old entries at the limit. A new turn, compaction, resume or revision
+change clears text matches and outstanding operations. Recent identifiers
+can still rule out a replay. Test origins and the single test reminder
+belong to the recipient's session.
+
+The corresponding `branch-` and `midturn-` rules and the `fetch-note`,
+`rerun-diagnostic-reproducer`, `test-change-note`, `plan-existing` and
+`report-verification` switches control these notes. A missing skill
+disables its rows. The Claude option `skill_note_form` cannot turn these
+Codex notes into refusals.
+
+**Optional report review.** Set `"codex_report_review": true` in the
+[hook configuration](#optional-state-and-privacy) to try it. The default is
+`false`. With `report-verification` enabled, a confirmed code edit and
+an unfinished row in a started verification table can prompt one
+continuation at `Stop` or `SubagentStop`. This uses
+[the Codex continuation decision](https://developers.openai.com/codex/hooks/#subagentstop)
+with a reason. The hook skips an active continuation, an uncertain
+recipient, outstanding calls it tracks and a short answer without a
+table. An agent must preserve the requested format. An earlier message
+can already be with the parent. Verify which version it used.
 
 ## Hints do not grant authority
 
@@ -924,8 +991,8 @@ is. A configuration that is retired or cannot be validated keeps the checklist a
 the reason, because it refuses every launch; session start itself never fails.
 A routing guard reply takes precedence over a suggestion. The runtime never
 adds `allow` to advance a workflow and never exempts a launch after repeated
-failures. Assay returns no blocking Stop decision; the Claude skill gate above
-continues a turn at most once, through feedback. Assay does not ship a hook
+failures. A stop check can request a continuation when its client and settings
+allow one. It confers no authority for a new action. Assay does not ship a hook
 that guards project paths; to require approval for edits to tests or check
 configuration, see [project guards](project-guards.md).
 
@@ -939,7 +1006,8 @@ Without a data directory, suggestions are stateless. The runtime uses the client
 {
   "disabled_rules": [],
   "disabled_skills": ["skill/ui-delivery"],
-  "skill_note_form": "note"
+  "skill_note_form": "note",
+  "codex_report_review": false
 }
 ```
 
@@ -948,12 +1016,13 @@ An optional `state_dir` must be absolute. Skill IDs use the catalogue's
 explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
-`"fetch-note"`, `"truncation-note"`, `"search-note"` and `"read-claims"` the Claude
-source checks, `"test-change-note"` the note on an edit that changes an existing
+`"fetch-note"` the fetch note in both clients, `"truncation-note"`,
+`"search-note"` and `"read-claims"` the other Claude source checks,
+`"test-change-note"` the note on an edit that changes an existing
 test, `"question-sources"` the question check in both clients,
 `"ui-rendered-review"` the UI notes, `"handback-hold"`
 the refusal of a subagent's first hand-back, `"report-form"` the report language and
-budget a subagent is told at its start, `"wait-form"` how a Claude Code subagent is
+budget a subagent is told at its start, `"wait-form"` how a subagent is
 told to wait for a long run, and each
 rule ID of the branch check table or of the mid-turn note table one of its rows.
 `skill_note_form` is `"note"` (the default) or `"deny"`, see the mid-turn note above. The
@@ -992,10 +1061,13 @@ The hook stores only a suggestion, not the task, permission or a `skills_used`
 claim. The agent still reconciles the actual work and current authority through
 [continuation](../../skills/implementation-planning/references/continuation.md).
 
-Changed rules/skill entrypoint bytes invalidate restoration. Clear/end/expiry
+Changed package versions, active rules or skill entrypoint bytes invalidate
+restoration. Clear/end/expiry
 retire context. Claude can restore on supported session resume/compact events.
-Codex PostCompact accepts no additionalContext: it only marks restoration pending;
-the next supported pre-tool event can include a brief reminder. If a routing
+Codex `PostCompact` marks restoration pending. A `SessionStart` for
+`compact` can restore the suggestion before the next request, even without
+a tool. Otherwise the next supported pre-tool event can include a brief
+reminder. If a routing
 reply owns that event, the undelivered reminder remains pending, whether the
 routing reply denies or rewrites the operation. A genuinely new prompt cancels
 stale restoration. Without usable identity/data storage, no restoration is claimed.
@@ -1072,8 +1144,9 @@ Hints, read-only preflight and, with a route table, a
 `spawn_agent` check are supported: the hook refuses a spawn that does not follow
 its declared class or would inherit the parent's settings, see
 [route-table launches](../../skills/route-subagents/references/codex-routing.md#route-table-launches).
-Codex hook input does not name the calling agent, so the hook cannot refuse a
-child's own spawn. `agents.max_depth = 1` did not stop one on codex-cli 0.171.0
+Some builds send `agent_id` and `agent_type` on a child's tool call. These
+fields are not guaranteed for every spawn. Assay cannot enforce the depth of
+all Codex launches. `agents.max_depth = 1` did not stop one on codex-cli 0.171.0
 (observed 2026-11-25), so that ban rests on the instructions alone; see
 [launches from a subagent](../../skills/route-subagents/references/codex-routing.md#launches-from-a-subagent).
 

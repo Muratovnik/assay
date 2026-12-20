@@ -85,9 +85,10 @@ does not establish either result.
 
 ## Launches from a subagent
 
-The hook cannot hold delegation to one level here: Codex documents no field in
-`PreToolUse` input that names the calling agent, and a subagent's hooks report
-the parent's session. The client setting is `agents.max_depth` in
+Codex documents no guaranteed caller field in `PreToolUse` input, and a
+subagent's hooks report the parent's session. Some builds supply the agent
+ID and type on a child's edit. That does not establish who made every
+spawn call. The client setting is `agents.max_depth` in
 `config.toml`; its documented default, `1`, would let the root spawn children
 and stop children from spawning. It does not hold on codex-cli 0.171.0: on
 2026-11-25, with `[agents] max_depth = 1` set, a child at depth 1 called
