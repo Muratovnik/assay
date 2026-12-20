@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import gate, predicates, sources
 from runtime.cli import process
+from hook_material import delivery, failed_read
 
 SOURCE = "C:\\work\\src\\researcher.py"
 PAGE = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/"
@@ -716,8 +717,9 @@ class OwnerQuestionTests(unittest.TestCase):
         self.environment = {"CLAUDE_PLUGIN_DATA": str(self.directory / "data")}
 
     def pre(self, tool="AskUserQuestion", data=None, **extra):
+        path = self.directory / "session.jsonl"
         return {"session_id": "session", "cwd": "work", "hook_event_name": "PreToolUse", "prompt_id": "p1",
-                "tool_name": tool, "tool_input": QUESTION if data is None else data, **extra}
+                "transcript_path": str(path), "tool_name": tool, "tool_input": QUESTION if data is None else data, **extra}
 
     def configured(self, **options):
         path = self.directory / "hooks.json"
@@ -735,7 +737,12 @@ class OwnerQuestionTests(unittest.TestCase):
         return output["permissionDecisionReason"]
 
     def loaded(self, skill="assay:critical-discussion", **extra):
-        process(self.pre("Skill", {"skill": skill}, **extra), "claude", self.environment)
+        path = self.directory / "session.jsonl"
+        if "agent_id" in extra:
+            path = self.directory / "session" / "subagents" / ("agent-" + extra["agent_id"] + ".jsonl")
+            path.parent.mkdir(parents=True)
+        entries = delivery(skill.removeprefix("assay:"))
+        path.write_text("".join(json.dumps(entry) + "\n" for entry in entries), encoding="utf-8")
 
     def test_which_calls_put_a_question_to_the_owner(self):
         for tool, data in (("AskUserQuestion", QUESTION), ("AskUserQuestion", {}),
@@ -808,7 +815,7 @@ class OwnerQuestionTests(unittest.TestCase):
         self.assertIsNone(self.refusal(mixed))
 
     def test_the_skill_note_on_the_same_question_joins_the_one_refusal(self):
-        # critical-discussion is not loaded, so its row refuses this question too; one refusal carries both.
+        # A skill advisory can still join the separate source refusal.
         reason = self.refusal(self.pre())
         self.assertIn("assay:critical-discussion", reason)
         self.assertIn("Assay source check", reason)
@@ -819,7 +826,8 @@ class OwnerQuestionTests(unittest.TestCase):
         environment = self.configured(disabled_rules=["question-sources"])
         self.assertIsNone(self.refusal(self.pre("mcp__planning__create_work_item_request", PLANNING_REQUEST),
                                        environment))
-        # The skill note keeps refusing without it, alone.
+        # An observed load failure still triggers the separate skill refusal.
+        failed_read(self.directory / "session.jsonl", "critical-discussion")
         reason = self.refusal(self.pre(), environment)
         self.assertIn("assay:critical-discussion", reason)
         self.assertNotIn("Assay source check", reason)

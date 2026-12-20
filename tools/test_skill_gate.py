@@ -11,7 +11,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
-from runtime import skill_gate
+from hook_material import delivery, material
+from runtime import receipts, skill_gate
 from runtime.cli import process
 
 NAMES = {"evidence-research", "code-change", "test-writing"}
@@ -54,12 +55,12 @@ def slash_command(name, directory="C:\\plugins\\assay\\skills\\"):
                 f"<command-message>assay:{name}</command-message>\n<command-name>/assay:{name}</command-name>\n"
                 "<command-args>Fix the parser</command-args>")}},
             {"type": "user", "isMeta": True, "message": {"role": "user", "content": [
-                {"type": "text", "text": f"Base directory for this skill: {directory}{name}\n\n# Title\n\nBody."}]}}]
+                {"type": "text", "text": f"Base directory for this skill: {directory}{name}\n\n{material(name)}"}]}}]
 
 
 def reattached(*names):
     return {"type": "attachment", "attachment": {"type": "invoked_skills", "skills": [
-        {"name": "assay:" + name, "path": "plugin:assay:" + name, "content": "..."} for name in names]}}
+        {"name": "assay:" + name, "path": "plugin:assay:" + name, "content": material(name)} for name in names]}}
 
 
 class SkillGateTests(unittest.TestCase):
@@ -99,7 +100,8 @@ class SkillGateTests(unittest.TestCase):
     def test_an_announced_but_unloaded_skill_continues_the_turn_once(self):
         text = self.feedback(self.stop("Using `assay:evidence-research` to check the facts.\n\nFrom memory: /usage."))
         self.assertIn("announces evidence-research", text)
-        self.assertIn("has not loaded", text)
+        self.assertIn("unconfirmed", text)
+        self.assertNotIn("has not loaded", text)
         self.assertEqual({}, self.stop("Using `assay:evidence-research`.\n\nStill unloaded.", stop_hook_active=True))
 
     def test_the_continuation_keeps_the_answer_instead_of_asking_for_it_again(self):
@@ -110,14 +112,14 @@ class SkillGateTests(unittest.TestCase):
         self.assertIn("nothing needs changing only to show the check had an effect", text)
         self.assertIn("corrections that would change", text)
         self.assertIn("without repeating the answer or the announcement", text)
-        self.assertIn("only mentioned a skill without applying it needs no load", text)
+        self.assertIn("A mention alone needs no load", text)
         self.assertNotIn("one short line", text)
         self.assertNotIn("starts with", text)
 
     def test_a_subagent_is_not_told_to_close_on_a_few_words(self):
         # What it writes next may be all its parent receives.
         text = self.feedback(self.report("Using `assay:code-change` to fix it."), "SubagentStop")
-        self.assertIn("The answer already given stands: after loading, one short line is enough when nothing "
+        self.assertIn("The answer already given stands. One short line is enough when nothing "
                       "changes, otherwise only the corrections that would change", text)
         self.assertNotIn("a few words", text)
 
@@ -173,15 +175,71 @@ class SkillGateTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(names, skill_gate.declared(text, NAMES))
 
-    def test_skill_tool_or_skill_file_read_satisfies_the_gate(self):
+    def test_only_the_delivered_skill_tool_or_skill_file_read_satisfies_the_gate(self):
         self.assertEqual({}, self.load("Skill", {"skill": "assay:evidence-research"}))
-        self.assertEqual({}, self.stop("Using `assay:evidence-research`."))
-        self.load("Read", {"file_path": "C:\\plugins\\assay\\skills\\code-change\\SKILL.md"})
-        self.assertEqual({}, self.stop("**Assay:** code-change, evidence-research (already loaded)"))
+        self.load("Read", {"file_path": "C:\\plugins\\assay\\skills\\code-change\\SKILL.md", "limit": 1})
+        announced = "**Assay:** code-change, evidence-research (already loaded)"
+        self.assertIn("code-change, evidence-research", self.feedback(self.stop(announced)))
+        path = self.transcript(prompt(), *delivery("evidence-research"), *delivery("code-change", via_read=True,
+                                                                                ident="read"))
+        self.assertEqual({}, self.stop(announced, transcript_path=path))
+
+    def test_attempts_failures_stale_revisions_and_inner_output_do_not_confirm_delivery(self):
+        body = material("code-change")
+        call, result = delivery("code-change", via_read=True)
+        for case, entries in {
+            "attempt": [call],
+            "failure": delivery("code-change", error=True),
+            "unpaired": [result],
+            "one line": delivery("code-change", output="1\t---"),
+            "old version": delivery("code-change", output=body.replace("# Code change", "# Old version")),
+            "cut": delivery("code-change", output=body[:-50]),
+            "wrong source": delivery("test-writing", output=body),
+            "silent wrapper": [call, {**RESULT, "toolUseResult": {"file": {"content": body}}}],
+            "conflicting outcomes": [call, result, delivery("code-change", error=True)[1]],
+            "wrong order": [result, call],
+            "other turn": [call, prompt("different"), result],
+            "other project": [call, {**result, "cwd": "another"}],
+            "other role": [call, {**result, "agentId": "worker"}],
+            "other prompt": [{**call, "promptId": "p1"}, {**result, "promptId": "p2"}],
+            "hidden": [call, {**result, "isVisibleInTranscriptOnly": True}],
+            "lost in compaction": [call, BOUNDARY, result],
+        }.items():
+            with self.subTest(case=case):
+                path = self.transcript(prompt(), *entries)
+                self.assertIn("unconfirmed", self.feedback(self.stop("Assay: code-change", transcript_path=path)))
+        path = self.transcript(prompt(), call, result, result)
+        self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
+
+    def test_parallel_calls_match_their_results_by_id_and_only_visible_text_counts(self):
+        a, b = delivery("code-change", via_read=True)
+        c, d = delivery("test-writing", ident="other", error=True)
+        b["message"]["content"][0]["content"] = [{"type": "text", "text": "\r\n".join(
+            f"{n}\t{line}" for n, line in enumerate(material("code-change").splitlines(), 1))}]
+        a["message"]["content"] += c["message"]["content"]
+        d["message"]["content"] += b["message"]["content"]
+        path = self.transcript(prompt(), a, d)
+        note = self.feedback(self.stop("Assay: code-change, test-writing", transcript_path=path))
+        self.assertIn("test-writing", note)
+        self.assertNotIn("code-change", note)
+
+    def test_fragment_and_current_decision_bound_evidence(self):
+        body = material("code-change")
+        section = body.split("## State and effects\n", 1)[1].split("\n## ", 1)[0].strip()
+        self.assertTrue(receipts.contains(section, section))
+        self.assertFalse(receipts.contains(section, body))
+        self.assertFalse(receipts.contains(section[:-8], section))
+        self.assertFalse(receipts.contains(section, ""))
+        call, result = delivery("code-change", ident="parallel")
+        call["message"]["content"].append({"type": "tool_use", "name": "Edit", "id": "decision", "input": {}})
+        path = self.transcript(prompt(), call, result)
+        event = {**self.base, "hook_event_name": "PreToolUse", "tool_use_id": "decision"}
+        self.assertFalse(skill_gate.transcript(path, NAMES, event=event)[1].available)
+        self.assertEqual({"code-change"}, skill_gate.transcript(path, NAMES, event=self.base)[1].available)
 
     def test_only_the_missing_skill_is_named_in_the_reason(self):
-        self.load("Skill", {"skill": "code-change"})
-        text = self.feedback(self.stop("Using `assay:code-change` and `assay:test-writing`."))
+        path = self.transcript(prompt(), *delivery("code-change"))
+        text = self.feedback(self.stop("Using `assay:code-change` and `assay:test-writing`.", transcript_path=path))
         self.assertIn("test-writing", text)
         self.assertNotIn("code-change", text)
 
@@ -196,33 +254,34 @@ class SkillGateTests(unittest.TestCase):
                                said("Проверяю тесты."), RESULT)
         self.assertIn("announces code-change", self.feedback(self.stop("Готово.", transcript_path=path)))
         loaded = self.transcript(prompt(), said("Using `assay:code-change` to fix the parser."),
-                                 called("assay:code-change"), RESULT, name="loaded.jsonl")
+                                 *delivery("code-change"), name="loaded.jsonl")
         self.assertEqual({}, self.stop("Done.", transcript_path=loaded))
 
     def test_a_previous_turn_announcement_is_not_held_again(self):
         path = self.transcript(prompt(), said("Using `assay:code-change` to fix it."), prompt("And now?"))
         self.assertEqual({}, self.stop("Still fixed.", transcript_path=path))
         # Reading past the turn's start for loads does not pick up its old announcements.
-        path = self.transcript(prompt(), said("Using `assay:test-writing` for tests."), called("assay:code-change"),
+        path = self.transcript(prompt(), said("Using `assay:test-writing` for tests."), *delivery("code-change"),
                                prompt("Next"), said("Using `assay:code-change` to finish."), name="earlier.jsonl")
         self.assertEqual({}, self.stop("Done.", transcript_path=path))
         # A tool result or a compaction summary does not start a turn.
         path = self.transcript(prompt(), said("Using `assay:test-writing`."), RESULT, SUMMARY, name="tail.jsonl")
         self.assertIn("test-writing", self.feedback(self.stop("Done.", transcript_path=path)))
 
-    def test_a_new_session_id_finds_loads_in_its_transcript(self):
-        # A continued, resumed or forked session gets a new id and empty records.
-        copied = {"sessionId": "old-session"}
-        path = self.transcript(prompt(), called("assay:evidence-research", **copied),
-                               called("C:\\x\\skills\\code-change\\SKILL.md", tool="Read", **copied), prompt())
-        self.assertEqual({}, self.stop("Using `assay:evidence-research` and `assay:code-change`.",
-                                       transcript_path=path))
-        # The scan's finds join the records, so the next turn needs no transcript.
-        self.assertEqual({}, self.stop("Using `assay:code-change`."))
+    def test_another_session_needs_its_own_delivery(self):
+        path = self.transcript(prompt(), *delivery("code-change", sessionId="old-session"), prompt())
+        self.feedback(self.stop("Assay: code-change", transcript_path=path))
+        path = self.transcript(prompt(), *delivery("code-change", sessionId="session"))
+        self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
+        self.feedback(self.stop("Assay: code-change"))
 
     def test_compaction_keeps_only_the_skills_it_reattached(self):
-        path = self.transcript(prompt(), called("assay:code-change"), called("assay:test-writing"), BOUNDARY,
-                               SUMMARY, reattached("code-change"), prompt())
+        path = self.transcript(prompt(), *delivery("code-change"), *delivery("test-writing", ident="r"))
+        announced = "Assay: code-change, test-writing"
+        self.assertEqual({}, self.stop(announced, transcript_path=path))
+        retained = reattached("code-change", "test-writing")
+        retained["attachment"]["skills"][1]["content"] = material("test-writing")[:200]
+        path = self.transcript(prompt(), *delivery("test-writing"), BOUNDARY, SUMMARY, retained, prompt())
         text = self.feedback(self.stop("Using `assay:code-change` and `assay:test-writing`.", transcript_path=path))
         self.assertIn("announces test-writing", text)
         self.assertNotIn("code-change", text)
@@ -231,15 +290,16 @@ class SkillGateTests(unittest.TestCase):
         path = self.transcript(*slash_command("code-change"), said("Using `assay:code-change` to fix the parser."),
                                RESULT)
         self.assertEqual({}, self.stop("Done.", transcript_path=path))
-        # The scan's find joins the records, so the next turn needs no transcript.
-        self.assertEqual({}, self.stop("Using `assay:code-change`."))
-        # The same text in a tool result or a typed prompt, a command with no expansion or a subagent's
-        # expansion is no load of the session's.
+        # The packet may supply the current material, without proving a fresh access.
         command, expansion = slash_command("test-writing")
         echoed = expansion["message"]["content"][0]["text"]
         result = {"type": "user", "message": {"role": "user", "content": [
             {"type": "tool_result", "content": echoed}, {"type": "text", "text": echoed}]}}
-        cases = {"tool result": [prompt(), result], "typed": [prompt(echoed)], "unexpanded": [command],
+        path = self.transcript(prompt(echoed))
+        scan = skill_gate.transcript(path, NAMES, event=self.base)[1]
+        self.assertIn(("test-writing", None), scan.supplied)
+        self.assertFalse(scan.confirmed)
+        cases = {"tool result": [prompt(), result], "typed header": [prompt(echoed.splitlines()[0])], "unexpanded": [command],
                  "subagent": [command, {**expansion, "isSidechain": True}]}
         for case, entries in cases.items():
             with self.subTest(case=case):
@@ -259,7 +319,7 @@ class SkillGateTests(unittest.TestCase):
                                                                      transcript_path=path)))
 
     def test_the_scan_reads_only_a_bounded_tail(self):
-        path = self.transcript(called("assay:code-change"), said("x" * 600), prompt())
+        path = self.transcript(*delivery("code-change"), said("x" * 600), prompt())
         with patch.object(skill_gate, "MAX_TRANSCRIPT", 400), patch.object(skill_gate, "BLOCK", 64):
             self.assertIn("code-change", self.feedback(self.stop("Using `assay:code-change`.",
                                                                  transcript_path=path)))
@@ -275,14 +335,16 @@ class SkillGateTests(unittest.TestCase):
     def test_a_subagent_report_is_held_to_the_skills_that_subagent_loaded(self):
         text = self.feedback(self.report("Using `assay:code-change`.\n\nPatched."), "SubagentStop")
         self.assertIn("announces code-change", text)
-        self.assertIn("this subagent has not loaded", text)
+        self.assertIn("to this subagent is unconfirmed", text)
         self.assertEqual({}, self.report("Using `assay:code-change`.", stop_hook_active=True))
         # The root's load or another worker's does not count for this worker.
         self.load("Skill", {"skill": "code-change"})
         self.load("Skill", {"skill": "code-change"}, agent_id="other")
         self.assertIn("code-change", self.feedback(self.report("Assay: code-change"), "SubagentStop"))
-        self.load("Read", {"file_path": "C:\\plugins\\assay\\skills\\code-change\\SKILL.md"}, agent_id="worker")
-        self.assertEqual({}, self.report("Using `assay:code-change`."))
+        for worker in ("other", "worker"):
+            path = self.transcript(prompt(), *delivery("code-change", via_read=True, agentId=worker))
+            result = self.report("Using `assay:code-change`.", agent_transcript_path=path)
+            self.assertEqual(worker == "worker", result == {})
         self.assertEqual({}, self.report("Assay: none"))
         # Without an agent identity nothing is held.
         unloaded = {"hook_event_name": "SubagentStop", "last_assistant_message": "Using `assay:test-writing`."}
@@ -296,7 +358,7 @@ class SkillGateTests(unittest.TestCase):
         self.assertIn("announces test-writing", text)
         # Its own load counts; the main transcript is not where a worker's load lives.
         main = self.transcript(prompt(), called("assay:test-writing"), name="main.jsonl")
-        loaded = self.transcript(packet, announced, called("assay:test-writing", isSidechain=True),
+        loaded = self.transcript(packet, announced, *delivery("test-writing", isSidechain=True),
                                  name="agent-loaded.jsonl")
         self.assertEqual({}, self.report("Done.", agent="w2", transcript_path=main, agent_transcript_path=loaded))
         handback = self.transcript(packet, called("Using `assay:evidence-research`.\n\nFindings.",
@@ -304,19 +366,32 @@ class SkillGateTests(unittest.TestCase):
         text = self.feedback(self.report("", agent="w3", agent_transcript_path=handback), "SubagentStop")
         self.assertIn("announces evidence-research", text)
 
-    def test_loads_expire_unless_used(self):
-        self.load("Skill", {"skill": "code-change"})
-        self.now += skill_gate.TTL - 10
-        self.assertEqual({}, self.stop("Using `assay:code-change`."))  # Use slides the expiry.
-        self.now += 20
-        self.assertEqual({}, self.stop("Using `assay:code-change`."))
+    def test_prompt_snapshot_expires_on_time_compaction_or_a_new_revision(self):
+        path = self.transcript(prompt(), *delivery("code-change"))
+        event = {**self.base, "hook_event_name": "UserPromptSubmit", "transcript_path": path}
+
+        def loaded():
+            return skill_gate.loaded(event, NAMES, self.directory, clock=lambda: self.now)
+
+        self.stop("Assay: code-change", transcript_path=path)
+        self.assertEqual(["code-change"], loaded())
+        with patch.object(receipts, "source", return_value="new body"):
+            self.assertEqual([], loaded())
         self.now += skill_gate.TTL + 1
-        self.assertIn("code-change", self.feedback(self.stop("Using `assay:code-change`.")))
+        self.assertEqual([], loaded())
+        self.stop("Assay: code-change", transcript_path=path)
+        self.assertEqual(["code-change"], loaded())
+        self.apply({"hook_event_name": "SessionStart", "source": "compact"})
+        self.assertEqual([], loaded())
+        self.stop("Assay: code-change", transcript_path=path)
+        self.transcript(prompt(), *delivery("code-change"), BOUNDARY)
+        self.assertEqual([], loaded())
+        self.feedback(self.stop("Assay: code-change", transcript_path=path))
 
     def test_loaded_reports_the_records_without_ever_raising(self):
-        self.load("Skill", {"skill": "code-change"})
-        self.load("Skill", {"skill": "assay:test-writing"})
-        event = {**self.base, "hook_event_name": "UserPromptSubmit"}
+        path = self.transcript(prompt(), *delivery("code-change"), *delivery("test-writing", ident="s2"))
+        self.stop("Assay: code-change, test-writing", transcript_path=path)
+        event = {**self.base, "hook_event_name": "UserPromptSubmit", "transcript_path": path}
         clock = {"clock": lambda: self.now}
         self.assertEqual(["code-change", "test-writing"], skill_gate.loaded(event, NAMES, self.directory, **clock))
         self.assertEqual(["code-change"], skill_gate.loaded(event, {"code-change"}, self.directory, **clock))
@@ -325,6 +400,12 @@ class SkillGateTests(unittest.TestCase):
         blocked = self.directory / "file"
         blocked.write_text("not a directory", encoding="utf-8")
         self.assertEqual([], skill_gate.loaded(event, NAMES, blocked, **clock))
+        from route_evidence.pipeline_store import PipelineStore
+        with PipelineStore(self.directory / "skill-gate", **clock).transaction() as tx:
+            data = json.dumps(tx.values("loads"))
+        self.assertIn("code-change", data)
+        self.assertNotIn("# Code change", data)
+        self.assertNotIn("session.jsonl", data)
 
     def test_missing_identity_and_missing_state_are_inert(self):
         stop = {"hook_event_name": "Stop", "last_assistant_message": "Using `assay:code-change`."}
@@ -341,6 +422,8 @@ class SkillGateTests(unittest.TestCase):
         self.assertIn("code-change", self.feedback(result))
         process({"hook_event_name": "PreToolUse", "session_id": "session", "cwd": "work", "tool_name": "Skill",
                  "tool_input": {"skill": "assay:code-change"}}, "claude", environment, clock=lambda: self.now)
+        self.feedback(process(stop, "claude", environment, clock=lambda: self.now)[0])
+        stop["transcript_path"] = self.transcript(prompt(), *delivery("code-change"))
         self.assertEqual({}, process(stop, "claude", environment, clock=lambda: self.now)[0])
         unloaded = {**stop, "last_assistant_message": "Using `assay:test-writing`."}
         self.assertEqual({}, process(unloaded, "codex", environment, clock=lambda: self.now)[0])
@@ -363,6 +446,9 @@ class SkillGateTests(unittest.TestCase):
         self.assertNotIn("Already loaded", check())
         process({"hook_event_name": "PreToolUse", "session_id": "session", "cwd": "work", "tool_name": "Skill",
                  "tool_input": {"skill": "assay:code-change"}}, "claude", environment, clock=lambda: self.now)
+        self.assertNotIn("Already loaded", check())
+        prompt_event["transcript_path"] = self.transcript(prompt(), *delivery("code-change"))
+        process({**prompt_event, "hook_event_name": "Stop"}, "claude", environment, clock=lambda: self.now)
         self.assertIn("Already loaded in this session: code-change.", check())
         self.assertNotIn("Already loaded", check({**prompt_event, "session_id": "other"}))
         self.assertNotIn("Already loaded", check(client="codex"))
@@ -387,6 +473,8 @@ class SkillGateTests(unittest.TestCase):
         self.assertIn("this subagent", self.feedback(result, "SubagentStop"))
         process({**worker, "hook_event_name": "PreToolUse", "tool_name": "Skill",
                  "tool_input": {"skill": "assay:code-change"}}, "claude", environment, clock=lambda: self.now)
+        self.feedback(process(report, "claude", environment, clock=lambda: self.now)[0], "SubagentStop")
+        report["agent_transcript_path"] = self.transcript(prompt(), *delivery("code-change", agentId="worker"))
         self.assertEqual({}, process(report, "claude", environment, clock=lambda: self.now)[0])
 
     def test_both_clients_register_stop_but_only_claude_continues_for_skill_loads(self):

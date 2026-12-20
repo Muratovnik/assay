@@ -257,7 +257,7 @@ def _shown(feedback, check):
     return {**feedback, "systemMessage": f"Assay: {check} sent Claude a note."} if feedback else {}
 
 
-def stop_feedback(event, rules, enabled, settings, kwargs):
+def stop_feedback(event, rules, enabled, settings, kwargs, *, hand_back=False):
     """The one continuation a Claude stop gets, or {}.
 
     The skill gate goes first, then a contradicted read claim, then the branch
@@ -265,14 +265,21 @@ def stop_feedback(event, rules, enabled, settings, kwargs):
     hand-back hold passes a stop event built from the report and refuses with
     the same text, without the line: the retry delivers the report.
     """
+    gate = {}
     if rules.skill_gate and settings["state_dir"]:
         gate = skill_gate.apply(event, enabled, settings["state_dir"], **kwargs)
-        if gate:
+        if gate and not hand_back:
             return _shown(gate, "skill gate")
     note, check = (sources.stopped(event) if rules.read_claims else {}), "source check"
     if not note and rules.branch_rules:
         note, check = branches.stopped(event, rules.branch_rules, enabled), "branch check"
     lines = reports.stopped(event, rules.report_rules, enabled) if rules.report_rules else {}
+    if hand_back and not lines and (not note or check == "branch check"):
+        # A delivery gap alone can prompt a check but cannot withhold the worker's report.
+        advisory = gate or note
+        if advisory:
+            return {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                    "additionalContext": advisory["hookSpecificOutput"]["additionalContext"]}}
     if lines and note:
         note["hookSpecificOutput"]["additionalContext"] += "\n\n" + lines["hookSpecificOutput"]["additionalContext"]
         check += " and report check"
@@ -313,9 +320,11 @@ def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
     if rules.handback_hold and handback.handing_back(event):
         # The stop checks run before the report is delivered, while a refusal can still change it;
         # a retry or a session without a place for the key cannot be refused, so it skips them.
-        note = (handback.held(event, stop_feedback(handback.stop_event(event), rules, enabled, settings, kwargs),
-                              state_dir, **kwargs)
-                if handback.pending(event, state_dir, **kwargs) else {})
+        note = {}
+        if handback.pending(event, state_dir, **kwargs):
+            feedback = stop_feedback(handback.stop_event(event), rules, enabled, settings, kwargs, hand_back=True)
+            note = (feedback if feedback.get("hookSpecificOutput", {}).get("hookEventName") == "PreToolUse"
+                    else handback.held(event, feedback, state_dir, **kwargs))
     # A tool call that shows a skill this session has not loaded.
     elif rules.midturn_rules and not legacy:
         note = midturn.checked(event, rules.midturn_rules, enabled, state_dir, form=settings["skill_note_form"], **kwargs)
@@ -373,11 +382,10 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
         name = event["hook_event_name"]
         enabled = {rule["skill"].split("/", 1)[1] for rule in rules}
         kwargs = {"clock": clock} if clock else {}
-        if client == "claude" and rules.skill_gate and settings["state_dir"] and name not in STOPS:
-            # Records skill loads on PreToolUse; the gate's stop feedback comes from stop_feedback.
-            skill_gate.apply(event, enabled, settings["state_dir"], **kwargs)
-            if name == "UserPromptSubmit":
-                # The check names skills already loaded, so the model can stay quiet about them.
+        if client == "claude" and rules.skill_gate and settings["state_dir"]:
+            if name == "SessionStart":
+                skill_gate.apply(event, enabled, settings["state_dir"], **kwargs)
+            elif name == "UserPromptSubmit":
                 loaded = skill_gate.loaded(event, enabled, settings["state_dir"], **kwargs)
         # A routing reply is the one voice of its event.
         check = CLAUDE_NOTES.get(name) if client == "claude" and not protected else None

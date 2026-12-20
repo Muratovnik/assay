@@ -224,9 +224,9 @@ class NoteTests(unittest.TestCase):
         fetch = "curl -sL https://docs.example.dev/x -o x.html; " + command
         path = self.transcript(owner(), runs(1, 4, command, "c"), current(5, fetch, "c5"))
         output = self.run_event(self.pre(path, command=fetch, ident="c5"))["hookSpecificOutput"]
-        # The research row refuses its first call, and the refusal speaks alone.
-        self.assertEqual("deny", output["permissionDecision"])
-        self.assertIn("assay:evidence-research", output["permissionDecisionReason"])
+        # A missing receipt is uncertain. Its advisory speaks alone.
+        self.assertNotIn("permissionDecision", output)
+        self.assertIn("assay:evidence-research", output["additionalContext"])
         self.assertNotIn("rerun note", json.dumps(output))
 
 

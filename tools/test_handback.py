@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, handback, reports
 from runtime.cli import process
+from hook_material import material
 
 APP = "C:\\work\\src\\parser.py"
 UPDATED = "The file {} has been updated successfully."
@@ -111,14 +112,16 @@ class HoldTests(unittest.TestCase):
         self.worker(packet(), *edited())
         self.assertEqual({}, self.run_hook(self.handing_back(VERIFIED)))
 
-    def test_an_announced_skill_the_subagent_did_not_load_is_held_by_the_gate(self):
+    def test_uncertain_delivery_alone_never_holds_a_hand_back(self):
         self.worker(packet(), tool("Read", {"file_path": APP}, "r1"), returned("r1"))
-        reason = self.run_hook(self.handing_back("Used `assay:code-change` to review the parser.\nAll good."))[
-            "hookSpecificOutput"]["permissionDecisionReason"]
+        output = self.run_hook(self.handing_back("Used `assay:code-change` to review the parser.\nAll good."))[
+            "hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", output)
+        reason = output["additionalContext"]
         self.assertIn("Assay skill gate: this turn announces code-change", reason)
         # A report of a few closing words would pass the retry and leave the parent with nothing.
         self.assertNotIn("a few words", reason)
-        loaded = [packet(), tool("Skill", {"skill": "assay:code-change"}, "k1"), returned("k1")]
+        loaded = [packet(), tool("Skill", {"skill": "assay:code-change"}, "k1"), returned("k1", material("code-change"))]
         self.worker(*loaded)
         self.assertEqual({}, self.run_hook(self.handing_back("Used `assay:code-change`.\nAll good.", prompt="p3")))
 

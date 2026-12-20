@@ -1,22 +1,9 @@
 """Hold a Claude turn or subagent report to the Assay skills it announces; never route, authorize or launch work.
 
-The skill check asks the agent to announce a skill it starts applying in one
-sentence naming it as `assay:<name>`. This gate records which skills the
-session actually loaded (Skill tool calls, reads of a SKILL.md and slash
-commands) and, when
-the turn announces a skill that was never loaded, continues the turn once with
-hook feedback saying so. The feedback is not a block: Claude Code shows no hook
-error for it. It judges nothing about whether the announced skills were the
-right choice.
-
-An announcement usually opens an earlier message of the turn, so on Stop the
-gate reads the tail of the transcript, as the hooks reference suggests for
-conditions the input alone cannot settle. The same read finds loads the
-records miss: a skill loaded by its slash command, which passes no tool hook,
-a continued, resumed or forked session, which gets a new session id, and the
-skills compaction re-attaches. The transcript is written
-asynchronously, so it is a best-effort source; an unreadable one leaves the
-gate exactly as strict as the records alone.
+At Stop the bounded transcript tail supplies announcements and attributed
+material in the current context. Only an unchanged snapshot can supply the
+next prompt's optional hint. Earlier attempts, names and stale snapshots
+cannot satisfy this gate or another check.
 """
 from __future__ import annotations
 
@@ -27,7 +14,8 @@ import re
 import time
 
 from .activation import relay
-from .predicates import LOADED_SKILL
+from . import receipts
+from .events import identity
 
 TTL = 86_400
 MAX_RECORDS = 128
@@ -39,7 +27,7 @@ BLOCK = 256 * 1024
 LEGACY = re.compile(r"^[\W_]*assay[\W_]*:[\W_]*(.*)$", re.I)
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
 QUALIFIED = re.compile(r"assay:([a-z][a-z0-9-]{0,63})(?![\w-])")
-NAME = re.compile(r"(?:assay:)?([a-z][a-z0-9-]{0,63})")
+NAME = receipts.NAME
 # A span a negation governs is a mention, not an announcement: "I did not use `assay:x`", "без навыка
 # `assay:x`", "Not loaded: `assay:x`, `assay:y`", "`assay:x` does not apply", «навык `assay:x` здесь не нужен».
 # The negation stands in the span's clause, at most two words before or after it; after it only a verb's
@@ -58,11 +46,6 @@ SENTENCE_END = re.compile(r"[.;!?]")
 # lists what it negates.
 LEAD_END = re.compile(r"[.;!?,—]")
 TAIL_END = re.compile(r"[.;!?,:—]")
-# A Read of a SKILL.md loads that skill; the hook entry reads the same pattern before loading this module.
-SKILL_FILE = LOADED_SKILL
-# Claude Code hands a skill's body to the model as a meta user entry opening with this line, whether a Skill
-# call or the skill's slash command loaded it; a slash command passes no tool hook, so this is its only record.
-EXPANDED = re.compile(r"Base directory for this skill: [^\n]*[\\/]skills[\\/]([a-z][a-z0-9-]{0,63})[\\/]?[ \t]*(?:\n|$)")
 # The host channel through which a subagent may deliver its report.
 HANDBACK = "SubagentHandback"
 # A continued turn still ends on text, so a rule against reporting "nothing changes" would leave a change
@@ -74,32 +57,6 @@ UNCHANGED = ("The answer already given stands. Finding nothing to change is a no
              "had an effect. ")
 
 
-def _key(event):
-    session, agent = event.get("session_id"), event.get("agent_id")
-    if not isinstance(session, str) or not session or len(session) > 200:
-        return None
-    if agent is not None and (not isinstance(agent, str) or not agent or len(agent) > 200):
-        return None
-    # The root and each subagent keep separate records: a worker's load does
-    # not satisfy the root's reply, and the reverse.
-    return hashlib.sha256(json.dumps(["skill-gate", session, agent]).encode()).hexdigest()
-
-
-def _load(tool, data, names):
-    if not isinstance(data, dict):
-        return None
-    if tool == "Skill" and isinstance(data.get("skill"), str):
-        match = NAME.fullmatch(data["skill"].strip())
-    elif tool == "Read" and isinstance(data.get("file_path"), str):
-        match = SKILL_FILE.search(data["file_path"])
-    else:
-        return None
-    return match[1] if match and match[1] in names else None
-
-
-def loaded_name(event, names):
-    """The Assay skill a PreToolUse event loads, or None."""
-    return _load(event.get("tool_name"), event.get("tool_input"), names)
 
 
 def _words(text):
@@ -199,170 +156,147 @@ def _relayed_entry(entry, content):
     return relay(text) is not None
 
 
-def _expanded(entry, content, names):
-    """The Assay skill whose body a meta user entry delivers, or None; a prompt or tool result never counts."""
-    if not entry.get("isMeta"):
-        return None
-    texts = [content] if isinstance(content, str) else [
-        block.get("text") for block in content or [] if isinstance(block, dict) and block.get("type") == "text"]
-    for text in texts:
-        match = EXPANDED.match(text) if isinstance(text, str) else None
-        if match and match[1] in names:
-            return match[1]
-    return None
-
-
 def _tool_result(content):
     return isinstance(content, list) and any(isinstance(block, dict) and block.get("type") == "tool_result"
                                              for block in content)
 
 
-def transcript(path, names, *, subagent=False, loads_needed=lambda announced, loaded: True):
-    """(announced, loaded) from a transcript's tail, or None when it cannot be read.
+def transcript(path, names, *, event, loads_needed=lambda announced, loaded: True):
+    """Announcements and delivery evidence up to the latest compaction in this recipient's transcript.
 
-    Announced: skills the first lines of this turn's messages announce, newest
-    first. Loaded: Skill calls, SKILL.md reads and skill bodies the client
-    delivered (a slash command's among them) since the latest compaction,
-    plus the skills that compaction re-attached; an older load did not survive
-    it. The scan stops at the turn's start when loads_needed(announced, loaded)
-    is false.
-    A turn starts at a prompt. In the session's own transcript it also starts at
-    relayed messages that follow the previous turn's last message: a hand-back
-    or a peer's message is a meta entry, which is no prompt. One that follows a
-    tool result arrived inside a running turn.
-    In the main transcript a subagent's entries are skipped.
+    A relayed message after a reply opens another turn. One that follows a
+    tool result arrived inside a running turn. Neither is evidence of a load.
     """
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
-    announced, loaded, in_turn, relayed = [], set(), True, False
+    reads = receipts.Reads({(name, None) for name in names}, event=event)
+    announced, in_turn, relayed = [], True, False
     try:
         for raw in _lines(path):
             try:
                 entry = json.loads(raw) if raw.strip() else None
             except ValueError:
                 continue
-            if not isinstance(entry, dict) or (entry.get("isSidechain") and not subagent):
+            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
                 continue
             kind = entry.get("type")
             if kind == "system" and entry.get("subtype") == "compact_boundary":
                 break
-            attachment = entry.get("attachment")
-            if kind == "attachment" and isinstance(attachment, dict) and attachment.get("type") == "invoked_skills":
-                for skill in attachment.get("skills") or []:
-                    name = NAME.fullmatch(skill.get("name", "")) if isinstance(skill, dict) and isinstance(
-                        skill.get("name"), str) else None
-                    if name and name[1] in names:
-                        loaded.add(name[1])
+            if not reads.owns(entry):
                 continue
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
-            skill = _expanded(entry, content, names) if kind == "user" else None
-            if skill:
-                loaded.add(skill)
-            if kind == "user" and in_turn and not subagent and not _prompt(entry, content):
+            reads.observe(entry)
+            if kind == "user" and in_turn and not event.get("agent_id") and not _prompt(entry, content):
                 if _relayed_entry(entry, content):
                     relayed = True
                 elif _tool_result(content):
                     relayed = False
             if in_turn and ((kind == "user" and _prompt(entry, content)) or (kind == "assistant" and relayed)):
                 in_turn = False
-                if not loads_needed(announced, loaded):
+                if not loads_needed(announced, reads.available):
                     break
-            if kind != "assistant" or not isinstance(content, list):
+            if not in_turn or kind != "assistant" or not isinstance(content, list):
                 continue
             for block in content:
                 if not isinstance(block, dict):
                     continue
-                if block.get("type") == "tool_use":
+                if block.get("type") == "tool_use" and block.get("name") == HANDBACK:
                     data = block.get("input")
-                    skill = _load(block.get("name"), data, names)
-                    if skill:
-                        loaded.add(skill)
-                    if in_turn and block.get("name") == HANDBACK and isinstance(data, dict):
+                    if isinstance(data, dict):
                         announced += declared(data.get("message"), names)
-                elif block.get("type") == "text" and in_turn:
+                elif block.get("type") == "text":
                     announced += declared(block.get("text"), names)
     except (OSError, ValueError):
         return None
-    return list(dict.fromkeys(announced)), loaded
+    return list(dict.fromkeys(announced)), reads
+
+
+def _snapshot(path):
+    if not isinstance(path, str) or not path or len(path) > 4_096:
+        return None
+    try:
+        stat = Path(path).expanduser().stat()
+    except (OSError, ValueError):
+        return None
+    return hashlib.sha256(json.dumps([path, stat.st_ino, stat.st_size, stat.st_mtime_ns]).encode()).hexdigest()
+
+
+def _revision(skill):
+    body = receipts.source(skill)
+    return hashlib.sha256(body.encode()).hexdigest() if body else None
 
 
 def loaded(event, names, directory, *, clock=time.time):
-    """Skills the records say this Claude session or subagent loaded, oldest first; never raises."""
-    key = _key(event)
-    if key is None:
+    """A prompt may reuse a Stop snapshot only while both transcript and skill bodies still match."""
+    key = identity(event, "claude")
+    stamp = _snapshot(event.get("transcript_path"))
+    if not key or not stamp:
         return []
     try:
         from route_evidence.pipeline_store import PipelineStore
         with PipelineStore(Path(directory) / "skill-gate", clock=clock).transaction() as tx:
             record = tx.get("loads", key)
+        if record and record.get("snapshot") == stamp:
+            return sorted(skill for skill, revision in record["skills"].items()
+                          if skill in names and revision and revision == _revision(skill))
     except Exception:
-        return []
-    return [skill for skill in (record or {}).get("skills", []) if skill in names]
+        pass  # The hint is optional.
+    return []
 
 
-def _save(tx, key, skills, clock):
-    records = tx.values("loads")
-    if len(records) >= MAX_RECORDS and not tx.get("loads", key):
-        tx.delete("loads", min(records, key=lambda item: item["at"])["id"])
-    now = clock()
-    # The expiry slides with use: a long session keeps its loads.
-    tx.put("loads", key, {"id": key, "at": now, "skills": skills}, now + TTL)
+def _remember(directory, key, stamp, skills, clock):
+    from route_evidence.pipeline_store import PipelineStore
+    with PipelineStore(Path(directory) / "skill-gate", clock=clock).transaction() as tx:
+        if not skills or not stamp:
+            tx.delete("loads", key)
+            return
+        records = tx.values("loads")
+        if len(records) >= MAX_RECORDS and not tx.get("loads", key):
+            tx.delete("loads", min(records, key=lambda item: item["at"])["id"])
+        now = clock()
+        tx.put("loads", key, {"id": key, "at": now, "snapshot": stamp,
+                              "skills": {skill: _revision(skill) for skill in skills}}, now + TTL)
 
 
 def apply(event, names, directory, *, clock=time.time):
-    """Record a Claude load on PreToolUse; on Stop or SubagentStop return continuation feedback or {}.
-
-    A subagent's tool calls carry its agent_id, and so does its SubagentStop, so
-    a worker's report is held to the skills that worker loaded.
-    """
-    name, key = event.get("hook_event_name"), _key(event)
-    if key is None or name not in {"PreToolUse", "Stop", "SubagentStop"}:
+    """Return one advisory on unconfirmed delivery. Never treat a request as its result."""
+    name, key = event.get("hook_event_name"), identity(event, "claude")
+    if not isinstance(event.get("session_id"), str) or not event["session_id"]:
         return {}
-    if name == "SubagentStop" and not event.get("agent_id"):
+    if name == "SessionStart":
+        if key:
+            _remember(directory, key, None, set(), clock)
         return {}
-    if name != "PreToolUse" and event.get("stop_hook_active"):
-        return {}  # One continuation at most; never trap the turn.
-    from route_evidence.pipeline_store import PipelineStore
-    store = PipelineStore(Path(directory) / "skill-gate", clock=clock)
-    if name == "PreToolUse":
-        skill = loaded_name(event, names)
-        if skill:
-            with store.transaction() as tx:
-                record = tx.get("loads", key) or {"skills": []}
-                if skill not in record["skills"]:
-                    _save(tx, key, [*record["skills"], skill], clock)
+    if name not in {"Stop", "SubagentStop"} or event.get("stop_hook_active"):
         return {}
-    with store.transaction() as tx:
-        record = tx.get("loads", key)
-    known = set(record["skills"]) if record else set()
+    if (name == "SubagentStop") != bool(event.get("agent_id")):
+        return {}
     announced = declared(event.get("last_assistant_message"), names)
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
-    scan = transcript(path, names, subagent=name == "SubagentStop",
-                      loads_needed=lambda turn, found: any(skill not in known | found for skill in [*announced, *turn]))
+    stamp = _snapshot(path) if name == "Stop" else None
+    scan = transcript(path, names, event=event,
+                      loads_needed=lambda turn, found: any(skill not in found for skill in [*announced, *turn]))
+    known = set()
     if scan:
         announced = list(dict.fromkeys([*announced, *scan[0]]))
-    missing = [skill for skill in announced if skill not in known and not (scan and skill in scan[1])]
-    found = sorted(scan[1] - known) if scan else []
-    if record or found:
-        with store.transaction() as tx:
-            current = (tx.get("loads", key) or {"skills": []})["skills"]
-            _save(tx, key, [*current, *[skill for skill in found if skill not in current]], clock)
+        known = scan[1].available
+        if key and stamp and known and stamp == _snapshot(path):
+            try:
+                _remember(directory, key, stamp, known, clock)
+            except Exception:
+                pass  # Prompt hints never decide a stop.
+    missing = [skill for skill in announced if skill not in known]
     if not missing:
         return {}
     listed = ", ".join(missing)
     who = "this subagent" if name == "SubagentStop" else "this session"
-    closing = ("The answer already given stands: after loading, one short line is enough when nothing changes, "
+    closing = ("The answer already given stands. One short line is enough when nothing changes, "
                "otherwise only the corrections that would change the user's code, conclusions or decisions, without "
-               "repeating the answer or the announcement. A line that only mentioned a skill without applying it "
-               "needs one line saying so." if name == "SubagentStop" else
+               "repeating the answer or the announcement." if name == "SubagentStop" else
                UNCHANGED + "Only corrections that would change the user's code, conclusions or decisions need more, "
-               "without repeating the answer or the announcement. A line that only mentioned a skill without "
-               "applying it needs no load.")
-    # Stated as facts, not commands: the client continues the turn under the
-    # same loop limits as a block, and an imperative out-of-band message is
-    # what prompt-injection defenses are wary of.
+               "without repeating the answer or the announcement.")
     return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": (
-        f"Assay skill gate: this turn announces {listed}, and {who} has not loaded "
-        f"{'that skill' if len(missing) == 1 else 'those skills'}. The skill check expects each announced "
-        "skill to be loaded (skill tool or its SKILL.md) and the work checked against it. " + closing)}}
+        f"Assay skill gate: this turn announces {listed}. Delivery of the current text to {who} is unconfirmed. "
+        "Use what is already available. Check the work against the applicable guidance, opening only missing "
+        "material. A mention alone needs no load. " + closing)}}

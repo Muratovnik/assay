@@ -1,21 +1,17 @@
-"""Name a skill that a tool call shows the work needs and the Claude session has not loaded.
+"""Suggest the skill for this call when delivery of its current text is unconfirmed.
 
 The skill check runs once per request, so a skill that the work calls for only
 after the first tool call is easy to miss: a shell download of documentation
 without `evidence-research`, an edit of a test file without `test-writing`.
 Each row of ROWS pairs a skill with a sign that one tool call shows by itself.
-On PreToolUse, when a row matches and neither the records nor the transcript
-tail show the skill loaded, the agent gets one short note stating the fact and
-the decision the skill governs in that call. The default form is that note. The
-`deny` form refuses the first matching call with the same text; the retry
-passes because the key is kept. It runs no model. A skill file is no sign in a
+On PreToolUse an unknown result earns only a note. Even the refusing rows
+require an observed load failure. The retry passes because the key is kept.
+It runs no model. A skill file is no sign in a
 product's repository, which the file's path alone cannot show, so that row also
 looks at the directories above the file.
 
 At most one note per skill, request and agent, kept as one hashed key like the
-fetch note's. A write made through a shell command is not seen, and a skill
-read through a shell command is not seen as loaded: the Skill tool and a
-`Read` of its SKILL.md are what count, as in the skill gate.
+fetch note's. A write made through a shell command is not seen.
 """
 from __future__ import annotations
 
@@ -31,7 +27,7 @@ from .predicates import (DOCS, DOCUMENT, FETCH, GENERATED, INTERFACE, LAUNCHES, 
                          MAX_PATH, NOT_DOCUMENTATION, PAGE_READER, PROBE, QUESTION, README, SEPARATOR, SHELLS,
                          SKILL_FILE, SOURCE, TEST, URL, WEB, WORKING, WRITES, classify, external, offers_no_action,
                          page_reader)
-from .skill_gate import _key as gate_key, _save as save_load, loaded as recorded, transcript
+from .skill_gate import transcript
 
 TTL = 86_400
 MAX_RECORDS = 128
@@ -132,8 +128,7 @@ def signs(tool, data):
 def text(row, evidence):
     """The note: facts about this call and the skill, ending with what the skill check expects."""
     return (f"Assay skill note: this call {row.action} ({evidence[:80]}). The assay:{row.skill} skill governs "
-            f"{row.decision}; this session has not loaded it. The skill check expects it loaded (skill tool or "
-            "its SKILL.md) and named in one short sentence.")
+            f"{row.decision}. Delivery is unconfirmed. Use available guidance and open only missing material.")
 
 
 def _identity(event):
@@ -164,28 +159,16 @@ def _path(event):
     return None
 
 
-def _shown_loaded(event, skill, names, directory, clock):
-    """Whether this agent has loaded the skill: the gate's records, else the transcript tail.
-
-    Records miss a compaction's re-attached skills and the loads of a continued, resumed or
-    forked session. What the transcript shows is added to the records, so the next call
-    does not read it again.
-    """
-    if skill in recorded(event, names, directory, clock=clock):
-        return True
-    scan = transcript(_path(event), names, subagent=event.get("agent_id") is not None)
-    if not scan or not scan[1]:
-        return False
-    key = gate_key(event)
-    if key is not None:
-        try:
-            from route_evidence.pipeline_store import PipelineStore
-            with PipelineStore(Path(directory) / "skill-gate", clock=clock).transaction() as tx:
-                current = (tx.get("loads", key) or {"skills": []})["skills"]
-                save_load(tx, key, [*current, *[found for found in sorted(scan[1]) if found not in current]], clock)
-        except Exception:
-            pass  # The records are a cache of the transcript, never a condition.
-    return skill in scan[1]
+def _shown_loaded(event, skill):
+    """True for confirmed content, False for a failed attempt this turn, None when uncertain."""
+    scan = transcript(_path(event), {skill}, event=event, loads_needed=lambda _, found: skill not in found)
+    if scan:
+        reads = scan[1]
+        if skill in reads.available:
+            return True
+        if (skill, None) in reads.failed:
+            return False
+    return None
 
 
 def checked(event, rules, names, directory, *, form="note", clock=time.time):
@@ -208,11 +191,12 @@ def checked(event, rules, names, directory, *, form="note", clock=time.time):
         return {}
     from route_evidence.pipeline_store import PipelineStore
     for row, evidence in hits:
-        key = _key(*identity, row.skill)
+        key = _key(*identity, event.get("cwd"), row.skill)
         with PipelineStore(Path(directory) / "skill-note", clock=clock).transaction() as tx:
             if tx.get("note", key):
                 continue
-        if _shown_loaded(event, row.skill, names, directory, clock):
+        delivered = _shown_loaded(event, row.skill)
+        if delivered:
             continue
         with PipelineStore(Path(directory) / "skill-note", clock=clock).transaction() as tx:
             # A parallel call of the same request may have been named while the transcript was read.
@@ -224,7 +208,9 @@ def checked(event, rules, names, directory, *, form="note", clock=time.time):
             now = clock()
             tx.put("note", key, {"id": key, "at": now}, now + TTL)
         message = text(row, evidence)
-        if form == "deny" or row.refuses:
+        if delivered is False:
+            message += " The latest load failed. Respect access limits and report any relevant gap."
+        if delivered is False and (form == "deny" or row.refuses):
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                     "permissionDecisionReason": "Assay: " + message + " This call was not run; the same call passes "
                     "when repeated."}}

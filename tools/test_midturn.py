@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, cli, midturn, predicates
 from runtime.cli import process
+from hook_material import delivery, failed_read, material
 
 APP = "C:\\work\\src\\app.py"
 TESTS = "C:\\work\\tests\\test_app.py"
@@ -76,7 +77,7 @@ def prompt(text="Do the task"):
 
 
 def load(skill="assay:test-writing", ident="s1"):
-    return [tool("Skill", {"skill": skill}, ident), returned(ident, "Launching skill")]
+    return [tool("Skill", {"skill": skill}, ident), returned(ident, material(skill))]
 
 
 class SignTableTests(unittest.TestCase):
@@ -269,7 +270,7 @@ class NoteTests(unittest.TestCase):
     def pre(self, call="Edit", data=None, **extra):
         data = {"file_path": TESTS, "old_string": "a", "new_string": "b"} if data is None else data
         return {"session_id": "s1", "cwd": "work", "hook_event_name": "PreToolUse", "tool_name": call,
-                "tool_input": data, "prompt_id": "p1", **extra}
+                "tool_input": data, "prompt_id": "p1", "transcript_path": str(self.directory / "session.jsonl"), **extra}
 
     def run_event(self, event, environment=None, client="claude"):
         result, error = process(event, client, self.environment() if environment is None else environment)
@@ -300,33 +301,48 @@ class NoteTests(unittest.TestCase):
 
     def test_a_loaded_skill_keeps_it_silent_whether_the_load_was_a_skill_call_or_a_read(self):
         self.run_event(self.pre("Skill", {"skill": "assay:test-writing"}))
+        self.transcript(prompt(), load())
         self.assertEqual({}, self.run_event(self.pre()))
         self.run_event(self.pre("Read", {"file_path": "C:\\cache\\assay\\skills\\code-change\\SKILL.md"}, prompt_id="p2"))
+        self.transcript(prompt(), delivery("code-change", via_read=True))
         self.assertEqual({}, self.run_event(self.pre("Edit", {"file_path": APP}, prompt_id="p2")))
 
-    def test_a_load_only_the_transcript_shows_keeps_it_silent_and_is_remembered(self):
+    def test_a_load_only_the_transcript_shows_does_not_outlive_its_context(self):
         for label, entries in {
             "a skill call before this session id": [prompt(), load("assay:test-writing"), prompt("next")],
             "a skill that compaction kept": [{"type": "system", "subtype": "compact_boundary"}, {
-                "type": "attachment", "attachment": {"type": "invoked_skills", "skills": [{"name": "test-writing"}]}},
+                "type": "attachment", "attachment": {"type": "invoked_skills", "skills": [
+                    {"name": "test-writing", "content": material("test-writing")}]}},
                 prompt("continue")],
         }.items():
             with self.subTest(label), self.fresh_data():
                 path = self.transcript(*entries, name="resumed.jsonl")
                 self.assertEqual({}, self.run_event(self.pre(transcript_path=path, session_id="resumed")))
-                # The records now hold the load, so an unreadable transcript no longer matters.
-                self.assertEqual({}, self.run_event(self.pre(transcript_path=str(self.directory / "gone.jsonl"),
-                                                             session_id="resumed", prompt_id="p9")))
+                missing = self.pre(transcript_path=str(self.directory / "gone.jsonl"), session_id="resumed", prompt_id="p9")
+                self.assertIn("unconfirmed", self.note(self.run_event(missing)))
 
     def test_a_load_before_a_compaction_that_did_not_keep_it_is_not_counted(self):
         path = self.transcript(prompt(), load("assay:test-writing"), {"type": "system", "subtype": "compact_boundary"},
                                prompt("continue"))
         self.assertIn("assay:test-writing", self.note(self.run_event(self.pre(transcript_path=path))))
 
-    def test_an_unreadable_transcript_leaves_the_records_as_the_only_evidence(self):
+    def test_an_unreadable_transcript_cannot_justify_a_refusal(self):
         for path in (None, "", str(self.directory / "gone.jsonl"), 7):
             with self.subTest(path=path), self.fresh_data():
-                self.assertIn("assay:test-writing", self.note(self.run_event(self.pre(transcript_path=path))))
+                self.assertIn("assay:test-writing", self.note(self.run_event(
+                    self.pre(transcript_path=path), self.environment(skill_note_form="deny"))))
+
+    def test_denied_access_cannot_loop_or_follow_the_agent_into_another_turn(self):
+        environment = self.environment(skill_note_form="deny")
+        denied = delivery("test-writing", error=True, via_read=True, output="Permission denied", promptId="p1")
+        self.transcript(prompt(), denied)
+        output = self.run_event(self.pre(), environment)["hookSpecificOutput"]
+        self.assertEqual("deny", output["permissionDecision"])
+        self.assertIn("Respect access limits", output["permissionDecisionReason"])
+        self.assertEqual({}, self.run_event(self.pre(), environment))
+        self.assertIn("unconfirmed", self.note(self.run_event(self.pre(prompt_id="p2"), environment)))
+        self.transcript(prompt(), denied, prompt("new assignment"), delivery("test-writing", output="1\t---"))
+        self.assertIn("unconfirmed", self.note(self.run_event(self.pre(prompt_id="p3"), environment)))
 
     def test_one_note_per_skill_request_and_agent(self):
         self.assertIn("test-writing", self.note(self.run_event(self.pre())))
@@ -380,6 +396,7 @@ class NoteTests(unittest.TestCase):
 
     def test_the_deny_form_refuses_the_first_call_and_passes_the_repeat(self):
         environment = self.environment(skill_note_form="deny")
+        failed_read(self.directory / "session.jsonl", "test-writing")
         result = self.run_event(self.pre(), environment)
         output = result["hookSpecificOutput"]
         self.assertEqual("deny", output["permissionDecision"])
@@ -389,7 +406,7 @@ class NoteTests(unittest.TestCase):
         self.assertNotIn("additionalContext", output)
         self.assertEqual({}, self.run_event(self.pre(), environment))
         # Loading the skill before the first call needs no refusal at all.
-        self.run_event(self.pre("Skill", {"skill": "assay:code-change"}), environment)
+        self.transcript(prompt(), load("assay:code-change"))
         self.assertEqual({}, self.run_event(self.pre("Edit", {"file_path": APP}), environment))
 
     def test_an_owner_question_without_the_skill_is_refused_once_under_either_form(self):
@@ -399,6 +416,7 @@ class NoteTests(unittest.TestCase):
             with self.subTest(options=options), self.fresh_data():
                 # The source check refuses a question on its own terms; see test_source_checks.
                 environment = self.environment(disabled_rules=["question-sources"], **options)
+                failed_read(self.directory / "session.jsonl", "critical-discussion")
                 output = self.run_event(self.pre("AskUserQuestion", asked), environment)["hookSpecificOutput"]
                 # A note would reach the model only after the owner answered, so the first call is refused.
                 self.assertEqual("deny", output["permissionDecision"])
@@ -407,9 +425,10 @@ class NoteTests(unittest.TestCase):
                 self.assertNotIn("Which approach?", output["permissionDecisionReason"])
                 self.assertEqual({}, self.run_event(self.pre("AskUserQuestion", asked), environment))
                 # A later request with the skill loaded asks without a refusal.
-                self.run_event(self.pre("Skill", {"skill": "assay:critical-discussion"}, prompt_id="p2"), environment)
+                self.transcript(prompt(), load("assay:critical-discussion"))
                 self.assertEqual({}, self.run_event(self.pre("AskUserQuestion", asked, prompt_id="p2"), environment))
                 # The other rows keep the note form unless the option says deny.
+                failed_read(self.directory / "session.jsonl", "test-writing")
                 result = self.run_event(self.pre(prompt_id="p3"), environment)["hookSpecificOutput"]
                 self.assertEqual("deny" if options else None, result.get("permissionDecision"))
         with self.fresh_data():
@@ -425,6 +444,7 @@ class NoteTests(unittest.TestCase):
     def test_the_default_form_is_the_note_and_both_forms_say_the_same(self):
         self.assertEqual("note", cli.options({})["skill_note_form"])
         self.assertEqual("deny", cli.options({"ASSAY_HOOK_CONFIG": self._config(skill_note_form="deny")})["skill_note_form"])
+        failed_read(self.directory / "session.jsonl", "test-writing")
         note = self.note(self.run_event(self.pre()))
         with self.fresh_data():
             reason = self.run_event(self.pre(), self.environment(skill_note_form="deny"))["hookSpecificOutput"][
@@ -488,6 +508,7 @@ class NoteTests(unittest.TestCase):
         self.assertNotIn("test_app", json.dumps(records))
 
     def test_a_replayed_documentation_fetch_names_the_research_skill_only_without_it(self):
+        failed_read(self.directory / "session.jsonl", "evidence-research")
         chain = [self.pre("Bash", {"command": f"mkdir -p out && {FETCH}"}),
                  self.pre("Bash", {"command": f"curl -sL {DOCS}/more -o more.html"}),
                  self.pre("Read", {"file_path": "C:\\work\\out\\guide.html"})]
@@ -501,13 +522,14 @@ class NoteTests(unittest.TestCase):
         # The repeat of the refused fetch passes.
         self.assertEqual({}, self.run_event(chain[0]))
         with self.fresh_data():
-            self.run_event(self.pre("Skill", {"skill": "assay:evidence-research"}))
+            self.transcript(prompt(), load("assay:evidence-research"))
             self.assertEqual([{}, {}, {}], [self.run_event(event) for event in chain])
 
     def test_a_research_profile_fetch_is_refused_once_and_its_repeat_passes(self):
         # The read-only profile allows WebFetch, so the boundary stays silent and the row speaks.
         fetch = self.pre("WebFetch", {"url": DOCS, "prompt": "q"}, agent_id="a1",
-                         agent_type="assay:official-docs-researcher")
+                         agent_type="assay:official-docs-researcher",
+                         agent_transcript_path=failed_read(self.directory / "a1.jsonl", "evidence-research"))
         output = self.run_event(fetch)["hookSpecificOutput"]
         self.assertEqual("deny", output["permissionDecision"])
         self.assertIn("assay:evidence-research", output["permissionDecisionReason"])
@@ -516,7 +538,8 @@ class NoteTests(unittest.TestCase):
 
     def test_the_web_fetch_agent_is_neither_refused_nor_noted(self):
         # It has WebFetch alone, so it cannot load the skill, and its prompt takes a refused fetch for a permanent failure.
-        fetch = self.pre("WebFetch", {"url": DOCS, "prompt": "q"}, agent_id="f1", agent_type="web-fetch")
+        fetch = self.pre("WebFetch", {"url": DOCS, "prompt": "q"}, agent_id="f1", agent_type="web-fetch",
+                         agent_transcript_path=failed_read(self.directory / "f1.jsonl", "evidence-research"))
         self.assertEqual({}, self.run_event(fetch))
         # Its call kept no key: the same call from an agent that can load the skill is still refused.
         output = self.run_event({**fetch, "agent_type": "general-purpose"})["hookSpecificOutput"]
@@ -534,6 +557,7 @@ class NoteTests(unittest.TestCase):
         return {"CLAUDE_PLUGIN_DATA": str(self.data), "ASSAY_ROUTING_CONFIG": str(path)}
 
     def test_the_first_web_fetch_launch_of_a_request_is_refused_and_its_repeat_passes_quietly(self):
+        failed_read(self.directory / "session.jsonl", "evidence-research")
         table = {"basis": "fixture", "classes": {"find": {"model": "haiku", "effort": "medium", "when": "read"}}}
         # No configuration, one without a table and one with a table: the launch carries no class either way.
         for environment in (None, self.routed(None), self.routed(table)):
@@ -548,10 +572,11 @@ class NoteTests(unittest.TestCase):
                 self.assertEqual({}, self.run_event(self.launch(), environment))
         # With the skill loaded the first launch passes too.
         with self.fresh_data():
-            self.run_event(self.pre("Skill", {"skill": "assay:evidence-research"}))
+            self.transcript(prompt(), load("assay:evidence-research"))
             self.assertEqual({}, self.run_event(self.launch()))
 
     def test_a_routing_refusal_goes_before_the_research_refusal(self):
+        failed_read(self.directory / "session.jsonl", "evidence-research")
         # Only the primary routes, so a subagent's launch is refused for routing first and uses up nothing.
         nested = {**self.launch(), "agent_id": "child-1", "agent_type": "general-purpose"}
         output = self.run_event(nested, self.routed(None))["hookSpecificOutput"]

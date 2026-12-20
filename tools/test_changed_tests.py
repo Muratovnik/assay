@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, changed_tests
 from runtime.cli import process
+from hook_material import failed_read
 
 # Relative to the event's working directory: the system's temporary directory is a scratch path,
 # and the note, like the mid-turn note, ignores files there by the path the call names.
@@ -254,7 +255,8 @@ class NoteTests(unittest.TestCase):
         self.assertIn(MARK, self.context(self.run_event(self.post(event))))
         self.file(TEST, OLD)
         environment = self.environment(skill_note_form="deny")
-        output = self.run_event(self.pre(session_id="s2"), environment)["hookSpecificOutput"]
+        event = self.pre(session_id="s2", transcript_path=failed_read(self.work / "failure.jsonl", "test-writing"))
+        output = self.run_event(event, environment)["hookSpecificOutput"]
         self.assertEqual("deny", output["permissionDecision"])
         self.assertNotIn(MARK, output["permissionDecisionReason"])
         self.assertIn("assay:test-writing", output["permissionDecisionReason"])

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, branches
 from runtime.cli import process
+from hook_material import material
 
 REFERENCE = "C:\\agent\\.claude\\plugins\\cache\\assay\\assay\\0.25.0\\skills\\evidence-research\\references\\search-and-coverage.md"
 OTHER = "C:\\agent\\.claude\\plugins\\cache\\assay\\assay\\0.25.0\\skills\\evidence-research\\references\\evidence-and-claims.md"
@@ -37,11 +38,12 @@ def returned(ident, text="ok"):
 
 
 def load(skill="assay:evidence-research", ident="s1"):
-    return [tool("Skill", {"skill": skill}, ident), returned(ident, "Launching skill")]
+    return [tool("Skill", {"skill": skill}, ident), returned(ident, material(skill))]
 
 
 def read(path=REFERENCE, ident="r1"):
-    return [tool("Read", {"file_path": path}, ident), returned(ident, "1\t# Search and coverage\n")]
+    skill, relative = path.replace("\\", "/").split("/skills/")[1].split("/", 1)
+    return [tool("Read", {"file_path": path}, ident), returned(ident, material(skill, relative))]
 
 
 class TranscriptCase(unittest.TestCase):
@@ -93,8 +95,28 @@ class CoverageCheckTests(TranscriptCase):
         # A read in an earlier turn of the same context still counts.
         self.assertEqual({}, self.stop(prompt("first"), load(), read(), said("ok"), prompt(), said(CLAIM_EN)))
         # Printing it with a shell command counts as reading it.
-        shell = [tool("Bash", {"command": f"cat '{REFERENCE}'"}, "b1"), returned("b1")]
+        shell = [tool("Bash", {"command": f"cat '{REFERENCE}'"}, "b1"),
+                 returned("b1", material("evidence-research", "references/search-and-coverage.md"))]
         self.assertEqual({}, self.stop(prompt(), load(), shell, said(CLAIM_EN)))
+
+    def test_only_the_requested_fragment_in_the_outer_result_counts(self):
+        body = material("evidence-research", "references/search-and-coverage.md")
+        for name, result in (("printed path", returned("b1", REFERENCE)),
+                             ("launch only", returned("b1", "Process running")),
+                             ("cut", returned("b1", body[:150])),
+                             ("hidden", {**returned("b1", "ok"), "toolUseResult": {"stdout": body}}),
+                             ("unrelated", returned("other", body)),
+                             ("another agent", {**returned("b1", body), "agentId": "worker"})):
+            with self.subTest(case=name):
+                command = f"echo '{REFERENCE}'" if name == "printed path" else f"cat '{REFERENCE}'"
+                shell = [tool("Bash", {"command": command}, "b1"), result]
+                text = self.feedback(self.stop(prompt(), load(), shell, said(CLAIM_EN)))
+                self.assertIn("unconfirmed", text)
+                self.assertIn("search-and-coverage.md", text)
+        shell = [tool("PowerShell", {"command": f"Get-Content 'one.md', '{REFERENCE}'"}, "b1"),
+                 returned("b1", "Other file\n" + body + "\nNext document")]
+        self.assertEqual({}, self.stop(prompt(), load(), shell, said(CLAIM_EN)))
+        self.assertEqual({}, self.stop(prompt("Use this reference\n" + body), load(), said(CLAIM_EN)))
 
     def test_another_reference_of_the_skill_does_not_count(self):
         self.feedback(self.stop(prompt(), load(), read(OTHER), said(CLAIM_EN)))
@@ -140,7 +162,8 @@ class CoverageCheckTests(TranscriptCase):
     def test_skills_reattached_by_compaction_count_as_loaded_but_not_their_reads(self):
         boundary = {"type": "system", "subtype": "compact_boundary"}
         kept = {"type": "attachment", "attachment": {"type": "invoked_skills",
-                                                     "skills": [{"name": "assay:evidence-research"}]}}
+                                                     "skills": [{"name": "assay:evidence-research",
+                                                                 "content": material("evidence-research")}]}}
         self.feedback(self.stop(load(), read(), boundary, kept, prompt(), said(CLAIM_EN)))
 
     def test_the_final_message_is_checked_even_before_the_transcript_holds_it(self):
@@ -293,7 +316,8 @@ class BranchTableTests(TranscriptCase):
                                        write("C:\\repo\\pyproject.toml", 'version = "1.2.0"', kind="Edit"),
                                        said("Done.")))
         command = f"Get-Content '{reference('code-change', 'effective-quality-checks.md')}'"
-        shell = [tool("PowerShell", {"command": command}, "b2"), returned("b2")]
+        shell = [tool("PowerShell", {"command": command}, "b2"),
+                 returned("b2", material("code-change", "references/effective-quality-checks.md"))]
         self.assertEqual({}, self.stop(prompt(), load("assay:code-change"), shell,
                                        write("C:\\repo\\ruff.toml"), said("Done.")))
 

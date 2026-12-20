@@ -4,7 +4,7 @@ Assay's plugin hooks are local commands, not prompt/agent hooks. They do not cal
 models, install dependencies or modify client settings. In Claude
 Code the skill gate and the source check read the tail of the session transcript
 at `Stop` and `SubagentStop`, and the [mid-turn skill note](#mid-turn-skill-note-in-claude-code)
-reads it at `PreToolUse` when the gate's records do not show a skill loaded. Their text and any
+reads it at `PreToolUse` for a matching tool call. Their text and any
 subsequent agent work still consume context/quota.
 Skills-only installations do not install hooks.
 
@@ -136,9 +136,9 @@ words, without backticks, so the gate below does not read that as an
 announcement. The check lists every installed, enabled skill with a one-line cue
 from `hooks/activation-rules.toml`. The model judges relevance from the task in
 whatever language it is written; the hook reads nothing in the prompt to build
-the check. In Claude Code, once the session has loaded skills, the check also
-names them (`Already loaded in this session: code-change.`) from the gate's
-records, so the agent can tell which skills are already in use.
+the check. In Claude Code the check can also name skills whose text the last
+stop confirmed (`Already loaded in this session: code-change.`). This hint
+requires an unchanged transcript snapshot and matching skill bodies.
 
 Claude Code also delivers a background task's notification and a subagent's
 hand-back as prompts. Such a prompt starts with `<task-notification>`, or carries
@@ -203,14 +203,12 @@ only the final `result`; see [the skill gate](#the-skill-gate-in-claude-code).
 
 ### The skill gate in Claude Code
 
-Naming a skill is not loading it: in measured runs an agent sometimes named
-`evidence-research` and went straight to the work. In Claude Code a `PreToolUse`
-record notes each Assay skill the session loads, through the Skill tool or a read
-of its `SKILL.md`. When the turn announces a skill this session has not loaded,
-the `Stop` hook continues the turn once with feedback saying so. An announcement
+When a turn announces a skill and delivery of its current text is unconfirmed,
+the `Stop` hook continues the turn once with a reminder. An announcement
 is an `assay:<name>` in backticks on the first line of one of the turn's
-messages, or the earlier format's leading `Assay:` line. The feedback asks for the
-skill to be loaded and the work checked against it, and says that the answer
+messages, or the earlier format's leading `Assay:` line. The feedback asks the
+agent to use available guidance, open only missing material and check the work
+against the applicable procedure. The answer
 already given stands. Finding nothing to change is a normal result: a few words
 saying the answer is unchanged close the turn, naming nothing read and claiming
 nothing about the work, and nothing needs changing only to show an effect. Only
@@ -247,22 +245,28 @@ person is watching.
 The announcement usually opens an earlier message of the turn than the final
 reply, so the gate reads the tail of the session transcript, as the
 [hooks reference](https://code.claude.com/docs/en/hooks) suggests for conditions
-the hook input alone cannot settle. The same read finds loads its records miss.
-A continued, resumed or forked session has a new session ID and empty records,
-but its transcript carries the earlier loads. After a compaction only the skills
-the compaction re-attached count, because older loads are no longer in the
-context. A record's 24-hour lifetime restarts each time the gate uses it, so a
-long session keeps its loads. The transcript is written asynchronously and may
-not yet hold the turn's latest messages; the gate reads at most the last 16 MB,
-skips the subagents' entries in the main transcript, and stores only skill names.
-When the transcript cannot be read, the records alone decide, as before. A
-subagent's hand-back or another session's message that arrives after the turn
+the hook input alone cannot settle. It examines up to the last 16 MB for this
+recipient since the latest compaction. A matching `Skill`, `Read`, `Bash` or
+`PowerShell` call needs a successful `tool_result` with the same ID and the
+current skill body in its visible output. A command may return several files.
+Printing a path, starting a background job or retaining the text only in an
+internal result leaves delivery unconfirmed. A packet, slash command expansion
+or [reattachment after compaction](https://code.claude.com/docs/en/skills)
+can supply the same material without proving that the agent reopened the original.
+
+A partial copy, an older version, an unreadable transcript or a delayed result
+can all leave delivery uncertain. Use any section already available. The gate
+cannot establish understanding, correct use or when a particular decision was
+made. Its optional prompt hint stores skill names and hashes for up to 24 hours.
+A session start clears the hint. The checks at tool calls and stops rely on
+the current transcript, even if an old record remains.
+
+A subagent's hand-back or another session's message that arrives after the turn
 ended opens a turn of its own, as a task notification does, so the reply to it is
 not held to the previous turn's announcements; one that arrives while tools are
 still running stays part of the turn.
 
-The gate guarantees only that an announced skill gets loaded. It cannot tell
-whether the agent chose the right skills; a turn without an announcement passes.
+The gate covers announced skills only. A turn without an announcement passes.
 A line that only mentions a skill in backticks with the `assay:` prefix can
 continue a turn once; the feedback lets the agent close that without a load. A
 subagent's load does not count for the main session. Codex has no gate: its
@@ -279,7 +283,7 @@ by reading `<name>/SKILL.md` under the installed `skills` directory, which the
 check names for profiles without the skill tool. It opens its first message with
 the same one-sentence announcement and does not restate it in its report.
 In Claude Code the gate above also runs at `SubagentStop`, on the subagent's own
-transcript: a subagent that announced a skill it did not load continues once.
+transcript. Unconfirmed delivery of an announced skill prompts one reminder.
 The same holds for the [source](#source-checks-in-claude-code),
 [branch](#branch-check-in-claude-code) and [report](#report-check-in-claude-code)
 checks.
@@ -315,8 +319,9 @@ feedback added to its context after 21 of 148 stops that followed a hand-back,
 and after all 53 stops that came before one, although Claude Code's
 [hooks reference](https://code.claude.com/docs/en/hooks#subagentstop) says such
 feedback keeps a subagent running. So the same checks run when the subagent
-calls `SubagentHandback`, with its report as the final message. When one of them
-has feedback, the hook refuses that first hand-back with the feedback as the
+calls `SubagentHandback`, with its report as the final message. Uncertain delivery
+of a skill or reference alone leaves the hand-back free to proceed. A source
+or report issue can still hold the first hand-back with the feedback as the
 reason. The reason says the report has not reached the parent yet, that the
 check's advice not to repeat the answer does not apply, and that the next
 hand-back goes through. The next one does, whatever it contains: a subagent that
@@ -618,14 +623,13 @@ own actions or words show:
 
 A file written under a scratch directory (`tmp`, `temp`, `scratchpad`, `.private`) gives no sign from any row, as in the mid-turn note below; a task worktree under `tmp/worktrees/<name>` is a checkout, so its files do.
 
-When a row's sign appears in this turn, the session or subagent loaded the skill
-since the latest compaction, and the reference was not read in that span by `Read`
-or a shell command naming it, the turn continues once. One note names every such
-reference with the condition the skill states and the turn's own evidence, quoting
-up to two lines or naming up to two files. A skill that compaction re-attached
-counts as loaded, but a read before compaction does not count. A session or
-subagent that has not loaded the skill is not held to its references, and a sign
-from an earlier turn does not count. The note ends as the gate's feedback does.
+The row applies when its sign appears in this turn and the skill body reached
+this recipient in the current context. If delivery of a reference remains
+uncertain, one continuation names the condition and quotes up to two lines
+or names up to two files. The check compares the requested reference with the
+visible result of `Read` or a shell command, or with the text supplied directly.
+A reattached skill body covers only that skill. The note leaves room to use an
+applicable section already received. A sign from an earlier turn does not count.
 
 A session's turn that a relayed message opened gets no note: a task notification,
 a subagent's hand-back or a message from another session or agent, recognized by
@@ -650,16 +654,11 @@ later: an agent downloaded documentation with `curl` without loading
 `evidence-research`, and nothing in the request had named research. The announcement rule above is
 a request to the agent; this note is a fact it can act on at the call itself.
 
-At `PreToolUse`, when one tool call shows a sign from the table below and neither
-the gate's records nor the transcript tail show that skill loaded by this agent,
-the hook adds a note of about 300 characters. It names what the call does (a file
-name, a host or the first question's header, never a path or a URL), the skill and
-the decision that skill governs there, and says the session has not loaded it. An example, for an edit of
-a test file: `Assay skill note: this call edits a test file (test_app.py). The
-assay:test-writing skill governs what behavior the test pins and whether it fails
-without the fix; this session has not loaded it. The skill check expects it
-loaded (skill tool or its SKILL.md) and named in one short sentence.` It is
-stated as fact and runs no model.
+At `PreToolUse`, when a call shows a sign from the table below and the
+transcript leaves delivery unconfirmed, a note names the action, the skill
+and the decision it governs. For example, an edit of `test_app.py` points
+to `assay:test-writing` and asks the agent to use the guidance already
+available and open only missing material. It runs no model.
 
 | Rule | Skill | Sign in one tool call |
 | --- | --- | --- |
@@ -687,36 +686,29 @@ an interface file `ui-delivery` and not `code-change`.
 
 The note appears at most once per skill, request and agent. The key is one hashed
 entry kept like the fetch note's, from the prompt ID Claude Code sends and the
-agent ID, and without a prompt ID it appears once per agent. A skill counts as
-loaded when the gate's records show it, otherwise when the transcript tail does:
-the Skill tool, a `Read` of its `SKILL.md`, or a skill that a compaction
-re-attached. The loads found there are added to the records, so a resumed session
-reads the transcript once. A subagent is judged by its own records and its own
-transcript, the file under `<session>/subagents/`. A skill read with a shell command is not
-seen as loaded, and neither is a write made with one. A routing guard's reply, a read-only profile's
+agent ID and working directory. Without a prompt ID it appears once per
+agent in that scope. A subagent's evidence comes from its own transcript under
+`<session>/subagents/`. A write through a shell command gives no sign.
+A routing guard's reply, a read-only profile's
 refusal and the launch reminder on the same call take priority and the note is
 not given. The note needs the plugin data directory and goes with the skill check:
 `disabled_rules: ["skill-check"]` turns it off with the check, and a disabled skill
 drops its row.
 
-The option `skill_note_form` in the hook configuration chooses the form. `note`, the
-default, gives the text as context beside the call. `deny` refuses the first
-matching call with the same text as the reason and passes the repeated call, so
-it costs one extra turn and shows the reason in Claude Code as a refusal. Both
-forms keep the key, so a skill is named once either way. The `midturn-critical-discussion`
-and `midturn-evidence-research` rows always take the `deny` form: a note reaches the model
-on its next request, which for `AskUserQuestion` comes after the owner has answered and
-for a fetch comes with the source already read, so only a refusal arrives while the
-choice can still change. In live Claude sessions the research note was followed by a
-load in 4 of 14 cases.
+The default `skill_note_form` is `note`. With `deny`, an observed failure of
+the latest `Skill` or `Read` attempt in this turn can hold the first matching
+call once. The retry passes even when access remains restricted. The
+`midturn-critical-discussion` and `midturn-evidence-research` rows use the
+same one-time hold after a failed load under either setting. A missing result
+or partial copy alone earns only a note. The independent source check can
+still refuse an owner question.
 
 Claude Code's built-in `web-fetch` agent gets neither form. It has `WebFetch` alone,
 so it can load no skill, and its prompt takes any refused fetch for a permanent
 failure: in a session on 22 November 2026 it reported the refused page as unread,
-and the page had to be read again in the main session. The refusal falls instead on
-the `Agent` call that launches it, where the page is chosen: the first such launch
-of a request without `evidence-research` loaded is refused, with the host of the
-first URL in the prompt as its evidence, or `web-fetch` when the prompt has none. The routing
+and the page had to be read again in the main session. The check applies to
+the `Agent` call that launches it, where the page is chosen. It gives the host
+of the first URL in the prompt, or `web-fetch` when the prompt has none. The routing
 guard neither checks that launch nor adds a note to it, and it gets no launch
 reminder, since the agent stands in for a tool; a routing guard's refusal, such as
 the one for a launch from a subagent, still comes first.
@@ -732,17 +724,13 @@ sound every time or never, so no row is enabled there.
 The signs are narrow and approximate. Over two weeks of one owner's sessions, a
 sample of up to 20 notes per row had at least 80 % of its notes appropriate
 (the skill really applied to what that call was doing). A row on a different
-kind of work can behave differently; each rule ID turns its row off. For
-`midturn-critical-discussion`, 185 of 223 owner questions from 5 to 19 October 2026
-came with the skill not loaded, in 32 sessions. An agent that loads the skill after
-the refusal is not refused again, so the refusal falls on the first question of a
-session, and again after a compaction that did not keep the skill.
+kind of work can behave differently. Each rule ID turns its row off.
 
 Questions that already offer to do nothing pass for this reason. Of the 10 refusals
 from 2 to 5 November 2026, none changed what the owner chose, each cost about two more
 requests, and 9 had such an option. Of the 21 refusals since 19 October, two corrected
 the question, and neither had one. The match reads only the label, so it says nothing
-about whether the option's basis is right, and a miss refuses as before.
+about whether the option's basis is right.
 
 ### Rerun note in Claude Code
 
@@ -841,8 +829,7 @@ at a compaction. The turn continues once with one note listing each missing line
 
 A plan file is known by its name, so the skill decides what it is: the session or
 subagent has loaded `implementation-planning` since the latest compaction, counted as
-the skill gate counts loads (the Skill tool, a `Read` of its `SKILL.md`, a skill the
-compaction re-attached). A table of review verdicts written to `plans.md` by an agent
+the skill gate counts loads. A table of review verdicts written to `plans.md` by an agent
 with only `independent-audit` loaded is not asked for the section. The cost is that a
 plan written without the skill is not asked for it either; the skill check is what
 asks for the skill.

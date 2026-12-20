@@ -6,7 +6,7 @@ an edited .vue file for code-change's Vue structure, a plan file written for
 implementation-planning's units, a line saying that nothing qualifies for
 evidence-research's coverage reference. On Stop or SubagentStop, when a sign
 appears in this turn, the session or subagent loaded the skill since the latest
-compaction and the reference was not read in that span, the turn continues
+compaction and the reference's delivery is unconfirmed, the turn continues
 once with one note naming every such reference. It is never a block, runs no
 model and stores nothing. A condition the transcript cannot show, such as
 whether a comparison is consequential, has no row; a write made through a shell
@@ -20,8 +20,9 @@ from dataclasses import dataclass
 import json
 import re
 
+from .receipts import Reads
 from .scratch import is_scratch
-from .skill_gate import HANDBACK, NAME, UNCHANGED, _lines, _load, _prompt, _relayed_entry, _tool_result
+from .skill_gate import HANDBACK, UNCHANGED, _lines, _prompt, _relayed_entry, _tool_result
 
 
 @dataclass(frozen=True)
@@ -200,14 +201,14 @@ def opened_by_relay(path):
     return opened
 
 
-def ledger(path, rows, *, subagent=False, needed=False):
+def ledger(path, rows, *, event, needed=False):
     """(evidence, loaded, read) from a transcript's tail, or None when it cannot be read.
 
     Evidence maps each row's rule to what this turn showed for it: lines of
     its messages saying something is absent, or the files and launches its
     tool calls name. Loaded holds the rows' skills loaded since the latest
-    compaction, read the (skill, reference) pairs read in that span by Read or
-    a shell command naming both. Without evidence in the turn, and unless
+    compaction, read the (skill, reference) pairs supplied in that span.
+    Without evidence in the turn, and unless
     needed says the final message holds some, the scan stops at the turn's start.
     """
     if not isinstance(path, str) or not path or len(path) > 4_096:
@@ -215,7 +216,8 @@ def ledger(path, rows, *, subagent=False, needed=False):
     skills = {row.skill for row in rows}
     wanted = {(row.skill, reference) for row in rows for reference in row.references}
     rules = {row.rule for row in rows}
-    evidence, loaded, read, in_turn = {}, set(), set(), True
+    reads = Reads(wanted | {(name, None) for name in skills}, event=event)
+    evidence, in_turn = {}, True
 
     def note(rule, items):
         if rule in rules and items:
@@ -227,20 +229,14 @@ def ledger(path, rows, *, subagent=False, needed=False):
                 entry = json.loads(raw) if raw.strip() else None
             except ValueError:
                 continue
-            if not isinstance(entry, dict) or (entry.get("isSidechain") and not subagent):
+            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
                 continue
             kind = entry.get("type")
             if kind == "system" and entry.get("subtype") == "compact_boundary":
                 break
-            attachment = entry.get("attachment")
-            if kind == "attachment" and isinstance(attachment, dict) and attachment.get("type") == "invoked_skills":
-                # Compaction re-attaches the skills it keeps; their references are not re-read.
-                for skill in attachment.get("skills") or []:
-                    name = (NAME.fullmatch(skill["name"]) if isinstance(skill, dict)
-                            and isinstance(skill.get("name"), str) else None)
-                    if name and name[1] in skills:
-                        loaded.add(name[1])
+            if not reads.owns(entry):
                 continue
+            reads.observe(entry)
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
             if kind == "user" and in_turn and _prompt(entry, content):
@@ -260,22 +256,12 @@ def ledger(path, rows, *, subagent=False, needed=False):
                 tool = block.get("name")
                 if tool == HANDBACK and in_turn:
                     note(COVERAGE, _absent(data.get("message")))
-                skill = _load(tool, data, skills)
-                if skill:
-                    loaded.add(skill)
-                elif tool == "Read" and isinstance(data.get("file_path"), str):
-                    match = REFERENCE_PATH.search(data["file_path"])
-                    if match and (match[1], match[2]) in wanted:
-                        read.add((match[1], match[2]))
-                elif tool in SHELLS and isinstance(data.get("command"), str):
-                    command = data["command"][:MAX_TEXT]
-                    read.update(pair for pair in wanted if pair[0] in command and pair[1] in command)
                 if in_turn:
                     for rule, item in signs(tool, data):
                         note(rule, [item])
     except (OSError, ValueError):
         return None
-    return evidence, loaded, read
+    return evidence, reads.available, wanted & (reads.confirmed | reads.supplied)
 
 
 def _quote(line):
@@ -302,7 +288,7 @@ def stopped(event, rules=RULES, skills=None):
         return {}
     last = event.get("last_assistant_message")
     final = _absent(last[:MAX_TEXT]) if isinstance(last, str) and any(row.rule == COVERAGE for row in rows) else []
-    scan = ledger(path, rows, subagent=name == "SubagentStop", needed=bool(final))
+    scan = ledger(path, rows, event=event, needed=bool(final))
     if not scan:
         return {}
     evidence, loaded, read = scan
@@ -324,12 +310,12 @@ def stopped(event, rules=RULES, skills=None):
     if not lines:
         return {}
     who = "this subagent" if name == "SubagentStop" else "this session"
-    closing = ("The answer already given stands: after reading, one short line is enough when nothing changes; "
+    closing = ("The answer already given stands. After checking, one short line is enough when nothing changes, "
                "otherwise only the corrections that would change the user's code, conclusions or decisions, without "
                "repeating the answer." if name == "SubagentStop" else
                UNCHANGED + "Only corrections that would change the user's code, conclusions or decisions need more, "
                "without repeating the answer.")
     # Stated as facts, as the skill gate's feedback is.
     return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": "\n".join([
-        f"Assay branch check: {who} loaded each skill below, this turn met the condition it names for a "
-        "reference, and that reference was not read in this context:", *lines, closing])}}
+        f"Assay branch check: {who} received the skills below. Delivery of the cited references is unconfirmed. "
+        "Use any applicable section already available and open only what is missing.", *lines, closing])}}

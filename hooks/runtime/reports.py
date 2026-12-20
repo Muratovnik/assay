@@ -331,8 +331,8 @@ def stopped(event, rules=RULES, skills=None):
     if plans:
         # Without the planning skill a file named like a plan is some other record; loads count as the gate counts them.
         planner = next(row.skill for row in ROWS if row.rule == "plan-existing")
-        loads = transcript(path, {planner}, subagent=name == "SubagentStop")
-        plans = plans if loads and planner in loads[1] else []
+        loads = transcript(path, {planner}, event=event)
+        plans = plans if loads and planner in loads[1].available else []
     # A stop to wait for a background task is not the final message. A subagent's such stop gets no checks
     # at all (waiting); one that reaches this point is final, such as the hand-back the hold checks.
     waiting = running and name == "Stop"

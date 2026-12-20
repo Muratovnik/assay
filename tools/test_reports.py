@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, reports
 from runtime.cli import process
+from hook_material import material
 
 APP = "C:\\work\\src\\parser.py"
 TESTS = "C:\\work\\tests\\test_parser.py"
@@ -46,7 +47,7 @@ def prompt(text="Fix the parser"):
 
 
 def load(skill="assay:implementation-planning", ident="s1"):
-    return [tool("Skill", {"skill": skill}, ident), returned(ident, "Launching skill")]
+    return [tool("Skill", {"skill": skill}, ident), returned(ident, material(skill))]
 
 
 PLANNING = load()
@@ -331,10 +332,11 @@ class StopTests(unittest.TestCase):
         # Loaded by the Skill tool, by a Read of its SKILL.md, in an earlier turn of this context or re-attached by a
         # compaction, the skill makes it a plan.
         read = [tool("Read", {"file_path": "C:\\cache\\assay\\skills\\implementation-planning\\SKILL.md"}, "r1"),
-                returned("r1", "1\t---")]
+                returned("r1", material("implementation-planning"))]
         compacted = [{"type": "system", "subtype": "compact_boundary"},
                      {"type": "attachment", "attachment": {"type": "invoked_skills",
-                                                           "skills": [{"name": "implementation-planning"}]}}]
+                                                           "skills": [{"name": "implementation-planning",
+                                                                       "content": material("implementation-planning")}]}}]
         for entries in ([prompt(), PLANNING], [prompt(), read], [PLANNING, prompt("earlier"), said("Ok."), prompt()],
                         [PLANNING, *compacted, prompt()]):
             with self.subTest(entries=entries):

@@ -53,6 +53,10 @@ QUIET = [
     ("mcp__planning__apply_work_item_changes", {"id": "X-1", "comment": {"body": "done"}}), ("Monitor", {}), ("TaskStop", {}), ("SendMessage", {}),
     ("Read", {"file_path": "/work/src/app.py"}), ("Read", {"file_path": "/work/skills/parser/references/x.md"}),
     ("Read", {"file_path": "/work/skills/parser/SKILL.md.bak"}), ("Read", "not an object"),
+    ("Skill", {"skill": "assay:code-change"}),
+    ("Read", {"file_path": "/work/skills/code-change/SKILL.md"}),
+    ("Read", {"file_path": "C:\\cache\\skills\\test-writing\\SKILL.md"}),
+    ("Read", {"file_path": "/work/skills/unknown-skill/SKILL.md"}),
     ("Edit", {"file_path": "/work/notes.txt"}), ("Edit", {"file_path": "/work/tmp/probe.py"}),
     ("Write", {"file_path": "/work/node_modules/pkg/index.js"}), ("Write", {"file_path": "/work/CLAUDE.md"}),
     ("MultiEdit", {"file_path": "/work/docs/plans/next.md"}), ("NotebookEdit", {"notebook_path": "/work/a.ipynb"}),
@@ -65,13 +69,10 @@ QUIET = [
 # Calls a check reads: (tool, input).
 FULL = [
     ("Agent", {"description": "x"}), ("Task", {}), ("SubagentHandback", {"message": "done"}),
-    ("Skill", {"skill": "assay:code-change"}), ("WebFetch", {"url": "https://docs.example.dev"}),
+    ("WebFetch", {"url": "https://docs.example.dev"}),
     ("WebSearch", {"query": "hooks"}), ("AskUserQuestion", {"questions": []}),
     ("mcp__planning__create_work_item_request", {"id": "X-1"}),
     ("mcp__planning__apply_work_item_changes", {"id": "X-1", "questions": [{"prompt": "Which?"}]}),
-    ("Read", {"file_path": "/work/skills/code-change/SKILL.md"}),
-    ("Read", {"file_path": "C:\\cache\\skills\\test-writing\\SKILL.md"}),
-    ("Read", {"file_path": "/work/skills/unknown-skill/SKILL.md"}),
     ("Edit", {"file_path": "/work/src/app.py"}), ("Write", {"file_path": "/work/tests/test_app.py"}),
     ("MultiEdit", {"file_path": "/work/README.md"}), ("Edit", {"file_path": "/work/web/Panel.vue"}),
     ("NotebookEdit", {"notebook_path": "/work/src/model.py"}), ("Write", {"file_path": "/work/skills/x/SKILL.md"}),
@@ -132,15 +133,15 @@ class PredicateTests(unittest.TestCase):
         self.assertIs(predicates.classify, midturn.classify)
         self.assertIs(predicates.external, midturn.external)
         self.assertIs(predicates.signature, reruns.signature)
-        self.assertIs(predicates.LOADED_SKILL, skill_gate.SKILL_FILE)
+        self.assertIs(predicates.LOADED_SKILL, skill_gate.receipts.LOADED_SKILL)
         self.assertIs(predicates.SKILL_FILE, midturn.SKILL_FILE)
-        self.assertIsNot(midturn.SKILL_FILE, skill_gate.SKILL_FILE)
+        self.assertIsNot(midturn.SKILL_FILE, skill_gate.receipts.LOADED_SKILL)
         self.assertIs(predicates.reading_profile, cli.reading_profile)
         self.assertIs(predicates.owner_question, gate.owner_question)
         self.assertIs(predicates.owner_question, sources.owner_question)
 
     def test_the_gate_sends_every_tool_a_check_owns_the_full_path(self):
-        owned = (route_table.SPAWN["claude"]["tools"] | {skill_gate.HANDBACK, midturn.QUESTION, "Skill"}
+        owned = (route_table.SPAWN["claude"]["tools"] | {skill_gate.HANDBACK, midturn.QUESTION}
                  | midturn.WEB)
         self.assertLessEqual(owned, gate.FULL)
 
@@ -380,7 +381,7 @@ class EntryTests(unittest.TestCase):
         code, stdout, errors, heavy = self.run_entry(raw(event("Grep", {"pattern": "x"})))
         self.assertEqual((0, [], []), (code, errors, heavy))
         # The same bytes the full path prints for an empty result.
-        _, full, _, loaded = self.run_entry(raw(event("Read", {"file_path": "/work/skills/unknown-skill/SKILL.md"})))
+        _, full, _, loaded = self.run_entry(raw(event("Read", agent_id="a1")))
         self.assertEqual(sorted(CHECKS), loaded)
         self.assertEqual(full, stdout)
         self.assertEqual(b"{}", stdout.strip())

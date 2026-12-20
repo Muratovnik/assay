@@ -16,15 +16,15 @@ from __future__ import annotations
 import json
 import sys
 
-from .predicates import (LAUNCHES, LOADED_SKILL, QUESTION, SHELLS, WEB, WRITES, classify, external, owner_question,
+from .predicates import (LAUNCHES, QUESTION, SHELLS, WEB, WRITES, classify, external, owner_question,
                          browser_observation, reading_profile, signature, test_file)
 
 MAX_INPUT = 1024 * 1024
 # The command lines of a Claude event run that argparse reads exactly as written here.
 ENTRIES = (["--client", "claude"], ["event", "--client", "claude"])
-# Calls a check reads whatever their input: a launch and its routing, the hand-back hold, a skill load,
+# Calls a check reads whatever their input: a launch and its routing, the hand-back hold,
 # a fetch or search and a question to the owner.
-FULL = frozenset({*LAUNCHES, "SubagentHandback", "Skill", QUESTION, *WEB})
+FULL = frozenset({*LAUNCHES, "SubagentHandback", QUESTION, *WEB})
 
 
 def read(argv):
@@ -79,9 +79,6 @@ def _quiet(event):
         return False  # The source check holds every question to the owner, whichever tool asks it.
     if browser_observation(tool, data):
         return False
-    if tool == "Read":
-        path = data.get("file_path")
-        return not (isinstance(path, str) and LOADED_SKILL.search(path))
     if tool in WRITES:
         path = data.get("notebook_path" if tool == "NotebookEdit" else "file_path")
         return classify(path) is None and not test_file(path)
