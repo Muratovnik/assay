@@ -1140,12 +1140,8 @@ def reminder_hooks(client: str = "claude") -> bytes:
     edits = "Write|Edit|NotebookEdit"
     results = (f"{spawn}|WebFetch|WebSearch|{edits}|Bash|PowerShell" if client == "claude"
                else "apply_patch|Bash|exec_command")
-    claude_only = {
-        # A worker's report check reads its whole transcript: 33 of 1,018 live
-        # runs passed 5 s and were dropped unchecked. The hand-back runs the same
-        # checks before the report is delivered, so it gets the same time.
-        "SubagentStop": [{"matcher": ".*", "hooks": [{**hook, "timeout": 15}]}],
-    } if client == "claude" else {}
+    # Claude scans a worker's transcript. Codex only consults paired local events.
+    worker_stop = {**hook, "timeout": 15} if client == "claude" else hook
     hooks = {
         "SessionStart": [{"matcher": "^(startup|resume|clear|compact" + ("|fork" if client == "claude" else "") + ")$", "hooks": [hook]}],
         "UserPromptSubmit": [{"hooks": [hook]}],
@@ -1153,7 +1149,7 @@ def reminder_hooks(client: str = "claude") -> bytes:
         "PostToolUse": [{"matcher": f"^({results})$", "hooks": [hook]}],
         "Stop": [{"hooks": [hook]}],
         "SubagentStart": [{"matcher": ".*", "hooks": [hook]}],
-        **claude_only,
+        "SubagentStop": [{"matcher": ".*", "hooks": [worker_stop]}],
         "SessionEnd": [{"hooks": [session_end_hook]}],
     }
     if client == "claude":

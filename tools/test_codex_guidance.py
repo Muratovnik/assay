@@ -1,0 +1,299 @@
+"""Replay both sides of local calls. These cases prove handler output, not host delivery."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "hooks"))
+sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
+from runtime import cli, receipts
+from route_evidence.pipeline_store import PipelineStore
+
+TEST = "web/tests/browser/menu.spec.ts"
+EDIT = "@@\n-await expect(menu).toBeFocused()\n+await expect(menu).toBeVisible()"
+CODE = "src/model.py"
+RUN = "python -m pytest tests/test_flow.py -k retained"
+
+
+def delta(path=TEST, content=EDIT, action="Update"):
+    body = "\n" + content if content else ""
+    return {"command": f"*** Begin Patch\n*** {action} File: {path}{body}\n*** End Patch"}
+
+
+def saved(path=TEST, status="M"):
+    return f"Success. Updated the following files:\n{status} {path}\n"
+
+
+class CodexGuidance(unittest.TestCase):
+    def setUp(self):
+        scope = tempfile.TemporaryDirectory()
+        self.addCleanup(scope.cleanup)
+        self.directory = Path(scope.name)
+        self.env = {"PLUGIN_DATA": scope.name}
+        # The store is disposable. The mocked product paths must be outside scratch.
+        self.actor = dict(session_id="parent", cwd=str(ROOT), transcript_path="not-for-reading", turn_id="first")
+        self.sequence = 0
+
+    def options(self, **values):
+        path = self.directory / "options.json"
+        path.write_text(json.dumps(values), encoding="utf-8")
+        self.env["ASSAY_HOOK_CONFIG"] = str(path)
+
+    def send(self, name, **fields):
+        event = {**self.actor, "hook_event_name": name, **fields}
+        reply, error = cli.process(event, "codex", self.env)
+        self.assertIsNone(error)
+        return reply
+
+    def call(self, tool, data, result, **extra):
+        self.sequence += 1
+        args = dict(tool_name=tool, tool_input=data, tool_use_id=str(self.sequence))
+        args.update(extra)
+        before = self.send("PreToolUse", **args)
+        after = self.send("PostToolUse", tool_response=result, **args)
+        for response in (before, after):
+            if response:
+                self.assertEqual(set(response["hookSpecificOutput"]), {"hookEventName", "additionalContext"})
+        return tuple(self.note(x) for x in (before, after))
+
+    @staticmethod
+    def note(reply):
+        return reply.get("hookSpecificOutput", {}).get("additionalContext", "")
+
+    def shell(self, command, status=0, output="", **extra):
+        return self.call("Bash", {"command": command}, {"exit_code": status, "stdout": output}, **extra)
+
+    def edit(self, *args, **kwargs):
+        return self.call("apply_patch", *args, **kwargs)
+
+    def test_change_needs_a_full_matched_completion_and_the_original_effect_can_still_be_lost(self):
+        data = delta()
+        before, after = self.edit(data, "Error: no match")
+        self.assertIn("boundary-choices.md", before)
+        self.assertEqual("", after)
+        before, after = self.edit(data, saved())
+        self.assertIn("boundary-choices.md", before)
+        self.assertIn("Tests changed:", after)
+        self.assertNotIn("weaken", after)
+        again = self.edit(data, saved())
+        self.assertNotIn("Tests changed:", again[1])
+        self.assertEqual("", again[0])
+
+    def test_new_and_augmented_tests_need_a_boundary_without_a_change_claim(self):
+        before, after = self.edit(delta(TEST, "+await page.goto('/')", "Add"), saved(status="A"))
+        self.assertIn("boundary-choices.md", before)
+        self.assertNotIn("Tests changed:", after)
+        self.assertNotIn("Tests changed:", self.edit(delta(), saved())[1])
+        other = "tests/test_more.py"
+        self.assertNotIn("Tests changed:", self.edit(delta(other, "@@\n+assert done"), saved(other))[1])
+        self.assertIn("Tests changed:", self.edit(delta(other, "@@\n-# protected\n+# clarified"), saved(other))[1])
+
+    def test_delete_counts_but_error_top_level_or_unknown_receipt_does_not(self):
+        for details in (dict(error="cancelled"), dict(is_error=True), dict(success=False)):
+            self.assertNotIn("Tests changed:", self.edit(delta(), saved(), **details)[1])
+        self.assertNotIn("Tests changed:", self.edit(delta(), saved("other.py"))[1])
+        self.assertIn("Tests changed:", self.edit(delta(TEST, "", "Delete"), saved(status="D"))[1])
+
+    def test_different_calls_actors_turns_and_projects_do_not_complete_one_another(self):
+        variants = [dict(agent_id="a"), dict(transcript_path="else"), dict(cwd="/other"), dict(turn_id="b"),
+                    dict(tool_use_id="else"), dict(session_id="else"), dict(tool_input=delta("tests/other.py"))]
+        for i, changes in enumerate(variants):
+            args = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id=f"call-{i}")
+            self.send("PreToolUse", **args)
+            post = {**args, **changes}
+            output = saved("tests/other.py") if "tool_input" in changes else saved()
+            self.assertEqual({}, self.send("PostToolUse", tool_response=output, **post))
+        self.assertIn("Tests changed:", self.edit(delta(), saved())[1])
+        self.assertIn("Tests changed:", self.edit(delta(), saved(), agent_id="other")[1])
+
+    def test_missing_identity_unknown_calls_and_an_unavailable_store(self):
+        for details in (dict(turn_id=None), dict(transcript_path=None), dict(session_id=None),
+                        dict(tool_use_id=""), dict(agent_id=[])):
+            self.assertEqual(("", ""), self.edit(delta(), saved(), **details))
+        self.assertEqual(("", ""), self.edit({"command": "not a patch"}, saved()))
+        self.env = {}
+        self.assertEqual(("", ""), self.edit(delta(), saved()))
+
+    def test_full_inner_output_may_quiet_a_hint_but_is_never_certified_as_delivery(self):
+        skill = "test-writing"
+        ref = "boundary-choices.md"
+        command = f"cat skills/{skill}/SKILL.md skills/{skill}/references/{ref}"
+        both = receipts.source(skill) + "\n" + receipts.source(skill, ref)
+        self.shell(command, output=both)
+        before, after = self.edit(delta(), saved())
+        self.assertNotIn(ref, before)
+        self.assertNotIn("loaded", before + after)
+        self.assertIn("Tests changed:", after)
+        self.assertIn(ref, self.edit(delta(), saved(), agent_id="second")[0])
+        self.assertIn(ref, self.edit(delta(), saved(), turn_id="new")[0])
+
+    def test_incomplete_stale_and_path_only_results_are_not_a_match(self):
+        name = "test-writing"
+        cmd = "cat skills/test-writing/SKILL.md"
+        body = receipts.source(name)
+        for index, (status, output) in enumerate(((0, cmd), (1, body), (0, body[:-60]), (0, body[60:]))):
+            self.actor["turn_id"] = str(index)
+            self.shell(cmd, status, output)
+            path = "tests/test_unit.py"
+            self.assertIn(name, self.edit(delta(path, "@@\n-x\n+y"), saved(path))[0])
+
+    def test_duplicate_and_reordered_results_do_not_count_as_calls(self):
+        args = dict(tool_name="Bash", tool_input={"command": RUN}, tool_use_id="run")
+        result = dict(exit_code=1, output="failure")
+        self.send("PostToolUse", tool_response=result, **args)
+        for _ in range(6):
+            self.send("PreToolUse", **args)
+            self.send("PostToolUse", tool_response=result, **args)
+        for _ in range(4):
+            self.assertNotIn("rerun note", self.shell(RUN, 1)[0])
+        self.assertIn("rerun note", self.shell(RUN)[0])
+        self.assertNotIn("rerun note", self.shell(RUN)[0])
+
+    def test_reruns_separate_parameters_and_reset_only_on_changes_to_the_input(self):
+        for _ in range(4):
+            self.shell(RUN, 1)
+        self.assertNotIn("rerun note", self.shell(RUN.replace("retained", "other"))[0])
+        self.edit(delta("tests/test_flow.py"), "failure")
+        self.edit(delta("tests/test_other.py"), saved("tests/test_other.py"))
+        self.assertIn("rerun note", self.shell(RUN)[0])
+        self.edit(delta("tests/test_flow.py"), saved("tests/test_flow.py"))
+        for _ in range(4):
+            self.assertNotIn("rerun note", self.shell(RUN, 1)[0])
+        self.assertIn("rerun note", self.shell(RUN)[0])
+
+    def test_codex_pre_and_post_reminders_have_independent_switches(self):
+        self.options(disabled_rules=["test-change-note", "midturn-test-writing", "rerun-diagnostic-reproducer",
+                                     "report-verification", "plan-existing"], disabled_skills=["skill/test-writing"])
+        self.assertEqual(("", ""), self.edit(delta(), saved()))
+        for _ in range(6):
+            self.assertEqual(("", ""), self.shell(RUN))
+
+    def test_user_exact_answer_and_no_call_do_not_trigger_a_continuation(self):
+        self.options(codex_report_review=True)
+        self.send("UserPromptSubmit", prompt="Answer exactly YES")
+        self.assertEqual({}, self.send("Stop", stop_hook_active=False, last_assistant_message="YES"))
+
+    def test_scoped_advice_for_config_vue_and_plans(self):
+        examples = [
+            ("pyproject.toml", "@@\n [tool.pytest.ini_options]\n-flag = true\n+flag = false", "effective-quality-checks"),
+            ("web/useQueue.ts", "@@\n+import { ref } from 'vue'", "vue-structure.md"),
+            ("web/Queue.vue", "@@\n-<OldPanel />\n+<QueuePanel />", "vue-structure.md"),
+        ]
+        for i, (path, body, cue) in enumerate(examples):
+            with self.subTest(path=path):
+                result, _ = self.edit(delta(path, body), saved(path), turn_id="choice" + str(i))
+                self.assertIn(cue, result)
+        path = "web/Queue.vue"
+        result, _ = self.edit(delta(path, "@@\n-<button>Open</button>\n+<button>Show</button>"), saved(path))
+        self.assertNotIn("vue-structure", result)
+        normal = self.edit(delta("planning.md", "+# User interviews", "Add"), saved("planning.md", "A"))
+        self.assertNotIn("plan check", "".join(normal))
+        plan = self.edit(delta("docs/plans/queue.md", "+# Plan", "Add"), saved("docs/plans/queue.md", "A"))
+        self.assertIn("plan check", plan[1])
+        revised = self.edit(delta("docs/plans/menu.md", "+# Plan\n+## What already exists\n+Menu", "Add"),
+                            saved("docs/plans/menu.md", "A"), turn_id="revised")
+        self.assertNotIn("plan check", revised[1])
+
+    def test_claude_uses_the_matching_branch_without_a_second_generic_note(self):
+        for i, (path, old, new, ref) in enumerate([
+                (TEST, "await expect(menu).toBeFocused()", "await expect(menu).toBeVisible()", "boundary-choices"),
+                ("ruff.toml", "select = ['E']", "select = []", "effective-quality-checks"),
+                ("src/useQueue.ts", "", "import { ref } from 'vue'", "vue-structure")]):
+            data = dict(file_path=str(ROOT / path), old_string=old, new_string=new)
+            event = dict(session_id="test", prompt_id=str(i), tool_use_id=f"t{i}", cwd=str(ROOT),
+                         hook_event_name="PreToolUse", tool_name="Edit", tool_input=data)
+            reply, error = cli.process(event, "claude", self.env)
+            self.assertIsNone(error)
+            self.assertIn(ref, self.note(reply))
+            self.assertNotIn("Assay skill note", self.note(reply))
+
+    def test_scratch_is_quiet_and_a_local_url_is_not_an_external_source(self):
+        for path in ("tmp/checks/menu.spec.ts", ".private/local.py", "node_modules/ui/queue.spec.ts"):
+            self.assertEqual(("", ""), self.edit(delta(path), saved(path)))
+        self.assertEqual(("", ""), self.shell("curl http://127.0.0.1:8080/"))
+        self.assertEqual(("", ""), self.shell("curl https://example.com/doc"))
+        for command in ("curl https://docs.python.org/3/", "Invoke-WebRequest https://docs.python.org/3/"):
+            pre, post = self.shell(command, turn_id=command)
+            self.assertIn("Assay source check", pre)
+            self.assertNotIn("permissionDecision", post)
+
+    def test_scope_and_order_survive_competing_hints_and_off_switch(self):
+        self.options(ui_edit_review=True)
+        path = "web/queue.tsx"
+        self.send("UserPromptSubmit", prompt="$test-writing")
+        self.send("PostCompact")
+        before, after = self.edit(delta(path, "@@\n-<button>Open</button>\n+<button>Show</button>"), saved(path))
+        self.assertIn("Previous request", before)
+        self.assertIn("Assay report check", after)
+        self.assertIn("Open the affected screen", after)
+        self.env = {"PLUGIN_DATA": str(self.directory / "bad")}
+        (self.directory / "bad").write_text("unavailable")
+        broken, reason = cli.process({**self.actor, "hook_event_name": "PreToolUse", "tool_name": "apply_patch",
+                                     "tool_input": delta(), "tool_use_id": "unavailable"}, "codex", self.env)
+        self.assertFalse(broken)
+        self.assertIn("unavailable", reason)
+
+    def test_delayed_completion_is_consumed_once_and_aborted_commands_do_not_count(self):
+        for _ in range(5):
+            self.call("Bash", {"command": RUN}, {"running": True, "session_id": 45})
+        args = dict(tool_name="Bash", tool_input={"command": RUN}, tool_use_id="late")
+        self.assertEqual({}, self.send("PreToolUse", **args))
+        for _ in range(2):
+            self.shell("echo pending")
+        for _ in range(3):
+            self.send("PostToolUse", tool_response={"exit_code": 1}, **args)
+        for _ in range(3):
+            self.assertNotIn("rerun note", self.shell(RUN)[0])
+        self.assertIn("rerun note", self.shell(RUN)[0])
+
+    def test_outer_result_with_code_may_request_one_review_only_when_enabled(self):
+        self.edit(delta(CODE), saved(CODE))
+        stop = dict(last_assistant_message="Changed the model.", stop_hook_active=False)
+        self.assertEqual({}, self.send("Stop", **stop))
+        self.options(codex_report_review=True)
+        self.actor.update(agent_id="child", transcript_path="child.log", turn_id="child-turn")
+        self.edit(delta(CODE), saved(CODE))
+        self.assertEqual({}, self.send("SubagentStop", **{**stop, "agent_id": "unrelated"}))
+        self.assertEqual({}, self.send("SubagentStop", **{**stop, "last_assistant_message": ""}))
+        self.assertEqual({}, self.send("SubagentStop", **{**stop, "stop_hook_active": True}))
+        actual = self.send("SubagentStop", **stop)
+        self.assertEqual("block", actual["decision"])
+        self.assertIn("Status", actual["reason"])
+        self.assertEqual({}, self.send("SubagentStop", **stop))
+        self.assertNotIn("continue", actual)
+
+    def test_verified_localized_report_and_stale_turn_are_left_alone(self):
+        self.options(codex_report_review=True)
+        self.edit(delta(CODE), saved(CODE))
+        for report in ("| Статус | Проверка | Итог |\n|---|---|---|\n| Проверено | unit | ok |",
+                       "| Status | Check | Result |\n|---|---|---|\n| Verified | smoke | passed |"):
+            self.assertEqual({}, self.send("Stop", last_assistant_message=report, stop_hook_active=False))
+        self.assertEqual({}, self.send("Stop", last_assistant_message="Done", turn_id="other", stop_hook_active=False))
+
+    def test_recovery_invalidates_material_and_inflight_calls_but_not_test_origins(self):
+        self.edit(delta(TEST, "+await page.goto('/')", "Add"), saved(status="A"))
+        self.shell("cat skills/test-writing/references/boundary-choices.md",
+                   output=receipts.source("test-writing", "boundary-choices.md"))
+        args = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id="inflight")
+        self.send("PreToolUse", **args)
+        self.send("PostCompact")
+        self.assertEqual({}, self.send("PostToolUse", tool_response=saved(), **args))
+        before, after = self.edit(delta(), saved())
+        self.assertIn("boundary-choices.md", before)
+        self.assertNotIn("Tests changed:", after)
+
+    def test_no_transcript_access_or_plaintext_command_path_or_source_in_records(self):
+        with patch("runtime.skill_gate._lines", side_effect=AssertionError):
+            self.shell("cat skills/test-writing/SKILL.md", output=receipts.source("test-writing"))
+            self.edit(delta(), saved())
+            self.shell(RUN)
+        with PipelineStore(self.directory).transaction() as tx:
+            payload = json.dumps(tx.values("codex-turn"))
+        self.assertNotEqual("[]", payload)
+        for forbidden in ("test_flow.py", "toBeFocused", "menu.spec.ts", "not-for-reading", "retained", "pytest"):
+            self.assertNotIn(forbidden, payload)

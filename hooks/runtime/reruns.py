@@ -55,24 +55,25 @@ class Scenario:
     cwd: str
     invocation: str
 
+    def inputs(self):
+        """Explicit targets and named modules. No access to files named by the command."""
+        try:
+            tokens = [token.strip("'\"") for token in shlex.split(self.invocation, posix=False)]
+        except ValueError:
+            return set(), None
+        paths = {_resolve(self.cwd, token.split("::")[0]) for token in tokens}
+        paths.update(_resolve(self.cwd, token.replace(".", "/") + ".py") for token in tokens
+                     if re.fullmatch(r"[\w-]+(?:\.[\w-]+)*", token))
+        docs = _resolve(self.cwd, ".").rstrip("/") + "/" if "--docs" in tokens else None
+        return paths, docs
+
     def changed(self, path, cwd):
         """A successful write to an explicit path, a named test module or a document under --docs."""
         if not isinstance(path, str) or not path or (cwd is not None and not isinstance(cwd, str)):
             return False
-        try:
-            tokens = [token.strip("'\"") for token in shlex.split(self.invocation, posix=False)]
-        except ValueError:
-            return False
+        paths, docs = self.inputs()
         target = _resolve(cwd or self.cwd, path)
-        if any(_resolve(self.cwd, token.split("::")[0]) == target for token in tokens):
-            return True
-        root = posixpath.normpath(self.cwd.replace("\\", "/")).rstrip("/") + "/"
-        if not target.startswith(root):
-            return False
-        relative = target[len(root):]
-        if relative.endswith(".md") and "--docs" in tokens:
-            return True
-        return relative.endswith(".py") and relative[:-3].replace("/", ".") in tokens
+        return target in paths or bool(docs and target.startswith(docs) and target.endswith(".md"))
 
 
 def scenario(command, cwd, tool):

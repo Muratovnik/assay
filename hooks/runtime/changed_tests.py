@@ -11,9 +11,9 @@ import os
 from pathlib import Path
 import time
 
+from .patches import failed as _failed, loses
 from .predicates import SEPARATOR, WRITES, test_file as is_test
 from .state import MAX_OWN_RECORDS, put_bounded
-from .ui_events import _failed
 
 RULE = "test-change-note"
 SKILL = "code-change"
@@ -21,16 +21,6 @@ MAX_FILE = 4 * 1024 * 1024
 MAX_EVIDENCE = 80
 # Leave headroom for JSON around the hashed keys in a 512 KiB session record.
 MAX_KEYS = 6000
-
-
-def _lines(text):
-    return (line.rstrip() for line in text.splitlines() if line.strip())
-
-
-def loses(old, new):
-    """Pure additions preserve all old nonblank lines in order, including repeats."""
-    remaining = _lines(new)
-    return any(line not in remaining for line in _lines(old))
 
 
 def _read(path):

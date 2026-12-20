@@ -23,7 +23,8 @@ import re
 import time
 
 from .midturn import _path
-from .predicates import INTERFACE, SEPARATOR, SOURCE, TEST, TEST_CLASS, WRITES, page_reader, test_file
+from .predicates import (INTERFACE, MANIFEST, QUALITY, SEPARATOR, SOURCE, TEST, TEST_CLASS, WRITES,
+                         page_reader, test_file)
 from .receipts import Reads
 from .scratch import is_scratch
 from .skill_gate import HANDBACK, UNCHANGED, _lines, _prompt, _relayed_entry, _tool_result
@@ -49,7 +50,8 @@ BRANCHES = (
            "For a Vue split, check which part owns the state and how the parts communicate."),
     Branch("branch-quality-checks", "code-change", ("effective-quality-checks.md",),
            "quality-tool changes, relocated files or claims that checks enforce a rule",
-           "changed check configuration or moved files"),
+           "changed check configuration or moved files",
+           "For a change to checks, verify that a known violation still fails and a valid case still passes."),
     Branch("branch-bounded-review", "independent-audit", ("bounded-review.md",),
            "authorized audit delegation", "launched a review agent"),
     Branch("branch-implementation-units", "implementation-planning", ("implementation-units.md",),
@@ -88,14 +90,6 @@ NEGATION = re.compile(
     r"\bno (?:existing|ready-made|off-the-shelf|such)\b|\bnone of (?:them|these|those|the)\b"
     r"|\b(?:does|do)(?:n't| not) (?:yet )?exist\b|\bnowhere\b|\bthere (?:is|are) no\b"
     r"|\bни од(?:ин|на|но|ного|ной)\b|\bнигде\b|\bне существу", re.I)
-# Linter, formatter, type-checker, test-runner, hook and CI configuration.
-QUALITY = re.compile(
-    r"(?:^|[\\/])(?:\.?ruff\.toml|mypy\.ini|\.flake8|pytest\.ini|tox\.ini|\.pylintrc|\.pre-commit-config\.ya?ml"
-    r"|\.eslintrc[^\\/]*|eslint\.config\.[cm]?[jt]s|\.prettierrc[^\\/]*|prettier\.config\.[cm]?js|biome\.jsonc?"
-    r"|\.stylelintrc[^\\/]*|stylelint\.config\.[cm]?js|\.golangci\.ya?ml|lefthook\.ya?ml|\.markdownlint[^\\/]*"
-    r"|check\.py)$|[\\/]\.github[\\/]workflows[\\/][^\\/]+\.ya?ml$|[\\/]\.husky[\\/]", re.I)
-# A shared Python manifest counts only when the written text holds a tool section.
-MANIFEST = re.compile(r"(?:^|[\\/])(?:pyproject\.toml|setup\.cfg)$", re.I)
 TOOL_SECTION = re.compile(r"^\s*\[(?:tool\.|tool:pytest\b|flake8\b|mypy\b|pycodestyle\b)", re.M)
 MOVE = re.compile(r"\bgit\s+mv\b")
 VUE = re.compile(r"\.vue$", re.I)
@@ -203,7 +197,7 @@ def signs(tool, data):
                 found.append(("branch-vue-structure", name))
             if INTERFACE.search(path):
                 found.append(("branch-ui-acceptance", name))
-        if QUALITY.search(path) or (MANIFEST.search(path) and TOOL_SECTION.search(text)):
+        if QUALITY.search(path) or (MANIFEST.search(path) and (TOOL_SECTION.search(text) or TOOL_SECTION.search(old))):
             found.append(("branch-quality-checks", name))
         # Editing an existing plan, such as ticking a step, does not decompose work.
         if tool == "Write" and plan_document(path, text):

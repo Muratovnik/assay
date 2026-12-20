@@ -43,6 +43,17 @@ class ActivationTests(unittest.TestCase):
                 self.assertEqual(bool(case['rules']), SUGGESTS in decision['context'])
                 self.assertLessEqual(len(decision['context']), activation.MAX_CONTEXT + 1 + activation.MAX_CHECK)
 
+    def test_choice_advice_precedes_tools_only_for_a_matching_explicit_request(self):
+        examples = {"test-writing": "boundary-choices.md", "code-change": "state ownership",
+                    "skill-evaluation": "unseen cases", "evidence-research": "disprove",
+                    "implementation-planning": "disprove", "independent-audit": "disprove"}
+        for client in ("claude", "codex"):
+            for name, cue in examples.items():
+                for prompt, expected in (("$" + name, True), ("Explain " + name, False)):
+                    request = {"hook_event_name": "UserPromptSubmit", "prompt": prompt}
+                    context = activation.evaluate(request, self.rules, client=client)["context"]
+                    self.assertEqual(expected, cue in context, prompt)
+
     # Shapes copied from Claude Code transcripts (2026-10): what the client relays, and what may carry a task.
     NOTIFICATION = ('<task-notification>\n<task-id>a2795429ec7e856b4</task-id>\n<status>completed</status>\n'
                     '<summary>Agent "code: patch" finished</summary>\n</task-notification>')
@@ -605,9 +616,9 @@ class RuntimeTests(unittest.TestCase):
         handled={'claude':{'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','PostToolUseFailure',
                            'SubagentStart','SubagentStop','SessionEnd','Stop'},
                  'codex':{'SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','SubagentStart',
-                          'PostCompact','SessionEnd','Stop'}}
+                          'PostCompact','SubagentStop','SessionEnd','Stop'}}
         unhandled={'claude':{'PermissionDenied','PostCompact'},
-                 'codex':{'PermissionDenied','SubagentStop','PostToolUseFailure'}}
+                 'codex':{'PermissionDenied','PostToolUseFailure'}}
         for client,manifest in (('claude','hooks.json'),('codex','codex.json')):
             self.assertEqual(handled[client],set(json.loads((ROOT/'hooks'/manifest).read_text(encoding='utf-8'))['hooks']))
             for name in handled[client]:

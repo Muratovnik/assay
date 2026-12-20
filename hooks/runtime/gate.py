@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 
-from .predicates import (LAUNCHES, QUESTION, SHELLS, WEB, WRITES, classify, external, owner_question,
+from .predicates import (LAUNCHES, MANIFEST, QUALITY, QUESTION, SHELLS, WEB, WRITES, classify, external, owner_question,
                          browser_observation, reading_profile, signature, test_file)
 
 MAX_INPUT = 1024 * 1024
@@ -81,6 +81,8 @@ def _quiet(event):
         return False
     if tool in WRITES:
         path = data.get("notebook_path" if tool == "NotebookEdit" else "file_path")
+        if isinstance(path, str) and (QUALITY.search(path) or MANIFEST.search(path)):
+            return False
         return classify(path) is None and not test_file(path)
     if tool in SHELLS:
         command = data.get("command")

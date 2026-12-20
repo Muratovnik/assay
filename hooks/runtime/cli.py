@@ -73,15 +73,19 @@ def options(environment):
     if removed:
         raise RemovedOptions("Assay: hook options " + ", ".join(removed) + " were removed together with "
                              "feedback capture and event recording; delete them from the hook configuration.")
-    if set(raw) - {"disabled_rules", "disabled_skills", "state_dir", "skill_note_form", "ui_edit_review"}:
+    if set(raw) - {"disabled_rules", "disabled_skills", "state_dir", "skill_note_form", "ui_edit_review",
+                   "codex_report_review"}:
         raise ValueError("unknown hook option")
     value = {"disabled_rules": [], "disabled_skills": [], "skill_note_form": "note", "ui_edit_review": False,
+             "codex_report_review": False,
              "state_dir": environment.get("PLUGIN_DATA") or environment.get("CLAUDE_PLUGIN_DATA"), **raw}
     for key in ("disabled_rules", "disabled_skills"):
         if not isinstance(value[key], list) or any(not isinstance(v, str) for v in value[key]):
             raise ValueError("invalid disabled rules or skills")
     if not isinstance(value["ui_edit_review"], bool):
         raise ValueError("ui_edit_review must be a boolean")
+    if not isinstance(value["codex_report_review"], bool):
+        raise ValueError("codex_report_review must be a boolean")
     if not isinstance(value["skill_note_form"], str) or value["skill_note_form"] not in midturn.FORMS:
         raise ValueError("invalid skill note form")
     if value["state_dir"] is not None and (not isinstance(value["state_dir"], str) or not Path(value["state_dir"]).is_absolute()):
@@ -325,11 +329,14 @@ def _tool_call_note(event, rules, enabled, settings, kwargs, legacy):
             feedback = stop_feedback(handback.stop_event(event), rules, enabled, settings, kwargs, hand_back=True)
             note = (feedback if feedback.get("hookSpecificOutput", {}).get("hookEventName") == "PreToolUse"
                     else handback.held(event, feedback, state_dir, **kwargs))
-    # A tool call that shows a skill this session has not loaded.
-    elif rules.midturn_rules and not legacy:
-        note = midturn.checked(event, rules.midturn_rules, enabled, state_dir, form=settings["skill_note_form"], **kwargs)
     else:
         note = {}
+        # A specific reference is more useful than a second, generic skill note.
+        if rules.branch_rules and not legacy and settings["skill_note_form"] == "note":
+            note = branches.checked(event, rules.branch_rules, enabled, state_dir, **kwargs)
+        if rules.midturn_rules and not legacy and not note:
+            note = midturn.checked(event, rules.midturn_rules, enabled, state_dir,
+                                   form=settings["skill_note_form"], **kwargs)
     # A rerun of one scenario while its reference is unread; a skill note on the same call goes first.
     if not note and rules.rerun_rules and not legacy:
         note = reruns.checked(event, rules.rerun_rules, enabled, state_dir, **kwargs)
@@ -404,18 +411,23 @@ def _process(event, client, environment, *, root=ROOT, clock=None):
                 note["hookSpecificOutput"]["additionalContext"] += "\n\n" + edit["hookSpecificOutput"]["additionalContext"]
             else:
                 note = note or edit
-        if note:
+        if note and (client != "codex" or "systemMessage" in note
+                     or note.get("hookSpecificOutput", {}).get("permissionDecision")):
             return note, None
         decision = ({"rule_ids": [], "context": ""} if protected
                     else evaluate(event, rules, client=client, loaded=loaded))
         if legacy:
             decision["context"] = legacy["hookSpecificOutput"]["additionalContext"]
+        elif note:
+            decision["context"] = note["hookSpecificOutput"]["additionalContext"]
         if settings["state_dir"]:
             kwargs = {"clock": clock} if clock else {}
             decision = state.apply(event, client, decision, rules, fingerprint, settings["state_dir"],
-                                   outcome=outcome, loaded=loaded, **kwargs)
+                                   outcome=outcome, loaded=loaded, review=settings["codex_report_review"], **kwargs)
         if protected:
             return protected, None  # One voice; no competing permission/argument writers.
+        if decision.get("continuation"):
+            return {"decision": "block", "reason": decision["continuation"]}, None
         if decision["context"]:
             return {"hookSpecificOutput": {"hookEventName": event["hook_event_name"],
                                           "additionalContext": decision["context"]}}, None

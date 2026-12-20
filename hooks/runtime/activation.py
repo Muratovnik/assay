@@ -239,6 +239,21 @@ def select(prompt, rules):
     return explicit_selection(text, rules)
 
 
+def _before_choice(names):
+    """Brief decision points only for procedures explicitly selected in the request."""
+    parts = []
+    if "test-writing" in names:
+        parts.append("Before choosing a UI test boundary use test-writing/references/boundary-choices.md. "
+                     "Identify the behavior and a change that would break it.")
+    if "code-change" in names:
+        parts.append("Before splitting Vue code check state ownership. Before changing checks, keep a failing control.")
+    if "skill-evaluation" in names:
+        parts.append("Before selecting examples, separate known failures, unseen cases and a reserve.")
+    if names & {"evidence-research", "implementation-planning", "independent-audit"}:
+        parts.append("Keep the full question, primary evidence and what could disprove the conclusion, even without edits.")
+    return "".join(" " + part for part in parts)
+
+
 def context(rule_ids, rules, *, restored=False):
     selected = [r for identifier in rule_ids for r in rules if r["id"] == identifier][:2]
     if not selected:
@@ -253,7 +268,7 @@ def context(rule_ids, rules, *, restored=False):
     return (f"Assay: {prefix} {names}. Recheck relevance, scope, explicit choices and read-only limits. "
             "Use the installed SKILL.md before its stage. Reuse sufficient research and plans. "
             "This hint proves no load, compliance or tool access and grants no install or delegation rights."
-            + delegation)[:MAX_CONTEXT]
+            + delegation + _before_choice({rule["skill"].split("/", 1)[1] for rule in selected}))[:MAX_CONTEXT]
 
 
 # One example sentence: a positive example steers the style better than a rule.

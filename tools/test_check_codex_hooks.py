@@ -25,7 +25,7 @@ class CodexHookCheck(unittest.TestCase):
                 ("preToolUse", ".*", 5), ("userPromptSubmit", None, 5),
                 ("postToolUse", "^(apply_patch|Bash|exec_command)$", 5), ("stop", None, 5),
                 ("postCompact", None, 5), ("sessionStart", "^(startup|resume|clear|compact)$", 5),
-                ("sessionEnd", None, 3), ("subagentStart", ".*", 5),
+                ("sessionEnd", None, 3), ("subagentStart", ".*", 5), ("subagentStop", ".*", 5),
             ]
         ]
         self.entry = dict(cwd=str(self.cwd), hooks=self.hooks, warnings=[], errors=[])

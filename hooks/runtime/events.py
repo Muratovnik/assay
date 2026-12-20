@@ -7,7 +7,7 @@ import json
 EVENTS = {
     "claude": {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure",
                "SubagentStart", "SubagentStop", "SessionEnd", "Stop"},
-    "codex": {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart",
+    "codex": {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart", "SubagentStop",
               "PostCompact", "SessionEnd", "Stop"},
 }
 
@@ -36,6 +36,10 @@ def identity(event, client):
     # In Codex, use transcript identity as an additional discriminator because
     # not every turn-scoped event carries agent_id. Never read the transcript.
     transcript = event.get("transcript_path") if client == "codex" else None
+    if client == "codex" and event.get("hook_event_name") == "SubagentStop":
+        if not agent:
+            return None
+        transcript = event.get("agent_transcript_path", transcript)
     if transcript is not None and (not isinstance(transcript, str) or not transcript):
         return None
     if client == "codex" and not agent and not transcript:
@@ -54,5 +58,7 @@ def event_key(event, client):
     if event.get("hook_event_name") == "UserPromptSubmit" and isinstance(turn, str) and turn:
         return "prompt:" + turn
     if isinstance(tool, str) and tool:
+        if isinstance(turn, str) and turn:
+            return json.dumps([event["hook_event_name"], turn, tool])
         return event["hook_event_name"] + ":" + tool
     return None

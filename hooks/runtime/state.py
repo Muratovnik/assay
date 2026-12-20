@@ -17,15 +17,14 @@ MAX_OWN_RECORDS = 128
 
 
 def put_bounded(tx, kind, key, payload, now):
-    records = tx.values(kind)
-    if len(records) >= MAX_OWN_RECORDS and not tx.get(kind, key):
+    if not tx.get(kind, key) and len(records := tx.values(kind)) >= MAX_OWN_RECORDS:
         oldest = min(records, key=lambda item: item["at"])
         tx.delete(kind, oldest["id"])
     tx.put(kind, key, {**payload, "id": key, "at": now}, now + TTL)
 
 
 def apply(event, client, decision, rules, fingerprint, directory, *, outcome=None, loaded=(),
-          clock=time.time):
+          review=False, clock=time.time):
     from route_evidence.pipeline_store import PipelineStore
     key = identity(event, client)
     if key is None:
@@ -87,6 +86,9 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
                     put_bounded(tx, "hook-context", key, {**previous, "pending_restore": False}, now)
         elif name == "SessionStart" and event.get("source") in {"startup", "clear", "fork"}:
             tx.delete("hook-context", key)
+        if client == "codex" and outcome is None and not duplicate:
+            from . import codex_turn
+            codex_turn.observe(tx, key, now, event, rules, fingerprint, decision, review=review)
         # A guard response takes precedence over context. Do not consume an
         # undelivered hint (or its deduplication key) when a guard owns the reply.
         if seen and not duplicate and outcome is None and (name == "UserPromptSubmit" or decision["context"]):

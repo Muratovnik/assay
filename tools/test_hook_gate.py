@@ -74,6 +74,8 @@ FULL = [
     ("mcp__planning__create_work_item_request", {"id": "X-1"}),
     ("mcp__planning__apply_work_item_changes", {"id": "X-1", "questions": [{"prompt": "Which?"}]}),
     ("Edit", {"file_path": "/work/src/app.py"}), ("Write", {"file_path": "/work/tests/test_app.py"}),
+    ("Edit", {"file_path": "/work/ruff.toml"}), ("Edit", {"file_path": "/work/pyproject.toml"}),
+    ("Edit", {"file_path": "/work/.github/workflows/check.yml"}),
     ("MultiEdit", {"file_path": "/work/README.md"}), ("Edit", {"file_path": "/work/web/Panel.vue"}),
     ("NotebookEdit", {"notebook_path": "/work/src/model.py"}), ("Write", {"file_path": "/work/skills/x/SKILL.md"}),
     # Test files the mid-turn note has no row for: the test note reads them.

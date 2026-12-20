@@ -145,6 +145,15 @@ def browser_observation(tool, data):
     return "capture" if _CAPTURE.search(script) else None
 
 
+# Linter, formatter, type-checker, test-runner, hook and CI configuration.
+QUALITY = re.compile(
+    r"(?:^|[\\/])(?:\.?ruff\.toml|mypy\.ini|\.flake8|pytest\.ini|tox\.ini|\.pylintrc|\.pre-commit-config\.ya?ml"
+    r"|\.eslintrc[^\\/]*|eslint\.config\.[cm]?[jt]s|\.prettierrc[^\\/]*|prettier\.config\.[cm]?js|biome\.jsonc?"
+    r"|\.stylelintrc[^\\/]*|stylelint\.config\.[cm]?js|\.golangci\.ya?ml|lefthook\.ya?ml|\.markdownlint[^\\/]*"
+    r"|check\.py)$|[\\/]\.github[\\/]workflows[\\/][^\\/]+\.ya?ml$|[\\/]\.husky[\\/]", re.I)
+# A shared Python manifest counts only when the written text holds a tool section.
+MANIFEST = re.compile(r"(?:^|[\\/])(?:pyproject\.toml|setup\.cfg)$", re.I)
+
 # This identifies the requested skill. Delivery also needs a matching result.
 LOADED_SKILL = re.compile(r"[\\/]skills[\\/]([a-z][a-z0-9-]{0,63})[\\/]SKILL\.md$")
 

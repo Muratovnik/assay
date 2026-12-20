@@ -15,9 +15,10 @@ CODEX_OUTPUT = re.compile(r"\A(?:Exit code: 0\nWall time: [0-9]+(?:\.[0-9]+)? se
                           r"(?:Original token count: \d+\n)?)(?:Final output|Output):\n")
 
 
-def failed(response):
+def failed(response, *, envelope=False):
     return (any(response.get(k) for k in ("error", "is_error", "isError", "interrupted", "cancelled",
-                                          "canceled", "session_id", "backgroundTaskId"))
+                                          "canceled", "denied", "pending", "timed_out", "backgroundTaskId"))
+            or (not envelope and response.get("session_id"))
             or response.get("success", True) is not True
             or any(type(response[k]) is not int or response[k] != 0
                    for k in ("exit_code", "exitCode") if k in response))
