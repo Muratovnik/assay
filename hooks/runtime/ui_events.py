@@ -6,6 +6,7 @@ import re
 from route_evidence.core import loads
 
 from .patches import changes, failed as _failed
+from .shell_results import finish
 
 MARKER = "ASSAY_UI_REVIEW "
 FIELDS = {"build", "scenario", "state", "data", "mode", "status"}
@@ -69,23 +70,15 @@ def edits(client, tool, data, response):
     return {_signal(path, old, new, context)} - {None}
 
 
-def _stdout(response):
-    # A process can print a convincing exit header even on failure. Only trust
-    # a status carried separately by the client.
-    if isinstance(response, dict) and not _failed(response):
-        if "exit_code" in response or "exitCode" in response:
-            return response.get("stdout", response.get("output"))
-    return None
-
-
-def activity(client, tool, data, response, cwd):
-    if tool not in ("Bash", "PowerShell", "exec_command") or data.get("run_in_background"):
+def activity(event):
+    """Only consistent host fields can identify a completed project check."""
+    data = event["tool_input"]
+    result = finish(event)
+    if (not result or not result.structured or result.status != 0
+            or data.get("workdir", event["cwd"]) != event["cwd"]):
         return None
-    command = data.get("cmd" if tool == "exec_command" else "command")
-    if data.get("workdir", cwd) != cwd or not isinstance(command, str) or not command.strip():
-        return None
-    output = _stdout(response)
-    if not isinstance(output, str) or MARKER not in output:
+    output = result.output
+    if MARKER not in output:
         return None
     rows = [line[len(MARKER):] for line in output.splitlines() if line.startswith(MARKER)]
     if len(rows) != 1 or len(rows[0]) > 2048:

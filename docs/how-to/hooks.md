@@ -545,7 +545,7 @@ remains unknown, state the condition under which the option makes sense.
 
 The check needs a writable plugin data directory or a configured `state_dir`.
 The retry passes, including after a correction. In Codex the next turn gets a
-fresh check, keyed by `turn_id` and the session and agent identity. It handles
+fresh check, keyed by `turn_id` and the session and available caller identity. It handles
 `request_user_input` and `request_user_input_async`.
 
 Claude Code handles `AskUserQuestion` with the same key as the note after a fetch.
@@ -614,7 +614,9 @@ At `Stop`, Assay can show a single warning for missing activity or a reported
 problem without restarting the turn. A higher-priority reply takes precedence.
 
 Edit tracking requires a state directory, session, working directory, turn
-or prompt ID and a tool call ID. The store separates workers and keeps only
+or prompt ID and a tool call ID. Codex edits also need an agent ID or
+transcript path. Conflicting result fields cannot clear a pending check.
+The store separates workers and keeps only
 hashed identities, signal categories, status and notification bookkeeping
 for up to a day. Disable all these UI notes with
 `disabled_rules: ["ui-rendered-review"]`. Disabling `skill-check` or
@@ -1044,10 +1046,11 @@ records. The options `record_events`, `feedback_capture` and `feedback_trigger`
 were removed with them; a configuration that still names one is refused with a
 message listing the removed names, so delete them from the file.
 
-Scope includes client, session, working directory and agent identity. Codex also
-uses transcript *identity* without opening that file; absent both agent and
-transcript identity, it abstains from stateful behavior rather than merging all
-workers under their parent's session. Codex turn/tool IDs deduplicate replayed
+Context and edit records distinguish the client, session, working directory
+and agent. Codex uses transcript *identity* without opening the file.
+Those records require an agent ID or transcript path. The one-time question
+and browser prompts can also use a session and turn ID for an ephemeral
+main turn. A worker role alone cannot identify the caller. Codex turn/tool IDs deduplicate replayed
 delivery. Delivery is checked transactionally **before** changing active context,
 including prompts without a suggestion. An old duplicate cannot overwrite a newer task or
 cancel pending restoration; changing rule versions does not create a new native

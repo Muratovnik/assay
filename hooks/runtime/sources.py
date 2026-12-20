@@ -38,6 +38,7 @@ import re
 import time
 from urllib.parse import urlsplit, urlunsplit
 
+from . import events
 from .patches import failed
 from .predicates import FETCH as DOWNLOAD, MAX_COMMAND, PROBE, SEGMENT, SHELLS
 from .predicates import browser_observation, owner_question, page_reader
@@ -130,11 +131,15 @@ def _identity(event, client):
         turn = event.get("turn_id")
         if not isinstance(turn, str) or not turn or len(turn) > 200:
             return None
-        # A Codex top-level turn can be ephemeral. If present, a transcript also
-        # distinguishes events without an agent ID. The tool's cwd can vary within a turn.
-        transcript = event.get("transcript_path") if agent is None else None
+        # A question or browser prompt can also reach an ephemeral main turn.
+        # A worker role on its own cannot identify the caller.
+        transcript, role = event.get("transcript_path"), event.get("agent_type")
         if transcript is not None and (not isinstance(transcript, str) or not transcript or len(transcript) > 4096):
             return None
+        if role is not None:
+            if not isinstance(role, str) or not 0 < len(role) <= 4096 or not (agent or transcript):
+                return None
+            return client, session, agent, transcript, role, turn
         return client, session, agent, transcript, turn
     turn = event.get("prompt_id")
     # Without a prompt id the note appears once per agent, which still bounds it.
@@ -239,7 +244,7 @@ def ui_change(event, directory, *, client, clock=time.time):
     """Track hints by request, worker and workspace. Only the project can establish coverage."""
     identity = _identity(event, client) if directory else None
     cwd = event.get("cwd")
-    if (not identity or not identity[-1] or not isinstance(cwd, str) or not 0 < len(cwd) <= 4096
+    if (not identity or not identity[-1] or not events.identity(event, client)
             or event.get("stop_hook_active") or failed(event, envelope=True)):
         return {}
     from route_evidence.pipeline_store import PipelineStore
@@ -252,7 +257,7 @@ def ui_change(event, directory, *, client, clock=time.time):
         if not isinstance(data, dict) or not isinstance(delivery, str) or not 0 < len(delivery) <= 256:
             return {}
         signals = edits(client, tool, data, response)
-        status = activity(client, tool, data, response, cwd)
+        status = activity(event)
         if not signals and not status:
             return {}
     store = PipelineStore(Path(directory) / "source-check", clock=clock)

@@ -458,7 +458,8 @@ class SourceCheckRuntimeTests(unittest.TestCase):
 
 
 class UiEventTests(unittest.TestCase):
-    base = {"session_id": "session", "cwd": "/work", "prompt_id": "p1", "turn_id": "t1"}
+    base = {"session_id": "session", "cwd": "/work", "prompt_id": "p1", "turn_id": "t1",
+            "transcript_path": "/logs/current"}
     patch = ("*** Begin Patch\n*** Update File: private.tsx\n@@\n <Dialog><button>Close</button>\n"
              "+<button>Dismiss</button>\n </Dialog>\n*** End Patch")
     success = ("Exit code: 0\nWall time: 0.1 seconds\nOutput:\n"
@@ -495,6 +496,26 @@ class UiEventTests(unittest.TestCase):
     def review(self, client, status="checked", **extra):
         row = self.marker + '"status":"' + status + '"}'
         return self.send(client, "Bash", {"command": "npm test"}, {"stdout": row, "exit_code": 0}, status, **extra)
+
+    def test_unidentified_workers_and_reused_ids_cannot_supply_a_ui_result(self):
+        self.assertEqual({}, self.edit("codex", agent_type="worker", transcript_path=None))
+        self.assertEqual({}, self.edit("codex", transcript_path=None))
+        actor = dict(agent_type="worker", agent_id="w", transcript_path="/logs/current")
+        self.assertTrue(self.edit("codex", **actor))
+        for delta in ({"agent_type": "different"}, {"transcript_path": "/logs/other"}):
+            self.review("codex", **{**actor, **delta})
+        self.assertIn("No review", self.send("codex", **actor)["systemMessage"])
+
+    def test_ui_activity_requires_consistent_output_and_call_fields(self):
+        for client in ("codex", "claude"):
+            self.edit(client)
+            row = self.marker + '"status":"checked"}'
+            for idx, (data, result) in enumerate((
+                    ({"command": "npm test"}, {"stdout": row, "output": "", "exit_code": 0}),
+                    ({"command": "npm test", "cmd": "echo"}, {"stdout": row, "exit_code": 0}),
+                    ({"command": "npm test"}, {"stdout": row, "exit_code": 0, "metadata": {"exitCode": 1}}))):
+                self.send(client, "Bash", data, result, str(idx))
+            self.assertIn("No review", self.send(client)["systemMessage"])
 
     def test_edit_then_project_check_then_another_edit(self):
         for client in ("codex", "claude"):

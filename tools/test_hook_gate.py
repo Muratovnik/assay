@@ -23,7 +23,6 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, cli, gate, midturn, predicates, reruns, skill_gate, sources, state
 from route_evidence import route_table
-from route_evidence.core import digest
 from route_evidence.pipeline_store import PipelineStore
 
 ENTRY = ROOT / "hooks/runtime/cli.py"
@@ -353,12 +352,11 @@ class StoreTests(unittest.TestCase):
 
     def test_a_claude_session_call_skips_the_profile_lookup_and_a_subagent_or_codex_call_keeps_it(self):
         worker = "11111111-2222-7333-8444-555555555555"
-        boundaries = self.data / "profile-boundaries"
-        with PipelineStore(boundaries, clock=lambda: NOW).transaction() as tx:
-            for agent in (worker, "a1"):
-                tx.put("profile", digest({"session": "session-1", "agent": agent}), {"role": "evidence-reviewer"},
-                       NOW + 100)
         environment = {"PLUGIN_DATA": str(self.data)}
+        for client, agent in (("codex", worker), ("claude", "a1")):
+            start = {"hook_event_name": "SubagentStart", "session_id": "session-1", "cwd": "/work",
+                     "agent_id": agent, "agent_type": "evidence-reviewer"}
+            self.assertEqual({}, cli.reviewer_boundary(start, client, environment, clock=lambda: NOW))
         top = event("Write", transcript_path="/logs/" + worker + ".jsonl")
         self.opened.clear()
         self.assertEqual({}, cli.reviewer_boundary(top, "claude", environment, clock=lambda: NOW))
@@ -530,6 +528,18 @@ class EntryTests(unittest.TestCase):
         self.assert_source_refusal(self.codex_tool_call(tool, transcript_path=None))
         self.assertEqual({}, self.codex_tool_call(tool, transcript_path=None))
         self.assert_source_refusal(self.codex_tool_call(tool, transcript_path=None, turn_id="turn-2"))
+
+    def test_codex_unidentified_worker_does_not_spend_the_parent_prompt(self):
+        question = "request_user_input_async"
+        capture = "mcp__playwright__browser_snapshot"
+        for tool in (question, capture):
+            self.assertEqual({}, self.codex_tool_call(tool, agent_type="worker", transcript_path=None))
+        self.assert_source_refusal(self.codex_tool_call(question, transcript_path=None))
+        self.assertIn("hookSpecificOutput", self.codex_tool_call(capture, transcript_path=None))
+        self.assert_source_refusal(self.codex_tool_call(question, agent_type="worker", agent_id="w",
+                                                       transcript_path=None))
+        self.assertEqual({}, self.codex_tool_call(question, agent_type="worker", agent_id="w",
+                                                 transcript_path=None))
 
     def test_codex_question_sources_can_be_disabled_and_claude_notes_stay_off(self):
         self.assertEqual({}, self.codex_tool_call("Edit", {"file_path": "/work/src/app.py"}))
