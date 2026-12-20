@@ -849,11 +849,19 @@ visible in the tool calls, and a `Reuse: not applicable` line written to satisfy
 check reports no decision; `report-reuse`, the ID of the removed row, is still
 accepted in `disabled_rules` and does nothing.
 
-A label counts as the first cell of a table row, or before a colon at the start of a
-line, in a list item or in bold, a full-width colon `：` included. The Russian
-`Проверено`, `Не проверено` and `Что уже есть` and the Chinese `已验证`, `未验证`
-and `已有什么` count too; the hook reads them from the same table the skills are
-checked against, so a label in another language is not recognised. Files are named
+A verification row needs a status followed by a nonempty check and result.
+The outer pipes are optional, so `Verified | unit suite | passed` counts.
+A labelled line such as `- **Verified:** unit suite passed` also counts. The
+value must follow the colon on the same line. A full-width colon `：` works too.
+The check looks for these forms and the plan heading outside backtick and
+tilde fences. It skips lines indented by four or more spaces or a tab, so
+keep the report at the top level. It cannot tell whether a check ran or
+whether its result supports the claim.
+
+The Russian labels `Проверено`, `Не проверено` and `Что уже есть` and the Chinese
+labels `已验证`, `未验证` and `已有什么` count too. The hook reads them from the
+same table the skills are checked against. Use the English labels for other
+languages. Files are named
 by their last path part, and the classes of files are the mid-turn note's. A shell
 edit is seen only through the files the turn stages with `git add`. A subagent's
 report and a queued task notification do not start a turn, so an edit that an earlier

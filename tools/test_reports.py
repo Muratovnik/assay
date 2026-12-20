@@ -61,39 +61,39 @@ class LineTests(unittest.TestCase):
         for text in ("Verified: unit suite — local venv — after the parser fix", "- Not verified: Linux — no runner",
                      "**Проверено:** тесты — локально — после правки", "* **Не проверено**: CI", "  __Verified__: x"):
             with self.subTest(text=text):
-                self.assertTrue(reports.VERIFIED.search("Done.\n" + text))
+                self.assertTrue(reports.has_verification("Done.\n" + text))
         for text in ("I verified: the parser", "Unverified: x", "Verified that it works", "Проверено вручную"):
             with self.subTest(text=text):
-                self.assertFalse(reports.VERIFIED.search(text))
+                self.assertFalse(reports.has_verification(text))
         for heading in ("## What already exists", "### 2. Что уже есть", "# What already exists in the project"):
             with self.subTest(heading=heading):
-                self.assertTrue(reports.EXISTING.search("# Plan\n\n" + heading + "\n- x"))
-        self.assertFalse(reports.EXISTING.search("What already exists: nothing"))
+                self.assertTrue(reports.has_existing("# Plan\n\n" + heading + "\n- x"))
+        self.assertFalse(reports.has_existing("What already exists: nothing"))
 
     def test_a_table_row_counts_only_with_a_label_in_its_first_cell(self):
         for row in ("| Проверено | тесты | 33 из 33 |", "| Не проверено | CI | нет доступа |",
                     "| Verified | unit suite | passes |", "| **Not verified** | Linux | no runner |"):
             with self.subTest(row=row):
-                self.assertTrue(reports.VERIFIED.search("Done.\n\n" + row))
+                self.assertTrue(reports.has_verification("Done.\n\n" + row))
         for row in ("| Статус | Проверка | Итог |", "| --- | --- | --- |", "| Проверено вручную | x |",
                     "| Тесты | Проверено |", "Проверено | тесты"):
             with self.subTest(row=row):
-                self.assertFalse(reports.VERIFIED.search(row))
+                self.assertFalse(reports.has_verification(row))
 
     def test_chinese_labels_count_as_a_line_a_table_row_and_a_heading(self):
         for text in ("已验证：单元测试 — 本地 — 解析器修复之后", "- 未验证: Linux — 没有运行器", "**已验证**：测试",
                      "| 已验证 | 单元测试 | 通过 |", "| **未验证** | CI | 无权限 |"):
             with self.subTest(text=text):
-                self.assertTrue(reports.VERIFIED.search("完成。\n\n" + text))
+                self.assertTrue(reports.has_verification("完成。\n\n" + text))
         # The header row and a status word inside a sentence or a later cell are no report line.
         for text in ("| 状态 | 检查 | 结果 |", "我已验证：解析器", "| 测试 | 已验证 |", "已验证了解析器"):
             with self.subTest(text=text):
-                self.assertFalse(reports.VERIFIED.search(text))
+                self.assertFalse(reports.has_verification(text))
         # A Chinese heading can go on without a space, as an English one does after one.
         for heading in ("## 已有什么", "### 2. 已有什么", "## 已有什么与取舍"):
             with self.subTest(heading=heading):
-                self.assertTrue(reports.EXISTING.search("# 计划\n\n" + heading + "\n- x"))
-        self.assertFalse(reports.EXISTING.search("已有什么：无"))
+                self.assertTrue(reports.has_existing("# 计划\n\n" + heading + "\n- x"))
+        self.assertFalse(reports.has_existing("已有什么：无"))
 
     def test_the_skills_name_the_forms_the_check_reads_and_no_others(self):
         def passage(skill, marker):
@@ -198,6 +198,28 @@ class StopTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual("", self.note(self.stop(prompt(), edit(path))))
         self.assertEqual("", self.note(self.stop(prompt(), tool("Read", {"file_path": APP}, "r1"), returned("r1"))))
+
+    def test_only_filled_fields_outside_examples_report_an_edit(self):
+        for text in ("Verified:", "- **Не проверено:**  ", "已验证：\t\nDone.", "**Verified**:  ",
+                     "| Verified | | passed |", "未验证 | CI | ", "| Не проверено | CI |  |",
+                     "Verified | ** ** | passed", "```\nVerified:\n```",
+                     "| Verified | a \\| b |", "    Verified: example", "\t已验证：示例",
+                     "```text\nVerified: suite\n```", "  ~~~\n| Проверено | CI | ok |\n  ~~~",
+                     "````md\n```\n~~~\n已验证：示例\n````", "~~~\nVerified: suite"):
+            with self.subTest(text=text):
+                self.assertIn("parser.py", self.note(self.stop(prompt(), edit(APP), said(text), last=text)))
+        for text in ("Status | Check | Result\n--- | --- | ---\nVerified | suite | passed",
+                     "**Не проверено** | CI | нет доступа |", "未验证 | CI | 无权限",
+                     "~~~md\r\nVerified:\r\n~~~~\r\n- **已验证：** `pytest`", "1. Verified: suite"):
+            with self.subTest(text=text):
+                self.assertEqual("", self.note(self.stop(prompt(), edit(APP), last=text)))
+                self.assertEqual("", self.note(self.stop(prompt(), edit(APP), said(text))))
+
+    def test_plan_headings_inside_code_do_not_count(self):
+        example = "```md\n## What already exists\n- example\n```"
+        self.assertIn("2026-10-ingest.md", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=example))))
+        plan = example + "\n## 已有什么\n- x"
+        self.assertEqual("", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=plan))))
 
     def test_only_this_turn_counts(self):
         self.assertEqual("", self.note(self.stop(prompt(), edit(APP), prompt("Thanks, now explain"))))

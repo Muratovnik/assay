@@ -67,15 +67,14 @@ def _forms(*labels):
     return "|".join(re.escape(form).replace("\\ ", "[ \\t]+") for label in labels for form in (label, *LABELS[label]))
 
 
-# A label at the start of a line, optionally in a list item or bold; Chinese text ends it with a full-width colon.
-LABEL = r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*|__)?(?:{})(?:\*\*|__)?[ \t]*[:：]"
-# The same label as the first cell of a table row.
-CELL = r"^[ \t]*\|[ \t]*(?:\*\*|__)?(?:{})(?:\*\*|__)?[ \t]*\|"
-STATUS = _forms("Not verified", "Verified")
-VERIFIED = re.compile(LABEL.format(STATUS) + "|" + CELL.format(STATUS), re.I | re.M)
+STATUS = r"(?:\*\*|__)?(?:" + _forms("Not verified", "Verified") + r")(?:\*\*|__)?[ \t]*"
+LABEL = re.compile(r"(?:(?:[-*+]|\d+[.)])[ \t]+)?" + STATUS + r"[:：]", re.I)
+CELL = re.compile(r"(?:\|[ \t]*)?" + STATUS + r"\|", re.I)
+DIVIDER = re.compile(r"(?<!\\)\|")
+FENCE = re.compile(r"`{3,}|~{3,}")
 # A heading may go on after the label; Chinese, written without spaces, needs no word boundary there.
-EXISTING = re.compile(r"^[ \t]*#{1,6}[ \t]+(?:\d+[.)][ \t]*)?(?:" + _forms("What already exists")
-                      + r")(?:(?<![\u4e00-\u9fff])\b|(?<=[\u4e00-\u9fff]))", re.I | re.M)
+EXISTING = re.compile(r"#{1,6}[ \t]+(?:\d+[.)][ \t]*)?(?:" + _forms("What already exists")
+                      + r")(?:(?<![\u4e00-\u9fff])\b|(?<=[\u4e00-\u9fff]))", re.I)
 # A file that holds behavior: source, a test or an interface.
 CODE = frozenset({"midturn-code-change", "midturn-test-writing", "midturn-ui-delivery"})
 # What the client answers when a launched command or agent keeps running after the call returns, or when
@@ -94,6 +93,45 @@ NOTIFIED = re.compile(r"<(?:task-id|tool-use-id)>([^<\s]+)</")
 MAX_NOTIFICATION = 4_096
 # The paths of `git add`, up to the end of that command.
 GIT_ADD = re.compile(r"\bgit(?:\s+-C\s+\S+)?\s+add\s+([^;&|\n]+)")
+
+
+def _report_lines(text):
+    """Top-level lines only. Track the opening fence so a shorter example inside cannot end it."""
+    fence = ""
+    for raw in text[:MAX_TEXT].splitlines():
+        line = raw.lstrip(" ")
+        if len(raw) - len(line) > 3 or line.startswith("\t"):
+            continue
+        marker = FENCE.match(line)
+        if fence:
+            if marker and marker[0].startswith(fence) and not line[marker.end():].strip():
+                fence = ""
+        elif marker and (line.startswith("~") or "`" not in line[marker.end():]):
+            fence = marker[0]
+        else:
+            yield line
+
+
+def _filled(value):
+    return bool(value.strip().strip("*_").strip())
+
+
+def has_verification(text):
+    """A labelled value or a status row with both a check and a result, regardless of their merits."""
+    for line in _report_lines(text):
+        label = LABEL.match(line)
+        if label and _filled(line[label.end():]):
+            return True
+        cell = CELL.match(line)
+        if cell:
+            fields = DIVIDER.split(line[cell.end():], maxsplit=2)
+            if len(fields) >= 2 and _filled(fields[0]) and _filled(fields[1]):
+                return True
+    return False
+
+
+def has_existing(text):
+    return any(EXISTING.match(line) for line in _report_lines(text))
 
 
 def _staged(command):
@@ -246,7 +284,7 @@ def turn(path, *, subagent=False):
             # Newest first within the message too, so a later edit is seen before the write it follows.
             for block in reversed(content):
                 if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
-                    verified = verified or bool(VERIFIED.search(block["text"][:MAX_TEXT]))
+                    verified = verified or has_verification(block["text"])
                     continue
                 if not isinstance(block, dict) or block.get("type") != "tool_use":
                     continue
@@ -264,7 +302,7 @@ def turn(path, *, subagent=False):
                 if kind in CODE and not verified:
                     edited.append(name)
                 if PLAN.search(target) and target not in written:
-                    if EXISTING.search(text):
+                    if has_existing(text):
                         written.add(target)  # This write or a later edit holds the section.
                     elif tool == "Write":
                         plans.setdefault(target, name)
@@ -285,7 +323,6 @@ def stopped(event, rules=RULES, skills=None):
     last = event.get("last_assistant_message")
     if not rows or not isinstance(last, str):
         return {}
-    last = last[:MAX_TEXT]
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
     scan = turn(path, subagent=name == "SubagentStop")
     if not scan:
@@ -299,8 +336,9 @@ def stopped(event, rules=RULES, skills=None):
     # A stop to wait for a background task is not the final message. A subagent's such stop gets no checks
     # at all (waiting); one that reaches this point is final, such as the hand-back the hold checks.
     waiting = running and name == "Stop"
-    shown = {"report-verification": ("edited", edited if not (waiting or VERIFIED.search(last)) else []),
-             "plan-existing": ("wrote", plans)}
+    if waiting or (edited and has_verification(last)):
+        edited = []
+    shown = {"report-verification": ("edited", edited), "plan-existing": ("wrote", plans)}
     lines = []
     for row in rows:
         verb, files = shown[row.rule]
