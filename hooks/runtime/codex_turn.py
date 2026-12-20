@@ -208,7 +208,8 @@ def _tool(record, event, rules, enabled, decision):
             if hints:
                 call["hints"] = list(hints)
                 _add(decision, "\n\n".join(hints.values()))
-            if research and rules.fetch_note and not record.get("source"):
+            if (research and rules.fetch_note and not record.get("source")
+                    and digest not in record.get("source_attempts", [])):
                 _add(decision, "Assay source check: distinguish the actual retrieved passage from a search result, "
                                "summary or partial output. Limit claims to the evidence available.")
                 call["source"] = True
@@ -218,7 +219,13 @@ def _tool(record, event, rules, enabled, decision):
     call = pending.pop(key, None)
     ended.append(key)
     del ended[:-MAX_CALLS * 2]
-    if not call or call["digest"] != digest or patches.failed(event, envelope=True):
+    if not call or call["digest"] != digest:
+        return True
+    attempts = record.get("source_attempts", [])
+    repeated = digest in attempts
+    if repeated:
+        attempts.remove(digest)
+    if patches.failed(event, envelope=True):
         return True
     if patch:
         changes = patches.changes(data, event.get("tool_response"))
@@ -239,8 +246,11 @@ def _tool(record, event, rules, enabled, decision):
             for pair in shell_results.material(command, result, _wanted(rules, enabled)):
                 record.setdefault("material", {})[_key(*pair)] = {
                     "revision": _key(receipts.source(*pair)), "structured": result.structured}
-        if call.get("source") and result.structured:
-            record["source"] = True
+        if call.get("source") or repeated:
+            if result.structured:
+                record["source"] = True
+            else:
+                record["source_attempts"] = [*attempts, digest][-MAX_CALLS:]
     hints = call.get("hints") or ([call["hint"]] if call.get("hint") else [])
     if hints:
         shown = record.setdefault("shown", [])
@@ -267,6 +277,8 @@ def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, dupl
                 # Invalidate the content of both finished and in-flight calls.
                 # A replay after compaction is still the old call.
                 restored["turn"] = record["turn"]
+                if record.get("prompted"):
+                    restored["prompted"] = True
                 restored["ended"] = [*record.get("ended", []), *record.get("pending", {})][-MAX_CALLS * 2:]
             record = restored
             put_bounded(tx, KIND, actor, record, now)
@@ -286,18 +298,23 @@ def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, dupl
     if record.get("turn") != turn:
         if turn in keep.get("retired", []):
             return
+        if name == PRE and record.get("prompted"):
+            return
         if name not in {PRE, "UserPromptSubmit"} and not (name == POST and "turn" not in record):
             return
         if "turn" in record:
             keep["retired"] = [*keep.get("retired", [])[-63:], record["turn"]]
         record = {**keep, "turn": turn, "revision": fingerprint}
-    if name in {"Stop", "SubagentStop"}:
-        if not review or "report-verification" not in rules.report_rules:
-            return
-        _review(record, event, decision)
+    if name == "UserPromptSubmit":
+        record["prompted"] = True
+    elif name in {"Stop", "SubagentStop"}:
+        if review and "report-verification" in rules.report_rules:
+            _review(record, event, decision)
         if not decision.get("continuation"):
-            return
-    elif name != "UserPromptSubmit" and not _tool(
+            if not record.get("prompted"):
+                return
+            del record["prompted"]
+    elif not _tool(
             record, event, rules, {row["skill"].split("/", 1)[1] for row in rules}, decision):
         return
     # Remember even a prompt without a tool so its late calls cannot retire a newer request.

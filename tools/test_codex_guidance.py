@@ -138,13 +138,28 @@ class CodexGuidance(unittest.TestCase):
                                                           tool_response=saved())))
 
     def test_a_late_first_tool_cannot_displace_the_next_request(self):
-        self.send("UserPromptSubmit", prompt="Look")
-        self.send("UserPromptSubmit", prompt="Edit", turn_id="second")
-        active = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id="edit", turn_id="second")
-        self.send("PreToolUse", **active)
-        self.shell(RUN)
-        self.assertIn("Tests changed:", self.note(self.send("PostToolUse", **active, tool_response=saved())))
-        self.assertEqual("", self.edit(delta(), saved(), turn_id="second")[0])
+        for observed in (False, True):
+            with self.subTest(observed=observed):
+                self.actor["session_id"] = f"session-{observed}"
+                if observed:
+                    self.send("UserPromptSubmit", prompt="Look")
+                self.send("UserPromptSubmit", prompt="Edit", turn_id="second")
+                active = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id="edit", turn_id="second")
+                self.send("PreToolUse", **active)
+                self.shell(RUN)
+                self.assertIn("Tests changed:", self.note(self.send("PostToolUse", **active, tool_response=saved())))
+                self.assertEqual("", self.edit(delta(), saved(), turn_id="second")[0])
+                self.assertIn("effective-quality-checks.md",
+                              self.edit(delta("pytest.ini"), saved("pytest.ini"), turn_id="second")[0])
+
+    def test_unprompted_turns_after_stop_do_not_reuse_previous_material(self):
+        self.send("UserPromptSubmit", prompt="Edit")
+        ref = "boundary-choices.md"
+        self.shell("cat skills/test-writing/references/" + ref, output=receipts.source("test-writing", ref))
+        self.send("Stop", last_assistant_message="Done", stop_hook_active=False)
+        for turn in ("next", "later"):
+            self.assertIn(ref, self.edit(delta(), saved(), turn_id=turn)[0])
+            self.assertEqual("", self.edit(delta(), saved(), turn_id=turn)[0])
 
     def test_old_call_replayed_after_compaction_cannot_restore_a_read(self):
         ref = "boundary-choices.md"
@@ -247,6 +262,18 @@ class CodexGuidance(unittest.TestCase):
         self.assertIn("status", before)
         self.assertNotIn("is run", before)
         self.assertEqual(("", ""), self.call("Bash", data, "Success"))
+
+    def test_plain_download_quiets_only_its_own_repeat_until_failure(self):
+        data = {"command": "curl https://docs.python.org/3/"}
+        self.assertIn("source check", self.call("Bash", data, "body")[0])
+        for _ in range(2):
+            self.assertNotIn("source check", self.call("Bash", data, "body")[0])
+        other = {"command": data["command"] + "library/"}
+        self.assertIn("source check", self.call("Bash", other, "body")[0])
+        self.assertNotIn("source check", self.shell(data["command"], status=1)[0])
+        self.assertIn("source check", self.call("Bash", data, "body")[0])
+        self.assertNotIn("source check", self.call("Bash", other, "body")[0])
+        self.assertIn("source check", self.call("Bash", data, "body", turn_id="next")[0])
 
     def test_no_attempt_count_for_ambiguous_jobs(self):
         for result in ("", " ", "Process running with session ID 21", "Exit code: 0\r\n",
