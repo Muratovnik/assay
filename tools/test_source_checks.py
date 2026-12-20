@@ -309,6 +309,12 @@ class SourceCheckTests(unittest.TestCase):
         self.assertIn("whose result is a model's summary unless the site returned the page itself", text)
         downloaded = [tool("Bash", {"command": f"curl -sL -A Mozilla {PAGE} -o page.html"}, "b1"), returned("b1", "")]
         self.assertEqual({}, self.stop(prompt(), fetch, downloaded, said("I read PMC12042776 in full.")))
+        for command in (f"echo {PAGE}", f"curl -I {PAGE}", f"curl https://elsewhere.dev/; echo {PAGE}",
+                        f"curl https://elsewhere.dev/articles/PMC12042776/"):
+            with self.subTest(command=command):
+                shell = [tool("Bash", {"command": command}, "b"), returned("b", PAGE)]
+                self.assertIn("only through WebFetch", self.feedback(self.stop(
+                    prompt(), fetch, shell, said("I read PMC12042776 in full."))))
 
     def test_without_a_claim_or_after_a_continuation_the_check_is_silent(self):
         partial = read("r1", 1, 200, 900, limit=200)

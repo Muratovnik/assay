@@ -25,7 +25,7 @@ import re
 from .branches import WRITES, plan_document
 from .patches import MAX_FILE, edited as _edited
 from .midturn import SEPARATOR, SHELLS, classify
-from .receipts import Reads
+from .receipts import Reads, packet
 from .skill_gate import _prompt, _scoped_entries, transcript
 
 
@@ -86,8 +86,6 @@ BACKGROUND = re.compile(r"Command running in background with ID: |Async agent la
 LAUNCH_ID = re.compile(r"(?:with ID: |agentId: |\(ID: )([\w-]+)")
 # The calls that stop a background task, and the input naming it.
 STOPS = {"TaskStop": "task_id", "KillShell": "shell_id"}
-# How a message the coordinator sends a running subagent begins: the subagent's next packet.
-CONTINUED = "The coordinator sent a message"
 NOTIFICATION = "<task-notification"
 # The names a notification gives its task.
 NOTIFIED = re.compile(r"<(?:task-id|tool-use-id)>([^<\s]+)</")
@@ -236,13 +234,8 @@ def _background(entries):
 def packet_entries(path, reads):
     """Only the current subagent packet, including when a coordinator resumed the worker."""
     for entry, content in _scoped_entries(path, reads):
-        if entry.get("type") == "user":
-            origin = entry.get("origin")
-            continued = entry.get("isMeta") is True and (
-                (isinstance(origin, dict) and origin.get("kind") == "coordinator")
-                or (isinstance(content, str) and content.lstrip().startswith(CONTINUED)))
-            if continued or _prompt(entry, content):
-                break
+        if entry.get("type") == "user" and (packet(entry, content) or _prompt(entry, content)):
+            break
         yield entry, content
 
 

@@ -132,8 +132,11 @@ def _lines(path):
             yield rest  # A line cut by the byte bound is incomplete and skipped.
 
 
-def _scoped_entries(path, reads):
-    """Newest first. A request in another directory is still a turn boundary for this recipient."""
+def _scoped_entries(path, reads, *, history=False):
+    """Match one turn at a time. Reruns alone track commands across directories and compactions."""
+    turn = receipts.Turn()
+    relayed = False
+    worker = bool(reads.event.get("agent_id"))
     for raw in _lines(path):
         try:
             entry = json.loads(raw) if raw.strip() else None
@@ -142,12 +145,28 @@ def _scoped_entries(path, reads):
         if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
             continue
         kind = entry.get("type")
-        if kind == "system" and entry.get("subtype") == "compact_boundary":
-            break
+        compact = kind == "system" and entry.get("subtype") == "compact_boundary"
         message = entry.get("message")
         content = message.get("content") if isinstance(message, dict) else None
-        if reads.in_directory(entry) or (kind == "user" and _prompt(entry, content)):
-            yield entry, content
+        boundary = kind == "user" and (_prompt(entry, content) or (worker and receipts.packet(entry, content)))
+        if kind == "user" and not worker:
+            if _tool_result(content):
+                relayed = False
+            elif _relayed_entry(entry, content):
+                relayed = True
+        if boundary or compact or (kind == "assistant" and relayed):
+            yield from turn.paired()
+            reads.current_turn = False
+            turn = receipts.Turn()
+            relayed = False
+            if compact and not history:
+                return
+            if boundary or compact:
+                yield entry, content
+                continue
+        if history or reads.in_directory(entry):
+            turn.add(entry, content, reads.event.get("tool_use_id"))
+    yield from turn.paired()
 
 
 # The origins Claude Code gives the prompt entries it relays.
@@ -157,8 +176,10 @@ RELAYED_ORIGINS = frozenset({"task-notification", "peer"})
 def _relayed_entry(entry, content):
     """Whether a user entry is a message the client relayed: a notification, a hand-back or a peer's message."""
     origin = entry.get("origin")
-    if isinstance(origin, dict) and origin.get("kind") in RELAYED_ORIGINS:
+    if isinstance(origin, dict) and isinstance(origin.get("kind"), str) and origin["kind"] in RELAYED_ORIGINS:
         return True
+    if not isinstance(content, (str, list)):
+        return False
     text = content if isinstance(content, str) else next(
         (block.get("text") for block in content or [] if isinstance(block, dict) and block.get("type") == "text"), None)
     return relay(text) is not None
@@ -178,17 +199,12 @@ def transcript(path, names, *, event, loads_needed=lambda announced, loaded: Tru
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
     reads = receipts.Reads({(name, None) for name in names}, event=event)
-    announced, in_turn, relayed = [], True, False
+    announced, in_turn = [], True
     try:
         for entry, content in _scoped_entries(path, reads):
             kind = entry.get("type")
             reads.observe(entry)
-            if kind == "user" and in_turn and not event.get("agent_id") and not _prompt(entry, content):
-                if _relayed_entry(entry, content):
-                    relayed = True
-                elif _tool_result(content):
-                    relayed = False
-            if in_turn and ((kind == "user" and _prompt(entry, content)) or (kind == "assistant" and relayed)):
+            if in_turn and not reads.current_turn:
                 in_turn = False
                 if not loads_needed(announced, reads.available):
                     break

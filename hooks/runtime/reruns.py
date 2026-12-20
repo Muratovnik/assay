@@ -28,7 +28,7 @@ from . import receipts
 from .midturn import SHELLS, _path
 # What a command line runs is decided in predicates, which the hook entry reads before loading this module.
 from .predicates import MAX_COMMAND, SEGMENT, TAIL, WRITES, signature
-from .skill_gate import _lines, _prompt
+from .skill_gate import _prompt, _scoped_entries
 
 RULE = "rerun-diagnostic-reproducer"
 RULES = (RULE,)
@@ -113,22 +113,18 @@ def _owner(entry, content):
     return not text.lstrip().startswith("<task-notification>")
 
 
-def _completed(content, kind, current, results):
-    """Pair calls with subsequent results in a newest-first scan. A refused call never ran."""
+def _completed(content, current, cwd):
+    """Program failures count as runs. A denied command has no exit code."""
     for block in reversed(content):
-        if not isinstance(block, dict):
+        if not isinstance(block, dict) or not (result := receipts.outcome(block)):
             continue
-        if kind == "user" and block.get("type") == "tool_result":
-            ident, output = block.get("tool_use_id"), block.get("content")
-            if isinstance(ident, str) and ident and ident != current:
-                error = block.get("is_error", False)
-                if error is False or (error is True and isinstance(output, str)
-                                      and re.match(r"Exit code:?\s+-?\d+\b", output)):
-                    results[ident] = not error
-        if kind == "assistant" and block.get("type") == "tool_use":
-            ident, tool, data = block.get("id"), block.get("name"), block.get("input")
-            if isinstance(ident, str) and ident in results and isinstance(tool, str) and isinstance(data, dict):
-                yield ident, tool, data, results.pop(ident)
+        ident, tool, data = block.get("id"), block.get("name"), block.get("input")
+        if ident == current or not isinstance(tool, str) or not isinstance(data, dict):
+            continue
+        if result.cwd is not None and result.cwd != cwd:
+            continue
+        if result.error is False or (result.error is True and re.match(r"Exit code:?\s+-?\d+\b", result.text)):
+            yield ident, tool, data, not result.error
 
 
 def scan(path, wanted, current=None, *, event=None):
@@ -140,24 +136,15 @@ def scan(path, wanted, current=None, *, event=None):
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
     reads = receipts.Reads({(SKILL, REFERENCE)}, event=event)
-    results, counted = {}, set()
+    counted = set()
     owner, in_request, counting, reading = None, True, True, True
     try:
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
-                continue
-            # A message from the owner resets every tree. Each run carries its own directory.
-            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
-                continue
+        for entry, content in _scoped_entries(path, reads, history=True):
             kind = entry.get("type")
             if kind == "system" and entry.get("subtype") == "compact_boundary":
                 reading = False
             if reading:
                 reads.observe(entry)
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
             if kind == "user" and in_request and isinstance(content, (str, list)) and _owner(entry, content):
                 in_request = counting = False
                 owner = entry.get("promptId") or entry.get("uuid")
@@ -166,7 +153,7 @@ def scan(path, wanted, current=None, *, event=None):
                 break
             if not counting or not isinstance(content, list):
                 continue
-            for ident, tool, data, ok in _completed(content, kind, current, results):
+            for ident, tool, data, ok in _completed(content, current, entry.get("cwd")):
                 if tool in WRITES and ok and wanted.changed(data.get("file_path"), entry.get("cwd")):
                     counting = False
                     break

@@ -25,7 +25,7 @@ marked as an assumption; the retry passes.
 
 The claim check fires only on positive evidence. A file the transcript shows no
 Read of, for example one printed with a shell command, leaves it silent, and so
-does a URL that a shell command also names. It reads the transcript tail the
+does a URL also targeted by a successful shell download. It reads the transcript tail the
 skill gate reads and stores nothing; the browser, fetch, search and question checks each
 store one hashed key per request and agent, the note on a cut page one per page too.
 """
@@ -39,16 +39,16 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 
 from .patches import failed
+from .predicates import FETCH as DOWNLOAD, MAX_COMMAND, PROBE, SEGMENT, SHELLS
 from .predicates import browser_observation, owner_question, page_reader
-from .receipts import Reads
-from .skill_gate import HANDBACK, _prompt, _scoped_entries
+from .receipts import Reads, outcome
+from .skill_gate import HANDBACK, _scoped_entries
 from .state import put_bounded
 
 MAX_CLAIMS = 3
 MAX_LINE = 2_000
 FETCH = "WebFetch"
 SEARCH = "WebSearch"
-SHELLS = frozenset({"Bash", "PowerShell"})
 # A line claiming a whole source was read; the reference must sit on the same line.
 CLAIM = re.compile(r"целиком|полностью|in full\b|in its entirety|entire(?:ly)?\b|end to end|cover to cover"
                    r"|from start to finish|whole (?:file|page|paper|article|document|text|source)", re.I)
@@ -350,12 +350,6 @@ def _covered(reads):
     return reached >= max(totals)
 
 
-def _text(content):
-    if isinstance(content, str):
-        return content
-    return "\n".join(part.get("text", "") for part in content or [] if isinstance(part, dict))
-
-
 def ledger(path, *, event, needed=False):
     """(claims, reads, fetched, shell) from a transcript's tail, or None when it cannot be read.
 
@@ -367,26 +361,15 @@ def ledger(path, *, event, needed=False):
     """
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
-    claims, reads, fetched_urls, shell, results, in_turn = [], {}, set(), [], {}, True
+    claims, reads, fetched_urls, shell = [], {}, set(), []
     try:
         scope = Reads((), event=event)
         for entry, content in _scoped_entries(path, scope):
             completed = scope.observe(entry)
             kind = entry.get("type")
-            if kind == "user":
-                if _prompt(entry, content):
-                    results.clear()
-                    in_turn = False
-                    if not claims and not needed:
-                        break  # Nothing to check: earlier reads would go unused.
-                if not scope.in_directory(entry):
-                    continue
-                for block in content if isinstance(content, list) else []:
-                    # An id that is not a string names no call.
-                    if (isinstance(block, dict) and block.get("type") == "tool_result"
-                            and isinstance(block.get("tool_use_id"), str)):
-                        results[block["tool_use_id"]] = (entry.get("toolUseResult"), _text(block.get("content")))
-                continue
+            in_turn = scope.current_turn
+            if not in_turn and not claims and not needed:
+                break  # Nothing to check: earlier reads would go unused.
             if kind != "assistant" or not isinstance(content, list):
                 continue
             for block in content:
@@ -402,7 +385,8 @@ def ledger(path, *, event, needed=False):
                 elif block.get("id") not in completed:
                     continue
                 elif block.get("name") == "Read" and isinstance(data.get("file_path"), str):
-                    span = _range(data, *results.pop(block["id"], (None, None)))
+                    result = outcome(block)
+                    span = _range(data, result.metadata, result.text)
                     if span:
                         reads.setdefault(data["file_path"], []).append(span)
                 elif block.get("name") == FETCH and isinstance(data.get("url"), str):
@@ -412,6 +396,19 @@ def ledger(path, *, event, needed=False):
     except (OSError, ValueError):
         return None
     return claims, reads, fetched_urls, shell
+
+
+def _downloads(command):
+    """Only the target of a download can qualify, even when another command prints a URL."""
+    for part in SEGMENT.split(command[:MAX_COMMAND]):
+        verb = DOWNLOAD.search(part)
+        if not verb:
+            continue
+        args = part[verb.end():].split("|", 1)[0]
+        if not PROBE.search(args):
+            target = re.search(r"""https?://[^\s'"`<>]+""", args)
+            if target:
+                yield target[0].rstrip("/")
 
 
 def _handle(url):
@@ -585,13 +582,14 @@ def contradicted(claims, reads, fetched_urls, shell):
     files it ends; the claim holds when one of them was read in full, or read
     over the line range the claim states right after the name.
     """
+    downloaded = {url for command in shell for url in _downloads(command)} if fetched_urls else set()
     found = []
     for line in claims:
         for name, spans in _claimed(line[:MAX_LINE], reads):
             found.append(f"{name}: only {_span(spans)} were read")
         for url in fetched_urls:
             handle = _handle(url)
-            if (url in line or handle in line) and not any(handle in command for command in shell):
+            if (url in line or handle in line) and url.rstrip("/") not in downloaded:
                 found.append(f"{url}: opened only through WebFetch, whose result is a model's summary unless "
                              "the site returned the page itself")
     return list(dict.fromkeys(found))[:MAX_CLAIMS]

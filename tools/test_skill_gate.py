@@ -233,6 +233,50 @@ class SkillGateTests(unittest.TestCase):
                 self.assertNotIn("permissionDecision", output)
                 self.assertIn("assay:evidence-research", output["additionalContext"])
 
+    def test_only_a_unique_current_failure_can_refuse_a_fetch(self):
+        skill = "evidence-research"
+        call, result = delivery(skill)
+        failure = delivery(skill, error=True)[1]
+        other = called("other.txt", "Read")
+        other["message"]["content"][0]["id"] = "s1"
+        stale = delivery(skill, ident="stale", output="old")
+        worker = {"isMeta": True, "origin": {"kind": "coordinator"}, **prompt("next packet")}
+        for case, entries, expected in (
+            ("duplicate failure", [other, call, failure], "note"),
+            ("duplicate success", [other, call, result], "note"),
+            ("reverse order", [call, other, failure], "note"),
+            ("separate prompt", [other, prompt(), call, failure], "deny"),
+            ("peer", [call, failure, said("Done."), session_message()], "note"),
+            ("handback", [call, failure, said("Done."), hand_back()], "note"),
+            ("changed cwd", [call, failure, said("Done."), {**hand_back(), "cwd": "other"}], "note"),
+            ("packet", [call, failure, said("Done."), worker], "note"),
+            ("during work", [call, failure, hand_back()], "deny"),
+            ("compact", [call, failure, BOUNDARY], "note"),
+            ("later failure", [*stale, call, failure], "deny"),
+            ("later stale", [call, failure, *stale], "note"),
+            ("recovered", [call, failure, *delivery(skill, ident="ok")], "silent"),
+            ("same id retry", [call, failure, call, result], "silent"),
+            ("same id later failure", [other, result, call, failure], "deny"),
+            ("prior success", [call, result, said("Done."), hand_back()], "silent"),
+        ):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as state:
+                path = self.transcript(prompt(), *entries)
+                event = {**self.base, "hook_event_name": "PreToolUse", "tool_name": "WebFetch",
+                         "tool_input": {"url": "https://docs.example.dev/guide"}, "transcript_path": path,
+                         "prompt_id": "now"}
+                if worker in entries:
+                    event.update(agent_id="worker", agent_transcript_path=path)
+                response, error = process(event, "claude", {"CLAUDE_PLUGIN_DATA": state})
+                self.assertIsNone(error)
+                if expected == "silent":
+                    self.assertEqual({}, response)
+                else:
+                    self.assertIn("hookSpecificOutput", response)
+                    output = response["hookSpecificOutput"]
+                    self.assertEqual(expected, output.get("permissionDecision", "note"))
+                    field = "additionalContext" if expected == "note" else "permissionDecisionReason"
+                    self.assertIn("assay:" + skill, output[field])
+
     def test_parallel_calls_match_their_results_by_id_and_only_visible_text_counts(self):
         a, b = delivery("code-change", via_read=True)
         c, d = delivery("test-writing", ident="other", error=True)
@@ -258,6 +302,9 @@ class SkillGateTests(unittest.TestCase):
         event = {**self.base, "hook_event_name": "PreToolUse", "tool_use_id": "decision"}
         self.assertFalse(skill_gate.transcript(path, NAMES, event=event)[1].available)
         self.assertEqual({"code-change"}, skill_gate.transcript(path, NAMES, event=self.base)[1].available)
+        decision = call["message"]["content"].pop()
+        path = self.transcript(prompt(), call, {"type": "assistant", "message": {"content": [decision]}}, result)
+        self.assertFalse(skill_gate.transcript(path, NAMES, event=event)[1].available)
 
     def test_only_the_missing_skill_is_named_in_the_reason(self):
         path = self.transcript(prompt(), *delivery("code-change"))

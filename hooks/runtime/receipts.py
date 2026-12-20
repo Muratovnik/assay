@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 from .predicates import LOADED_SKILL, MAX_COMMAND, SHELLS
 
@@ -51,6 +52,14 @@ def prompt(entry, content):
             and not any(block.get("type") == "tool_result" for block in blocks))
 
 
+def packet(entry, content):
+    """A message from the coordinator starts a resumed subagent's next packet."""
+    origin = entry.get("origin")
+    return entry.get("isMeta") is True and (
+        (isinstance(origin, dict) and origin.get("kind") == "coordinator")
+        or (isinstance(content, str) and content.lstrip().startswith("The coordinator sent a message")))
+
+
 def _text(content):
     if isinstance(content, str):
         return content
@@ -92,6 +101,73 @@ def path_targets(value, wanted, *, read=False):
     return found
 
 
+class Outcome(NamedTuple):
+    prompt: str | None
+    error: bool
+    text: str
+    cwd: str | None
+    metadata: object
+
+
+class Turn:
+    """Hold one turn until older calls can no longer make an id ambiguous."""
+
+    def __init__(self):
+        self.entries = []
+        self.calls = {}
+        self.results = {}
+
+    def add(self, entry, content, current):
+        self.entries.append((entry, content))
+        kind = entry.get("type")
+        message = entry.get("message")
+        if not isinstance(content, list) or message.get("role", kind) != kind:
+            return
+        prompt_id = entry.get("promptId", entry.get("prompt_id"))
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if kind == "assistant" and block.get("type") == "tool_use":
+                ident = block.get("id")
+                if isinstance(ident, str) and ident:
+                    if ident == current:
+                        self.results.clear()  # A later result was not available at this decision.
+                    self.calls[ident] = None if ident in self.calls else (block, prompt_id)
+            if kind == "user" and block.get("type") == "tool_result":
+                ident = block.get("tool_use_id")
+                if isinstance(ident, str) and ident:
+                    if ident in self.calls:
+                        # A result before this call belongs to an earlier attempt with the same id.
+                        self._pair(ident)
+                    result = Outcome(prompt_id, block.get("is_error", False), _text(block.get("content")),
+                                     entry.get("cwd"), entry.get("toolUseResult"))
+                    if ident in self.results and self.results[ident] != result:
+                        self.results[ident] = None
+                    else:
+                        self.results[ident] = result
+
+    def _pair(self, ident):
+        call = self.calls.pop(ident)
+        result = self.results.pop(ident, None)
+        if call and result:
+            block, request = call
+            if request is None or result.prompt is None or request == result.prompt:
+                block[_OUTCOME] = result._replace(prompt=request if request is not None else result.prompt)
+
+    def paired(self):
+        for ident in list(self.calls):
+            self._pair(ident)
+        return self.entries
+
+
+# This key cannot come from JSON, even when a tool supplies its own result fields.
+_OUTCOME = object()
+
+
+def outcome(block):
+    return block.get(_OUTCOME)
+
+
 class Reads:
     """One bounded, newest-first scan for (skill, reference or None) in one agent's context.
 
@@ -107,8 +183,7 @@ class Reads:
         self.supplied = set()
         self.attempted = set()
         self.failed = set()
-        self._current_turn = True
-        self._results = {}
+        self.current_turn = True
         self._expected = {}
 
     @property
@@ -141,17 +216,7 @@ class Reads:
         if contains(output, self._expected[pair]):
             (self.supplied if supplied else self.confirmed).add(pair)
 
-    def _result(self, block, prompt):
-        ident = block.get("tool_use_id")
-        if not isinstance(ident, str) or not ident:
-            return
-        result = (prompt, block.get("is_error", False), _text(block.get("content")))
-        if ident in self._results and result != self._results[ident]:
-            self._results[ident] = None  # Two different outcomes cannot identify one delivery.
-        else:
-            self._results[ident] = result
-
-    def _call(self, block, prompt):
+    def _call(self, block):
         """Return the call id only when its later matching result reports success."""
         data, ident = block.get("input"), block.get("id")
         if not isinstance(data, dict) or not isinstance(block.get("name"), str):
@@ -159,19 +224,16 @@ class Reads:
         targets = _targets(block["name"], data, self.wanted)
         latest = targets - self.attempted
         self.attempted.update(targets)
-        result = self._results.pop(ident, None) if isinstance(ident, str) else None
-        if not result:
+        result = outcome(block)
+        if not result or (result.cwd is not None and result.cwd != self.event.get("cwd")):
             return
-        previous, error, output = result
-        if previous is not None and prompt is not None and previous != prompt:
-            return
-        if error is True and self._current_turn and block["name"] in ("Read", "Skill"):
+        if result.error is True and self.current_turn and block["name"] in ("Read", "Skill"):
             current = self.event.get("prompt_id")
-            if not current or (prompt in (None, current) and previous in (None, current)):
+            if not current or result.prompt in (None, current):
                 self.failed.update(latest)
-        elif error is False:
+        elif result.error is False:
             for pair in targets:
-                self._match(pair, output)
+                self._match(pair, result.text)
             return ident
 
     def observe(self, entry):
@@ -181,9 +243,6 @@ class Reads:
         kind = entry.get("type")
         message = entry.get("message")
         content = message.get("content") if isinstance(message, dict) else None
-        if kind == "user" and prompt(entry, content):
-            self._results.clear()
-            self._current_turn = False
         if not self.in_directory(entry):
             return ()
         attachment = entry.get("attachment")
@@ -197,32 +256,20 @@ class Reads:
             return ()
         if not isinstance(message, dict) or message.get("role", kind) != kind:
             return ()
-        prompt_id = entry.get("promptId", entry.get("prompt_id"))
         blocks = [part for part in content if isinstance(part, dict)] if isinstance(content, list) else []
-        if kind == "assistant":
-            current = self.event.get("tool_use_id")
-            ids = set()
-            for block in blocks:
-                ident = block.get("id")
-                if block.get("type") != "tool_use" or not isinstance(ident, str):
-                    continue
-                if current and ident == current:
-                    # The action and the other calls in its batch preceded all their results.
-                    self.confirmed.clear()
-                    self.supplied.clear()
-                    self.attempted.clear()
-                    self.failed.clear()
-                    self._results.clear()
-                    return ()
-                if ident in ids:
-                    self._results.pop(ident, None)
-                ids.add(ident)
+        current = self.event.get("tool_use_id")
+        if kind == "assistant" and current and any(
+                block.get("type") == "tool_use" and block.get("id") == current for block in blocks):
+            # The action and the other calls in its batch preceded all their results.
+            self.confirmed.clear()
+            self.supplied.clear()
+            self.attempted.clear()
+            self.failed.clear()
+            return ()
         completed = []
         for block in blocks:
-            if kind == "user" and block.get("type") == "tool_result":
-                self._result(block, prompt_id)
             if kind == "assistant" and block.get("type") == "tool_use":
-                ident = self._call(block, prompt_id)
+                ident = self._call(block)
                 if ident:
                     completed.append(ident)
         if kind == "user" and (text := _text(content)):

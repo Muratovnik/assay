@@ -214,7 +214,10 @@ class NoteTests(unittest.TestCase):
                 self.assertEqual({}, self.run_event(self.pre(path)))
         denied = result("r4", "permission denied")
         denied["message"]["content"][0]["is_error"] = True
-        for i, fourth in enumerate(([current(4)], run(3), [current(4), result("other")], [current(4), denied])):
+        for i, fourth in enumerate(([current(4)], run(3), [current(4), result("other")], [current(4), denied],
+                                    [{**current(4), "promptId": "a"}, {**result("r4"), "promptId": "b"}],
+                                    [current(4), result("r4"), denied],
+                                    [call("echo", "r4"), current(4), result("r4")])):
             with self.subTest(fourth=fourth):
                 path = self.transcript(owner(prompt_id=f"partial{i}"), runs(1, 3), fourth, current(5))
                 self.assertEqual({}, self.run_event(self.pre(path)))
@@ -247,6 +250,14 @@ class NoteTests(unittest.TestCase):
             receipt["message"]["content"][0]["is_error"] = error
             transcript = self.transcript(owner(prompt_id=str(i)), runs(1, 4), edit, receipt, current(5))
             self.assertIn("run 5", self.note(self.run_event(self.pre(transcript))))
+
+    def test_ambiguous_edit_does_not_restart_the_count(self):
+        denied = result("edit", "permission denied")
+        denied["message"]["content"][0]["is_error"] = True
+        edit = call("", "edit", "Edit")
+        edit["message"]["content"][0]["input"] = {"file_path": "tmp/e2e/run.ps1"}
+        transcript = self.transcript(owner(), runs(1, 4), edit, result("edit"), denied, current(5))
+        self.assertIn("run 5", self.note(self.run_event(self.pre(transcript))))
 
     def test_task_notifications_and_a_compaction_do_not_restart_the_count(self):
         path = self.transcript(owner(), run(1), notification("p2"), runs(2, 3), *summary(), run(4),
