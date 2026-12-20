@@ -145,7 +145,7 @@ def browser_observation(tool, data):
     return "capture" if _CAPTURE.search(script) else None
 
 
-# A Read of this file loads the skill it names, as the Skill tool does.
+# This identifies the requested skill. Delivery also needs a matching result.
 LOADED_SKILL = re.compile(r"[\\/]skills[\\/]([a-z][a-z0-9-]{0,63})[\\/]SKILL\.md$")
 
 SEPARATOR = re.compile(r"[\\/]")

@@ -103,7 +103,6 @@ REVIEW = re.compile(r"\b(?:review|reviewer|audit|auditor)\b|ревью|ауди�
 # A worker that fixes or implements review findings is not the review.
 REPAIR = re.compile(r"\bfix|\bimplement|^code\b|исправ|реализ", re.I)
 REVIEWER = re.compile(r"review|audit", re.I)
-REFERENCE_PATH = re.compile(r"[\\/]([a-z][a-z0-9-]{0,63})[\\/]references[\\/]([\w.-]+\.md)$")
 SEPARATOR = re.compile(r"[\\/]")
 
 
