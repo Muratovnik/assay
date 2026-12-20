@@ -1,0 +1,130 @@
+"""Decode native apply_patch requests separately from evidence of completed edits."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from itertools import groupby
+import os
+import re
+
+from route_evidence.core import loads
+
+HEADER = re.compile(r"\*\*\* (Add|Update|Delete) File: (.+)")
+SUCCESS = "Success. Updated the following files:"
+CODEX_OUTPUT = re.compile(r"\A(?:Exit code: 0\nWall time: [0-9]+(?:\.[0-9]+)? seconds\n"
+                          r"|Chunk ID: [\w-]+\nWall time: [0-9]+(?:\.[0-9]+)? seconds\nProcess exited with code 0\n"
+                          r"(?:Original token count: \d+\n)?)(?:Final output|Output):\n")
+
+
+def failed(response):
+    return (any(response.get(k) for k in ("error", "is_error", "isError", "interrupted", "cancelled",
+                                          "canceled", "session_id", "backgroundTaskId"))
+            or response.get("success", True) is not True
+            or any(type(response[k]) is not int or response[k] != 0
+                   for k in ("exit_code", "exitCode") if k in response))
+
+
+def _lines(text):
+    return (line.rstrip() for line in text.splitlines() if line.strip())
+
+
+def loses(old, new):
+    """Pure additions preserve all old nonblank lines in order, including repeats."""
+    remaining = _lines(new)
+    return any(line not in remaining for line in _lines(old))
+
+
+@dataclass(frozen=True)
+class Change:
+    kind: str
+    path: str
+    old: str = ""
+    new: str = ""
+    context: str = ""
+    loses_lines: bool = False
+
+
+def _update(path, body):
+    if body and body[-1] == "*** End of File":
+        body.pop()
+    old, new, context = [], [], []
+    lost = False
+    for changed, lines in groupby(body, key=lambda line: line.startswith(("-", "+"))):
+        if changed:
+            removed, added = [], []
+            for line in lines:
+                target = removed if line.startswith("-") else added
+                target.append(line[1:])
+            # A line reintroduced beyond unchanged context cannot cover a loss here.
+            lost |= loses("\n".join(removed), "\n".join(added))
+            old.extend(removed)
+            new.extend(added)
+        else:
+            for line in lines:
+                if not line or line.startswith(" "):
+                    context.append(line[1:])
+                elif line != "@@" and not line.startswith("@@ "):
+                    return None
+    if not (old or new) or body[-1].startswith("@@"):
+        return None
+    return Change("Update", path, "\n".join(old), "\n".join(new), "\n".join(context), lost)
+
+
+def requested(data):
+    command = data.get("command") if isinstance(data, dict) else None
+    if not isinstance(command, str):
+        return ()
+    lines = command.replace("\r\n", "\n").removesuffix("\n").split("\n")
+    if lines[0] != "*** Begin Patch" or lines[-1] != "*** End Patch":
+        return ()
+    result, seen = [], set()
+    i = 1
+    while i < len(lines) - 1:
+        header = HEADER.fullmatch(lines[i])
+        if not header:
+            return ()
+        kind, path = header.groups()
+        key = os.path.normcase(os.path.normpath(path))
+        if key in seen or path.strip() != path or not path.isprintable():
+            return ()
+        seen.add(key)
+        i += 1
+        start = i
+        while i < len(lines) - 1 and not HEADER.fullmatch(lines[i]):
+            i += 1
+        body = lines[start:i]
+        if kind == "Add" and all(line.startswith("+") for line in body):
+            change = Change(kind, path, new="\n".join(line[1:] for line in body))
+        elif kind == "Delete" and not body:
+            change = Change(kind, path)
+        elif kind == "Update":
+            change = _update(path, body)
+            if change is None:
+                return ()
+        else:
+            return ()
+        result.append(change)
+    return tuple(result)
+
+
+def changes(data, response):
+    if isinstance(response, str) and response.startswith("{"):
+        try:
+            response = loads(response)
+        except (ValueError, RecursionError):
+            return ()
+    if isinstance(response, dict):
+        meta = response.get("metadata", {})
+        if not isinstance(meta, dict) or any(
+                failed(part) or "status" in part or part.get("stderr") for part in (response, meta)):
+            return ()
+        response = response.get("output")
+    if not isinstance(response, str):
+        return ()
+    output = CODEX_OUTPUT.sub("", response.replace("\r\n", "\n"), count=1)
+    rows = output.removesuffix("\n").split("\n")
+    if rows[0] != SUCCESS:
+        return ()
+    edits = requested(data)
+    status = {"Add": "A", "Update": "M", "Delete": "D"}
+    expected = {f"{status[c.kind]} {c.path}" for c in edits}
+    return edits if len(rows) == len(edits) + 1 and set(rows[1:]) == expected else ()

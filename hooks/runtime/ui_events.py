@@ -5,6 +5,8 @@ import re
 
 from route_evidence.core import loads
 
+from .patches import changes, failed as _failed
+
 MARKER = "ASSAY_UI_REVIEW "
 FIELDS = {"build", "scenario", "state", "data", "mode", "status"}
 UI_FILE = re.compile(r"\.(?:[cm]?[jt]sx?|vue|svelte|astro|html?|xaml|xml|dart|swift|qml)$", re.I)
@@ -15,11 +17,6 @@ CONTROL = re.compile(r"(?<![\w$])<(?:[\w.-]*?(?:button|dialog|modal|input|label|
 NATIVE = re.compile(r"(?<![\w.])(?:Button|Text)\s*\(")
 CLOSE = re.compile(r"\b(?:close|dismiss|CloseButton|DialogClose|закрыть)\b|[×✕✖]", re.I)
 DIALOG = re.compile(r"\b(?:[\w.-]{0,64}(?:dialog|modal|sheet|drawer)|showModal)\b", re.I)
-HEADER = re.compile(r"\*\*\* (Add|Update) File: (.+)")
-SUCCESS = "Success. Updated the following files:"
-CODEX_OUTPUT = re.compile(r"\A(?:Exit code: 0\nWall time: [\d.]+ seconds\n"
-                          r"|Chunk ID: [\w-]+\nWall time: [\d.]+ seconds\nProcess exited with code 0\n"
-                          r"(?:Original token count: \d+\n)?)(?:Final output|Output):\n")
 
 
 def _signal(path, old, new, context):
@@ -46,59 +43,9 @@ def _signal(path, old, new, context):
     return "surface"
 
 
-def _patch(command, response):
-    if not isinstance(command, str) or not isinstance(response, str):
-        return set()
-    lines, result = command.splitlines(), CODEX_OUTPUT.sub("", response, count=1).splitlines()
-    if (not lines or lines[0] != "*** Begin Patch" or lines[-1] != "*** End Patch"
-            or not result or result[0] != SUCCESS):
-        return set()
-    confirmed = set(result[1:])
-    signals = set()
-    path = None
-    old, new, context = [], [], []
-    for line in lines[1:]:
-        if line.startswith("*** "):
-            if path:
-                signals.add(_signal(path, "\n".join(old), "\n".join(new), "\n".join(context)))
-            old, new, context = [], [], []
-            header = HEADER.fullmatch(line)
-            path = None
-            if header:
-                status = "A " if header[1] == "Add" else "M "
-                if status + header[2] in confirmed:
-                    path = header[2]
-        elif path:
-            if line.startswith("+"):
-                new.append(line[1:])
-            elif line.startswith("-"):
-                old.append(line[1:])
-            elif line.startswith(" "):
-                context.append(line[1:])
-    return signals - {None}
-
-
-def _failed(response):
-    return (any(response.get(k) for k in ("error", "is_error", "isError", "interrupted", "session_id",
-                                          "backgroundTaskId"))
-            or response.get("success", True) is not True
-            or any(type(response[k]) is not int or response[k] != 0
-                   for k in ("exit_code", "exitCode") if k in response))
-
-
 def edits(client, tool, data, response):
     if client == "codex" and tool == "apply_patch":
-        if isinstance(response, str) and response.startswith("{"):
-            try:
-                response = loads(response)
-            except ValueError:
-                return set()
-        if isinstance(response, dict):
-            meta = response.get("metadata", {})
-            if _failed(response) or not isinstance(meta, dict) or _failed(meta):
-                return set()
-            response = response.get("output")
-        return _patch(data.get("command"), response)
+        return {_signal(c.path, c.old, c.new, c.context) for c in changes(data, response)} - {None}
     if (client != "claude" or tool not in ("Write", "Edit")
             or not isinstance(response, dict) or _failed(response)):
         return set()
