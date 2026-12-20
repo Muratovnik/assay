@@ -518,7 +518,10 @@ these forms:
 The check fires only on positive evidence. Printing a file in a shell leaves
 no `Read` entry. A successful download command targeting a URL can explain a
 second source of evidence. A printed URL or an unsuccessful fetch cannot.
-Verify the passage separately. Reads before the latest compaction are not
+The shell check looks for literal download targets. A URL in a request
+header or data argument can refer to a different page. Variables, wrappers,
+complex quoting and command chains can hide the actual request or its
+status. Verify the passage separately. Reads before the latest compaction are not
 counted. A subagent's transcript records no line counts, so there a ranged read
 counts as reaching the end only when it returned fewer lines than its limit, and
 a plain `Read` counts as complete. The skill gate's feedback takes priority at the

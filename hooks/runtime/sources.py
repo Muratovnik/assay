@@ -40,8 +40,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from . import events
 from .patches import failed
-from .predicates import FETCH as DOWNLOAD, MAX_COMMAND, PROBE, SEGMENT, SHELLS
-from .predicates import browser_observation, owner_question, page_reader
+from .predicates import SHELLS, browser_observation, downloads, owner_question, page_reader
 from .receipts import Reads, outcome
 from .skill_gate import HANDBACK, _scoped_entries
 from .state import put_bounded
@@ -403,19 +402,6 @@ def ledger(path, *, event, needed=False):
     return claims, reads, fetched_urls, shell
 
 
-def _downloads(command):
-    """Only the target of a download can qualify, even when another command prints a URL."""
-    for part in SEGMENT.split(command[:MAX_COMMAND]):
-        verb = DOWNLOAD.search(part)
-        if not verb:
-            continue
-        args = part[verb.end():].split("|", 1)[0]
-        if not PROBE.search(args):
-            target = re.search(r"""https?://[^\s'"`<>]+""", args)
-            if target:
-                yield target[0].rstrip("/")
-
-
 def _handle(url):
     """The most specific part of a URL a sentence or a command would repeat."""
     bare = re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
@@ -587,7 +573,7 @@ def contradicted(claims, reads, fetched_urls, shell):
     files it ends; the claim holds when one of them was read in full, or read
     over the line range the claim states right after the name.
     """
-    downloaded = {url for command in shell for url in _downloads(command)} if fetched_urls else set()
+    downloaded = {url.rstrip("/") for command in shell for url in downloads(command)} if fetched_urls else set()
     found = []
     for line in claims:
         for name, spans in _claimed(line[:MAX_LINE], reads):

@@ -177,6 +177,20 @@ class SignTableTests(unittest.TestCase):
         self.assertEqual(["midturn-evidence-research"], self.rules(
             "Bash", {"command": f"curl -s http://localhost:1/x; curl -sL {DOCS}"}))
 
+    def test_fetch_cues_and_claim_checks_share_literal_targets(self):
+        for command in (f"curl -H 'Referer: {DOCS}' http://localhost/",
+                        f"curl --referer {DOCS} http://127.0.0.1/",
+                        f"printf 'example; curl {DOCS}'", f"printf '%s' ';' curl {DOCS}",
+                        f"curl http://localhost/; printf '%s' ';' curl {DOCS}",
+                        f"curl-info {DOCS}", f"curl -sI {DOCS}", f"curl {DOCS} >/dev/null"):
+            with self.subTest(command=command):
+                self.assertEqual([], self.rules("Bash", {"command": command}))
+        for command in (f"curl -H 'Referer: http://localhost/' {DOCS}",
+                        f"curl --referer http://localhost --url={DOCS}",
+                        f"curl -i '{DOCS}?a=1&b=2'", f"echo x; wget --header='Origin: local' {DOCS}"):
+            with self.subTest(command=command):
+                self.assertEqual(["midturn-evidence-research"], self.rules("Bash", {"command": command}))
+
     def test_evidence_names_a_file_or_a_host_never_a_url(self):
         self.assertEqual([("midturn-code-change", "app.py")], midturn.signs("Edit", {"file_path": APP}))
         self.assertEqual([("midturn-evidence-research", "docs.example.dev")],

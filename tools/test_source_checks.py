@@ -316,6 +316,31 @@ class SourceCheckTests(unittest.TestCase):
                 self.assertIn("only through WebFetch", self.feedback(self.stop(
                     prompt(), fetch, shell, said("I read PMC12042776 in full."))))
 
+    def test_download_target_and_argument_urls_are_distinct_at_handoff(self):
+        elsewhere = "https://elsewhere.dev/manual"
+        fetch = [tool("WebFetch", {"url": PAGE}, "w"), returned("w", "Summary")]
+        claim = said("I read PMC12042776 in full.")
+        for pattern in ('curl -sL -H "Referer: {other}" {target}',
+                        "curl --referer '{other}' --url '{target}'",
+                        "curl -d '{other}' {target}",
+                        "wget --referer={other} {target}",
+                        "Invoke-WebRequest -Headers @{{Referer='{other}'}} -Uri '{target}'"):
+            for target, other in ((elsewhere, PAGE), (PAGE, elsewhere)):
+                command = pattern.format(target=target, other=other)
+                with self.subTest(command=command):
+                    via_shell = [tool("Bash", {"command": command}, "b"), returned("b", "data")]
+                    reply = self.stop(prompt(), fetch, via_shell, claim)
+                    if target == PAGE:
+                        self.assertEqual({}, reply)
+                    else:
+                        self.assertIn("only through WebFetch", self.feedback(reply))
+        for command in (f"printf '%s' 'example; curl {PAGE}'", f"curl -sI {PAGE}",
+                        f"echo ok # example; wget {PAGE}", f"wget --spider {PAGE}",
+                        f"printf '%s' ';' curl {PAGE}", f"curl {PAGE} >/dev/null"):
+            with self.subTest(command=command):
+                shell = [tool("Bash", {"command": command}, "b"), returned("b", "data")]
+                self.assertIn("only through WebFetch", self.feedback(self.stop(prompt(), fetch, shell, claim)))
+
     def test_without_a_claim_or_after_a_continuation_the_check_is_silent(self):
         partial = read("r1", 1, 200, 900, limit=200)
         self.assertEqual({}, self.stop(prompt(), partial, said("researcher.py lines 1-200 set the default.")))

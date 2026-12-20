@@ -180,13 +180,18 @@ SKILL_FILE = re.compile(r"(?:^|[\\/])SKILL\.md$|[\\/]skills?[\\/][a-z][a-z0-9-]*
 # A shell command that fetches: the verb must open a command, so a commit message that
 # mentions curl does not count.
 FETCH = re.compile(r"(?:^|[;&|(`\n]|\$\()\s*(?:(?:\w+=\S+\s+)|(?:\$[\w:.]+\s*=\s*))*(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)"
-                   r"(?:\.exe)?\b", re.I)
+                   r"(?:\.exe)?(?=\s|$)", re.I)
 URL = re.compile(r"https?://(\[[0-9a-f:]+\]|[^\s/:<>()\"'`\[\]]+)", re.I)
 LOCAL = re.compile(r"^(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[?::1\]?|[^.]*\.localhost|[^.]*\.test|"
                    r"host\.docker\.internal|example\.(?:com|org|net))$", re.I)
-# A reachability probe throws the body away or asks for the headers only.
-PROBE = re.compile(r"(?:^|\s)(?:-o|--output|-OutFile)\s+(?:/dev/null|nul|\$null)\b|\s>\s*(?:/dev/null|nul|\$null)\b"
-                   r"|(?:^|\s)(?:-I|--head)\b|-X\s+HEAD\b|-Method\s+Head\b", re.I)
+# Options whose argument can itself be a URL without being the download target.
+_VALUE = frozenset({"-H", "-e", "-A", "-d", "-F", "-w", "-b", "-x", "-u", "-T", "-D",
+                    "--header", "--referer", "--user-agent", "--data", "--data-raw", "--data-binary",
+                    "--data-urlencode", "--form", "--cookie", "--proxy", "--user", "--write-out",
+                    "--post-data", "--body-data", "--upload-file", "--dump-header"})
+_OUTPUT = frozenset({"-o", "--output", "--output-document", ">", ">>"})
+# Match quoted examples before looking for actual shell command boundaries.
+_BOUNDARY = re.compile(r"""'(?:[^']*)'|"(?:[^"\\]|\\.)*"|\\.|(?P<end>[;&|\r\n]+|(?<!\S)#[^\r\n]*)""")
 # An option that leaves things as they are, by its label. Whole words: "поставить" contains "оставить".
 NO_ACTION = re.compile(r"\b(?:оставить|ничего|не (?:делать|менять|трогать|удалять|выпускать|проводить|ставить"
                        r"|поставлять|включать)|отлож\w*|позже|пока (?:ничего|не\w*)|сначала обсудить|(?:подо)?ждать"
@@ -262,21 +267,61 @@ def test_file(path):
             and not README.search(path) and bool(TEST.search(path) or TEST_CLASS.search(path)))
 
 
-def external(command):
-    """The host the first fetching command of a shell command line reaches, or None.
+def _targets(part):
+    """Literal HTTP operands only. Headers, request data and probes are not reads."""
+    invocation = FETCH.match(part)
+    if not invocation:
+        return []
+    import shlex
+    curl = invocation[0].lower().removesuffix(".exe").endswith("curl")
+    lexer = shlex.shlex(part[invocation.end():], posix=True, punctuation_chars="<>")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    args = iter(lexer)
+    targets = []
+    for token in args:
+        flag, equals, attached = token.partition("=")
+        lower = flag.lower()
+        if flag in ("--head", "--spider") or (curl and re.fullmatch(r"-[sfLSki]*I[a-zA-Z]*", flag)):
+            return []
+        if flag in _OUTPUT or lower == "-outfile" or (not curl and flag == "-O"):
+            if (attached if equals else next(args, "")).lower() in ("/dev/null", "nul", "$null"):
+                return []
+        elif flag in ("-X", "--request", "--method") or lower == "-method":
+            if (attached if equals else next(args, "")).upper() == "HEAD":
+                return []
+        elif flag in _VALUE or lower in ("-headers", "-body", "-useragent", "-proxy", "-infile"):
+            if not equals:
+                next(args, None)
+        else:
+            if flag == "--url" or lower == "-uri":
+                token = attached if equals else next(args, "")
+            if URL.match(token) and not re.search(r"\s", token):
+                targets.append(token)
+    return targets
 
-    The host is the first URL after the verb. A local address, a reachability probe and a
-    fetch with no URL give None.
-    """
-    if not isinstance(command, str):
-        return None
-    command = command[:MAX_COMMAND]
-    starts = [match.end() for match in FETCH.finditer(command)]
-    for index, start in enumerate(starts):
-        end = starts[index + 1] if index + 1 < len(starts) else len(command)
-        part = command[start:end]
-        found = URL.search(part)
-        if found and not LOCAL.match(found[1]) and not PROBE.search(part):
+
+def downloads(command):
+    """Share quote-aware target selection between the tool gate and the claim check."""
+    if (not isinstance(command, str) or len(command) > MAX_COMMAND or not FETCH.search(command)
+            or "<<" in command):
+        return
+    start = 0
+    try:
+        for match in _BOUNDARY.finditer(command):
+            if match["end"]:
+                yield from _targets(command[start:match.start()])
+                start = match.end()
+        yield from _targets(command[start:])
+    except ValueError:
+        return  # Unfinished quoting leaves this segment unknown.
+
+
+def external(command):
+    """The first external host targeted by an observed download."""
+    for target in downloads(command):
+        found = URL.match(target)
+        if found and not LOCAL.match(found[1]):
             return found[1].lower()
     return None
 

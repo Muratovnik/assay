@@ -24,7 +24,7 @@ import time
 
 # Which calls show a sign is decided in predicates, which the hook entry reads before loading this module.
 from .predicates import (DOCS, DOCUMENT, FETCH, GENERATED, INTERFACE, LAUNCHES, LOCAL, MAX_COMMAND,  # noqa: F401
-                         MAX_PATH, NOT_DOCUMENTATION, PAGE_READER, PROBE, QUESTION, README, SEPARATOR, SHELLS,
+                         MAX_PATH, NOT_DOCUMENTATION, PAGE_READER, QUESTION, README, SEPARATOR, SHELLS,
                          SKILL_FILE, SOURCE, TEST, URL, WEB, WORKING, WRITES, classify, external, offers_no_action,
                          page_reader)
 from .skill_gate import transcript
