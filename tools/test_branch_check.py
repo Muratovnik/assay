@@ -99,6 +99,13 @@ class CoverageCheckTests(TranscriptCase):
                  returned("b1", material("evidence-research", "references/search-and-coverage.md"))]
         self.assertEqual({}, self.stop(prompt(), load(), shell, said(CLAIM_EN)))
 
+    def test_reference_cannot_straddle_a_request_in_another_directory(self):
+        call, result = read()
+        boundary = {**prompt(), "cwd": "another"}
+        note = self.feedback(self.stop(prompt(), load(), call, boundary, result, said(CLAIM_EN)))
+        self.assertIn("search-and-coverage.md", note)
+        self.assertEqual({}, self.stop(prompt(), load(), said(CLAIM_EN), boundary))
+
     def test_only_the_requested_fragment_in_the_outer_result_counts(self):
         body = material("evidence-research", "references/search-and-coverage.md")
         for name, result in (("printed path", returned("b1", REFERENCE)),

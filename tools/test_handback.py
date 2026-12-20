@@ -142,6 +142,19 @@ class HoldTests(unittest.TestCase):
         self.worker(packet(), *edited(), tool("SubagentHandback", {"message": REPORT}, "h1"), returned("h1", "Delivered."))
         self.assertEqual({}, self.run_hook(self.stopping()))
 
+    def test_hand_back_requires_a_matching_success_in_this_packet(self):
+        call = tool("SubagentHandback", {"message": REPORT}, "h1")
+        success = returned("h1")
+        next_packet = {**packet(), "isMeta": True, "origin": {"kind": "coordinator"}}
+        for tail in ([], [returned("other")], [{**success, "agentId": "other"}],
+                     [success, returned("h1", error=True)], [success, next_packet]):
+            with self.subTest(tail=tail):
+                self.worker(packet(), *edited(), call, *tail)
+                output = self.run_hook(self.stopping()).get("hookSpecificOutput", {})
+                self.assertIn("Assay report check", output.get("additionalContext", ""))
+        self.worker(packet(), *edited(), call, success, success)
+        self.assertEqual({}, self.run_hook(self.stopping()))
+
     def test_after_a_refused_hand_back_the_stop_still_speaks(self):
         self.worker(packet(), *edited(), tool("SubagentHandback", {"message": REPORT}, "h1"),
                     returned("h1", "Assay held this hand-back once", error=True))
@@ -174,6 +187,10 @@ class HoldTests(unittest.TestCase):
         self.worker(packet(), *edited(), tool("Bash", {"command": "gate", "run_in_background": True}, "b1"),
                     returned("b1", "Permission denied", error=True), said(REPORT))
         self.assertIn("Assay report check", self.run_hook(self.stopping(REPORT))["hookSpecificOutput"]["additionalContext"])
+
+    def test_another_workers_launch_does_not_suspend_this_stop(self):
+        self.worker(packet(), *edited(), [{**entry, "agentId": "other"} for entry in launched()])
+        self.assertIn("Assay report check", self.run_hook(self.stopping())["hookSpecificOutput"]["additionalContext"])
 
     def test_a_hand_back_during_the_wait_is_still_held(self):
         self.worker(packet(), *edited(), *launched())

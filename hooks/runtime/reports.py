@@ -20,13 +20,13 @@ main session's turn still runs, the verification line is not asked for yet.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import json
 import re
 
-from .branches import WRITES, _written, plan_document
+from .branches import WRITES, plan_document
+from .changed_tests import MAX_FILE, _edited
 from .midturn import SEPARATOR, SHELLS, classify
 from .receipts import Reads
-from .skill_gate import _lines, _prompt, transcript
+from .skill_gate import _prompt, _scoped_entries, transcript
 
 
 @dataclass(frozen=True)
@@ -156,21 +156,12 @@ def _relayed(content):
     return isinstance(content, str) and content.lstrip().startswith(NOTIFICATION)
 
 
-def _entries(path, subagent):
+def _entries(path, subagent, reads):
     """A transcript's entries newest first, back to the turn's prompt or the latest compaction."""
     entries = []
-    for raw in _lines(path):
-        try:
-            entry = json.loads(raw) if raw.strip() else None
-        except ValueError:
-            continue
-        if not isinstance(entry, dict) or (entry.get("isSidechain") and not subagent):
-            continue
-        if entry.get("type") == "system" and entry.get("subtype") == "compact_boundary":
-            break
-        message = entry.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
-        if entry.get("type") == "user" and _prompt(entry, content) and (subagent or not _relayed(content)):
+    for entry, content in _scoped_entries(path, reads):
+        if (entry.get("type") == "user" and _prompt(entry, content)
+                and (subagent or not reads.in_directory(entry) or not _relayed(content))):
             break
         entries.append(entry)
     return entries
@@ -225,14 +216,17 @@ def _background(entries):
     return oldest, any(not names & ended for names in launches.values())
 
 
-def _continued(entry):
-    """Whether an entry is a message the coordinator sent a running subagent, which starts its next packet."""
-    message = entry.get("message")
-    content = message.get("content") if isinstance(message, dict) else None
-    origin = entry.get("origin")
-    return entry.get("type") == "user" and entry.get("isMeta") is True and (
-        (isinstance(origin, dict) and origin.get("kind") == "coordinator")
-        or (isinstance(content, str) and content.lstrip().startswith(CONTINUED)))
+def packet_entries(path, reads):
+    """Only the current subagent packet, including when a coordinator resumed the worker."""
+    for entry, content in _scoped_entries(path, reads):
+        if entry.get("type") == "user":
+            origin = entry.get("origin")
+            continued = entry.get("isMeta") is True and (
+                (isinstance(origin, dict) and origin.get("kind") == "coordinator")
+                or (isinstance(content, str) and content.lstrip().startswith(CONTINUED)))
+            if continued or _prompt(entry, content):
+                break
+        yield entry, content
 
 
 def waiting(event):
@@ -248,11 +242,21 @@ def waiting(event):
             or not isinstance(path, str) or not path or len(path) > 4_096):
         return False
     try:
-        entries = _entries(path, True)
+        entries = (entry for entry, _ in packet_entries(path, Reads((), event=event)))
+        return _background(entries)[1]
     except (OSError, ValueError):
         return False
-    packet = next((index for index, entry in enumerate(entries) if _continued(entry)), len(entries))
-    return _background(entries[:packet])[1]
+
+
+def _missing_section(target, text, edits):
+    """Replay successful edits from the last write. An unknown final document proves no omission."""
+    if not isinstance(text, str) or len(text) > MAX_FILE:
+        return False
+    for action, change in reversed(edits):
+        text = _edited(action, change, text)
+        if text is None:
+            return False
+    return plan_document(target, text) and not has_existing(text)
 
 
 def turn(path, *, subagent=False, event=None):
@@ -269,14 +273,13 @@ def turn(path, *, subagent=False, event=None):
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
     edited, plans, written = [], {}, set()
+    plan_edits = {}
     results = Reads((), event=event)
     verified = False  # A later message of the turn already carries the line.
     try:
-        entries = _entries(path, subagent)
+        entries = _entries(path, subagent, results)
         oldest, running = _background(entries)
         for index, entry in enumerate(entries):
-            if not results.owns(entry):
-                continue
             completed = results.observe(entry)
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
@@ -303,16 +306,16 @@ def turn(path, *, subagent=False, event=None):
                 target = data.get("notebook_path" if tool == "NotebookEdit" else "file_path")
                 if not isinstance(target, str) or not target or len(target) > 4_096:
                     continue
-                name, kind, text = SEPARATOR.split(target)[-1], classify(target), _written(tool, data)
+                name, kind = SEPARATOR.split(target)[-1], classify(target)
                 if kind in CODE and not verified:
                     edited.append(name)
                 if target not in written and target.lower().endswith(".md"):
                     if tool == "Write":
-                        if plan_document(target, text) and not has_existing(text):
-                            plans[target] = name
                         written.add(target)  # A rewrite supersedes every earlier version.
-                    elif has_existing(text):
-                        written.add(target)
+                        if _missing_section(target, data.get("content"), plan_edits.pop(target, [])):
+                            plans[target] = name
+                    elif tool in ("Edit", "MultiEdit"):
+                        plan_edits.setdefault(target, []).append((tool, data))
     except (OSError, ValueError):
         return None
     return _oldest_first(edited), _oldest_first(list(plans.values())), running

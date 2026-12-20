@@ -18,7 +18,6 @@ session's or agent's message, gets no note: such turns mostly pass on a report.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import json
 import re
 import time
 
@@ -27,7 +26,7 @@ from .predicates import (INTERFACE, MANIFEST, QUALITY, SEPARATOR, SOURCE, TEST, 
                          page_reader, test_file)
 from .receipts import Reads
 from .scratch import is_scratch
-from .skill_gate import HANDBACK, UNCHANGED, _lines, _prompt, _relayed_entry, _tool_result
+from .skill_gate import HANDBACK, UNCHANGED, _prompt, _relayed_entry, _scoped_entries, _tool_result
 from .sources import _first
 
 
@@ -236,7 +235,7 @@ def checked(event, rules, names, directory, *, clock=time.time):
     return {}
 
 
-def opened_by_relay(path):
+def opened_by_relay(path, *, event):
     """Whether the session's turn at a transcript's tail began with relayed messages only; False when unsure.
 
     A peer's message is a meta entry, which does not start a turn for the other
@@ -248,24 +247,14 @@ def opened_by_relay(path):
         return False
     opened = False
     try:
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
-                continue
-            if not isinstance(entry, dict) or entry.get("isSidechain"):
-                continue
+        for entry, content in _scoped_entries(path, Reads((), event=event)):
             kind = entry.get("type")
-            if kind == "system" and entry.get("subtype") == "compact_boundary":
-                return opened
             if kind == "assistant":
                 if opened:
                     return True
                 continue
             if kind != "user":
                 continue
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
             if _relayed_entry(entry, content):
                 opened = True
             elif _prompt(entry, content):
@@ -300,23 +289,11 @@ def ledger(path, rows, *, event, needed=False, material_only=False):
             evidence.setdefault(rule, []).extend(items)
 
     try:
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
-                continue
-            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
-                continue
+        for entry, content in _scoped_entries(path, reads):
             kind = entry.get("type")
-            if kind == "system" and entry.get("subtype") == "compact_boundary":
-                break
-            if not reads.owns(entry):
-                continue
             completed = reads.observe(entry)
             if material_only:
                 continue
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
             if kind == "user" and in_turn and _prompt(entry, content):
                 in_turn = False
                 if not evidence and not needed:
@@ -362,7 +339,7 @@ def stopped(event, rules=RULES, skills=None):
         return {}
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
     # A subagent's notifications arrive inside its packet, whose final stop stays checked.
-    if name == "Stop" and opened_by_relay(path):
+    if name == "Stop" and opened_by_relay(path, event=event):
         return {}
     last = event.get("last_assistant_message")
     final = _absent(last[:MAX_TEXT]) if isinstance(last, str) and any(row.rule == COVERAGE for row in rows) else []

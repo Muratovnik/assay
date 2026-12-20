@@ -32,8 +32,8 @@ def returned(ident, text="ok"):
         {"type": "tool_result", "tool_use_id": ident, "content": text}]}}
 
 
-def edit(path, ident="e1", text="b"):
-    return [tool("Edit", {"file_path": path, "old_string": "a", "new_string": text}, ident),
+def edit(path, ident="e1", text="b", *, old="a"):
+    return [tool("Edit", {"file_path": path, "old_string": old, "new_string": text}, ident),
             returned(ident, UPDATED.format(path))]
 
 
@@ -253,6 +253,15 @@ class StopTests(unittest.TestCase):
         self.assertEqual("", self.note(self.stop(prompt(), edit(APP), command, agent, finished("task1"), last="One to go.")))
         self.assertEqual("", self.note(self.stop(prompt(), edit(APP), command, finished("task1"), last="Verified: gate — passed")))
 
+    def test_only_the_recipient_can_suspend_or_end_its_report_check(self):
+        launch = tool("Bash", {"run_in_background": True, "command": "build"}, "b1")
+        for other in ({"agentId": "other"}, {"sessionId": "other"}, {"isSidechain": True}, {"cwd": "other"}):
+            with self.subTest(other=other):
+                event = self.stop(prompt(), edit(APP), {**launch, **other})
+                self.assertIn("parser.py", self.note(event))
+        self.assertIn("parser.py", self.note(self.stop(prompt(), edit(APP), {**prompt(), "agentId": "other"})))
+        self.assertEqual("", self.note(self.stop(prompt(), edit(APP), launch)))
+
     def test_a_command_the_client_moved_to_the_background_makes_the_report_wait(self):
         moved = [tool("Bash", {"command": "gate"}, "b1"),
                  returned("b1", "ok\nCommand was moved to the background (ID: bmv7q2k1x) after running for 180s. "
@@ -313,13 +322,34 @@ class StopTests(unittest.TestCase):
         self.assertIn("for a plan, add the section to the plan file", text)
         for entries in ([write(PLAN, text="# Plan\n\n## What already exists\n- none\n")],
                         [write(PLAN, text="# План\n\n## 1. Что уже есть\n- ничего\n")],
-                        [write(PLAN, text="# Plan\n"), edit(PLAN, "e9", text="## What already exists\n- x\n")],
+                        [write(PLAN, text="# Plan\nTODO"), edit(PLAN, "e9", old="TODO", text="## What already exists\n- x\n")],
                         [edit(PLAN)], [write("C:\\work\\docs\\explanation.md", text="# Notes")]):
             with self.subTest(entries=entries):
                 self.assertEqual("", self.note(self.stop(prompt("Plan the ingest"), PLANNING, *entries)))
         # A later rewrite without the section brings the note back.
         self.assertIn("2026-10-ingest.md", self.note(self.stop(
             prompt(), PLANNING, write(PLAN, text="## What already exists\n- x"), write(PLAN, "w2", text="# Plan v2"))))
+
+    def test_latest_successful_heading_edit_controls_the_plan_check(self):
+        heading = "## What already exists"
+        plan = write(PLAN, text="# Plan\n\n" + heading + "\n- renderer")
+        removed = edit(PLAN, old=heading, text="## Notes")
+        failure = returned("e1")
+        failure["message"]["content"][0]["is_error"] = True
+        self.assertIn("2026-10-ingest.md", self.note(self.stop(prompt(), PLANNING, plan, removed)))
+        for tail in ([removed[0], failure], edit(PLAN, old=heading, text=heading),
+                     [*removed, *edit(PLAN, "e2", old="## Notes", text=heading)]):
+            with self.subTest(tail=tail):
+                self.assertEqual("", self.note(self.stop(prompt(), PLANNING, plan, tail)))
+
+    def test_partial_and_multiple_edits_use_the_resulting_heading(self):
+        plan = write(PLAN, text="# Plan\n\n## What already exists\n- renderer")
+        first = edit(PLAN, old="exists", text="works")
+        self.assertIn("this turn wrote", self.note(self.stop(prompt(), PLANNING, plan, first)))
+        restore = tool("MultiEdit", {"file_path": PLAN, "edits": [
+            {"old_string": "works", "new_string": "exists"},
+            {"old_string": "renderer", "new_string": "parser"}]}, "e2")
+        self.assertEqual("", self.note(self.stop(prompt(), PLANNING, plan, first, restore, returned("e2"))))
 
     def test_a_research_table_is_not_a_plan_even_after_reading_the_planner(self):
         verdicts = "| Finding | Verdict |\n| --- | --- |\n| F1 | holds |\n"

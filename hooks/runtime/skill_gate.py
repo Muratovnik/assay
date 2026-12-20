@@ -15,6 +15,7 @@ import time
 
 from .activation import relay
 from . import receipts
+from .receipts import prompt as _prompt
 from .events import identity
 
 TTL = 86_400
@@ -131,15 +132,22 @@ def _lines(path):
             yield rest  # A line cut by the byte bound is incomplete and skipped.
 
 
-def _prompt(entry, content):
-    """A user entry that starts a turn, unlike a tool result, meta entry or compaction summary."""
-    if entry.get("isMeta") or entry.get("isCompactSummary") or entry.get("isVisibleInTranscriptOnly"):
-        return False
-    if isinstance(content, str):
-        return True
-    blocks = [block for block in content or [] if isinstance(block, dict)]
-    return (any(block.get("type") == "text" for block in blocks)
-            and not any(block.get("type") == "tool_result" for block in blocks))
+def _scoped_entries(path, reads):
+    """Newest first. A request in another directory is still a turn boundary for this recipient."""
+    for raw in _lines(path):
+        try:
+            entry = json.loads(raw) if raw.strip() else None
+        except ValueError:
+            continue
+        if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
+            continue
+        kind = entry.get("type")
+        if kind == "system" and entry.get("subtype") == "compact_boundary":
+            break
+        message = entry.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if reads.in_directory(entry) or (kind == "user" and _prompt(entry, content)):
+            yield entry, content
 
 
 # The origins Claude Code gives the prompt entries it relays.
@@ -172,20 +180,8 @@ def transcript(path, names, *, event, loads_needed=lambda announced, loaded: Tru
     reads = receipts.Reads({(name, None) for name in names}, event=event)
     announced, in_turn, relayed = [], True, False
     try:
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
-                continue
-            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
-                continue
+        for entry, content in _scoped_entries(path, reads):
             kind = entry.get("type")
-            if kind == "system" and entry.get("subtype") == "compact_boundary":
-                break
-            if not reads.owns(entry):
-                continue
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
             reads.observe(entry)
             if kind == "user" and in_turn and not event.get("agent_id") and not _prompt(entry, content):
                 if _relayed_entry(entry, content):

@@ -20,7 +20,9 @@ from pathlib import Path
 import time
 
 from .midturn import _identity, _path
-from .skill_gate import HANDBACK, _lines, _prompt
+from .receipts import Reads
+from .reports import packet_entries
+from .skill_gate import HANDBACK
 
 TTL = 86_400
 MAX_RECORDS = 128
@@ -88,27 +90,15 @@ def handed_back(event):
     path = event.get("agent_transcript_path")
     if event.get("hook_event_name") != "SubagentStop" or not isinstance(path, str) or not path or len(path) > 4_096:
         return False
-    refused = set()
+    reads = Reads((), event=event)
     try:
-        # Newest first: a call's result is met before the call itself.
-        for raw in _lines(path):
-            try:
-                entry = json.loads(raw) if raw.strip() else None
-            except ValueError:
+        for entry, content in packet_entries(path, reads):
+            completed = reads.observe(entry)
+            if not completed:
                 continue
-            if not isinstance(entry, dict):
-                continue
-            message = entry.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
-            if entry.get("type") == "user" and _prompt(entry, content):
-                return False
-            for block in content if isinstance(content, list) else []:
-                if not isinstance(block, dict):
-                    continue
-                if block.get("type") == "tool_result" and block.get("is_error"):
-                    refused.add(block.get("tool_use_id"))
-                elif (entry.get("type") == "assistant" and block.get("type") == "tool_use"
-                      and block.get("name") == HANDBACK and block.get("id") not in refused):
+            for block in content:
+                if (isinstance(block, dict) and block.get("type") == "tool_use"
+                        and block.get("name") == HANDBACK and block.get("id") in completed):
                     return True
     except (OSError, ValueError):
         return False

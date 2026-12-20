@@ -211,6 +211,28 @@ class SkillGateTests(unittest.TestCase):
         path = self.transcript(prompt(), call, result, result)
         self.assertEqual({}, self.stop("Assay: code-change", transcript_path=path))
 
+    def test_request_boundaries_keep_complete_reads_but_separate_attempts_and_failures(self):
+        skill = "evidence-research"
+        call, result = delivery(skill, via_read=True)
+        failure = delivery(skill, via_read=True, error=True)[1]
+        text = {"type": "text", "text": "Next request"}
+        for boundary in (prompt([text]), prompt([text, {"type": "image"}]), {**prompt(), "cwd": "another"}):
+            with self.subTest(boundary=boundary):
+                path = self.transcript(prompt(), call, boundary, result)
+                self.assertIn("unconfirmed", self.feedback(self.stop("Assay: " + skill, transcript_path=path)))
+                self.transcript(prompt(), call, result, boundary)
+                self.assertEqual({}, self.stop("Assay: " + skill, transcript_path=path))
+            with self.subTest(after_failure=boundary):
+                path = self.transcript(prompt(), call, failure, boundary)
+                event = {**self.base, "hook_event_name": "PreToolUse", "tool_name": "WebFetch",
+                         "tool_input": {"url": "https://docs.example.dev/guide"}, "transcript_path": path}
+                with tempfile.TemporaryDirectory() as state:
+                    response, error = process(event, "claude", {"CLAUDE_PLUGIN_DATA": state})
+                self.assertIsNone(error)
+                output = response["hookSpecificOutput"]
+                self.assertNotIn("permissionDecision", output)
+                self.assertIn("assay:evidence-research", output["additionalContext"])
+
     def test_parallel_calls_match_their_results_by_id_and_only_visible_text_counts(self):
         a, b = delivery("code-change", via_read=True)
         c, d = delivery("test-writing", ident="other", error=True)

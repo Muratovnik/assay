@@ -38,6 +38,19 @@ def contains(output: str, expected: str) -> bool:
     return body in visible or body in NUMBER.sub("", visible)
 
 
+def prompt(entry, content):
+    """A user entry that starts a turn, independently of how much text can be extracted."""
+    if entry.get("isMeta") or entry.get("isCompactSummary") or entry.get("isVisibleInTranscriptOnly"):
+        return False
+    if isinstance(content, str):
+        return True
+    if not isinstance(content, list):
+        return False
+    blocks = [block for block in content if isinstance(block, dict)]
+    return (any(block.get("type") == "text" for block in blocks)
+            and not any(block.get("type") == "tool_result" for block in blocks))
+
+
 def _text(content):
     if isinstance(content, str):
         return content
@@ -102,6 +115,9 @@ class Reads:
     def available(self):
         return {name for name, ref in self.confirmed | self.supplied if ref is None}
 
+    def in_directory(self, entry):
+        return "cwd" not in entry or entry["cwd"] == self.event.get("cwd")
+
     def owns(self, entry, *, check_cwd=True):
         """Use the host's per-agent transcript, rejecting conflicting explicit identities."""
         if entry.get("isVisibleInTranscriptOnly") or entry.get("isCompactSummary"):
@@ -109,7 +125,7 @@ class Reads:
         agent = self.event.get("agent_id")
         if (entry.get("isSidechain") and not agent) or (agent and entry.get("isSidechain") is False):
             return False
-        if check_cwd and "cwd" in entry and entry["cwd"] != self.event.get("cwd"):
+        if check_cwd and not self.in_directory(entry):
             return False
         for field, key in (("agentId", "agent_id"), ("sessionId", "session_id"), ("agentType", "agent_type")):
             actual = entry.get(field, entry.get(key))
@@ -160,9 +176,16 @@ class Reads:
 
     def observe(self, entry):
         """Consume one entry, returning its successful call ids. Stop at the latest compact boundary."""
-        if not self.owns(entry):
+        if not self.owns(entry, check_cwd=False):
             return ()
         kind = entry.get("type")
+        message = entry.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if kind == "user" and prompt(entry, content):
+            self._results.clear()
+            self._current_turn = False
+        if not self.in_directory(entry):
+            return ()
         attachment = entry.get("attachment")
         if kind == "attachment" and isinstance(attachment, dict) and attachment.get("type") == "invoked_skills":
             skills = attachment.get("skills")
@@ -172,10 +195,9 @@ class Reads:
                 if match:
                     self._match((match[1], None), _text(skill.get("content")), supplied=True)
             return ()
-        message = entry.get("message")
         if not isinstance(message, dict) or message.get("role", kind) != kind:
             return ()
-        content, prompt = message.get("content"), entry.get("promptId", entry.get("prompt_id"))
+        prompt_id = entry.get("promptId", entry.get("prompt_id"))
         blocks = [part for part in content if isinstance(part, dict)] if isinstance(content, list) else []
         if kind == "assistant":
             current = self.event.get("tool_use_id")
@@ -198,15 +220,12 @@ class Reads:
         completed = []
         for block in blocks:
             if kind == "user" and block.get("type") == "tool_result":
-                self._result(block, prompt)
+                self._result(block, prompt_id)
             if kind == "assistant" and block.get("type") == "tool_use":
-                ident = self._call(block, prompt)
+                ident = self._call(block, prompt_id)
                 if ident:
                     completed.append(ident)
         if kind == "user" and (text := _text(content)):
-            if not entry.get("isMeta"):
-                self._results.clear()  # No pairing across requests.
-                self._current_turn = False
             if "\n#" in "\n" + text:
                 for pair in self.wanted - self.confirmed - self.supplied:
                     self._match(pair, text, supplied=True)
