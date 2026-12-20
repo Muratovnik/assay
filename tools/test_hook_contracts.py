@@ -363,6 +363,17 @@ class StateTests(unittest.TestCase):
 
 
 class ReviewerBoundaryTests(unittest.TestCase):
+    def test_recorded_reader_role_is_local_to_a_client_and_working_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PLUGIN_DATA": tmp}
+            actor = {"session_id": "parent", "agent_id": "actor", "cwd": "/one"}
+            cli.reviewer_boundary({**actor, "hook_event_name": "SubagentStart",
+                                   "agent_type": "evidence-reviewer"}, "codex", env)
+            edit = {**actor, "hook_event_name": "PreToolUse", "tool_name": "Write"}
+            self.assertEqual("deny", cli.reviewer_boundary(edit, "codex", env)["hookSpecificOutput"]["permissionDecision"])
+            self.assertEqual({}, cli.reviewer_boundary(edit, "claude", env))
+            self.assertEqual({}, cli.reviewer_boundary({**edit, "cwd": "/other"}, "codex", env))
+
     def test_review_claim_tick_memory_file_and_nested_tool_calls_are_denied(self):
         for client in ("codex", "claude"):
             for tool in ("mcp__planning__claim_work_item", "mcp__planning__tick_work_item_checklist_item",

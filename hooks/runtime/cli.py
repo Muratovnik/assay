@@ -143,8 +143,8 @@ def explicit_routes(event, client, environment):
     the table does not check is pointed at it instead of the generic launch
     reminder; without one a Claude spawn must still name both settings. A
     Claude spawn from inside a subagent is refused before either check: only
-    the primary routes. Codex hook input does not say which agent calls, so its
-    depth is left to the instructions; `agents.max_depth` did not hold on
+    the primary routes. Codex does not guarantee caller identity for every
+    launch, so its depth is left to the instructions. `agents.max_depth` did not hold on
     codex-cli 0.171.0. A tool agent such as web-fetch, which
     stands in for a tool, gets neither check nor note. A missing, unreadable or retired
     configuration refuses a recognized launch; no configuration keeps ordinary
@@ -205,8 +205,8 @@ def reading_role(role):
 def reviewer_boundary(event, client, environment, *, clock=None):
     """The refusal a reading role gets for a tool outside its profile, or {}.
 
-    A Codex event does not say which agent calls, so its role comes from the
-    record its SubagentStart left under the transcript's id. A Claude tool call
+    When Codex omits the role, check the SubagentStart record under the
+    agent or transcript id within this client and workspace. A Claude tool call
     of a subagent carries agent_id; one without it comes from the session itself,
     which no SubagentStart records, so the lookup is skipped there.
     """
@@ -231,7 +231,7 @@ def reviewer_boundary(event, client, environment, *, clock=None):
             match = re.search(r"([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})\.jsonl$", event["transcript_path"])
             observed_agent = match[1] if match else None
         if isinstance(observed_agent, str) and observed_agent:
-            key = digest({"session": session, "agent": observed_agent})
+            key = digest({"client": client, "cwd": event.get("cwd"), "session": session, "agent": observed_agent})
             boundary_root = Path(directory) / "profile-boundaries"
             if event["hook_event_name"] == "PreToolUse" and not boundary_root.exists():
                 return {}

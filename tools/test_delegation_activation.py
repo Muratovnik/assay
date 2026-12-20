@@ -335,6 +335,14 @@ class SkillCheckActivationTests(unittest.TestCase):
         path.write_text(path.read_text(encoding="utf-8") + "Changed procedure\n", encoding="utf-8")
         self.assertNotEqual(self.fingerprint, activation.load_rules(self.root)[1])
 
+    def test_package_revision_and_active_checks_are_part_of_the_restore_scope(self):
+        self.assertNotEqual(self.fingerprint, activation.load_rules(self.root, disabled_rules=["report-form"])[1])
+        version = self.root / "VERSION"
+        version.write_text("1.0.0\n", encoding="utf-8")
+        previous = activation.load_rules(self.root)[1]
+        version.write_text("1.0.1\n", encoding="utf-8")
+        self.assertNotEqual(previous, activation.load_rules(self.root)[1])
+
 
 class DelegationReminderTests(unittest.TestCase):
     def test_session_reminder_reaches_planning_before_launch(self):

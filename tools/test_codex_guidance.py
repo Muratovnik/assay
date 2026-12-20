@@ -174,6 +174,14 @@ class CodexGuidance(unittest.TestCase):
             self.send("PostToolUse", **args, tool_response=final)
             self.assertEqual(match, ref not in self.edit(delta(), saved())[0], interim)
 
+    def test_switch_and_rollback_in_one_turn_cannot_restore_old_confirmations_or_ignore_new_work(self):
+        self.shell("cat skills/test-writing/references/boundary-choices.md",
+                   output=receipts.source("test-writing", "boundary-choices.md"))
+        self.options(disabled_rules=["report-form"])
+        self.assertIn("boundary-choices.md", self.edit(delta(), saved())[0])
+        self.options(disabled_rules=[])
+        self.assertIn("boundary-choices.md", self.edit(delta(), saved())[0])
+
     def test_aborted_ui_edit_cannot_trigger_a_later_warning(self):
         self.options(ui_edit_review=True)
         path = "web/queue.tsx"

@@ -34,13 +34,13 @@ UI_REVIEW = "ui-rendered-review"
 # This file is also loaded standalone, so it repeats branches.RULES; a test keeps the two equal.
 BRANCH_RULES = ("coverage-claims", "branch-vue-structure", "branch-quality-checks", "branch-bounded-review",
                 "branch-implementation-units", "branch-ui-acceptance", "branch-test-boundary", "branch-languages")
-# The Claude note on a tool call that shows a skill the session has not loaded, one rule per row.
+# A note on a tool call that suggests a skill, one rule per row.
 # Repeated from midturn.RULES for the same reason; a test keeps the two equal.
 MIDTURN_RULES = ("midturn-evidence-research", "midturn-code-change", "midturn-test-writing", "midturn-ui-delivery",
                  "midturn-technical-writing", "midturn-skill-evaluation", "midturn-critical-discussion")
-# The Claude note on a shell call that reruns one scenario; repeated from reruns.RULES, kept equal by a test.
+# Shell repetition, repeated from reruns.RULES and kept equal by a test.
 RERUN_RULES = ("rerun-diagnostic-reproducer",)
-# The Claude stop check for report lines; repeated from reports.RULES, kept equal by a test.
+# Report reminders and checks, repeated from reports.RULES and kept equal by a test.
 REPORT_RULES = ("report-verification", "plan-existing")
 # The Claude refusal of a subagent's first hand-back that the stop checks have feedback for.
 HANDBACK_HOLD = "handback-hold"
@@ -142,7 +142,10 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
     # The installation path is the owner's; bound the text the catalog controls.
     if longest_check(rules) > MAX_CHECK:
         raise ValueError("skill check exceeds its context bound")
-    fingerprint = hashlib.sha256(json.dumps([rules, content, result.skill_check], sort_keys=True).encode()).hexdigest()
+    version = root / "VERSION"
+    revision = version.read_text(encoding="utf-8").strip() if version.is_file() else None
+    scope = [revision, rules, content, sorted(known.intersection(disabled_rules))]
+    fingerprint = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     return result, fingerprint
 
 
