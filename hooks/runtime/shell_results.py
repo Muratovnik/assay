@@ -76,6 +76,6 @@ def material(command, result, wanted):
     """Full text observed at the tool, excluding an indicated failure. Never a delivery receipt."""
     if (result is None or result.status not in (0, None) or not result.output
             or not isinstance(command, str) or len(command) > MAX_COMMAND):
-        return set()
-    return {pair for pair in receipts.path_targets(command, wanted)
-            if receipts.contains(result.output, receipts.source(*pair))}
+        return {}
+    return {pair: receipts.revision(body) for pair in receipts.path_targets(command, wanted)
+            if receipts.contains(result.output, body := receipts.source(*pair))}

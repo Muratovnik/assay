@@ -234,25 +234,24 @@ def transcript(path, names, *, event, loads_needed=lambda announced, loaded: Tru
     return list(dict.fromkeys(announced)), reads
 
 
-def _snapshot(path):
+def _snapshot(path, event):
+    role = event.get("agent_type")
+    if role is not None and (not isinstance(role, str) or not role or len(role) > 4_096):
+        return None
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
     try:
         stat = Path(path).expanduser().stat()
     except (OSError, ValueError):
         return None
-    return hashlib.sha256(json.dumps([path, stat.st_ino, stat.st_size, stat.st_mtime_ns]).encode()).hexdigest()
-
-
-def _revision(skill):
-    body = receipts.source(skill)
-    return hashlib.sha256(body.encode()).hexdigest() if body else None
+    return hashlib.sha256(json.dumps([role, path, stat.st_ino, stat.st_size, stat.st_mtime_ns]).encode()).hexdigest()
 
 
 def loaded(event, names, directory, *, clock=time.time):
     """A prompt may reuse a Stop snapshot only while both transcript and skill bodies still match."""
     key = identity(event, "claude")
-    stamp = _snapshot(event.get("transcript_path"))
+    path = event.get("transcript_path")
+    stamp = _snapshot(path, event)
     if not key or not stamp:
         return []
     try:
@@ -260,8 +259,13 @@ def loaded(event, names, directory, *, clock=time.time):
         with PipelineStore(Path(directory), clock=clock).transaction() as tx:
             record = tx.get(SKILL_SNAPSHOT, key)
         if record and record.get("snapshot") == stamp:
-            return sorted(skill for skill, revision in record["skills"].items()
-                          if skill in names and revision and revision == _revision(skill))
+            # Matching metadata is only a reason to check. A replacement of
+            # the same length can preserve the modification time as well.
+            wanted = set(record["skills"]).intersection(names)
+            scan = transcript(path, wanted, event=event, loads_needed=lambda _, found: not wanted <= found)
+            if scan and stamp == _snapshot(path, event):
+                return sorted(name for name, revision in scan[1].revisions.items()
+                              if revision == record["skills"][name])
     except Exception:
         pass  # The hint is optional.
     return []
@@ -269,7 +273,7 @@ def loaded(event, names, directory, *, clock=time.time):
 
 def _remember(directory, key, stamp, skills, clock):
     from route_evidence.pipeline_store import PipelineStore
-    record = {"snapshot": stamp, "skills": {skill: _revision(skill) for skill in skills}}
+    record = {"snapshot": stamp, "skills": skills}
     with PipelineStore(Path(directory), clock=clock).transaction() as tx:
         put_bounded(tx, SKILL_SNAPSHOT, key, record, clock())
 
@@ -285,16 +289,16 @@ def apply(event, names, directory, *, clock=time.time):
         return {}
     announced = declared(event.get("last_assistant_message"), names)
     path = event.get("agent_transcript_path") if name == "SubagentStop" else event.get("transcript_path")
-    stamp = _snapshot(path) if name == "Stop" else None
+    stamp = _snapshot(path, event) if name == "Stop" else None
     scan = transcript(path, names, event=event,
                       loads_needed=lambda turn, found: any(skill not in found for skill in [*announced, *turn]))
     known = set()
     if scan:
         announced = list(dict.fromkeys([*announced, *scan[0]]))
         known = scan[1].available
-        if key and stamp and known and stamp == _snapshot(path):
+        if key and stamp and known and stamp == _snapshot(path, event):
             try:
-                _remember(directory, key, stamp, known, clock)
+                _remember(directory, key, stamp, scan[1].revisions, clock)
             except Exception:
                 pass  # Prompt hints never decide a stop.
     missing = [skill for skill in announced if skill not in known]

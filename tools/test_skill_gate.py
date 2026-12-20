@@ -1,7 +1,9 @@
 """Claude skill gate: a turn that announces an unloaded skill continues once; no model runs."""
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -488,7 +490,8 @@ class SkillGateTests(unittest.TestCase):
         self.assertEqual(["test-writing"], skill_gate.loaded(event, NAMES, self.directory, **clock))
         # Older installations used a separate database keyed by load requests.
         with PipelineStore(self.directory / "skill-gate", **clock).transaction() as tx:
-            tx.put("loads", skill_gate.identity(event, "claude"), {"skills": ["test-writing"]}, self.now + 120)
+            legacy = hashlib.sha256(json.dumps(["skill-gate", event["session_id"], None]).encode()).hexdigest()
+            tx.put("loads", legacy, {"skills": ["test-writing"]}, self.now + 120)
         settings = self.directory / "settings.json"
         settings.write_text(json.dumps({"disabled_rules": ["skill-gate"]}), encoding="utf-8")
         env = {"PLUGIN_DATA": str(self.directory), "ASSAY_HOOK_CONFIG": str(settings)}
@@ -497,6 +500,40 @@ class SkillGateTests(unittest.TestCase):
             _, error = process({**event, "hook_event_name": boundary, "source": "resume"}, "claude", env, **clock)
             self.assertIsNone(error)
             self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, **clock))
+
+    def test_prompt_snapshot_belongs_to_the_role_that_received_the_body(self):
+        call, result = delivery("code-change")
+        path = self.transcript(prompt(), {**call, "agentType": "first"}, {**result, "agentType": "first"})
+        first = {**self.base, "transcript_path": path, "agent_type": "first"}
+        self.assertEqual({}, self.stop("Assay: code-change", **first))
+        clock = {"clock": lambda: self.now}
+        self.assertEqual(["code-change"], skill_gate.loaded(first, NAMES, self.directory, **clock))
+        for role in ("other", None, "", 42):
+            with self.subTest(role=role):
+                second = {**first, "agent_type": role}
+                self.feedback(self.stop("Assay: code-change", **second))
+                self.assertEqual([], skill_gate.loaded(second, NAMES, self.directory, **clock))
+
+    def test_prompt_rechecks_material_even_when_transcript_metadata_matches(self):
+        path = Path(self.transcript(prompt(), *delivery("code-change")))
+        event = {**self.base, "transcript_path": str(path)}
+        self.assertEqual({}, self.stop("Assay: code-change", **event))
+        old = path.stat()
+        original = path.read_bytes()
+        changed = original.replace(b"# Code change", b"# Xode change")
+        self.assertNotEqual(original, changed)
+        path.write_bytes(changed)
+        os.utime(path, ns=(old.st_atime_ns, old.st_mtime_ns))
+        self.assertEqual(old.st_mtime_ns, path.stat().st_mtime_ns)
+        self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, clock=lambda: self.now))
+
+    def test_prompt_revision_comes_from_the_body_seen_at_stop(self):
+        path = self.transcript(prompt(), *delivery("code-change"))
+        event = {**self.base, "transcript_path": path}
+        body = receipts.source("code-change")
+        with patch.object(receipts, "source", side_effect=[body, "replacement", "replacement"]):
+            self.assertEqual({}, self.stop("Assay: code-change", **event))
+            self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, clock=lambda: self.now))
 
     def test_loaded_reports_the_records_without_ever_raising(self):
         path = self.transcript(prompt(), *delivery("code-change"), *delivery("test-writing", ident="s2"))

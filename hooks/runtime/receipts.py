@@ -1,6 +1,7 @@
 """Match the current Assay material in a visible result, then attribute it to a Claude recipient."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 import re
 from typing import NamedTuple
@@ -28,6 +29,11 @@ def source(skill: str, reference: str | None = None) -> str:
         # Claude's expansion omits the discovery metadata.
         text = text.partition("\n---\n")[2]
     return text.strip("\n")
+
+
+def revision(body: str) -> str:
+    """Fingerprint the very text matched in a result, without reopening its source."""
+    return hashlib.sha256(body.encode()).hexdigest()
 
 
 def contains(output: str, expected: str) -> bool:
@@ -189,6 +195,10 @@ class Reads:
     @property
     def available(self):
         return {name for name, ref in self.confirmed | self.supplied if ref is None}
+
+    @property
+    def revisions(self):
+        return {name: revision(self._expected[name, None]) for name in self.available}
 
     def in_directory(self, entry):
         return "cwd" not in entry or entry["cwd"] == self.event.get("cwd")

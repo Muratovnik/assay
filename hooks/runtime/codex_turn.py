@@ -44,7 +44,7 @@ def _matched(record, name, ref=None):
     if not observed:
         return False
     current = receipts.source(name, ref)
-    return bool(current and observed["revision"] == _key(current))
+    return bool(current and observed["revision"] == receipts.revision(current))
 
 
 def _add(decision, text):
@@ -243,9 +243,9 @@ def _tool(record, event, rules, enabled, decision):
         if result.status:
             return True
         if reading:
-            for pair in shell_results.material(command, result, _wanted(rules, enabled)):
+            for pair, revision in shell_results.material(command, result, _wanted(rules, enabled)).items():
                 record.setdefault("material", {})[_key(*pair)] = {
-                    "revision": _key(receipts.source(*pair)), "structured": result.structured}
+                    "revision": revision, "structured": result.structured}
         if call.get("source") or repeated:
             if result.structured:
                 record["source"] = True

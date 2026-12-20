@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from hook_material import material as shipped
+from runtime import receipts
 from runtime.shell_results import finish, material
 
 SKILL = ("test-writing", None)
@@ -65,17 +66,18 @@ class ShellMaterial(unittest.TestCase):
         both = (skill + "\n" + ref).replace("\n", "\r\n")
         result = finish(event({"metadata": {"exit_code": 0}, "output": both}))
         self.assertTrue(result.structured)
-        self.assertEqual(wanted, material(COMMAND, result, wanted))
-        self.assertEqual({REF}, material(COMMAND, result, {REF}))
-        self.assertEqual({SKILL}, material("cat " + PATH, result, wanted))
+        expected = {key: receipts.revision(receipts.source(*key)) for key in wanted}
+        self.assertEqual(expected, material(COMMAND, result, wanted))
+        self.assertEqual({REF: expected[REF]}, material(COMMAND, result, {REF}))
+        self.assertEqual({SKILL: expected[SKILL]}, material("cat " + PATH, result, wanted))
         for path in ("other" + PATH, PATH + ".old", "$unknown"):
-            self.assertEqual(set(), material("cat " + path, result, wanted))
+            self.assertEqual({}, material("cat " + path, result, wanted))
         partial = finish(event(EXIT + skill + "\n" + ref[:-80]))
-        self.assertEqual({SKILL}, material(COMMAND, partial, wanted))
+        self.assertEqual({SKILL: expected[SKILL]}, material(COMMAND, partial, wanted))
 
     def test_path_echo_stale_cut_and_failure(self):
         skill = shipped("test-writing")
         for output, status in ((PATH, 0), (skill.replace("##", "###"), 0), (skill[:-80], 0), (skill, 1)):
             result = finish(event({"exitCode": status, "stdout": output}))
-            self.assertEqual(set(), material(COMMAND, result, {SKILL}))
-        self.assertEqual(set(), material("echo " + PATH, finish(event(PATH)), {SKILL}))
+            self.assertEqual({}, material(COMMAND, result, {SKILL}))
+        self.assertEqual({}, material("echo " + PATH, finish(event(PATH)), {SKILL}))

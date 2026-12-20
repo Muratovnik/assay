@@ -218,6 +218,13 @@ class CodexGuidance(unittest.TestCase):
         self.assertIn(ref, self.edit(delta(), saved(), agent_id="second")[0])
         self.assertIn(ref, self.edit(delta(), saved(), turn_id="new")[0])
 
+    def test_changed_material_after_matching_cannot_hide_a_branch(self):
+        ref = "boundary-choices.md"
+        body = receipts.source("test-writing", ref)
+        with patch.object(receipts, "source", side_effect=[body, "replacement", "replacement"]):
+            self.shell("cat skills/test-writing/references/" + ref, output=body)
+            self.assertIn(ref, self.edit(delta(), saved())[0])
+
     def test_incomplete_stale_and_path_only_results_are_not_a_match(self):
         name = "test-writing"
         cmd = "cat skills/test-writing/SKILL.md"
