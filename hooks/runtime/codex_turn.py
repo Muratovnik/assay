@@ -209,6 +209,8 @@ def _tool(record, event, rules, enabled, decision):
                                "summary or partial output. Limit claims to the evidence available.")
                 call["source"] = True
         return True
+    if key in pending and pending[key]["digest"] == digest and patches.in_progress(event):
+        return False
     call = pending.pop(key, None)
     ended.append(key)
     del ended[:-MAX_CALLS * 2]
@@ -245,7 +247,7 @@ def _tool(record, event, rules, enabled, decision):
 
 
 def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, duplicate=False):
-    """Within the event transaction retain only test provenance and the one-time reminder across turns."""
+    """Keep test provenance and bounded replay protection apart from turn-local material."""
     name = event["hook_event_name"]
     if name == "SessionEnd" or (name == "SessionStart" and event.get("source") in {"startup", "clear", "fork"}):
         tx.delete(KIND, actor)
@@ -254,6 +256,11 @@ def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, dupl
     keep = {key: record[key] for key in ("created", "notified", "retired") if key in record}
     if name in {"PostCompact", "SessionStart"}:
         if record:
+            if "turn" in record:
+                # Invalidate the content of both finished and in-flight calls.
+                # A replay after compaction is still the old call.
+                keep["turn"] = record["turn"]
+                keep["ended"] = [*record.get("ended", []), *record.get("pending", {})][-MAX_CALLS * 2:]
             put_bounded(tx, KIND, actor, keep, now)
         return
     if name not in {PRE, POST, "Stop", "SubagentStop", "UserPromptSubmit"} or not _token(event.get("turn_id")):
@@ -275,15 +282,14 @@ def observe(tx, actor, now, event, rules, fingerprint, decision, *, review, dupl
         if "turn" in record:
             keep["retired"] = [*keep.get("retired", [])[-63:], record["turn"]]
         record = {**keep, "turn": turn}
-    if name == "UserPromptSubmit":
-        if not tx.get(KIND, actor):
-            return
-    elif name in {"Stop", "SubagentStop"}:
+    if name in {"Stop", "SubagentStop"}:
         if not review or "report-verification" not in rules.report_rules:
             return
         _review(record, event, decision)
         if not decision.get("continuation"):
             return
-    elif not _tool(record, event, rules, {row["skill"].split("/", 1)[1] for row in rules}, decision):
+    elif name != "UserPromptSubmit" and not _tool(
+            record, event, rules, {row["skill"].split("/", 1)[1] for row in rules}, decision):
         return
+    # Remember even a prompt without a tool so its late calls cannot retire a newer request.
     put_bounded(tx, KIND, actor, record, now)

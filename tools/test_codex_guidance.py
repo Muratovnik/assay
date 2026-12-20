@@ -137,6 +137,43 @@ class CodexGuidance(unittest.TestCase):
         self.assertIn("Tests changed:", self.note(self.send("PostToolUse", **args, turn_id="next",
                                                           tool_response=saved())))
 
+    def test_a_late_first_tool_cannot_displace_the_next_request(self):
+        self.send("UserPromptSubmit", prompt="Look")
+        self.send("UserPromptSubmit", prompt="Edit", turn_id="second")
+        active = dict(tool_name="apply_patch", tool_input=delta(), tool_use_id="edit", turn_id="second")
+        self.send("PreToolUse", **active)
+        self.shell(RUN)
+        self.assertIn("Tests changed:", self.note(self.send("PostToolUse", **active, tool_response=saved())))
+        self.assertEqual("", self.edit(delta(), saved(), turn_id="second")[0])
+
+    def test_old_call_replayed_after_compaction_cannot_restore_a_read(self):
+        ref = "boundary-choices.md"
+        command = "cat skills/test-writing/references/" + ref
+        read = dict(output=receipts.source("test-writing", ref), tool_use_id="old")
+        self.shell(command, **read)
+        for event in ("PostCompact", "SessionStart"):
+            self.send(event, source="resume")
+            self.shell(command, **read)
+            self.assertIn(ref, self.edit(delta(), saved())[0])
+        self.send("PostCompact")
+        self.shell(command, output=read["output"], tool_use_id="current")
+        self.assertNotIn(ref, self.edit(delta(), saved())[0])
+
+    def test_a_definite_intermediate_result_waits_for_the_matching_final_only(self):
+        ref = "boundary-choices.md"
+        args = dict(tool_name="Bash", tool_input={"command": "cat skills/test-writing/references/" + ref})
+        final = dict(exit_code=0, stdout=receipts.source("test-writing", ref))
+        for index, (interim, match) in enumerate((
+                ({"running": True, "session_id": 9}, True), ({"status": "pending"}, True),
+                ({"running": True, "interrupted": True}, False), ({"status": "aborted"}, False),
+                ({"running": True, "error": "failed"}, False))):
+            self.actor["turn_id"] = str(index)
+            args["tool_use_id"] = str(index) + "b"
+            self.send("PreToolUse", **args)
+            self.send("PostToolUse", **args, tool_response=interim)
+            self.send("PostToolUse", **args, tool_response=final)
+            self.assertEqual(match, ref not in self.edit(delta(), saved())[0], interim)
+
     def test_aborted_ui_edit_cannot_trigger_a_later_warning(self):
         self.options(ui_edit_review=True)
         path = "web/queue.tsx"

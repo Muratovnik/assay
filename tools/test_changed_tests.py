@@ -132,6 +132,26 @@ class NoteTests(unittest.TestCase):
         self.assertIn(MARK, self.context(self.run_event(self.post(event))))
         self.assertNotIn(MARK, json.dumps(self.run_event(self.post(event))))
 
+    def test_conflicting_call_ids_and_nested_failure_never_confirm_an_edit(self):
+        first = self.pre()
+        second = self.pre(data={"old_string": "== 1", "new_string": "== 3"}, tool_use_id=first["tool_use_id"])
+        for action in (first, second, second):
+            self.run_event(action)
+        self.file(TEST, OLD.replace("== 1", "== 3"))
+        self.assertNotIn(MARK, self.context(self.run_event(self.post(second))))
+        self.file(TEST, OLD)
+        event = self.pre()
+        self.run_event(event)
+        self.file(TEST, OLD.replace("== 1", "== 2"))
+        failure = {"filePath": TEST, "metadata": {"exit_code": 1}}
+        self.assertNotIn(MARK, self.context(self.run_event(self.post(event, tool_response=failure))))
+        self.file(TEST, OLD)
+        event = self.pre()
+        self.run_event(event)
+        self.run_event(event)
+        self.file(TEST, OLD.replace("== 1", "== 2"))
+        self.assertIn(MARK, self.context(self.run_event(self.post(event))))
+
     def test_failed_create_does_not_hide_an_existing_test(self):
         path = "tests/test_failed.py"
         event = self.pre("Write", {"content": OLD}, path)

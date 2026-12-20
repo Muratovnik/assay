@@ -105,20 +105,28 @@ def checked(event, names, directory, *, clock=time.time):
         return {}
     candidate = _candidate(tool, data, full) if name == "PreToolUse" else None
     from route_evidence.pipeline_store import PipelineStore
-    key, once, created = _key(session), _key("agent", agent), _key("file", full)
-    operation = _key(session, agent, call, tool, full, event.get("cwd"), event.get("prompt_id"), event.get("agent_type"))
+    key = _key(session, event.get("cwd"))
+    once, created = _key("agent", agent, event.get("agent_type")), _key("file", full)
+    operation = _key(key, once, event.get("prompt_id"), call)
+    digest = _key(tool, full, data)
     with PipelineStore(Path(directory) / "test-change", clock=clock).transaction() as tx:
-        if name == "PreToolUse":
-            if candidate:
-                put_bounded(tx, "pending", operation, {**candidate, "input": _key(data)}, clock())
-            else:
-                tx.delete("pending", operation)
+        if tx.get("ended", operation):
             return {}
         pending = tx.get("pending", operation)
+        if name == "PreToolUse":
+            if pending and pending["input"] == digest:
+                return {}
+            if pending or not candidate:
+                tx.delete("pending", operation)
+                put_bounded(tx, "ended", operation, {}, clock())
+            else:
+                put_bounded(tx, "pending", operation, {**candidate, "input": digest}, clock())
+            return {}
+        put_bounded(tx, "ended", operation, {}, clock())
         if not pending:
             return {}
         tx.delete("pending", operation)
-        if pending["input"] != _key(data) or not _confirmed(event, pending, full):
+        if pending["input"] != digest or not _confirmed(event, pending, full):
             return {}
         record = tx.get("session", key)
         if not record and len(tx.values("session")) >= MAX_OWN_RECORDS:

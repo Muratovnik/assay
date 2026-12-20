@@ -44,6 +44,12 @@ class PatchTests(unittest.TestCase):
                        "Exit code: 1\nWall time: 0.1 seconds\nOutput:\n" + RECEIPT):
             self.assertEqual((), patches.changes(MIXED, result))
 
+    def test_only_consistent_result_fields_count(self):
+        self.assertEqual(patches.requested(MIXED), patches.changes(MIXED, {"output": RECEIPT, "stdout": RECEIPT}))
+        for data in ({"stdout": "Failed: no change"}, {"metadata": {"stdout": ""}},
+                     {"metadata": {"output": "unknown"}}):
+            self.assertEqual((), patches.changes(MIXED, {"output": RECEIPT, **data}))
+
     def test_line_preservation_is_local_and_ordered(self):
         for body, loss in (("+one", False), ("-one\n+one\n+two", False),
                            ("-one\n-one\n+one", True), ("-one\n@@ next\n+one", True),

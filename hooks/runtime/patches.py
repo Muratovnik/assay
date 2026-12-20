@@ -28,9 +28,34 @@ def unresolved(response):
 
 
 def failed(response, *, envelope=False):
-    return (unresolved(response) or (not envelope and response.get("session_id"))
-            or any(type(response[k]) is not int or response[k] != 0
-                   for k in ("exit_code", "exitCode") if k in response))
+    for part in (response, response.get("metadata", {})):
+        if (not isinstance(part, dict) or unresolved(part)
+                or ((not envelope or part is not response) and part.get("session_id") is not None)
+                or any(type(part[k]) is not int or part[k] != 0
+                       for k in ("exit_code", "exitCode") if k in part)):
+            return True
+    return False
+
+
+def in_progress(event):
+    """A positive progress marker can keep a matching call open, never over a failure."""
+    running = False
+    response = event.get("tool_response")
+    for item in (event, response if isinstance(response, dict) else {}):
+        for part in (item, item.get("metadata", {})):
+            if not isinstance(part, dict):
+                return False
+            rest = part.copy()
+            if rest.get("status") in ("running", "pending", "in_progress"):
+                del rest["status"]
+                running = True
+            for flag in ("running", "pending"):
+                if rest.get(flag) is True:
+                    del rest[flag]
+                    running = True
+            if unresolved(rest) or "exit_code" in rest or "exitCode" in rest:
+                return False
+    return running
 
 
 def edited(tool, data, source):
@@ -145,8 +170,10 @@ def changes(data, response):
             return ()
     if isinstance(response, dict):
         meta = response.get("metadata", {})
-        if not isinstance(meta, dict) or any(
-                failed(part) or "status" in part or part.get("stderr") for part in (response, meta)):
+        if failed(response) or any(
+                "status" in part or part.get("stderr")
+                or any(part[k] != response.get("output") for k in ("output", "stdout") if k in part)
+                for part in (response, meta)):
             return ()
         response = response.get("output")
     if not isinstance(response, str):
