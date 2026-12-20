@@ -742,31 +742,37 @@ when repeated runs should give way to tracing the consumer's prerequisites,
 `references/diagnostic-reproducer.md`, was never opened.
 
 At `PreToolUse`, when a `Bash` or `PowerShell` call runs the same scenario for the
-fifth time since the owner's last message and that reference was not read since
+fifth time since the owner's last message and delivery of the reference is unconfirmed since
 the latest compaction, the hook adds one note: `Assay rerun note: this call is run
 5 of the same scenario (e2e/run.ps1) since the owner's last message. The
 assay:code-change reference references/diagnostic-reproducer.md governs when
-repeated runs should give way to tracing the consumer's prerequisites; it has not
-been read in this context.` The rule is `rerun-diagnostic-reproducer`.
+repeated runs should give way to tracing the consumer's prerequisites. Delivery
+in this context is unconfirmed.` The rule is `rerun-diagnostic-reproducer`.
 
-A scenario is the first run a command line names: a script, by its last two path
-parts and its arguments, whether an interpreter starts it or it is called directly,
-or a test command with its filter (`python -m pytest tests/test_app.py -k parse`, `dotnet test …
---filter X`, `npm run test:unit`, `go test ./...`). Redirections, pipes and later
-commands are ignored, so a new log name does not make a new scenario. Inline code
-(`python -c`, `python -`, a heredoc) is not a run. Results and exit codes are not read.
+A scenario starts with the shell, working directory and command text through the
+first script or test invocation, including preceding commands, full paths and
+flags. The note shows a short label. Two scripts in different trees can both
+appear as `e2e/run.ps1` and still count separately. Changing a trailing output
+log or a downstream pipe keeps the count. Inline code and heredocs are skipped.
+Earlier calls need a matching tool result. A reported program exit counts even
+when the error changes. A refusal alone does not.
 
-Only a message from the owner starts the count again. A task notification that
-starts a turn after a background run does not, and neither does a compaction: the
-runs it summarized still happened. A `Read` of the reference, or a shell command
-naming `code-change` and `diagnostic-reproducer.md`, keeps the note away until the
-next compaction. The note comes at most once per scenario, owner message and agent,
+A new owner message or a successful edit visible in the transcript to a named
+input starts the count again. This includes an explicit file path, a Python
+module such as `tools.test_app` and Markdown files in the tree for `--docs`.
+The hook cannot see external edits, infer dependencies or resolve shell variables.
+A task notification or compaction keeps the count. The note stays silent when
+the current reference text reached this agent since compaction, through a
+matching read result or in the supplied context. A filename alone is insufficient.
+
+The note comes at most once per scenario, owner message and agent,
 kept as one hashed key in the plugin data directory, and a subagent is judged by its
 own transcript. It does not depend on the skill check; a disabled `code-change`
 skill or the rule ID turns it off. A skill note on the same call takes priority.
 
 The threshold is five because fixing and rechecking a gate three or four times is often
-ordinary work. Replayed over two weeks of one owner's Claude sessions, the note came
+ordinary work. In a historical replay with the earlier matching rules over two
+weeks of one owner's Claude sessions, the note came
 106 times in 32 sessions at three runs, 45 times in 20 sessions at four and 15 times
 in 11 sessions at five; the loop that prompted the rule was caught at every threshold
 before the owner intervened.

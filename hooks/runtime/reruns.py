@@ -6,27 +6,28 @@ exit stays silent. The reference already says when repeated runs should give way
 to tracing the consumer's prerequisites; in the observed loops it was not open.
 On PreToolUse, when a shell call runs the same script or test command for the
 fifth time since the owner's last message and the reference was not read since
-the latest compaction, the agent gets one note naming it. Results and exit codes
-are not read. Background runs end their turn and the next one starts with a
-task notification, so only a message from the owner starts the count again; a
-compaction does not, because the runs it summarizes still happened.
+the latest compaction, the agent gets one note naming it. An observed edit
+to a named input or a new owner message starts the count again. A compaction
+or background task notification does not.
 
 At most one note per scenario, owner message and agent, kept as one hashed key like
 the mid-turn note's. It is never a block and runs no model.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import posixpath
+import re
+import shlex
 import time
 
-from .branches import REFERENCE_PATH
+from . import receipts
 from .midturn import SHELLS, _path
 # What a command line runs is decided in predicates, which the hook entry reads before loading this module.
-from .predicates import (INLINE, INTERPRETERS, MODULES, PREFIX, RUNNERS, SCRIPT, SEGMENT,  # noqa: F401
-                         SUBCOMMANDS, TAIL, TESTING, VALUED, WRAPPERS, _program, _run, _script, _short, _tokens,
-                         signature)
+from .predicates import MAX_COMMAND, SEGMENT, TAIL, WRITES, signature
 from .skill_gate import _lines, _prompt
 
 RULE = "rerun-diagnostic-reproducer"
@@ -35,8 +36,66 @@ SKILL, REFERENCE = "code-change", "diagnostic-reproducer.md"
 THRESHOLD = 5
 TTL = 86_400
 MAX_RECORDS = 128
-MAX_COMMAND = 65_536
 MAX_EVIDENCE = 80
+# A redirection can precede more arguments. Ignore only a trailing output target and pipe.
+OUTPUT = re.compile(r"""\s*(?:[0-9*]?>>?\s*(?:"[^"]*"|'[^']*'|[^\s|]+)\s*)?(?:2>&1\s*)?(?:\|.*)?""")
+
+
+def _resolve(cwd, path):
+    path = path.replace("\\", "/")
+    if not re.match(r"^[A-Za-z]:/", path):
+        path = posixpath.join(cwd.replace("\\", "/"), path)
+    return posixpath.normpath(path)
+
+
+@dataclass(frozen=True)
+class Scenario:
+    key: str
+    label: str
+    cwd: str
+    invocation: str
+
+    def changed(self, path, cwd):
+        """A successful write to an explicit path, a named test module or a document under --docs."""
+        if not isinstance(path, str) or not path or (cwd is not None and not isinstance(cwd, str)):
+            return False
+        try:
+            tokens = [token.strip("'\"") for token in shlex.split(self.invocation, posix=False)]
+        except ValueError:
+            return False
+        target = _resolve(cwd or self.cwd, path)
+        if any(_resolve(self.cwd, token.split("::")[0]) == target for token in tokens):
+            return True
+        root = posixpath.normpath(self.cwd.replace("\\", "/")).rstrip("/") + "/"
+        if not target.startswith(root):
+            return False
+        relative = target[len(root):]
+        if relative.endswith(".md") and "--docs" in tokens:
+            return True
+        return relative.endswith(".py") and relative[:-3].replace("/", ".") in tokens
+
+
+def scenario(command, cwd, tool):
+    """Keep the original invocation for comparison. The short signature is only for display."""
+    if (not isinstance(command, str) or len(command) > MAX_COMMAND or "<<" in command
+            or not isinstance(cwd, str) or not cwd or len(cwd) > 4096):
+        return None
+    offset = 0
+    for boundary in SEGMENT.finditer(command + "\n"):
+        part = command[offset:boundary.start()]
+        label = signature(part)
+        if label:
+            tail = TAIL.search(part)
+            end = boundary.start()
+            if tail and OUTPUT.fullmatch(tail[0]):
+                end = offset + tail.start()
+            # A quoted separator can be an argument. Keep the whole command when unsure.
+            invocation = command[:end].strip()
+            if any(invocation.count(quote) % 2 for quote in ("'", '"')):
+                invocation = command
+            return Scenario(_key(tool, cwd, invocation), label, cwd, part[:end - offset])
+        offset = boundary.end()
+    return None
 
 
 def _owner(entry, content):
@@ -52,7 +111,25 @@ def _owner(entry, content):
     return not text.lstrip().startswith("<task-notification>")
 
 
-def scan(path, wanted, current=None, *, subagent=False):
+def _completed(content, kind, current, results):
+    """Pair calls with subsequent results in a newest-first scan. A refused call never ran."""
+    for block in reversed(content):
+        if not isinstance(block, dict):
+            continue
+        if kind == "user" and block.get("type") == "tool_result":
+            ident, output = block.get("tool_use_id"), block.get("content")
+            if isinstance(ident, str) and ident and ident != current:
+                error = block.get("is_error", False)
+                if error is False or (error is True and isinstance(output, str)
+                                      and re.match(r"Exit code:?\s+-?\d+\b", output)):
+                    results[ident] = not error
+        if kind == "assistant" and block.get("type") == "tool_use":
+            ident, tool, data = block.get("id"), block.get("name"), block.get("input")
+            if isinstance(ident, str) and ident in results and isinstance(tool, str) and isinstance(data, dict):
+                yield ident, tool, data, results.pop(ident)
+
+
+def scan(path, wanted, current=None, *, event=None):
     """(earlier runs of wanted, reference read, owner message id) from a transcript's tail, or None.
 
     Runs are counted back to the owner's last message, across compactions; the
@@ -60,43 +137,44 @@ def scan(path, wanted, current=None, *, subagent=False):
     """
     if not isinstance(path, str) or not path or len(path) > 4_096:
         return None
-    runs, read, owner, counting, reading = 0, False, None, True, True
+    reads = receipts.Reads({(SKILL, REFERENCE)}, event=event)
+    results, counted = {}, set()
+    owner, in_request, counting, reading = None, True, True, True
     try:
         for raw in _lines(path):
             try:
                 entry = json.loads(raw) if raw.strip() else None
             except ValueError:
                 continue
-            if not isinstance(entry, dict) or (entry.get("isSidechain") and not subagent):
+            # A message from the owner resets every tree. Each run carries its own directory.
+            if not isinstance(entry, dict) or not reads.owns(entry, check_cwd=False):
                 continue
             kind = entry.get("type")
             if kind == "system" and entry.get("subtype") == "compact_boundary":
                 reading = False
+            if reading:
+                reads.observe(entry)
             message = entry.get("message")
             content = message.get("content") if isinstance(message, dict) else None
-            if kind == "user" and counting and _owner(entry, content):
-                counting = False
+            if kind == "user" and in_request and isinstance(content, (str, list)) and _owner(entry, content):
+                in_request = counting = False
                 owner = entry.get("promptId") or entry.get("uuid")
                 owner = owner if isinstance(owner, str) and len(owner) <= 200 else None
-            if not counting and not reading:
+            if not in_request and not reading:
                 break
-            if kind != "assistant" or not isinstance(content, list):
+            if not counting or not isinstance(content, list):
                 continue
-            for block in content:
-                if not isinstance(block, dict) or block.get("type") != "tool_use" or not isinstance(block.get("input"), dict):
-                    continue
-                tool, data = block.get("name"), block["input"]
-                if reading and tool == "Read" and isinstance(data.get("file_path"), str):
-                    match = REFERENCE_PATH.search(data["file_path"])
-                    read = read or bool(match and (match[1], match[2]) == (SKILL, REFERENCE))
-                elif tool in SHELLS and isinstance(data.get("command"), str):
-                    command = data["command"][:MAX_COMMAND]
-                    read = read or (reading and SKILL in command and REFERENCE in command)
-                    if counting and block.get("id") != current and signature(command) == wanted:
-                        runs += 1
+            for ident, tool, data, ok in _completed(content, kind, current, results):
+                if tool in WRITES and ok and wanted.changed(data.get("file_path"), entry.get("cwd")):
+                    counting = False
+                    break
+                if tool in SHELLS:
+                    prior = scenario(data.get("command"), entry.get("cwd"), tool)
+                    if prior and prior.key == wanted.key:
+                        counted.add(ident)
     except (OSError, ValueError):
         return None
-    return runs, read, owner
+    return len(counted), (SKILL, REFERENCE) in (reads.confirmed | reads.supplied), owner
 
 
 def _identity(event):
@@ -105,7 +183,7 @@ def _identity(event):
         return None
     if agent is not None and (not isinstance(agent, str) or not agent or len(agent) > 200):
         return None
-    return session, agent
+    return "claude", session, agent
 
 
 def _key(*parts):
@@ -115,7 +193,7 @@ def _key(*parts):
 def text(wanted, number):
     return (f"Assay rerun note: this call is run {number} of the same scenario ({wanted[:MAX_EVIDENCE]}) since the "
             f"owner's last message. The assay:{SKILL} reference references/{REFERENCE} governs when repeated runs "
-            "should give way to tracing the consumer's prerequisites; it has not been read in this context.")
+            "should give way to tracing the consumer's prerequisites. Delivery in this context is unconfirmed.")
 
 
 def checked(event, rules, names, directory, *, clock=time.time):
@@ -124,17 +202,22 @@ def checked(event, rules, names, directory, *, clock=time.time):
             or event.get("tool_name") not in SHELLS or not isinstance(event.get("tool_input"), dict)):
         return {}
     identity = _identity(event)
-    wanted = signature(event["tool_input"].get("command"))
+    wanted = scenario(event["tool_input"].get("command"), event.get("cwd"), event["tool_name"])
     if identity is None or wanted is None:
         return {}
-    found = scan(_path(event), wanted, event.get("tool_use_id"), subagent=event.get("agent_id") is not None)
+    found = scan(_path(event), wanted, event.get("tool_use_id"), event=event)
     if not found:
         return {}
     runs, read, owner = found
+    return note(identity, owner, wanted, runs, read, directory, clock=clock)
+
+
+def note(identity, owner, wanted, runs, read, directory, *, clock=time.time):
+    """Issue one reminder for the client's identified caller and matching prior runs."""
     if read or runs + 1 < THRESHOLD:
         return {}
     from route_evidence.pipeline_store import PipelineStore
-    key = _key(*identity, owner, wanted)
+    key = _key(*identity, owner, wanted.key)
     with PipelineStore(Path(directory) / "rerun-note", clock=clock).transaction() as tx:
         if tx.get("note", key):
             return {}
@@ -143,4 +226,4 @@ def checked(event, rules, names, directory, *, clock=time.time):
             tx.delete("note", min(records, key=lambda item: item["at"])["id"])
         now = clock()
         tx.put("note", key, {"id": key, "at": now}, now + TTL)
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text(wanted, runs + 1)}}
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text(wanted.label, runs + 1)}}

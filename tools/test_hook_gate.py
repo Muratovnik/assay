@@ -239,10 +239,23 @@ class ParityTests(unittest.TestCase):
         self.transcript = self.data / "0f8fad5b-d9cb-469f-a165-70867728950e.jsonl"
         lines = [{"type": "user", "message": {"role": "user", "content": "run the checks"}, "uuid": "u1"}]
         for index in range(4):
-            lines.append({"type": "assistant", "message": {"role": "assistant", "content": [
-                {"type": "tool_use", "id": f"t{index}", "name": tool, "input": data}
-                for tool, data in QUIET + FULL if tool in predicates.SHELLS and isinstance(data, dict)]}})
+            calls = [{"type": "tool_use", "id": f"t{index}-{n}", "name": tool, "input": data}
+                     for n, (tool, data) in enumerate(QUIET + FULL) if tool in predicates.SHELLS and isinstance(data, dict)]
+            lines.append({"type": "assistant", "cwd": "/work", "message": {"role": "assistant", "content": calls}})
+            lines.append({"type": "user", "message": {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": call["id"], "content": "ok"} for call in calls]}})
         self.transcript.write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
+
+    def test_only_completed_runs_reach_the_rerun_note(self):
+        item = event("Bash", {"command": "pytest -q tools"}, transcript_path=str(self.transcript), tool_use_id="next")
+        lines = self.transcript.read_text(encoding="utf-8").splitlines(keepends=True)
+        self.transcript.write_text("".join(line for line in lines if json.loads(line)["type"] == "assistant"),
+                                   encoding="utf-8")
+        self.assertEqual(({}, None), cli.process(item, "claude", self.environment, clock=lambda: NOW))
+        self.transcript.write_text("".join(lines), encoding="utf-8")
+        output, error = cli.process(item, "claude", self.environment, clock=lambda: NOW)
+        self.assertIsNone(error)
+        self.assertIn("run 5", output["hookSpecificOutput"]["additionalContext"])
 
     def contents(self):
         rows = {}

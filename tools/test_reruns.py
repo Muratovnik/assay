@@ -1,6 +1,7 @@
 """Claude rerun note: the fifth run of one scenario since the owner's last message names the diagnostic reference once."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import sys
@@ -13,15 +14,17 @@ sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import activation, reruns
 from runtime.cli import process
+from route_evidence.pipeline_store import PipelineStore
 
 RUN = "pwsh -NoProfile -File tmp/e2e/run.ps1 > tmp/e2e/run{n}.log 2>&1; echo exit $?; tail -15 tmp/e2e/run{n}.log"
 ABSOLUTE = "pwsh -NoProfile -File C:/work/tmp/worktrees/scenario/tmp/e2e/run.ps1"
-REFERENCE = "C:\\cache\\assay\\skills\\code-change\\references\\diagnostic-reproducer.md"
+REFERENCE = str(ROOT / "skills/code-change/references/diagnostic-reproducer.md")
+BODY = Path(REFERENCE).read_text(encoding="utf-8")
 LAST = reruns.THRESHOLD
 
 
 def call(command, ident, tool="Bash"):
-    return {"type": "assistant", "message": {"content": [
+    return {"type": "assistant", "cwd": "work", "message": {"content": [
         {"type": "tool_use", "id": ident, "name": tool, "input": {"command": command}}]}}
 
 
@@ -63,7 +66,7 @@ def summary():
 
 def read(path=REFERENCE, ident="read1"):
     return [{"type": "assistant", "message": {"content": [
-        {"type": "tool_use", "id": ident, "name": "Read", "input": {"file_path": path}}]}}, result(ident, "text")]
+        {"type": "tool_use", "id": ident, "name": "Read", "input": {"file_path": path}}]}}, result(ident, BODY)]
 
 
 class SignatureTests(unittest.TestCase):
@@ -165,13 +168,94 @@ class NoteTests(unittest.TestCase):
         path = self.transcript(owner(), runs(1, 3), current(4))
         self.assertEqual({}, self.run_event(self.pre(path, 4)))
 
+    def test_simultaneous_notes_are_private_bounded_and_per_recipient(self):
+        wanted = reruns.scenario("python tools/private.py --secret", "private-tree", "Bash")
+
+        def issue(agent, now=10):
+            return reruns.note(("claude", "private-session", agent), "private-request", wanted, 4, False,
+                               self.data, clock=lambda: now)
+
+        with patch.object(reruns, "MAX_RECORDS", 2):
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                one, two, other = pool.map(issue, ("one", "one", "two"))
+            self.assertNotEqual(bool(one), bool(two))
+            self.assertTrue(other)
+            self.assertTrue(issue("three", 11))
+            with PipelineStore(self.data / "rerun-note", clock=lambda: 12).transaction() as tx:
+                records = tx.values("note")
+            self.assertEqual(2, len(records))
+            for record in records:
+                self.assertEqual({"id", "at"}, set(record))
+                self.assertRegex(record["id"], r"^[a-f0-9]{64}$")
+            self.assertFalse(issue("three", 12))
+            self.assertTrue(issue("three", 11 + reruns.TTL))
+
+    def test_only_the_same_invocation_in_the_same_tree_counts(self):
+        command = "python -B tools/check.py --all"
+        for i, earlier in enumerate(("python -I tools/check.py --all", "python -B tools/check.py",
+                        "python -B tools/check.py --ALL", "cd base && " + command,
+                        "python -B ../base/tools/check.py --all", "MODE=base " + command,
+                        "python -B tools/check.py --all < candidate.txt", command + " > log --fast",
+                        command + " > log extra.py")):
+            with self.subTest(earlier=earlier):
+                path = self.transcript(owner(prompt_id=str(i)), runs(1, 4, earlier), current(5, command))
+                self.assertEqual({}, self.run_event(self.pre(path, command=command)))
+
+    def test_matching_labels_do_not_share_a_reminder(self):
+        for command in (ABSOLUTE, ABSOLUTE.replace("scenario", "candidate")):
+            path = self.transcript(owner(), runs(1, 4, command), current(5, command))
+            self.assertIn("run 5", self.note(self.run_event(self.pre(path, command=command))))
+
+    def test_only_this_agents_completed_calls_count(self):
+        for i, change in enumerate(({"cwd": "elsewhere"}, {"cwd": None}, {"agentId": "worker"}, {"sessionId": "other"})):
+            with self.subTest(change=change):
+                prior = [{**entry, **change} for entry in runs(1, 4)]
+                path = self.transcript(owner(prompt_id=f"other{i}"), prior, current(5))
+                self.assertEqual({}, self.run_event(self.pre(path)))
+        denied = result("r4", "permission denied")
+        denied["message"]["content"][0]["is_error"] = True
+        for i, fourth in enumerate(([current(4)], run(3), [current(4), result("other")], [current(4), denied])):
+            with self.subTest(fourth=fourth):
+                path = self.transcript(owner(prompt_id=f"partial{i}"), runs(1, 3), fourth, current(5))
+                self.assertEqual({}, self.run_event(self.pre(path)))
+
+    def test_different_program_failures_still_count(self):
+        prior = runs(1, 4)
+        for i, entry in enumerate(prior[1::2]):
+            entry["message"]["content"][0].update(is_error=True, content=f"Exit code 1\nmissing file {i}")
+        path = self.transcript(owner(), prior, current(5))
+        self.assertIn("run 5", self.note(self.run_event(self.pre(path))))
+
+    def test_a_confirmed_edit_of_an_input_breaks_the_sequence(self):
+        for i, (command, path) in enumerate((
+                ("python tools/probe.py", "tools/probe.py"),
+                ('python tools/probe.py "case fixtures/app.json"', "case fixtures/app.json"),
+                ("python -m unittest tools.test_midturn", "tools/test_midturn.py"),
+                ("python tools/workbench.py check --docs", "docs/topic.md"))):
+            edit = call("", "edit", "Edit")
+            edit["message"]["content"][0]["input"] = {"file_path": path}
+            with self.subTest(command=command):
+                transcript = self.transcript(owner(prompt_id=str(i)), runs(1, 4, command), edit, result("edit"),
+                                             current(5, command))
+                self.assertEqual({}, self.run_event(self.pre(transcript, command=command)))
+
+    def test_failed_or_unrelated_edits_do_not_hide_a_rerun(self):
+        for i, (path, error) in enumerate((("tmp/e2e/run.ps1", True), ("notes.txt", False))):
+            edit = call("", "edit", "Edit")
+            edit["message"]["content"][0]["input"] = {"file_path": path}
+            receipt = result("edit")
+            receipt["message"]["content"][0]["is_error"] = error
+            transcript = self.transcript(owner(prompt_id=str(i)), runs(1, 4), edit, receipt, current(5))
+            self.assertIn("run 5", self.note(self.run_event(self.pre(transcript))))
+
     def test_task_notifications_and_a_compaction_do_not_restart_the_count(self):
-        path = self.transcript(owner(), run(1, command=ABSOLUTE), notification("p2"), runs(2, 3), *summary(), run(4),
+        path = self.transcript(owner(), run(1), notification("p2"), runs(2, 3), *summary(), run(4),
                                notification("p3"), current(5))
         self.assertIn("run 5", self.note(self.run_event(self.pre(path))))
 
     def test_an_owner_message_restarts_the_count_and_gets_its_own_note(self):
-        path = self.transcript(owner(), runs(1, 2), owner("Think first", "p2"), runs(3, 5), current(6))
+        intervening = {**owner("Think first", "p2"), "cwd": "another-tree"}
+        path = self.transcript(owner(), runs(1, 2), intervening, runs(3, 5), current(6))
         self.assertEqual({}, self.run_event(self.pre(path, 6)))
         path = self.transcript(owner(), runs(1, 5), owner("Think first", "p2"), runs(6, 9), current(10))
         self.assertIn("run 5", self.note(self.run_event(self.pre(path, 10))))
@@ -185,13 +269,19 @@ class NoteTests(unittest.TestCase):
 
     def test_a_read_reference_keeps_it_silent_until_a_compaction_drops_it(self):
         for label, entries in {"a Read": read(), "a shell read": [call(
-                "Get-Content C:/cache/assay/skills/code-change/references/diagnostic-reproducer.md", "g1"),
-                result("g1", "text")]}.items():
+                f'Get-Content "{REFERENCE}"', "g1"), result("g1", BODY)]}.items():
             with self.subTest(label), patch.object(self, "data", self.directory / label):
                 path = self.transcript(entries, owner(), runs(1, 4), current(5))
                 self.assertEqual({}, self.run_event(self.pre(path)))
         path = self.transcript(owner(), read(), runs(1, 2), *summary(), runs(3, 4), current(5))
         self.assertIn("run 5", self.note(self.run_event(self.pre(path))))
+
+    def test_a_mention_failed_read_or_missing_result_does_not_prove_delivery(self):
+        failed = read()
+        failed[-1]["message"]["content"][0]["is_error"] = True
+        for i, entries in enumerate((read()[:1], failed, [call(f"echo {REFERENCE}", "echo"), result("echo", REFERENCE)])):
+            path = self.transcript(owner(prompt_id=f"unread{i}"), entries, runs(1, 4), current(5))
+            self.assertIn("unconfirmed", self.note(self.run_event(self.pre(path))))
         # Another skill's reference of the same name does not count.
         path = self.transcript(owner(prompt_id="p2"), read("C:\\x\\skills\\other\\references\\diagnostic-reproducer.md"),
                                runs(1, 4), current(5), name="other.jsonl")
