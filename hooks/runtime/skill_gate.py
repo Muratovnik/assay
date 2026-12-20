@@ -17,9 +17,8 @@ from .activation import relay
 from . import receipts
 from .receipts import prompt as _prompt
 from .events import identity
+from .state import SKILL_SNAPSHOT, put_bounded
 
-TTL = 86_400
-MAX_RECORDS = 128
 MAX_SCAN = 4_096
 # Bytes read back from the end of a transcript, in blocks.
 MAX_TRANSCRIPT = 16 * 1024 * 1024
@@ -258,8 +257,8 @@ def loaded(event, names, directory, *, clock=time.time):
         return []
     try:
         from route_evidence.pipeline_store import PipelineStore
-        with PipelineStore(Path(directory) / "skill-gate", clock=clock).transaction() as tx:
-            record = tx.get("loads", key)
+        with PipelineStore(Path(directory), clock=clock).transaction() as tx:
+            record = tx.get(SKILL_SNAPSHOT, key)
         if record and record.get("snapshot") == stamp:
             return sorted(skill for skill, revision in record["skills"].items()
                           if skill in names and revision and revision == _revision(skill))
@@ -270,26 +269,15 @@ def loaded(event, names, directory, *, clock=time.time):
 
 def _remember(directory, key, stamp, skills, clock):
     from route_evidence.pipeline_store import PipelineStore
-    with PipelineStore(Path(directory) / "skill-gate", clock=clock).transaction() as tx:
-        if not skills or not stamp:
-            tx.delete("loads", key)
-            return
-        records = tx.values("loads")
-        if len(records) >= MAX_RECORDS and not tx.get("loads", key):
-            tx.delete("loads", min(records, key=lambda item: item["at"])["id"])
-        now = clock()
-        tx.put("loads", key, {"id": key, "at": now, "snapshot": stamp,
-                              "skills": {skill: _revision(skill) for skill in skills}}, now + TTL)
+    record = {"snapshot": stamp, "skills": {skill: _revision(skill) for skill in skills}}
+    with PipelineStore(Path(directory), clock=clock).transaction() as tx:
+        put_bounded(tx, SKILL_SNAPSHOT, key, record, clock())
 
 
 def apply(event, names, directory, *, clock=time.time):
     """Return one advisory on unconfirmed delivery. Never treat a request as its result."""
     name, key = event.get("hook_event_name"), identity(event, "claude")
     if not isinstance(event.get("session_id"), str) or not event["session_id"]:
-        return {}
-    if name == "SessionStart":
-        if key:
-            _remember(directory, key, None, set(), clock)
         return {}
     if name not in {"Stop", "SubagentStop"} or event.get("stop_hook_active"):
         return {}

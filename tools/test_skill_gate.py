@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from hook_material import delivery, material
-from runtime import receipts, skill_gate
+from runtime import receipts, skill_gate, state
 from runtime.cli import process
 
 NAMES = {"evidence-research", "code-change", "test-writing"}
@@ -446,16 +446,57 @@ class SkillGateTests(unittest.TestCase):
         self.assertEqual(["code-change"], loaded())
         with patch.object(receipts, "source", return_value="new body"):
             self.assertEqual([], loaded())
-        self.now += skill_gate.TTL + 1
+        self.now += state.TTL + 1
         self.assertEqual([], loaded())
         self.stop("Assay: code-change", transcript_path=path)
         self.assertEqual(["code-change"], loaded())
-        self.apply({"hook_event_name": "SessionStart", "source": "compact"})
+        process({**self.base, "hook_event_name": "SessionStart", "source": "compact"}, "claude",
+                {"PLUGIN_DATA": str(self.directory)}, clock=lambda: self.now)
         self.assertEqual([], loaded())
         self.stop("Assay: code-change", transcript_path=path)
         self.transcript(prompt(), *delivery("code-change"), BOUNDARY)
         self.assertEqual([], loaded())
         self.feedback(self.stop("Assay: code-change", transcript_path=path))
+
+    def test_session_reset_only_touches_this_actor_in_the_existing_transaction(self):
+        from route_evidence.pipeline_store import PipelineStore
+        path = self.transcript(prompt(), *delivery("code-change"))
+        clock = {"clock": lambda: self.now}
+        event = {**self.base, "transcript_path": path}
+        other = {**event, "session_id": "different"}
+        env = {"PLUGIN_DATA": str(self.directory)}
+        for source in ("startup", "resume", "compact", "clear", "fork"):
+            with self.subTest(source=source):
+                for actor in (event, other):
+                    self.stop("Assay: code-change", **actor)
+                    self.assertEqual(["code-change"], skill_gate.loaded(actor, NAMES, self.directory, **clock))
+                start = {**event, "hook_event_name": "SessionStart", "source": source}
+                original = PipelineStore.transaction
+                with patch.object(PipelineStore, "transaction", autospec=True, side_effect=original) as opened:
+                    _, error = process(start, "claude", env, **clock)
+                self.assertIsNone(error)
+                self.assertEqual(1, opened.call_count)
+                self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, **clock))
+                self.assertEqual(["code-change"], skill_gate.loaded(other, NAMES, self.directory, **clock))
+
+    def test_restart_while_disabled_cannot_restore_an_old_snapshot(self):
+        from route_evidence.pipeline_store import PipelineStore
+        path = self.transcript(prompt(), *delivery("test-writing"))
+        clock = {"clock": lambda: self.now}
+        event = {**self.base, "transcript_path": path}
+        self.stop("Assay: test-writing", **event)
+        self.assertEqual(["test-writing"], skill_gate.loaded(event, NAMES, self.directory, **clock))
+        # Older installations used a separate database keyed by load requests.
+        with PipelineStore(self.directory / "skill-gate", **clock).transaction() as tx:
+            tx.put("loads", skill_gate.identity(event, "claude"), {"skills": ["test-writing"]}, self.now + 120)
+        settings = self.directory / "settings.json"
+        settings.write_text(json.dumps({"disabled_rules": ["skill-gate"]}), encoding="utf-8")
+        env = {"PLUGIN_DATA": str(self.directory), "ASSAY_HOOK_CONFIG": str(settings)}
+        for boundary in ("SessionStart", "SessionEnd"):
+            self.stop("Assay: test-writing", **event)
+            _, error = process({**event, "hook_event_name": boundary, "source": "resume"}, "claude", env, **clock)
+            self.assertIsNone(error)
+            self.assertEqual([], skill_gate.loaded(event, NAMES, self.directory, **clock))
 
     def test_loaded_reports_the_records_without_ever_raising(self):
         path = self.transcript(prompt(), *delivery("code-change"), *delivery("test-writing", ident="s2"))
@@ -470,8 +511,8 @@ class SkillGateTests(unittest.TestCase):
         blocked.write_text("not a directory", encoding="utf-8")
         self.assertEqual([], skill_gate.loaded(event, NAMES, blocked, **clock))
         from route_evidence.pipeline_store import PipelineStore
-        with PipelineStore(self.directory / "skill-gate", **clock).transaction() as tx:
-            data = json.dumps(tx.values("loads"))
+        with PipelineStore(self.directory, **clock).transaction() as tx:
+            data = json.dumps(tx.values(state.SKILL_SNAPSHOT))
         self.assertIn("code-change", data)
         self.assertNotIn("# Code change", data)
         self.assertNotIn("session.jsonl", data)

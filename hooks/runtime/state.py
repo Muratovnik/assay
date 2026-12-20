@@ -14,6 +14,7 @@ from .events import event_key, identity
 
 TTL = 24 * 3600
 MAX_OWN_RECORDS = 128
+SKILL_SNAPSHOT = "hook-skill-snapshot"
 
 
 def put_bounded(tx, kind, key, payload, now):
@@ -41,6 +42,10 @@ def apply(event, client, decision, rules, fingerprint, directory, *, outcome=Non
         # context is recorded as seen, so this call has nothing to read or write.
         return decision
     with PipelineStore(Path(directory), clock=clock).transaction() as tx:
+        # A restart or compaction invalidates even an otherwise identical
+        # transcript snapshot. Keep this reset atomic with the context change.
+        if client == "claude" and name in {"SessionStart", "SessionEnd"}:
+            tx.delete(SKILL_SNAPSHOT, key)
         duplicate = bool(seen and tx.get("hook-seen", seen))
         if duplicate:
             decision = {"rule_ids": [], "context": ""}
