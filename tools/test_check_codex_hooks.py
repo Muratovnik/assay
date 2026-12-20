@@ -191,6 +191,18 @@ sys.exit(int(sys.argv[1]))
                 self.hooks[0] = dict(original, **{field: value})
                 self.assertIn("preToolUse", self.run_check(1))
 
+    def test_changed_trust_warns_once_about_writes_during_inspection(self):
+        for hook in self.hooks:
+            hook["trustStatus"] = "modified"
+        result = self.run_check(1)
+        self.assertEqual(result.count("modified"), len(self.hooks))
+        self.assertEqual(result.count(".git/index"), 1)
+        self.assertIn("verify", result.lower())
+        self.assertEqual([msg["method"] for msg in self.sent], ["initialize", "initialized", "hooks/list"])
+        for hook in self.hooks:
+            hook["trustStatus"] = "untrusted"
+        self.assertNotIn(".git/index", self.run_check(1))
+
     def test_duplicate_and_foreign_replacement(self):
         self.hooks.append(self.hooks[0])
         self.assertIn("duplicated", self.run_check(1))

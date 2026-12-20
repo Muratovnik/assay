@@ -55,6 +55,7 @@ def inspect_hooks(result, cwd, expected):
         found.setdefault(hook["eventName"], []).append(hook)
 
     issues = []
+    changed_trust = False
     if len(paths) > 1:
         issues.append("multiple Assay manifests")
     if found.keys() - expected.keys():
@@ -74,6 +75,7 @@ def inspect_hooks(result, cwd, expected):
             raise ValueError
         if trust != "trusted":
             issues.append(f"{event} {trust}")
+            changed_trust |= trust == "modified"
         if hook["handlerType"] != "command":
             issues.append(f"{event} handler changed")
         else:
@@ -86,6 +88,9 @@ def inspect_hooks(result, cwd, expected):
                     raise ValueError
                 if actual != value:
                     issues.append(f"{event} {field} changed")
+    if changed_trust:
+        issues.append("Verify the installed package before reviewing trust. In a cached checkout, "
+                      "git status can rewrite .git/index and change the package fingerprint.")
     return issues, next(iter(paths)) if not issues else None
 
 

@@ -102,8 +102,13 @@ With `modified`, review the installed package before deciding whether to
 trust it in `/hooks`. Even when the commands match, an update can change
 the content they run. Reinstalling the same revision can also change the
 [cached Git metadata](https://github.com/openai/codex/issues/63133)
-used in the content check. Recheck after review. An already open session
-may still have an earlier configuration.
+used in the content check. Compare installed files with the release from
+outside the cache. Even `git status` in the cache can refresh `.git/index`
+and change the fingerprint. If you also check Git state in a verified
+checkout, [`git --no-optional-locks status`](https://git-scm.com/docs/git-status#_background_refresh)
+avoids that write. A metadata change alone cannot rule out other changes.
+Recheck after review. An already open session may still have an earlier
+configuration.
 
 ## Input language and model-facing language
 
