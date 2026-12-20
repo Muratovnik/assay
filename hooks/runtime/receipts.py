@@ -54,18 +54,23 @@ def _targets(tool, data, wanted):
         return wanted & {(match[1], None)} if match else set()
     if tool != "Read" and tool not in SHELLS:
         return set()
-    value = data.get("file_path" if tool == "Read" else "command")
+    read = tool == "Read"
+    return path_targets(data.get("file_path" if read else "command"), wanted, read=read)
+
+
+def path_targets(value, wanted, *, read=False):
+    """Match a single Read path or bounded path mentions within a shell command."""
     if not isinstance(value, str):
         return set()
     value = value[:MAX_COMMAND].replace("\\", "/")
     if "skills/" not in value:
         return set()
-    if tool == "Read" and (match := LOADED_SKILL.search("/" + value)):
+    if read and (match := LOADED_SKILL.search("/" + value)):
         return wanted & {(match[1], None)}
     found = set()
     for skill, ref in wanted:
         suffix = f"skills/{skill}/" + ("references/" + ref if ref else "SKILL.md")
-        if tool == "Read":
+        if read:
             matches = value == suffix or value.endswith("/" + suffix)
         else:
             matches = re.search(r"(?<![\w.-])" + re.escape(suffix) + r"(?![\w./-])", value)
