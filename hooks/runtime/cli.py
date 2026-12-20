@@ -267,7 +267,7 @@ def stop_feedback(event, rules, enabled, settings, kwargs, *, hand_back=False):
     The skill gate goes first, then a contradicted read claim, then the branch
     note, which the report check joins, since a turn continues at most once. The
     hand-back hold passes a stop event built from the report and refuses with
-    the same text, without the line: the retry delivers the report.
+    the same text, without the line. The same stored key allows a retry.
     """
     gate = {}
     if rules.skill_gate and settings["state_dir"]:
@@ -307,8 +307,8 @@ def _joined(note, refusal):
 
 def _stop_note(event, rules, enabled, settings, kwargs, legacy):
     """The continuation of a Claude turn or worker that stops, or {}."""
-    # A report already handed back reached the parent; a continuation cannot change it. A subagent
-    # that stops to wait for its own background work has not answered yet: its final stop is checked.
+    # Avoid checking a successful hand-back twice across client versions.
+    # A worker waiting on a command still owes its final report.
     if handback.handed_back(event) or reports.waiting(event):
         return {}
     return stop_feedback(event, rules, enabled, settings, kwargs)

@@ -103,8 +103,8 @@ class HoldTests(unittest.TestCase):
         # The check's own advice is for a delivered answer; the report must go out whole.
         self.assertIn("its advice not to repeat the answer does not apply here", reason)
         self.assertIn("call SubagentHandback again with the complete report, not only the added lines", reason)
-        self.assertIn("That call goes through.", reason)
-        # The retry is never refused, even when the report still lacks the line.
+        self.assertIn("same stored request key", reason)
+        # A retry under that key passes even when the report still lacks the line.
         self.assertEqual({}, self.run_hook(self.handing_back()))
         # A new request of the same subagent gets its own check.
         self.assertEqual("deny", self.run_hook(self.handing_back(prompt="p2"))["hookSpecificOutput"]["permissionDecision"])

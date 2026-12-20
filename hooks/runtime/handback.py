@@ -1,16 +1,10 @@
 """Hold a Claude subagent's hand-back to the checks its stop would run.
 
-A subagent that reports through SubagentHandback delivers the report when it
-calls the tool, before SubagentStop fires, so feedback at the stop cannot change
-what the parent received, and in observed sessions it rarely reached the
-subagent at all. On PreToolUse of the hand-back the runtime runs the stop checks
-on a stop event built here: the subagent's own transcript, with the report as
-the final message. When a check has feedback, the first hand-back is refused
-with it and the retry passes. A refused hand-back that is never repeated leaves
-the parent without the report, so the reason says the next call goes through,
-and without the plugin data directory, where the key is kept, nothing is
-refused. At most one refusal per subagent and request, kept as one hashed key
-like the mid-turn note's. After a hand-back the stop checks stay silent.
+Clients differ in what SubagentStop can change. Run the checks before
+SubagentHandback with the proposed report as the final message. Skip a
+second check after a successful hand-back in this packet. A retry passes
+while its session, worker and prompt key is retained. Without storage the
+hold is disabled.
 """
 from __future__ import annotations
 
@@ -78,15 +72,12 @@ def held(event, feedback, directory, *, clock=time.time):
                 "Assay held this hand-back once, so the report has not reached the parent yet. The check below "
                 "was written for an answer already delivered, so its advice not to repeat the answer does not "
                 "apply here:\n" + text + "\nAct on it, then call SubagentHandback again with the complete report, "
-                "not only the added lines, corrected where the check changes it. That call goes through.")}}
+                "not only the added lines, corrected where the check changes it. "
+                "With the same stored request key, Assay allows the retry.")}}
 
 
 def handed_back(event):
-    """Whether the subagent stopping now delivered its report through SubagentHandback in this turn.
-
-    A refused hand-back delivered nothing, so a subagent that stops after one still gets
-    the stop's feedback, which reaches a subagent that has not handed back.
-    """
+    """Whether this packet records a completed hand-back, regardless of parent timing."""
     path = event.get("agent_transcript_path")
     if event.get("hook_event_name") != "SubagentStop" or not isinstance(path, str) or not path or len(path) > 4_096:
         return False

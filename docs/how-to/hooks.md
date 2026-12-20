@@ -340,25 +340,24 @@ something else, such as a Monitor, the stop counts as final and is checked. The
 final stop and the hand-back hold below are checked as before. A false claim made
 at a wait is held at the final stop.
 
-A subagent that reports through `SubagentHandback` delivers the report when it
-calls the tool, before it stops, so a continuation at the stop cannot change what
-the parent received. The feedback rarely reaches such a subagent anyway: in one
-owner's sessions from 17 to 29 October 2026, the subagent's transcript shows the
-feedback added to its context after 21 of 148 stops that followed a hand-back,
-and after all 53 stops that came before one, although Claude Code's
-[hooks reference](https://code.claude.com/docs/en/hooks#subagentstop) says such
-feedback keeps a subagent running. So the same checks run when the subagent
-calls `SubagentHandback`, with its report as the final message. Uncertain delivery
+Assay checks a `SubagentHandback` report before the tool runs. The
+[hooks reference](https://code.claude.com/docs/en/hooks#subagentstop)
+describes delivery before `SubagentStop`, with only closing remarks available
+at the stop. The [2.1.353 release notes](https://github.com/anthropics/claude-code/blob/v2.1.353/CHANGELOG.md#L37)
+describe a stop that can block and receives the report. Check the actual
+client version and what the parent received before relying on a correction.
+Assay uses the report in the tool call as the final message for the checks
+and skips a second check at the stop after a successful hand-back in the
+same assignment. Uncertain delivery
 of a skill or reference alone leaves the hand-back free to proceed. A source
 or report issue can still hold the first hand-back with the feedback as the
 reason. The reason says the report has not reached the parent yet, that the
 check's advice not to repeat the answer does not apply, and that the next
-hand-back goes through. The next one does, whatever it contains: a subagent that
-stops without handing back leaves its parent without the report, so a refusal
-is never repeated. At most one refusal comes per subagent and request, kept as
-one hashed key like the mid-turn note's. Without the plugin data directory,
-where that key lives, no hand-back is refused. After a delivered hand-back the
-stop checks stay silent; after a refused one they speak as before.
+hand-back can proceed. Assay holds a report at most once while it retains
+the same key for the session, subagent and prompt ID. A changed prompt ID
+can allow another hold even if the assignment stayed the same. Without
+the plugin data directory Assay skips the hold. After a refused attempt
+the stop checks still apply.
 
 In live runs with Claude Code 2.1.304, a subagent refused once handed back again
 in all five: three with a stand-in refusal and two with this hold. Where the
