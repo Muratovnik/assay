@@ -125,8 +125,8 @@ class ReminderTests(unittest.TestCase):
         for client, filename in (("claude", "hooks.json"), ("codex", "codex.json")):
             hooks = json.loads((ROOT / "hooks" / filename).read_text())["hooks"]
             common = {"SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop",
-                      "SubagentStart", "SessionEnd"}
-            extra = {"SubagentStop", "PostToolUseFailure"} if client == "claude" else {"PostCompact"}
+                      "SubagentStart", "SubagentStop", "SessionEnd"}
+            extra = {"PostToolUseFailure"} if client == "claude" else {"PostCompact"}
             self.assertEqual(common | extra, set(hooks))
 
             def commands(event, value):
@@ -149,7 +149,7 @@ class ReminderTests(unittest.TestCase):
                 if client == "claude":
                     self.assertEqual(unified, commands("PostToolUse", tool))
             self.assertEqual(unified, commands("PreToolUse", "SubagentHandback"))
-            for event in ("SubagentStart", "SubagentStop") if client == "claude" else ("SubagentStart",):
+            for event in ("SubagentStart", "SubagentStop"):
                 for agent_type in ("assay:evidence-reviewer", "Explore", "general-purpose", ""):
                     self.assertEqual(unified, commands(event, agent_type))
             for source in ("startup", "resume", "clear", "compact"):
