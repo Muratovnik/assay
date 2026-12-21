@@ -185,17 +185,24 @@ class ManifestCopyTests(unittest.TestCase):
         error.winerror = 5
         rename = Path.rename
         calls = []
+        holds = 0
 
         def held_once(source, target):
+            nonlocal holds
+            self.assertEqual(holds, wait.call_count)
             calls.append((source, target))
-            if len(calls) == 1:
-                raise error
-            return rename(source, target)
+            try:
+                if len(calls) == 1:
+                    raise error
+                return rename(source, target)
+            except PermissionError:
+                holds += 1
+                raise
 
-        with patch.object(Path, "rename", held_once), patch.object(mc, "sleep") as wait:
+        with patch.object(Path, "rename", held_once), patch.object(mc, "sleep", wraps=mc.sleep) as wait:
             mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
-        wait.assert_called_once()
-        self.assertEqual([calls[0], calls[0]], calls)
+        self.assertEqual(holds, wait.call_count)
+        self.assertEqual([(calls[0][0], self.output.resolve())] * (holds + 1), calls)
         self.assert_restore(self.repository)
 
     def test_retry_never_replaces_an_output_that_appears_while_waiting(self):
