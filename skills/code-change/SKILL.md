@@ -220,8 +220,11 @@ Explain the original action and observation, why they changed and how the
 old failure would surface now. A short report can point to that evidence.
 At integration repeat this comparison for changes since handoff. Derive
 the required checks from the project's rules and actual range before
-crediting receipts. Verify coverage, applicable inputs and success separately
-before the first use requiring them.
+crediting receipts. If a record is excluded or replaced, check every step
+in the original. An early setup error can share a log with a later test
+failure. For each step, identify what the recipient credited, what permits
+any exclusion or what remains open. Verify coverage, applicable inputs and
+success separately before the first use requiring them.
 
 Read the resulting affected units with their important callers and tests.
 Compare the decisions, mutable state, dependencies and failure handling each

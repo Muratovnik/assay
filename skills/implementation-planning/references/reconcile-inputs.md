@@ -73,11 +73,15 @@ unless an authorized decision changed the requirement. Cite that decision.
   acceptance requires every mandatory outcome.
 
 After changes and before relying on a decision, reconcile changed inputs by
-content even under an unchanged identifier. Preserve superseded decisions and
-their reasons. Check additions separately, reopen affected conclusions and
-dependencies, and retain unaffected evidence. On conflicting edits merge by
-source location and keep disagreements visible. Resume at the first open
-action after [checking actual effects](continuation.md#reconcile-before-continuing).
+content even under an unchanged identifier. When dropping or replacing a
+group, compare its parts with what the recipient used. Trace each lost
+result to valid evidence, an authorized exception or an open question.
+For example, withdrawing one request in a message can leave another in force.
+Preserve superseded decisions and their reasons. Check additions separately,
+reopen affected conclusions and dependencies, and retain unaffected evidence.
+On conflicting edits merge by source location and keep disagreements visible.
+Resume at the first open action after
+[checking actual effects](continuation.md#reconcile-before-continuing).
 
 If a reversible decision and its input check cannot be recorded together,
 use the confirmation or recovery read to compare the original answers and
