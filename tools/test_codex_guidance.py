@@ -312,6 +312,23 @@ class CodexGuidance(unittest.TestCase):
             self.edit(delta("tests/Test_Flow.py"), saved("tests/Test_Flow.py"))
             self.assertEqual(expect, "rerun note" in self.shell(RUN)[0])
 
+    def test_relative_and_absolute_workdirs_share_only_their_own_reruns(self):
+        self.actor["cwd"] = "C:/App"
+
+        def run_in(workdir):
+            data = {"cmd": RUN, "workdir": workdir}
+            return self.call("exec_command", data, {"exit_code": 0, "stdout": ""})[0]
+
+        for _ in range(4):
+            run_in("web")
+        self.assertNotIn("rerun note", run_in("other"))
+        self.assertIn("rerun note", run_in(r"c:\App\Web"))
+        path = "web/tests/test_flow.py"
+        self.edit(delta(path), saved(path))
+        for _ in range(4):
+            self.assertNotIn("rerun note", run_in("C:/App/web"))
+        self.assertIn("rerun note", run_in("web"))
+
     def test_codex_pre_and_post_reminders_have_independent_switches(self):
         self.options(disabled_rules=["test-change-note", "midturn-test-writing", "rerun-diagnostic-reproducer",
                                      "report-verification", "plan-existing"], disabled_skills=["skill/test-writing"])

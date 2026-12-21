@@ -91,10 +91,10 @@ def _guidance(record, candidates, rules, enabled):
 def _scenario(event, command, rules, enabled):
     if reruns.RULE not in rules.rerun_rules or reruns.SKILL not in enabled:
         return None
-    data = event["tool_input"]
-    cwd = data.get("workdir", event["cwd"])
-    if isinstance(cwd, str) and cwd and not os.path.isabs(cwd):
-        cwd = os.path.normpath(os.path.join(event["cwd"], cwd))
+    # Use the same path rules for the command and its inputs, even on a different host OS.
+    cwd = event["tool_input"].get("workdir", ".")
+    if isinstance(cwd, str) and cwd:
+        cwd = reruns._resolve(event["cwd"], cwd)
     return reruns.scenario(command, cwd, event["tool_name"])
 
 
