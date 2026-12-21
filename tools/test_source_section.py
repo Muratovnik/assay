@@ -22,11 +22,11 @@ class SourceSectionTest(unittest.TestCase):
             b"\r\nRun 2\r\n-----\r\n### Time\r\n~~~\r\n## Example\r\n~~~\r\n24 ms\r\n"
         )
 
-    def command(self, *args, status=0, flags=()):
+    def command(self, *args, status=0, flags=(), io_encoding="utf-8"):
         result = subprocess.run(
             [sys.executable, "-B", *flags, str(SCRIPT), self.source.name, *args],
             cwd=self.root, capture_output=True, encoding="utf-8",
-            env={**os.environ, "PYTHONUTF8": "1"},
+            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": io_encoding},
         )
         self.assertEqual(status, result.returncode, result.stdout + result.stderr)
         self.assertNotIn("Traceback", result.stderr)
@@ -63,6 +63,15 @@ class SourceSectionTest(unittest.TestCase):
     def test_case_code_and_repeated_or_numbered_headings_share_one_namespace(self):
         self.source.write_text("# Год\n## `A`\n## A\n## A-1\nvalue\n", encoding="utf-8")
         self.assertIn("#год", self.command("5", *self.draft("[v](study%20notes.md#a-1-1)")))
+
+    def test_unicode_evidence_preserves_the_link_verdict_on_a_legacy_code_page(self):
+        self.source.write_text("# Before\n# После\nA → B\n", encoding="utf-8")
+        for target, status in (("после", 0), ("before", 1)):
+            with self.subTest(target=target):
+                link = self.draft(f"[result](study%20notes.md#{target})")
+                report = self.command("3", *link, status=status, io_encoding="cp1251")
+                self.assertIn("A → B", report)
+                self.assertIn("#после", report)
 
     def test_explicit_alias_only_belongs_to_the_immediately_following_section(self):
         self.source.write_text(
