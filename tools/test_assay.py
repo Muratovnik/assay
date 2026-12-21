@@ -657,7 +657,12 @@ class AgentAssetsTests(unittest.TestCase):
             "skill-discovery, workspace-read, workspace-search.\n\n"
         ))
         self.assertIn(packet_only, instructions)
+        self.assertIn("A load-bearing input the packet names only by path", instructions)
         self.assertIn("names only by path, without its text, is missing: return refused", instructions)
+        for projection in (instructions, claude):
+            audit = next(part for part in projection.split("\n\n") if "independent-audit criteria" in part)
+            self.assertIn("Without file access only inline text counts", audit)
+            self.assertIn("use supplied owner criteria and disclose the gap", audit)
         self.assertNotIn(packet_only, claude)
         self.assertNotIn("workspace-read", claude)
         researcher = assets["official-docs-researcher"]

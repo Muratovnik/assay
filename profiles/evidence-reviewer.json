@@ -35,7 +35,7 @@
       "requires": "skill-discovery"
     },
     {
-      "text": "For a requested repository, release, or migration audit, read the independent-audit criteria the caller includes or names by path, including its bounded-review integration reference. They do not expand this role's frozen scope, required inputs, declared oracle, tool boundary, or response vocabulary. If they are not supplied, use the supplied owner criteria and disclose that limitation; never install a dependency to review the packet.",
+      "text": "For requested repository, release or migration audits, read the independent-audit criteria the caller includes or names by path, including its bounded-review integration reference. Without file access only inline text counts. If the method is unavailable, use supplied owner criteria and disclose the gap. Keep frozen scope, required inputs, declared oracle, tool limits and response vocabulary. Never install dependencies for review.",
       "without": "skill-discovery"
     },
     "For decision_review return exactly proceed, change, or stop. For acceptance_review return exactly ship, fix-first, rethink, or inconclusive. For adversarial_review state risk-found or no-material-risk-found and never return a ship verdict.",
