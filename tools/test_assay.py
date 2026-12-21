@@ -12,6 +12,8 @@ from unittest import mock
 
 import tomllib
 
+import yaml
+
 from tools import assay as aa
 
 CATALOG = """schema = 2
@@ -664,6 +666,28 @@ class AgentAssetsTests(unittest.TestCase):
         self.assertTrue(codex["developer_instructions"].startswith(
             "Capabilities unavailable in this projection: workspace-read, workspace-search.\n\n"
         ))
+
+    def test_profile_descriptions_explain_local_inputs_before_delegation(self) -> None:
+        assets = {asset.name: asset for asset in aa.profile_assets(aa.load_catalog(aa.ROOT))}
+        for name, limit, instruction in (
+            ("evidence-reviewer", 278, "Paste mode, text, criteria and evidence or gaps"),
+            ("official-docs-researcher", 325, "Paste needed text"),
+        ):
+            with self.subTest(profile=name):
+                asset = assets[name]
+                source = (aa.ROOT / asset.path).read_bytes()
+                codex = tomllib.loads(aa.render_profile(source, asset, "codex").decode())["description"]
+                claude = yaml.safe_load(aa.render_profile(source, asset, "claude").decode().split("---\n")[1])
+                self.assertIn("No local files", codex)
+                self.assertIn(instruction, codex)
+                self.assertLessEqual(len(codex), limit)
+                self.assertIn("Read", claude["tools"].split(", "))
+                self.assertNotIn("No local files", claude["description"])
+                self.assertNotIn(instruction, claude["description"])
+                self.assertLessEqual(len(claude["description"]), limit)
+                with mock.patch.dict(aa.SURFACE_UNAVAILABLE, codex=frozenset({"read-only-oracle"})):
+                    readable = tomllib.loads(aa.render_profile(source, asset, "codex").decode())
+                self.assertEqual(claude["description"], readable["description"])
 
     def test_claude_profiles_start_without_the_callers_claude_md(self) -> None:
         catalog = aa.load_catalog(aa.ROOT)
