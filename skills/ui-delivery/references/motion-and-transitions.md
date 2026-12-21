@@ -42,6 +42,19 @@ and geometry so the visible parts preserve their intended relationship.
   placement. Check opening and closing plus supported reversal/repeated input
   where affected. Inspect late-arriving content if it changes the transition.
 
+For an interruption, capture the state when the next input arrives and the
+first visible response in the same run. A click that waited for motion to
+finish exercises sequential input. If the timing is unknown, leave the
+interruption unverified.
+
+- If a panel should reverse smoothly, check that it turns from its current
+  position and moves toward the new destination. A jump to the old endpoint
+  can leave the final position and focus correct.
+- If a control should become usable during a transition, press where it
+  appears just before and just after the expected change, on separate
+  trials. Record the phase, the element that received each press and the
+  actual effect. Waiting for the control to become clickable can hide a miss.
+
 Verify that interruption reaches the intended state without losing input,
 selection or focus, leaving a stale backdrop or blocking the next action. Check
 reduced motion separately while preserving meaningful feedback. Disabled-animation

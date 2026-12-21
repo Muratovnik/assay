@@ -3,6 +3,14 @@
 Use when creating or changing a form, validation, input handling or submission.
 Follow the existing form primitive and the product's commit contract.
 
+## Contents
+
+- [Follow input through correction](#follow-input-through-correction)
+- [Give submission one owner](#give-submission-one-owner)
+- [Do not offer a whole-form reset](#do-not-offer-a-whole-form-reset)
+- [Treat the field as a composition](#treat-the-field-as-a-composition)
+- [Primary references](#primary-references)
+
 ## Follow input through correction
 
 Distinguish untouched, edited, invalid, correcting and submitted states. Choose
@@ -28,6 +36,19 @@ do not submit or destructively normalize a value while composition is in progres
 - Valid control: a product may defer validation until submit or validate a costly
   field earlier. Neither on-blur validation nor a particular native input type
   is universally correct for every locale and value.
+
+When input can be cut or transformed, start from the intended value. Use
+the product's rules to predict the draft and the saved value separately.
+Check the field against that prediction before leaving. Follow the value
+through submission, storage and reopening where applicable. A save can
+preserve a draft that already lost its last letter.
+
+At a length limit, check what each affected path counts and when it normalizes
+the text. Where counts can differ, try a permitted value that separates them
+and a nearby one where they agree. For example, a single Unicode code point
+can take two UTF-16 code units. If another path can supply the full value,
+open it in the editor and check that an unrelated edit preserves it.
+Check how the product handles excess input against its stated policy.
 
 ## Give submission one owner
 

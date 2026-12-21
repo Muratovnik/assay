@@ -485,13 +485,16 @@ in the adjacent data and the action it selects.
 
 For an authorized, disposable scenario, take one field through a real change,
 exit and return. Check the same record outside the editor and again on entry,
-before typing or resetting anything. For example, on a fresh fixture:
+before typing or resetting anything. Here the field should accept the
+reference unchanged and Escape should discard it.
 
 ```js
+import assert from 'node:assert/strict';
 import { checkEditReturn } from './evidence.mjs';
 
 const editor = page.getByRole('dialog', { name: 'Edit delivery' });
 const field = editor.getByRole('textbox', { name: 'Reference' });
+const intended = 'test reference';
 const report = await checkEditReturn(page, {
   context, editor, expect: 'discard',
   readSource: () => page.getByTestId('delivery-reference').innerText(),
@@ -500,13 +503,24 @@ const report = await checkEditReturn(page, {
     await field.waitFor({ state: 'visible' });
   },
   readDraft: () => field.inputValue(),
-  change: () => field.fill('test reference'),
+  change: async () => {
+    await field.fill(intended);
+    if ((await field.inputValue()) !== intended)
+      throw new Error('Reference changed during input');
+  },
   leave: async () => {
     await page.keyboard.press('Escape');
     await editor.waitFor({ state: 'hidden' });
   },
 });
+assert.equal(report.status, 'verified');
 ```
+
+The helper takes `edited` from the field after `change`. Even a truncated
+draft can produce `verified`. Check acceptance inside `change` once the
+field has processed the input. If the field formats the value, derive the
+[expected draft](../../references/forms-and-input.md#follow-input-through-correction)
+from the supplied value and the product's formatting rules.
 
 Name the route in `context.state`. Repeat from clean data with the product's
 other exits, such as a close icon or navigation. Assert `report.status`, or
