@@ -7,6 +7,13 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.62.2](https://github.com/Muratovnik/assay/compare/v0.62.1...v0.62.2) (2026-12-21)
+
+### Bug Fixes
+
+* **ui-delivery:** Check what the field accepted before leaving the editor. The Playwright example now catches truncated input even when the editor correctly discards the draft. ([6dab98a](https://github.com/Muratovnik/assay/commit/6dab98a91ab308c2129326c626b9e080ad6c60a5))
+* **ui-delivery:** Check the first visible response when input interrupts a transition. A panel can jump before reaching the right position, and a button can miss a press while appearing. ([6dab98a](https://github.com/Muratovnik/assay/commit/6dab98a91ab308c2129326c626b9e080ad6c60a5))
+
 ## [0.62.1](https://github.com/Muratovnik/assay/compare/v0.62.0...v0.62.1) (2026-12-21)
 
 ### Bug Fixes
