@@ -35,7 +35,7 @@ it on your own from replaying a supplied path.
 With JS Playwright, import the helpers
 from [layout.mjs](assets/playwright/layout.mjs) relative to this skill.
 After your own first look, read the [initial view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-Use short, nonempty labels. Show whole questions even in a short log.
+Use short, nonempty labels. Keep each question's full record when filtering output.
 
 ```js
 const show = view => {
