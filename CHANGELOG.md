@@ -7,6 +7,12 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.63.1](https://github.com/Muratovnik/assay/compare/v0.63.0...v0.63.1) (2026-12-22)
+
+### Bug Fixes
+
+* **hooks:** Editing a test file now clears the repeated-run reminder in Codex even when a Linux host receives a Windows path. Relative and absolute paths to the same working directory now count toward the same reminder. ([f6ffcd2](https://github.com/Muratovnik/assay/commit/f6ffcd2ba3c2143f0e05cadead6c78e08fb3b25f))
+
 ## [0.63.0](https://github.com/Muratovnik/assay/compare/v0.62.2...v0.63.0) (2026-12-22)
 
 ### Features
