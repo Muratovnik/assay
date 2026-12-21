@@ -32,6 +32,14 @@ explains the action over a paragraph teaching the user to interpret it.
   separate explanation. Use real localized content; do not fix one language by
   enforcing English casing or punctuation rules everywhere.
 
+When a term or an instruction changes, check the product's established usage
+in each affected language. Follow the instruction to the control it names.
+Can the user find and use it in that state? Then look where else the same
+term appears. Can the user tell, for example, whether “Remove” takes an item
+out of a collection or deletes it everywhere? Allow inflection and shorter
+labels where the context makes the connection clear. With Playwright you can
+[check the label, accessible name and effect](../assets/playwright/README.md#check-which-record-a-button-opens).
+
 Inspect the complete local group, not each string alone: title, tab, selected
 filter, action, count and status can repeat the same noun or fact until useful
 content is crowded out. Keep information that changes the current choice; put
@@ -89,6 +97,16 @@ understandable freshness/error indication when it may no longer be current.
 - Check: exercise initial load, refresh success/failure, genuinely empty and
   filtered-empty data, stale data and partial results. Verify the result reported
   to the user agrees with the authoritative operation.
+
+Read the localized title, explanation, action and resulting status in sequence
+with realistic names and values. What would someone think happened and what,
+if anything, would they try next? When a follow-up fails, vary the main
+result while keeping that failure the same. If the list cannot refresh,
+can the reader tell a confirmed save from one
+[awaiting confirmation](data-lifecycle.md#reconcile-writes-and-retries)?
+Would “Try again” refresh the list or submit the change twice? Revise jargon,
+blame or reassurance where it implies an unsupported cause, hides a result or
+invites an unsafe retry.
 
 When implementing async results or shared refresh, use
 [Data lifecycle](data-lifecycle.md) for result identity, intermediate states and

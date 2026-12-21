@@ -481,6 +481,31 @@ It can miss intermediate frames. Check the surrounding stable regions,
 the boundary and the return. A legitimate change of owner should be visible
 in the adjacent data and the action it selects.
 
+## Check which record a button opens
+
+When a label could point to the wrong record, use a known state in an
+existing Playwright Test scenario. Here North and South each have one
+button. The task is to edit North. The fixture gives North the reference
+`N-17` and South `S-42`. Set expectations from that task and the agreed
+wording for this language, independently of the strings the view loads.
+
+```js
+const edit = page.getByTestId('north').getByRole('button');
+const editor = page.getByRole('dialog');
+await expect(editor).toHaveCount(0);
+await expect(edit).toBeVisible();
+await expect(edit).toHaveText('Edit', { useInnerText: true });
+await expect(edit).toHaveAccessibleName(/^Edit (?:site )?North$/);
+await edit.click();
+await expect(editor.getByRole('textbox', { name: 'Reference' })).toHaveValue('N-17');
+```
+
+The visible label can be short while the accessible name identifies the
+site. Try changing just the label, just the site in the name, then just
+which record opens. Each should fail its own check. If the record cannot
+be identified, leave the effect unverified. For clipped or obscured text,
+inspect the painted label too.
+
 ## Check an edit on return
 
 For an authorized, disposable scenario, take one field through a real change,
