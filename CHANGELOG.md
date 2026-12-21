@@ -7,6 +7,17 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.62.1](https://github.com/Muratovnik/assay/compare/v0.62.0...v0.62.1) (2026-12-21)
+
+### Bug Fixes
+
+* **skills:** When a report is replaced or a test run is excluded, trace each result it contained. Check which attempt supplied the result the recipient used. A delayed response from the first attempt can make a retry look successful. ([61d8275](https://github.com/Muratovnik/assay/commit/61d82756528f6a80808849f5710d4c95e6c87f60), [cc82457](https://github.com/Muratovnik/assay/commit/cc824573aeab79a63a5647fca9c50c3a7bc15f5d))
+* **test-writing:** Determine the expected path independently of the behavior under test. A missing preview could otherwise cause the test to skip checking whether it appeared. ([dad1547](https://github.com/Muratovnik/assay/commit/dad1547c465324b72520e248cd371874c41817aa))
+* **ui-delivery:** Keep the full record of each unresolved question when filtering browser review output. ([caf9575](https://github.com/Muratovnik/assay/commit/caf957514c6398720b2de44f6987c5fc2270da7f))
+* **profiles:** Identify roles without local file access in their generated descriptions and specify what to include in the request. A path alone cannot supply review criteria to those roles. ([a643d56](https://github.com/Muratovnik/assay/commit/a643d569cda662375c006b859781e4493dc11c51), [fca525a](https://github.com/Muratovnik/assay/commit/fca525ab85c71cb2b45bf0258064cd190e030984))
+* **skills:** Recover missing sections of long instructions and check access to the required inputs before delegating. Review changes from the original base, including edits to test selection and helpers made before a handoff. ([afda40c](https://github.com/Muratovnik/assay/commit/afda40cd2d55cd04a51a410d0ba051a33cd51f99))
+* **hooks:** Clarify when Claude Code can retry a report that Assay held for correction. The retry relies on the same stored request key. ([0552c2b](https://github.com/Muratovnik/assay/commit/0552c2bcc0306fb842a3c2e9890d011da47cc884))
+
 ## [0.62.0](https://github.com/Muratovnik/assay/compare/v0.61.0...v0.62.0) (2026-12-20)
 
 ### Features
