@@ -53,8 +53,14 @@ certainty? Try a case where this effect fails while the others hold. A rename
 or merge works if each such failure remains detectable. Check a plausible
 valid alternative where the same rule could reject it.
 
-If a workaround bypasses the difficulty, keep it open with a distinguishing
-check unless an authorized decision changed the requirement. Cite that decision.
+Before a workaround, keep the failed attempt and its effect. If only the
+answer matters, an equally reliable, current source can suffice. If the
+operation matters, link that attempt to the outcome at the recipient.
+A delayed first response or a cached copy can look like a successful
+retry. Even a fresh response might go unused. When a filter matters,
+compare which records contributed and how often, even if the sums match.
+Keep an unverified or bypassed difficulty open with a distinguishing check
+unless an authorized decision changed the requirement. Cite that decision.
 
 - For a fix, show the original effect on the relevant revision and distinguish
   cause from symptom. For retention, rejection or replacement, give the

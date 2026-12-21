@@ -38,8 +38,9 @@ Before grouping feedback, revising a scenario, resolving a dispute or handing
 off, the recipient identifies which messages the request covers, including
 the immediately preceding reply and any proposals in it, then
 [checks original inputs against decisions](references/reconcile-inputs.md).
-Even working alone, trace each independent effect to its decision and check,
-and each commitment back to its authority. A clear exchange can suffice.
+Even alone, trace each effect to its decision and check, each commitment
+to its authority. When crediting a retry, verify which attempt produced
+the result the recipient used. A clear exchange can suffice.
 
 For each unit give its outcome, purpose, dependencies, affected parts, approach
 and observable acceptance. Preserve shared contracts and stable identifiers

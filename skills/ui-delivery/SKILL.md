@@ -35,11 +35,13 @@ it on your own from replaying a supplied path.
 With JS Playwright, import the helpers
 from [layout.mjs](assets/playwright/layout.mjs) relative to this skill.
 After your own first look, read the [initial view](references/browser-checks.md#choose-checks-from-the-rendered-surface).
-Use short, nonempty labels. Keep whole records when filtering test output.
+Use short, nonempty labels. Show whole questions even in a short log.
 
 ```js
-const show = ({ context, viewport, review, omitted }) => {
-  for (const value of [...review, { omitted }])
+const show = view => {
+  const { context, viewport, omitted } = view;
+  const questions = reviewSurface(view).inconclusive;
+  for (const value of [...questions, { omitted }])
     console.log(JSON.stringify({ label: context.state, width: viewport.width, value }));
 };
 const context = { build, scenario, state, data };
@@ -62,9 +64,11 @@ before automatic scrolling, then compare the effect with a nearby safe
 case. If you already have both observations, use them. Fix and retest a
 confirmed error within scope. An unanswered question stays open.
 
-Before adding a dismissal or wait to a failing check, [compare the revised
-scenario with the original obstacle](../implementation-planning/references/reconcile-inputs.md#check-known-points).
-Observe the affected state first or keep its effect unresolved.
+If a step fails or lands elsewhere, keep the action, target, receiver and
+visible result before a retry, wait, dismissal or change of aim. A view
+comparison cannot tell you who received a click. Mark gaps unknown.
+[Check what the new attempt proves](../implementation-planning/references/reconcile-inputs.md#check-known-points).
+A precise click can establish a destination while leaving the first path open.
 
 **When designing a workflow**, start with what the person knows. If the route
 is open, compare two ways to finish the same job on the same difficult data,

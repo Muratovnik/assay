@@ -130,9 +130,11 @@ Be precise about what an action or assertion establishes:
 - Pointer actions such as `click()` can scroll their target into view. For an
   Add/reveal complaint, assert the intended feedback, viewport and focus state
   immediately after the real trigger, before the next action repairs that state.
-  If a retry or a different control succeeds, keep the initial target,
-  actual receiver and visible response alongside the successful outcome.
-  Check them before the layer closes or the pointer moves.
+  When targets compete, check which one received the event and what changed
+  before the layer closes or the pointer moves. A click on a container can
+  reach a child. If an exact point beside it works, compare both outcomes.
+  Check whether the child has a different valid action or the test aimed
+  at the wrong object. A later hit test cannot recover the earlier event.
 - To verify tab order or returned focus, assert what the application did and
   navigate with `page.keyboard`; do not use `focus()` or `locator.press()` to
   manufacture the focus being tested. Explicit focus is valid for unrelated
