@@ -12,9 +12,9 @@ Protect the intended contract without freezing accidental implementation.
 Passing tests are evidence of the assertions exercised, not approval of the
 requirements or proof that the whole product works.
 
-Before changing a check, pick the old failure it must still expose. Restoring
-access to a page can repair setup. Signing in again before checking session
-retention hides the failure. [Compare actions and observations](#implement-without-manufacturing-success).
+Before changing a check, pick the old failure it must still expose. Could
+that failure now select a different passing branch?
+[Compare actions and observations](#implement-without-manufacturing-success).
 
 ## Establish the oracle and authority
 
@@ -97,9 +97,16 @@ For shared mutable setup, growing suites or relocated tests, read
 Before repairing a failing check, compare the original action and observation
 with the proposed ones. Would the same failure still be visible after changing
 input, substituting a mock, adding a click, wait or retry, or narrowing the
-sample? Setup that restores a missing precondition is valid. If it removes the
-obstacle under investigation, check the effect before that step or report the
-lost coverage separately. Keep an authorized change of requirement explicit.
+sample? Setup can restore a missing precondition such as page access, but
+signing in again hides a lost session. Check the effect before a step that
+removes the obstacle or report the lost coverage. Keep an authorized change
+of requirement explicit.
+
+If expectations differ by path, establish the deciding condition independently
+when the action occurs. A test of whether a preview opens on hover cannot use
+its presence to decide whether to check it. Credit only paths observed. Verify
+the expected state and destination before another action can hide a failure.
+A second Escape could restore focus even if the first left it on the page body.
 
 Make setup, the actual action and observations distinguishable. Setup must not
 perform the behavior the application is supposed to provide. Await asynchronous
