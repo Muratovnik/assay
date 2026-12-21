@@ -1,6 +1,6 @@
 {
   "name": "assay",
-  "version": "0.62.2",
+  "version": "0.63.0",
   "description": "Assay helps developers check code changes against requirements. Find a case your tests miss, review a patch against the original issue, or turn primary sources into an implementation plan. Give the skill your requirements and the files or diff to inspect. The GitHub plugin also includes hooks for skill reminders and delegation checks.",
   "author": {
     "name": "Nikolai Muratov",

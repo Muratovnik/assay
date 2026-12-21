@@ -7,6 +7,16 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.63.0](https://github.com/Muratovnik/assay/compare/v0.62.2...v0.63.0) (2026-12-22)
+
+### Features
+
+* **ui-delivery:** Check that localized instructions lead to the right control and that users can tell what succeeded when a later step fails. A new Playwright example checks a button's visible label, accessible name and the record it opens separately. ([bd69f53](https://github.com/Muratovnik/assay/commit/bd69f5318db53b1501d2cc0f564e719b4961a133))
+
+### Bug Fixes
+
+* **technical-writing:** The source section checker now writes UTF-8 reports. A character outside the Windows code page could interrupt the check before it reported whether a link pointed to the right section. ([2e99064](https://github.com/Muratovnik/assay/commit/2e99064eee7ddd09a3d5ec80d6a338abdafdbe7a))
+
 ## [0.62.2](https://github.com/Muratovnik/assay/compare/v0.62.1...v0.62.2) (2026-12-21)
 
 ### Bug Fixes
