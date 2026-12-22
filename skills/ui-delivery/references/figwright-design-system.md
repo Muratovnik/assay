@@ -75,7 +75,7 @@ contract is fixed.
 
 ## Preserve slots when Figwright cannot author them
 
-At Figwright 0.6.0, pinned below, `get_component_api`
+At Figwright 0.8.1, pinned below, `get_component_api`
 can report `SLOT` properties, but `set_instance_properties` documents SLOT as
 not settable and the component-property authoring handler only creates
 BOOLEAN/TEXT/INSTANCE_SWAP properties. Treat this as a capability boundary.
@@ -136,6 +136,12 @@ Figma, resolve existing local/subscribed library dependencies first, then author
 instance them before building a parent that depends on them. Do not use temporary
 copied children merely to let the parent be built earlier.
 
+Variables and styles of a published library must enter the file through
+`import_variable` and `import_style` before anything binds them, and `batch`
+refuses an import. The vendor `write-rules.md` gives the steps under "Tokens from a
+published library". Library components need no import: `create_instance` takes their
+`componentKey`.
+
 After creation, read the parent and confirm nested reusable children point to the
 intended main components. Figma's official library-generation workflow also builds
 components in dependency order, but its atom/molecule naming is an example taxonomy,
@@ -152,9 +158,9 @@ not a requirement for this skill.
 - [Figma: move published components](https://help.figma.com/hc/en-us/articles/4404848314647-Move-published-components)
 - [Figma MCP: dependency-ordered component creation](https://github.com/figma/mcp-server-guide/blob/ecefd5b5dfd0ca7a1b8f142e0d59bc7f8a2efde6/skills/figma-generate-library/references/component-creation.md#1-component-architecture)
 - [Figma MCP: slot patterns](https://github.com/figma/mcp-server-guide/blob/ecefd5b5dfd0ca7a1b8f142e0d59bc7f8a2efde6/skills/figma-use/references/component-patterns.md#slots-createslot-and-slot-properties)
-- [Figwright: component API exposes SLOT](https://github.com/awdr74100/figwright/blob/de195ecf1ca3319dcb7ecfee4033de09ba66d77f/packages/mcp/src/tools/get-component-api.ts)
-- [Figwright: SLOT is not settable through set_instance_properties](https://github.com/awdr74100/figwright/blob/de195ecf1ca3319dcb7ecfee4033de09ba66d77f/packages/mcp/src/tools/set-instance-properties.ts)
-- [Figwright: SLOT authoring is out of scope in the current property handler](https://github.com/awdr74100/figwright/blob/de195ecf1ca3319dcb7ecfee4033de09ba66d77f/packages/plugin/src/handlers/component-property.ts)
+- [Figwright: component API exposes SLOT](https://github.com/awdr74100/figwright/blob/276adde5f4ed1452e6650b23ce2d40ef556dfb2a/packages/mcp/src/tools/get-component-api.ts)
+- [Figwright: SLOT is not settable through set_instance_properties](https://github.com/awdr74100/figwright/blob/276adde5f4ed1452e6650b23ce2d40ef556dfb2a/packages/mcp/src/tools/set-instance-properties.ts)
+- [Figwright: SLOT authoring is out of scope in the current property handler](https://github.com/awdr74100/figwright/blob/276adde5f4ed1452e6650b23ce2d40ef556dfb2a/packages/plugin/src/handlers/component-property.ts)
 
 These references describe Figma and the pinned Figwright revision. Always prefer the
 capabilities and documentation of the live adapter session when they differ.
