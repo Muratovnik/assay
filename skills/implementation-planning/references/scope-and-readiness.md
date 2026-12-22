@@ -118,9 +118,12 @@ check configuration; the security and permission model.
 
 A change in one of these categories is a reason to check its consequences and the
 current authority, not an automatic heavy process. Then either apply the fitting
-measures — alternatives, rollback, isolation, stages and an owner question before
-an irreversible step — or state why they do not apply, for example "internal
+measures — alternatives, isolation, stages and an owner question before an
+irreversible step — or state why they do not apply, for example "internal
 boundary; no external consumer of this schema, checked in the package exports".
+Plan a rollback when reverting the commit or reinstalling the previous version
+would not restore the earlier state, as with migrated data, a published contract
+or settings outside version control. Otherwise leave it out without explanation.
 A clearly documented incompatible change can be the right decision for a young
 system. Renaming an internal helper is not splitting modules. Choices outside
 these categories keep ordinary judgment of their consequences.

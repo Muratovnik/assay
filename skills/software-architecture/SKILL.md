@@ -60,7 +60,8 @@ numerical requirements. Physical, semantic, deployment and trust boundaries are
 different choices. A module need not be a service, package or separate repository.
 For a choice in planning's
 [costly decision categories](../implementation-planning/references/scope-and-readiness.md#costly-decision-categories),
-add its rollback and staging, or state why they do not apply.
+add its staging, or state why it does not apply, and a rollback where that
+section asks for one.
 
 Keep observed implementation, documented intent, inference and unknowns distinct.
 Likewise distinguish proposed, owner-adopted and implementation-verified decisions.
