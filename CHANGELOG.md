@@ -7,6 +7,13 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.63.2](https://github.com/Muratovnik/assay/compare/v0.63.1...v0.63.2) (2026-12-22)
+
+### Bug Fixes
+
+* **implementation-planning:** A costly decision no longer needs a rollback plan, or a reason for leaving one out, when reverting the commit or reinstalling the previous version is enough. Migrated data, published contracts and settings outside version control still need one. The architecture skill follows the same rule. ([23a35c2](https://github.com/Muratovnik/assay/commit/23a35c2b45beb3694dc35641c4fdb1cbe91e93e8))
+* **ui-delivery:** The Figwright guidance now describes version 0.8.1. It says to import variables and styles from a published library before binding them, and where to look when the plugin does not answer. ([ddd9df1](https://github.com/Muratovnik/assay/commit/ddd9df14f13a2670303e3ca65fd043b84d804f43))
+
 ## [0.63.1](https://github.com/Muratovnik/assay/compare/v0.63.0...v0.63.1) (2026-12-22)
 
 ### Bug Fixes
