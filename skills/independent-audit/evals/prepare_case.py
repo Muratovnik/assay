@@ -6,11 +6,13 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import sys
 import tempfile
 
 
 EVAL_ROOT = Path(__file__).resolve().parent
 SKILL_ROOT = EVAL_ROOT.parent
+TOOLS = EVAL_ROOT.parents[2] / "tools"
 
 
 def plain_path(path):
@@ -78,10 +80,26 @@ def load_cases(eval_root=EVAL_ROOT):
     return cases
 
 
+def published_files(skill_root):
+    """What Git would publish of the checkout holding skill_root, or None to read the disk.
+
+    The source gates share this set, so a tool cache or a local draft that the checkout
+    ignores is no input here either. A frozen or installed copy is no checkout of its own
+    and is taken as it stands.
+    """
+    if not (TOOLS / "skill_resources.py").is_file():
+        return None
+    if str(TOOLS) not in sys.path:
+        sys.path.append(str(TOOLS))
+    from skill_resources import published_tree
+    return published_tree(plain_path(skill_root).parents[1])
+
+
 def skill_snapshot(skill_root, name="independent-audit"):
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
         raise ValueError("Invalid runtime skill name")
     root = plain_path(skill_root)
+    published = published_files(root)
     relatives = ["SKILL.md"]
     interface = root / "agents" / "openai.yaml"
     if interface.exists() or interface.is_symlink():
@@ -98,6 +116,8 @@ def skill_snapshot(skill_root, name="independent-audit"):
         pending = [resource]
         while pending:
             for path in sorted(pending.pop().iterdir()):
+                if published is not None and path not in published:
+                    continue
                 checked = plain_path(path)
                 if checked.is_dir():
                     pending.append(checked)

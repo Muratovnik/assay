@@ -57,7 +57,8 @@ Skill snapshots preserve exact bytes of `SKILL.md`, the optional
 `agents/openai.yaml` adapter and resources under `references`, `assets`, `scripts`,
 `templates` and `examples`, in singleton and composed packets. Evaluator stores
 such as `evals` stay outside the resource allowlist. Linked resources and special
-files are rejected before packet allocation.
+files are rejected before packet allocation. From a checkout a snapshot takes
+only what Git tracks or does not ignore; a frozen copy is taken as it stands.
 The preservation suite (`skills/technical-writing/evals/test_text_check.py`) runs
 that skill's shipped `text_check.py` against fixture pairs and holds it to its
 documented contract: which regions each mode compares, which exit code each
