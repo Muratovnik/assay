@@ -19,6 +19,10 @@ copy works on the original. Tests whose subject is the construction itself keep
 the real one. When the time goes into the tested actions instead, a copy saves
 little; look there.
 
+Keep the machine's own configuration out of the tools a fixture runs, unless it is
+the subject. A developer's global Git hooks run on every fixture commit: they cost
+time and can refuse it.
+
 For external acquisition, cancellation or fault restoration, use
 [external resource lifecycle](../../code-change/references/external-resource-lifecycle.md).
 It owns resource identity and failure transitions; this method retains fixture
