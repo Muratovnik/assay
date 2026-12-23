@@ -8,6 +8,7 @@ animation mechanics belong to [Motion](motion-and-transitions.md).
 
 - [Align feedback and the hit area](#align-feedback-and-the-hit-area)
 - [Enforce availability through the gesture](#enforce-availability-through-the-gesture)
+- [Make a drag legible and cancellable](#make-a-drag-legible-and-cancellable)
 - [Provide an alternative to dragging](#provide-an-alternative-to-dragging)
 - [Make disclosed help usable](#make-disclosed-help-usable)
 - [Design geometry across transitions](#design-geometry-across-transitions)
@@ -67,6 +68,33 @@ not prove enforcement. Read-only content can still allow copying or details.
 
 For an action that never becomes available, also use the prerequisite-to-action
 check in [Actions and scope](actions-and-scope.md#put-frequent-work-where-it-is-needed).
+
+## Make a drag legible and cancellable
+
+During a custom drag the user needs to see which item they hold and what
+releasing it will do. Carry a recognizable copy of the item with the pointer
+without covering the destination, and mark the resulting place before release.
+A cursor or a line alone does not show what is held; a copy alone does not show
+where it will land. Reuse the product's existing presentation, so that tabs,
+cards and rows moved in the same way also look the same while they move.
+
+- Failure: the final order is right and its tests pass, but nothing follows the
+  pointer. A press on a splitter saves a new width, a cancelled drag leaves its
+  marker behind, or a drop moves the reader away from the text they had open.
+- Decision: begin after a deliberate movement, so a press or a slight shift
+  stays a click and writes nothing. Commit on release over a permitted target.
+  Provide a way to abort, such as Escape. After an abort, `pointercancel` or a
+  release that nothing accepts, restore the earlier order, size and stored value
+  and clear the copy and markers.
+- Valid control: a line, a highlighted area or live reordering can each mark
+  the place, and a compact copy can stand for a large item. Native scrolling
+  and a splitter that moves its own edge need no copy.
+- Check: stop between press and release and inspect that frame for the held
+  item and its destination. A helper that performs the whole gesture, such as
+  Playwright's `dragTo`, skips it. On separate trials press without moving,
+  abort midway, release where nothing accepts the item and complete the move.
+  Compare the stored data as well as the view. After the completed move check
+  the reading position, focus and any draft in the affected content.
 
 ## Provide an alternative to dragging
 
@@ -143,6 +171,9 @@ use [Workspace](workspace-consistency.md#support-the-task-with-panels).
 - [WAI-ARIA: modal interaction](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 - [W3C: target size and exceptions](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 - [W3C: non-drag alternatives](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+- [W3C: aborting or undoing a pointer action](https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html)
+- [Atlassian: drag previews and drop placement](https://atlassian.design/components/pragmatic-drag-and-drop/design-guidelines)
+- [MDN: pointercancel](https://developer.mozilla.org/en-US/docs/Web/API/Element/pointercancel_event)
 - [W3C: hover/focus content](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 - [Affordances: target geometry](https://github.com/Intense-Visions/harness-engineering/blob/5cd661d74a7cb4e3b4164a8c7fb36d75e298fd0f/agents/skills/claude-code/design-affordances/SKILL.md)
 - [Impeccable: controls and clipping](https://github.com/pbakaus/impeccable/blob/54f0e641c600f4dd6c199323ae64996ead8cb5ec/.agents/skills/impeccable/reference/operate.md)

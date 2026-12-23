@@ -189,7 +189,7 @@ chain; do not load the whole directory or evaluation corpus.
 | Action placement, draft departure, local/shared effects | [Actions and scope](references/actions-and-scope.md) |
 | Forms, field composition, validation, typing/paste/autofill, submission | [Forms and input](references/forms-and-input.md) |
 | Nested, filtered or bulk selection, counts/order, control classification | [Selection](references/selection.md) |
-| Hit areas, gestures, popup geometry, modality, coexisting states; hover feedback, a focus ring left after a pointer choice | [Interaction](references/interaction-and-layout.md) |
+| Hit areas, gestures, popup geometry, modality, coexisting states; hover feedback, a focus ring left after a pointer choice, a drag that hides what is held or where it will land | [Interaction](references/interaction-and-layout.md) |
 | Animation, reveal, collapse, continuity, ordered transitions; a jump, flash or empty frame between correct endpoints | [Motion](references/motion-and-transitions.md) |
 | Tables/grids, composite keyboard behavior, assistive access | [Accessibility and composites](references/accessibility-and-composites.md) |
 | Shared screens, navigation state, panels, size owners, supported environments; headers, edges or panels that differ between screens | [Workspace](references/workspace-consistency.md) |

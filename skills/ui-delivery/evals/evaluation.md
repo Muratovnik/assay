@@ -99,6 +99,11 @@ regions, unique compositions, small flat libraries, plain but semantically clear
 catalogs and short atomic edits. These are decision cases only; they do not claim
 that a browser, design editor or adapter was executed.
 
+C121/C122 contrast a drag that hides the held item, leaves its marker after an
+abort and writes on a press with a sufficient compact copy, placement line and
+splitter edge. They were written from repaired product defects and stay
+supplied-fact decisions; no model comparison has been run on them.
+
 T17 adds consumer-facing design-system organization as a positive library task;
 T18 keeps a non-UI software component registry outside this skill despite
 "component" and "library" vocabulary. T19 leaves reconstruction of existing
