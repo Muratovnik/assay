@@ -27,7 +27,7 @@ from .predicates import (INTERFACE, MANIFEST, QUALITY, SEPARATOR, SOURCE, TEST, 
 from .receipts import Reads
 from .scratch import is_scratch
 from .skill_gate import HANDBACK, UNCHANGED, _prompt, _relayed_entry, _scoped_entries, _tool_result, delivered_report
-from .sources import _first
+from .sources import SENTENCE, _first
 
 
 @dataclass(frozen=True)
@@ -73,7 +73,7 @@ MAX_QUOTE = 160
 MAX_TEXT = 65_536
 # Enough Cyrillic or Chinese characters to be prose rather than a quoted word.
 MIN_PROSE = 40
-# A line saying that no solution exists or that none qualifies, in English or Russian. A
+# A sentence saying that no solution exists or that none qualifies, in English or Russian. A
 # claim about the landscape names what is absent; "no test selected", "committed nowhere"
 # and "none of them ran" are facts about the work, so a common negation needs that noun.
 SOLUTION = re.compile(
@@ -89,6 +89,25 @@ NEGATION = re.compile(
     r"\bno (?:existing|ready-made|off-the-shelf|such)\b|\bnone of (?:them|these|those|the)\b"
     r"|\b(?:does|do)(?:n't| not) (?:yet )?exist\b|\bnowhere\b|\bthere (?:is|are) no\b"
     r"|\bни од(?:ин|на|но|ного|ной)\b|\bнигде\b|\bне существу", re.I)
+# A sentence that limits the absence to the place examined, unless it also says "nowhere". The tools
+# someone found are no such place: "none of the skills I found" is how a fixed candidate list reads.
+SCOPED = re.compile(
+    r"\b(?:in|within|across) (?:(?:this|that|the|our|your|my|these|those) )?(?:\w+ )?"
+    r"(?:repo(?:sitor(?:y|ies))?|worktree|checkout|codebase|session|sample|director(?:y|ies)|folder)\b"
+    r"|\b(?:of|among) (?:the |these |those )?(?:\w+ ){0,2}(?:checked|examined|reviewed|inspected|searched)\b"
+    r"|\b(?:that|which|places?|sources?) (?:I|we) (?:have )?(?:checked|examined|reviewed|inspected|searched)\b"
+    r"|\bв (?:(?:это[мй]|наше[мй]|ваше[мй]|свое[мй]|текуще[мй]|самом) )?"
+    r"(?:репозитори|рабоч\w+ копи|рабоч\w+ дерев|сесси|выборк|каталог|кодовой баз)"
+    r"|\b(?:из|среди) (?:\w+ ){0,2}(?:проверенн|просмотренн|рассмотренн|изученн)"
+    r"|\b(?:где|котор\w+|что) (?:я|мы) (?:провер|смотр|просмотр|рассмотр|изуч|искал)", re.I)
+# What such a negation speaks of stands in the sentence before it: "I tried five tools. None of them fits."
+ANAPHOR = re.compile(r"\bnone of (?:them|these|those)\b|\bни од(?:ин|на|но) (?:из них|не)\b", re.I)
+EVERYWHERE = re.compile(r"\bnowhere\b|\banywhere\b|\bнигде\b|\bвообще\b", re.I)
+# Before the negation: the absence is a condition, a thing to check, or what the sentence denies saying.
+SUPPOSED = re.compile(
+    r"\b(?:if|unless|whether|until|либо|если|пока|провер(?:ьте|ить|ки|ка|ю|им)|убедиться|убедитесь)\b"
+    r"|\b(?:not|never|n['’]t) (?:\w+ )?(?:say|said|claim|claimed|mean|means|prove|proof)\b|n['’]t (?:say|claim|mean|prove)\b"
+    r"|\bне (?:утвержда|говор|сказал|значит|означает|доказ)", re.I)
 TOOL_SECTION = re.compile(r"^\s*\[(?:tool\.|tool:pytest\b|flake8\b|mypy\b|pycodestyle\b)", re.M)
 MOVE = re.compile(r"\bgit\s+mv\b")
 VUE = re.compile(r"\.vue$", re.I)
@@ -124,8 +143,16 @@ REVIEWER = re.compile(r"review|audit", re.I)
 
 
 def _claims(line):
-    line = line[:MAX_LINE]
-    return bool(ABSENCE.search(line) or (NEGATION.search(line) and SOLUTION.search(line)))
+    """Whether a sentence of the line says outright that no solution exists or that none qualifies."""
+    before = ""
+    for sentence in SENTENCE.split(line[:MAX_LINE]):
+        subject = before + sentence if ANAPHOR.search(sentence) else sentence
+        before = sentence + " "
+        absent = ABSENCE.search(sentence) or (SOLUTION.search(subject) and NEGATION.search(sentence))
+        if (absent and not SUPPOSED.search(sentence[:absent.start()])
+                and (EVERYWHERE.search(sentence) or not SCOPED.search(sentence))):
+            return True
+    return False
 
 
 def _absent(text):

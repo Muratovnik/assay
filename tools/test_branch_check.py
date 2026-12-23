@@ -145,7 +145,19 @@ class CoverageCheckTests(TranscriptCase):
                      "The filter selects no test, so none of them ran.",
                      "Эти файлы нигде не закоммичены.",
                      "Запуск прошёл, но ни одного обобщения не получилось.",
-                     "The cache file doesn't exist yet."):
+                     "The cache file doesn't exist yet.",
+                     # The noun for a solution stands in another sentence than the negation.
+                     "**Своя панель — слабый выбор.** Готовые инструменты проверьте первыми. Ни один тест не упал.",
+                     # A condition or a thing to check, and what the answer denies saying.
+                     "Своя панель оправдана в двух случаях. Либо ни один готовый инструмент не проходит по лицензии, либо "
+                     "нужен один экран.",
+                     "Write your own only if there is no existing library for it.",
+                     "Я не утверждал, что готовых решений нет.",
+                     # The absence is limited to the place examined.
+                     "Начните с готовых инструментов. В этой сессии у меня нет доступа в сеть, и в репозитории нет ни одного "
+                     "пакета с графиками.",
+                     "There is no such plugin in this repository.",
+                     "None of the five reviewed libraries streams its input."):
             with self.subTest(line=line):
                 self.assertEqual({}, self.stop(prompt(), load(), said(line)))
 
@@ -157,7 +169,13 @@ class CoverageCheckTests(TranscriptCase):
                      "I'm not aware of any maintained alternative.",
                      "Готового решения нет.",
                      "Такого навыка не существует.",
-                     "Ничего подобного я не нашёл."):
+                     "Ничего подобного я не нашёл.",
+                     # A pronoun carries the noun of the sentence before it.
+                     "I tried five tools. None of them fits.",
+                     # Another sentence of the line names a scope or a condition, not this one.
+                     "В репозитории нет тестов. Готового решения нет.",
+                     "Check the budget if needed. There is no maintained library for this.",
+                     "Такого плагина нет нигде, и в этом репозитории тоже."):
             with self.subTest(line=line):
                 self.feedback(self.stop(prompt(), load(), said(line)))
 
