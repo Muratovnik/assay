@@ -89,6 +89,14 @@ class ModelGuidanceTests(unittest.TestCase):
                 self.assertNotIn("claude-opus-5-5", guide_ids("claude", inventory(name)))
         self.assertIn("claude-opus-5-5", guide_ids("claude", inventory("claude-opus-5-5")))
 
+    def test_claude_versions_select_only_their_own_guide(self):
+        general = ["claude-model-choice", "claude-thinking"]
+        for model, own in (("claude-opus-5-5", ["claude-opus-5-5"]), ("claude-opus-5-6", ["claude-opus-5-6"]),
+                           ("claude-sonnet-5-6", ["claude-sonnet-5-6"]), ("claude-sonnet-5-5", []),
+                           ("claude-opus-5-6-20261201", []), ("sonnet", [])):
+            with self.subTest(model=model):
+                self.assertEqual(guide_ids("claude", inventory(model)), sorted(general + own))
+
     def test_confirmed_evidence_name_resolves_without_guessing_the_runtime_alias(self):
         available = inventory("local-opus", "Claude Opus 5.5")
         self.assertIn("claude-opus-5-5", guide_ids("claude", available))

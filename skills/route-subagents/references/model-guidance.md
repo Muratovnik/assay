@@ -18,6 +18,8 @@ publisher's Markdown, exact headings and the existing drift/error handling.
 | `openai-gpt-6-astra-skills` | GPT-6 Astra only | Codex | Better skills; Up-to-date AGENTS.md |
 | `openai-gpt-6.3-astra` | GPT-6.3 Astra only | Codex | Prompting best practices; Writing for others; Code-driven animation |
 | `claude-opus-5-5` | Claude Opus 5.5 only | API/harness | Calibrate effort; Unattended agentic runs |
+| `claude-opus-5-6` | Claude Opus 5.6 only | API/harness | Calibrate effort; Reduce unnecessary check-ins |
+| `claude-sonnet-5-6` | Claude Sonnet 5.6 only | API/harness | Calibrate effort; Limit questions and unrequested changes |
 
 The versioned [GPT-6 migration](https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra)
 and [GPT-6.3 prompting](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra#gpt-6.3-astra-prompting-best-practices)
@@ -25,7 +27,10 @@ sections were reviewed on 2026-12-13. The GPT-6.3 prompting section includes
 guidance on independent judgment, task completion and progress updates.
 The [Astra skills and prompts](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
 and [Opus 5.5 prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)
-scope was reviewed on 2026-09-22.
+scope was reviewed on 2026-09-22, that of the
+[Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+and [Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6)
+guides on 2026-12-23.
 Registration and a successful fixture are not evidence of live source retrieval.
 Recheck source availability through the existing online smoke before claiming it
 works in an installed environment; errors remain acquisition gaps.

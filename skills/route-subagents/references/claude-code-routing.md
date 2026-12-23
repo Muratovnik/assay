@@ -209,9 +209,11 @@ days and are not a registry: a new resolution replaces the old one.
 
 For a changed model or provider binding, inspect the applicable
 [registered guidance](model-guidance.md), not a remembered family default.
-The [Opus 5.5 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)
-recommends calibrating effort and describes unattended runs that can end a turn
-with a progress update before the task is complete. These are API/harness
+The guides for [Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)
+and [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+recommend calibrating effort anew for each version. They describe runs that end
+early: a turn that closes on a progress update, or a pause over a minor side
+effect or another agent's warning. These are API/harness
 observations, not proof that a native Agent tool exposes the same controls.
 Preserve explicit user settings and verify the effective child route.
 

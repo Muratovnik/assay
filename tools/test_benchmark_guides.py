@@ -129,7 +129,8 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(guide_ids("codex"),
                          ["openai-gpt-6", "openai-gpt-6-astra-skills", "openai-gpt-6.3-astra", "openai-reasoning"])
         self.assertEqual(guide_ids("claude"),
-                         ["claude-model-choice", "claude-opus-5-5", "claude-thinking"])
+                         ["claude-model-choice", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-6",
+                          "claude-thinking"])
         self.assertEqual(guide_ids("unconfigured"), [])
 
     def test_validate_guide_rejects_insecure_or_empty_documents(self):
