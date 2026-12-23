@@ -7,6 +7,20 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.65.0](https://github.com/Muratovnik/assay/compare/v0.64.0...v0.65.0) (2026-12-23)
+
+### Features
+
+* **code-change:** When a function, option or setting will be called by other code, look for the easiest wrong call that would still run, such as two swapped arguments or a zero read as "no limit". If that mistake would matter, make it impossible or make it fail at the call. ([80f6886](https://github.com/Muratovnik/assay/commit/80f6886a97df54c33ecd6f002c71a5786aa2d410))
+
+### Bug Fixes
+
+* **hooks:** The first page fetch or question to the owner is now held once when nothing in the session has opened the matching skill. It used to be held only after a failed attempt to open it. The retry always passes. ([da86a2b](https://github.com/Muratovnik/assay/commit/da86a2b1f83efa445b5dcb611f6b5982802cc2dd))
+* **hooks:** A message from another session or a running agent is now recognized by its tag, so it gets the short reminder meant for such messages instead of the full skill check. ([8bb6482](https://github.com/Muratovnik/assay/commit/8bb6482e3c9a53c19261e633f1f648d6c8c9f175))
+* **hooks:** An invalid routing configuration is reported with the key, limit or file that makes it invalid. ([88f9f27](https://github.com/Muratovnik/assay/commit/88f9f27c9d490adb706e97dd694ff03624d236ad))
+* **ui-delivery:** The Figwright guidance limits how many text nodes one batch creates. After a timeout it says to read the tree first, because a blind repeat makes duplicates. ([b3996ec](https://github.com/Muratovnik/assay/commit/b3996ecbb3aab5c0de52d7b1be13125ab7b69819))
+* **route-subagents:** Model guidance now covers Opus 5.6 and Sonnet 5.6 and reads the vendor's rebuilt page on thinking. ([3b5f6cc](https://github.com/Muratovnik/assay/commit/3b5f6cc379623f2144e3ace74a16faf39e53aad9))
+
 ## [0.64.0](https://github.com/Muratovnik/assay/compare/v0.63.2...v0.64.0) (2026-12-23)
 
 ### Features
