@@ -10,9 +10,11 @@ import shutil
 import sys
 
 from install_json import unique_object
+from manifest_copy import UnusableInput, tree_differences
 
 
-MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "hooks/codex.json"
 # Seconds for the answer and, counted anew, for the exit after it. The app server
 # finishes its background plugin work before it exits, often for 5 s or more.
 TIMEOUT = 15
@@ -91,9 +93,23 @@ def inspect_hooks(result, cwd, expected):
                 if actual != value:
                     issues.append(f"{event} {field} changed")
     if changed_trust:
-        issues.append("Verify the installed package before reviewing trust. In a cached checkout, "
-                      "git status can rewrite .git/index and change the package fingerprint.")
-    return issues, next(iter(paths)) if not issues else None
+        issues.append("Verify the installed package with --revision before reviewing trust. In a cached "
+                      "checkout, git status and git diff can rewrite .git/index and change the package fingerprint.")
+    return issues, next(iter(paths)) if len(paths) == 1 else None
+
+
+def package_issues(manifest, revision):
+    """Compare the reported package with a revision of this checkout, without running Git in the package."""
+    if manifest is None:
+        raise UnusableInput("Codex reports no single Assay installation")
+    commit, differences = tree_differences(ROOT, revision, manifest.parents[1])
+    if not differences:
+        print(f"Installed files match {commit[:12]}. The cached Git metadata was not compared.", file=sys.stderr)
+        return []
+    shown = differences[:20]
+    if len(differences) > len(shown):
+        shown.append(f"and {len(differences) - len(shown)} more")
+    return [f"Installed files differ from {commit[:12]}:", *shown]
 
 
 def skill_path(manifest, name):
@@ -213,6 +229,8 @@ def main(argv=None):
     parser.add_argument("--cwd", type=Path, default=Path("."))
     parser.add_argument("--skill-path", metavar="NAME",
                         help="print only the installed SKILL.md path after verifying the hook inventory")
+    parser.add_argument("--revision", metavar="COMMIT",
+                        help="also compare the installed files with this tag or commit of the checkout")
     args = parser.parse_args(argv)
     try:
         cwd = args.cwd.resolve(strict=True)
@@ -230,6 +248,12 @@ def main(argv=None):
         print(f"Codex answered hooks/list, but {problem}. The result is not confirmed. The answer showed:",
               *(issues or ["no differences from the expected hooks"]), sep="\n", file=sys.stderr)
         return 2
+    if args.revision is not None:
+        try:
+            issues += package_issues(manifest, args.revision)
+        except (UnusableInput, OSError, ValueError) as error:
+            print(*issues, f"Cannot compare the installed files: {error}", sep="\n", file=sys.stderr)
+            return 2
     if issues:
         print(*issues, sep="\n", file=sys.stderr)
         return 1

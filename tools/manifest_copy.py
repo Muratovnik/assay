@@ -166,6 +166,50 @@ def unlisted_paths(source: Path, manifest: dict[str, tuple[str, str]]) -> list[d
     return found
 
 
+def installed_file(source: Path, relative: str) -> tuple[os.stat_result, bytes | str] | None:
+    """The status and content of a listed path, a link's target as text. None when it is missing."""
+    check_path(relative)
+    check_parents(source, relative)
+    path = source / relative
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if linked(path):
+        return info, os.readlink(path)
+    if not stat.S_ISREG(info.st_mode):
+        raise UnusableInput(f"expected a file or link: {path}")
+    return info, path.read_bytes()
+
+
+def tree_differences(repository: Path, revision: str, source: Path) -> tuple[str, list[str]]:
+    """The full commit id and each path where source differs from it.
+
+    Git runs only in repository. In source even `git status` or `git diff` can rewrite
+    the index, and a client that fingerprints the installed tree then withdraws trust.
+    The tree's own Git metadata is not compared.
+    """
+    if not source.is_dir() or linked(source):
+        raise UnusableInput(f"installed tree is not a plain directory: {source}")
+    commit, manifest = revision_manifest(repository, revision)
+    differences = []
+    for relative, (mode, expected) in sorted(manifest.items()):
+        found = installed_file(source, relative)
+        if found is None:
+            differences.append(f"missing: {relative}")
+            continue
+        content = found[1]
+        if isinstance(content, str):
+            same = mode == "120000" and blob_id(os.fsencode(content.replace(os.sep, "/")), len(expected)) == expected
+        else:
+            same = blob_id(content, len(expected)) == expected
+        if not same:
+            differences.append(f"changed: {relative}")
+    differences.extend(f"not in the revision: {entry['path']}" for entry in unlisted_paths(source, manifest)
+                       if entry["path"] not in (".git", ".git/"))
+    return commit, differences
+
+
 def pin_commit(repository: Path, source: Path, commit: str, objects: set[str]) -> str:
     # A ref cannot keep borrowed objects alive in the lending repository.
     locations = git(repository, "rev-parse", "--path-format=absolute", "--git-common-dir",
@@ -219,26 +263,20 @@ def copy_by_manifest(repository: Path, revision: str, source: Path, output: Path
     try:
         with new_directory(output, source) as staging:
             for relative, (_, expected) in sorted(manifest.items()):
-                check_path(relative)
-                check_parents(source, relative)
-                path = source / relative
                 entry = {"path": relative, "expected": expected}
-                try:
-                    info = path.lstat()
-                except FileNotFoundError:
+                found = installed_file(source, relative)
+                if found is None:
                     files.append(dict(entry, status="missing"))
                     continue
-                if linked(path):
-                    links[relative] = os.readlink(path)
+                info, data = found
+                if isinstance(data, str):
+                    links[relative] = data
                     if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_DIRECTORY:
                         directory_links.append(relative)
                     continue
-                if not stat.S_ISREG(info.st_mode):
-                    raise UnusableInput(f"expected a file or link: {path}")
                 mode = stat.S_IMODE(info.st_mode)
                 if mode > 0o777:
-                    raise UnusableInput(f"unsupported special permission bits: {path}")
-                data = path.read_bytes()
+                    raise UnusableInput(f"unsupported special permission bits: {source / relative}")
                 installed[relative] = data
                 actual = blob_id(data, len(commit))
                 status = "same" if actual == expected else "changed"

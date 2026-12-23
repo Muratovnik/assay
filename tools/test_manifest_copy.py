@@ -126,6 +126,29 @@ class ManifestCopyTests(unittest.TestCase):
         self.assertEqual(written, report)
         self.assertEqual(40, len(report["revision"]))
 
+    def test_comparison_finds_every_difference_and_leaves_a_stale_index_alone(self):
+        # The cache is a checkout whose index is legitimately stale: same bytes, newer times.
+        shutil.copytree(self.repository / ".git", self.installed / ".git")
+        for relative in TRACKED:
+            os.utime(self.installed / relative, (1_000_000_000, 1_000_000_000))
+        before = contents(self.installed)
+
+        commit, differences = mc.tree_differences(self.repository, "v1.0.0", self.installed)
+        self.assertEqual([], differences)
+        self.assertEqual(40, len(commit))
+
+        self.add("AGENTS.md", b"# Edited by hand\n")
+        (self.installed / "tools/run.py").unlink()
+        self.add("hooks/draft.py")
+        _, differences = mc.tree_differences(self.repository, "v1.0.0", self.installed)
+        self.assertEqual(["changed: AGENTS.md", "missing: tools/run.py", "not in the revision: hooks/"], differences)
+        metadata = {name for name in before if name.startswith(".git/")}
+        self.assertEqual({name: before[name] for name in metadata},
+                         {name: data for name, data in contents(self.installed).items() if name.startswith(".git/")})
+        # The same question put to Git inside the cache does rewrite the index.
+        git(self.installed, "status")
+        self.assertNotEqual(before[".git/index"], (self.installed / ".git/index").read_bytes())
+
     def test_changed_and_missing_installed_files_are_recorded(self):
         # The snapshot keeps the bytes the client really has, and says where
         # they differ from the release.

@@ -260,6 +260,27 @@ sys.stdin.read()
             hook["trustStatus"] = "untrusted"
         self.assertNotIn(".git/index", self.run_check(1))
 
+    def test_revision_adds_the_package_comparison_to_the_hook_result(self):
+        package = self.cwd / "private"
+        with patch.object(check, "tree_differences", return_value=("a" * 40, [])) as compare:
+            self.assertIn("Installed files match aaaaaaaaaaaa.", self.run_check(0, "--revision", "v1"))
+            compare.assert_called_once_with(check.ROOT, "v1", package)
+            # Matching files do not restore trust.
+            self.hooks[0]["trustStatus"] = "modified"
+            output = self.run_check(1, "--revision", "v1")
+            self.assertIn("Installed files match", output)
+            self.assertIn("preToolUse modified", output)
+            self.hooks[0]["trustStatus"] = "trusted"
+            compare.return_value = ("a" * 40, [f"changed: {number}" for number in range(25)])
+            output = self.run_check(1, "--revision", "v1")
+            self.assertIn("changed: 19\nand 5 more\n", output)
+            compare.side_effect = check.UnusableInput("unknown revision")
+            self.assertIn("unknown revision", self.run_check(2, "--revision", "v1"))
+            compare.reset_mock()
+            self.hooks.clear()
+            self.assertIn("preToolUse missing", self.run_check(2, "--revision", "v1"))
+            compare.assert_not_called()
+
     def test_duplicate_and_foreign_replacement(self):
         self.hooks.append(self.hooks[0])
         self.assertIn("duplicated", self.run_check(1))
