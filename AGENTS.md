@@ -59,7 +59,10 @@ an improvement supported by comparable task execution.
 - Evaluation data lives in `evals/` and is never read while performing a user's
   task. Ordinary `rg` searches omit it via `.rgignore`. Explicit paths and
   include globs can override this default. Scope searches to working files
-  or add `-g '!**/evals/**'` last. Give evaluation subjects only permitted
+  or add `-g '!**/evals/**'` last. Git does not read `.rgignore`: end a
+  `git grep`, `git ls-files`, `git diff` or `git log -p` over skills with
+  `-- <paths> ':(exclude,glob)**/evals/**'`; `':(exclude)evals'` omits only the
+  directory at the root. Give evaluation subjects only permitted
   inputs. An ignore file cannot isolate a subject from its grading key.
 - Scripts belong inside the skill that uses them. Declare their dependencies in
   a requirements file beside them, never install into a user's environment, and
