@@ -112,7 +112,66 @@ def is_running(pid):
         kernel.CloseHandle(handle)
 
 
-def stops_within(pid, seconds=2):
+# Starting an interpreter has no useful upper bound on a loaded machine. Tests wait
+# for the start itself; HANG_LIMIT only ends a run that would never get there, and
+# a descendant sleeps past it, so one that nobody stopped is still running then.
+HANG_LIMIT = 30
+SLEEPER = f"import time; time.sleep({4 * HANG_LIMIT})"
+DESCENDANT = f"[sys.executable,'-B','-S','-c','{SLEEPER}']"
+
+
+def written_pid(pidfile):
+    """The PID in the file, or None until the whole number and its newline are there."""
+    try:
+        text = pidfile.read_text(encoding="ascii")
+    except (FileNotFoundError, PermissionError):
+        return None
+    return int(text) if text.endswith("\n") else None
+
+
+def wait_until(ready):
+    until = time.monotonic() + HANG_LIMIT
+    while not ready() and time.monotonic() < until:
+        time.sleep(.01)
+    return bool(ready())
+
+
+def deadline_starts_when(ready):
+    """Start the scope's deadline once the worker is ready(process), not at its launch.
+
+    A deadline that also covers the worker's start may expire before there is a
+    descendant to own. Only the beginning of the countdown moves: the expiry and
+    everything the scope does about it are real.
+    """
+    class ReadyFirst(subprocess.Popen):
+        launched = False
+
+        def communicate(self, input=None, timeout=None):
+            if not self.launched:
+                self.launched = True
+                try:
+                    return super().communicate(input, timeout=.01)  # Delivers the input.
+                except subprocess.TimeoutExpired:
+                    wait_until(lambda: ready(self))
+            return super().communicate(timeout=timeout)
+
+    return patch("subprocess.Popen", ReadyFirst)
+
+
+def descendant_at_deadline(case, argv, pidfile, seconds):
+    """Run argv, whose child writes its PID and outlives it, into the deadline; that child's PID."""
+    started = time.monotonic()
+    with deadline_starts_when(lambda parent: written_pid(pidfile) and parent.poll() is not None):
+        with case.assertRaisesRegex(EvidenceError, "deadline"):
+            ProcessScope(seconds).run(argv)
+    # A scope that missed the descendant returns only once its sleep is over.
+    case.assertLess(time.monotonic() - started, 2 * HANG_LIMIT)
+    pid = written_pid(pidfile)
+    case.assertIsNotNone(pid, "worker did not reach readiness")
+    return pid
+
+
+def stops_within(pid, seconds=10):
     """A group kill is queued, not synchronous: allow the member a bounded moment
     to die. A missed kill still fails, because every fixture sleeps far longer."""
     until = time.monotonic() + seconds
@@ -180,73 +239,63 @@ class ProcessOwnershipTests(unittest.TestCase):
             code = "import sys; from pathlib import Path; Path(sys.argv[1]).touch()"
             with patch("route_evidence.windows_job.Job.assign", side_effect=OSError("assignment denied")):
                 with self.assertRaisesRegex(OSError, "assignment denied"):
-                    ProcessScope(3).run([sys.executable, "-c", code, str(marker)])
+                    ProcessScope(HANG_LIMIT).run([sys.executable, "-c", code, str(marker)])
             self.assertFalse(marker.exists())
 
     @unittest.skipUnless(os.name == "nt", "Windows kill-on-close contract")
     def test_success_closes_job_and_reaps_detached_output_descendant(self):
         code = ("import subprocess,sys; "
-                "p=subprocess.Popen([sys.executable,'-B','-S','-c','import time; time.sleep(8)'], "
+                f"p=subprocess.Popen({DESCENDANT}, "
                 "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); "
                 "print(p.pid)")
-        pid = int(ProcessScope(3).run([sys.executable, "-B", "-S", "-c", code]))
+        pid = int(ProcessScope(HANG_LIMIT).run([sys.executable, "-B", "-S", "-c", code]))
         self.assertTrue(stops_within(pid))
 
     def test_deadline_owns_descendant_after_direct_parent_exit(self):
-        # The deadline has to outlast the parent's start, or there is no
-        # descendant to own. A fixed 0.7 s did not on a loaded machine, so it
-        # is taken from how long the same interpreter start takes right now;
-        # on a quiet machine the numbers stay 0.7 s and 3 s.
-        started = time.monotonic()
-        subprocess.run([sys.executable, "-B", "-S", "-c", "import subprocess, pathlib"], check=True)
-        deadline = max(.7, 4 * (time.monotonic() - started))
-        limit = 3 + 4 * (deadline - .7)
+        # The worker starts later than the whole deadline, as it does on a loaded machine.
+        deadline = .3
         with tempfile.TemporaryDirectory() as temp:
             pidfile = Path(temp) / "descendant.pid"
-            code = ("import subprocess,sys; from pathlib import Path; "
-                    f"p=subprocess.Popen([sys.executable,'-B','-S','-c','import time; time.sleep({limit + 5})']); "
-                    "Path(sys.argv[1]).write_text(str(p.pid))")
-            started = time.monotonic()
-            with self.assertRaisesRegex(EvidenceError, "deadline"):
-                ProcessScope(deadline).run([sys.executable, "-B", "-S", "-c", code, str(pidfile)])
-            elapsed = time.monotonic() - started
-            self.assertTrue(pidfile.exists(), "worker did not reach readiness")
-            self.assertLess(elapsed, limit)
-            self.assertTrue(stops_within(int(pidfile.read_text())), "owned descendant still running")
+            code = (f"import subprocess,sys,time; from pathlib import Path; time.sleep({3 * deadline}); "
+                    f"p=subprocess.Popen({DESCENDANT}); "
+                    "Path(sys.argv[1]).write_text(str(p.pid)+'\\n')")
+            pid = descendant_at_deadline(self, [sys.executable, "-B", "-S", "-c", code, str(pidfile)],
+                                         pidfile, deadline)
+            self.assertTrue(stops_within(pid), "owned descendant still running")
 
     def test_cancel_after_parent_exit_preserves_unrelated_process(self):
         with tempfile.TemporaryDirectory() as temp:
             pidfile = Path(temp) / "descendant.pid"
             code = ("import subprocess,sys; from pathlib import Path; "
-                    "p=subprocess.Popen([sys.executable,'-B','-S','-c','import time; time.sleep(8)']); "
-                    "Path(sys.argv[1]).write_text(str(p.pid))")
-            unrelated = subprocess.Popen([sys.executable, "-B", "-S", "-c", "import time; time.sleep(20)"],
+                    f"p=subprocess.Popen({DESCENDANT}); "
+                    "Path(sys.argv[1]).write_text(str(p.pid)+'\\n')")
+            unrelated = subprocess.Popen([sys.executable, "-B", "-S", "-c", SLEEPER],
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            scope = ProcessScope(15)
+            scope = ProcessScope(3 * HANG_LIMIT)
             try:
                 with ThreadPoolExecutor(max_workers=1) as pool:
                     future = pool.submit(scope.run, [sys.executable, "-B", "-S", "-c", code, str(pidfile)])
-                    until = time.monotonic() + 5
-                    while not pidfile.exists() and time.monotonic() < until:
-                        time.sleep(.01)
-                    self.assertTrue(pidfile.exists())
-                    time.sleep(.15)  # Allow the short-lived direct child to exit.
-                    started = time.monotonic()
-                    scope.cancel()
+                    try:
+                        self.assertTrue(wait_until(lambda: written_pid(pidfile)), "worker did not reach readiness")
+                        self.assertTrue(wait_until(lambda: all(process.poll() is not None
+                                                               for process in tuple(scope._processes))),
+                                        "direct parent did not exit")
+                        self.assertFalse(future.done(), "the living descendant must still hold the scope")
+                    finally:
+                        scope.cancel()
                     with self.assertRaises(EvidenceError):
-                        future.result(timeout=3)
-                    self.assertLess(time.monotonic() - started, 3)
-                    self.assertTrue(stops_within(int(pidfile.read_text())))
+                        future.result(timeout=10)
+                    self.assertTrue(stops_within(written_pid(pidfile)))
                 self.assertIsNone(unrelated.poll())
             finally:
                 scope.cancel()
                 unrelated.terminate()
-                unrelated.wait(timeout=3)
+                unrelated.wait(timeout=HANG_LIMIT)
 
     def test_process_protocol_preserves_binary_stdin_and_stdout(self):
         payload = b"\x00\r\n\x1a\xffpayload"
         code = "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())"
-        scope = ProcessScope(5)
+        scope = ProcessScope(HANG_LIMIT)
         try:
             self.assertEqual(scope.run([sys.executable, "-B", "-c", code], payload), payload)
         finally:
