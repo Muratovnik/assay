@@ -13,6 +13,8 @@ from install_json import unique_object
 
 
 MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
+# Seconds for the answer and, counted anew, for the exit after it. The app server
+# finishes its background plugin work before it exits, often for 5 s or more.
 TIMEOUT = 15
 
 
@@ -105,6 +107,10 @@ def skill_path(manifest, name):
     return skill
 
 
+class NoAnswer(Exception):
+    """A request ran out of time. The text names the request and quotes no protocol content."""
+
+
 async def reply(stream, request_id):
     while line := await stream.readline():
         message = json.loads(line.decode("utf-8"), object_pairs_hook=unique_object)
@@ -139,7 +145,28 @@ async def finish(process):
         raise ValueError
 
 
+async def stop(process, seconds):
+    """Leave no app server running. Return what went wrong with its exit, or None."""
+    process.stdin.close()
+    try:
+        await asyncio.wait_for(finish(process), seconds)
+    except TimeoutError:
+        with suppress(ProcessLookupError):
+            process.kill()
+        # The error code of a killed process says nothing new.
+        with suppress(OSError, ValueError):
+            await asyncio.wait_for(finish(process), 2)
+        # A child of the app server can outlive it and hold the pipe. asyncio.subprocess
+        # has no public way to let go of it.
+        process._transport.close()
+        return f"app-server did not exit within {seconds} seconds and was stopped"
+    except OSError:
+        return "app-server exited with an error"
+    return None
+
+
 async def query(executable, cwd):
+    """The hooks/list answer, and what went wrong with the exit after it, or None."""
     if sys.platform == "win32":
         binary = shutil.which(executable)
         if not binary or Path(binary).suffix.lower() != ".exe":
@@ -154,9 +181,10 @@ async def query(executable, cwd):
     def send(message):
         process.stdin.write((json.dumps(message) + "\n").encode())
 
+    method, answer = "initialize", None
     try:
         async with asyncio.timeout(TIMEOUT):
-            send({"id": 1, "method": "initialize", "params": {
+            send({"id": 1, "method": method, "params": {
                 "clientInfo": {"name": "assay_hook_check", "version": "1"},
                 "capabilities": {"experimentalApi": True},
             }})
@@ -164,17 +192,19 @@ async def query(executable, cwd):
             if not isinstance(hello["userAgent"], str):
                 raise ValueError
             send({"method": "initialized", "params": {}})
-            send({"id": 2, "method": "hooks/list", "params": {"cwds": [str(cwd)]}})
-            return await reply(process.stdout, 2)
+            method = "hooks/list"
+            send({"id": 2, "method": method, "params": {"cwds": [str(cwd)]}})
+            answer = await reply(process.stdout, 2)
+    except TimeoutError:
+        raise NoAnswer(f"Codex app-server did not answer {method} within {TIMEOUT} seconds.") from None
     finally:
-        process.stdin.close()
         try:
-            await asyncio.wait_for(finish(process), 2)
-        except TimeoutError:
-            with suppress(ProcessLookupError):
-                process.kill()
-            await asyncio.wait_for(finish(process), 2)
-            raise
+            # Without an answer there is no result to protect: stop a stuck process sooner.
+            problem = await stop(process, TIMEOUT if answer is not None else 2)
+        except ValueError:
+            if answer is not None:
+                raise
+    return answer, problem
 
 
 def main(argv=None):
@@ -187,13 +217,18 @@ def main(argv=None):
     try:
         cwd = args.cwd.resolve(strict=True)
         expected = expected_hooks()
-        issues, manifest = inspect_hooks(asyncio.run(query(args.codex, cwd)), cwd, expected)
-    except TimeoutError:
-        print("Assay hook check timed out.", file=sys.stderr)
+        answer, problem = asyncio.run(query(args.codex, cwd))
+        issues, manifest = inspect_hooks(answer, cwd, expected)
+    except NoAnswer as error:
+        print(error, file=sys.stderr)
         return 2
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError):
         print("Cannot verify Assay hooks. Check the executable, directory and hooks/list support.",
               file=sys.stderr)
+        return 2
+    if problem:
+        print(f"Codex answered hooks/list, but {problem}. The result is not confirmed. The answer showed:",
+              *(issues or ["no differences from the expected hooks"]), sep="\n", file=sys.stderr)
         return 2
     if issues:
         print(*issues, sep="\n", file=sys.stderr)

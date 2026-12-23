@@ -96,7 +96,12 @@ checkout. Verify the installed files separately.
 |---|---|---|
 | 0 | All expected hooks match, are enabled and have status `trusted`. | Use a real occurrence of the relevant event to verify execution. |
 | 1 | The inventory differs, or a handler is disabled or lacks approval. | Inspect the listed events, package and [hook settings](https://developers.openai.com/codex/hooks/). |
-| 2 | The inventory could not be verified. | Check the binary, working directory and protocol support. |
+| 2 | The inventory could not be verified. | Follow the message: no answer in time, a failed exit after the answer, or an unusable answer. For the last one check the binary, working directory and protocol support. |
+
+The answer usually arrives within a second or two. The app server can then
+take several more seconds to exit while it refreshes plugin marketplaces. The
+check allows 15 seconds for each. If the exit fails, it stops the process, prints
+what the answer showed and returns 2. Run it again.
 
 With `modified`, review the installed package before deciding whether to
 trust it in `/hooks`. Even when the commands match, an update can change
