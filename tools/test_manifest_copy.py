@@ -24,13 +24,41 @@ TRACKED = {
 
 
 def git(repository: Path, *arguments: str) -> None:
+    # Without this machine's own configuration, whose hooks would run on every fixture commit.
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
     subprocess.run(["git", "-C", str(repository), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                    *arguments], check=True, capture_output=True)
+                    *arguments], check=True, capture_output=True, env=env)
+
+
+def contents(root: Path) -> dict[str, bytes]:
+    return {path.relative_to(root).as_posix(): path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
 
 @unittest.skipUnless(shutil.which("git"), "needs Git to build a revision")
 class ManifestCopyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Making the released repository took two thirds of this module's time, so it is
+        # made once. Tests get a copy and never the ready one.
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.released = Path(directory.name) / "repository"
+        for relative, data in TRACKED.items():
+            path = cls.released / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        git(cls.released, "init", "-q")
+        git(cls.released, "add", ".")
+        git(cls.released, "commit", "-q", "-m", "release")
+        git(cls.released, "tag", "v1.0.0")
+        cls.as_made = contents(cls.released)
+
+    def keep_released(self):
+        changed = sorted({path for path, _ in self.as_made.items() ^ contents(self.released).items()})
+        self.assertEqual([], changed, "this test changed the repository the others copy")
+
     def setUp(self):
+        self.addCleanup(self.keep_released)
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         base = Path(directory.name)
@@ -38,15 +66,9 @@ class ManifestCopyTests(unittest.TestCase):
         self.installed = base / "cache" / "1.0.0"
         self.output = base / "snapshot"
         self.restored = base / "restored"
-        for root in (self.repository, self.installed):
-            for relative, data in TRACKED.items():
-                path = root / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
-        subprocess.run(["git", "init", "-q", str(self.repository)], check=True)
-        git(self.repository, "add", ".")
-        git(self.repository, "commit", "-q", "-m", "release")
-        git(self.repository, "tag", "v1.0.0")
+        shutil.copytree(self.released, self.repository)
+        for relative, data in TRACKED.items():
+            self.add(relative, data)
 
     def add(self, relative: str, data: bytes = b"x\n") -> None:
         path = self.installed / relative
