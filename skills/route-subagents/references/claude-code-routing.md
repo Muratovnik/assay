@@ -180,6 +180,10 @@ For the wait the [packet](packet-contracts.md) asks for:
 - Do not stream progress lines into the wait.
 - Keep a Monitor for a worker that acts on each event, such as stopping a run
   at its first failure. Its filter prints only the lines the worker acts on.
+  Give it a `timeout_ms` of at most 270000 and re-arm it if it expires: that
+  leaves 30 seconds of the 5-minute cache below, and a host guard can refuse a
+  longer one. Do not offer a Monitor in the packet for the run's end; the loop
+  above is that wait.
 
 The limits come from the prompt cache. On 2.1.309 a background subagent's
 requests used the 5-minute prompt cache, and the main conversation's used the
