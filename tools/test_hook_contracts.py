@@ -62,6 +62,9 @@ class ActivationTests(unittest.TestCase):
     PEER_HAND_BACK = 'Another Claude session sent a message:\n' + HAND_BACK
     SESSION_MESSAGE = ('Another Claude session sent a message: <cross-session-message from="local_b8a7">'
                        'Fix the parser.</cross-session-message>')
+    # What the hook receives for a message: the tag comes first, without the transcript's opening line (2026-12-22).
+    HOOK_MESSAGE = ('<cross-session-message from="uds:local" from-name="Review" from-mode="prompting">\n'
+                    'Stopped; nothing blocks the shutdown.\n</cross-session-message>')
     # A running subagent's message that is not its final report.
     AGENT_MESSAGE = ('Another Claude session sent a message:\n<agent-message from="a5c0ffee00d1">\n'
                      'Blocked on a missing fixture; which directory holds it?\n</agent-message>')
@@ -76,7 +79,8 @@ class ActivationTests(unittest.TestCase):
         # The owner's words and a pasted mention stay full requests.
         for prompt in ('Почини парсер', 'Why did <task-notification> fire twice?',
                        'Quote: [Subagent hand-back] without the frame', 'This session is being continued',
-                       'Another Claude session sent a message, you said; what did it say?'):
+                       'Another Claude session sent a message, you said; what did it say?',
+                       'Why did <cross-session-message> open this prompt?'):
             with self.subTest(prompt=prompt[:40]):
                 context = activation.evaluate({'hook_event_name':'UserPromptSubmit','prompt':prompt}, self.rules)['context']
                 self.assertTrue(context.endswith(activation.skill_check(self.rules)))
@@ -87,7 +91,8 @@ class ActivationTests(unittest.TestCase):
 
     def test_a_message_from_another_session_or_agent_gets_its_own_short_line(self):
         # It can carry a task, so its line says so; the full list is not repeated on every such message.
-        for prompt in (self.SESSION_MESSAGE, self.AGENT_MESSAGE, '\n' + self.SESSION_MESSAGE):
+        for prompt in (self.SESSION_MESSAGE, self.AGENT_MESSAGE, '\n' + self.SESSION_MESSAGE, self.HOOK_MESSAGE,
+                       self.AGENT_MESSAGE.split('\n', 1)[1]):
             with self.subTest(prompt=prompt[:60]):
                 decision = activation.evaluate({'hook_event_name':'UserPromptSubmit','prompt':prompt}, self.rules)
                 self.assertEqual([], decision['rule_ids'])

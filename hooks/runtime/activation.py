@@ -380,7 +380,7 @@ RELAY_CHECK = ("Assay skill check: this is a relayed report or notification, not
 MESSAGE_CHECK = ("Assay skill check: this is a message from another session or agent, not the owner's request. If it "
                  "brings a task or changes this one, decide again which Assay skills apply; the skill list is in the "
                  "last full check.")
-# How Claude Code opens a message another session or agent sends this one.
+# How a transcript opens a message another session or agent sends this one; the hook's prompt lacks this line.
 PEER = "Another Claude session sent a message"
 PEER_TAGS = ("<cross-session-message", "<agent-message")
 
@@ -391,15 +391,17 @@ def relay(prompt):
     Claude Code delivers a background task's notification and a subagent's
     hand-back as prompts ("report"). In 30 live sessions four of five skill
     checks went to them, and in the largest none was followed by a skill load.
-    A message another session or agent sends ("message") opens with a fixed
-    line and a message tag; it can carry a task, which its own short line names.
+    A message another session or agent sends ("message") opens with a message tag.
+    A transcript puts a fixed line before the tag and the hook's prompt does not:
+    while this asked for the line, 53 of 53 such messages in a month got the full
+    check. The message can carry a task, which its own short line names.
     """
     if not isinstance(prompt, str):
         return None
     head = prompt.lstrip()[:600]
     if head.startswith("<task-notification>") or ("<agent-message" in head and "[Subagent hand-back]" in head):
         return "report"
-    if head.startswith(PEER) and any(tag in head for tag in PEER_TAGS):
+    if head.startswith(PEER_TAGS) or (head.startswith(PEER) and any(tag in head for tag in PEER_TAGS)):
         return "message"
     return None
 

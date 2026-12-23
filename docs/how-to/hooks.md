@@ -160,9 +160,10 @@ hand-back as prompts. Such a prompt starts with `<task-notification>`, or carrie
 one line instead of the list: if the report changes the task, decide again which
 skills apply, from the last full check. In 30 live sessions four of five checks
 went to these prompts, and in the largest none was followed by a skill load. A
-message that another session or a running agent sends this one starts with
-`Another Claude session sent a message` and a `<cross-session-message` or
-`<agent-message` tag. It can carry a task, so its one line says to decide again
+message that another session or a running agent sends this one starts with a
+`<cross-session-message` or `<agent-message` tag; a transcript puts the line
+`Another Claude session sent a message` before it. It can carry a task, so its
+one line says to decide again
 if it brings one, without repeating the list. A relayed prompt of either kind
 leaves the owner's last suggestion in place for a restore after compaction.
 
