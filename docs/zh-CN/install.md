@@ -46,6 +46,25 @@ codex plugin list --marketplace assay
 请单独[检查钩子权限](../how-to/hooks.md#check-the-codex-plugin-after-installation)。
 如果要向 `~/.codex/agents/` 添加两个智能体配置，参见[仅安装配置的步骤](#符号链接安装器)。
 
+### 确认插件来自 GitHub
+
+Codex 会先下载 marketplace，再从这份副本安装插件。因此，即使 marketplace 来自 GitHub，
+Codex 显示的 Assay 来源仍是本地路径，即主目录下的 `.codex/.tmp/marketplaces/assay`。
+要查看真正的来源，请运行
+
+```sh
+codex plugin list --marketplace assay --json
+```
+
+| `assay@assay` 的字段 | GitHub marketplace | 你自己的检出目录 |
+|---|---|---|
+| `marketplaceSource.sourceType` | `git` | `local` |
+| `marketplaceSource.source` | `https://github.com/Muratovnik/assay.git` | 检出目录的路径 |
+| `source.url` | 下载副本的路径 | 检出目录的路径 |
+
+GitHub 地址和版本号都不能说明安装的是哪个提交。要确认这一点，
+请[将已安装的文件与发布版本比较](../how-to/hooks.md#check-the-codex-plugin-after-installation)。
+
 ## Claude Code
 
 默认情况下，你可以在所有项目中使用插件。在安装命令后添加 `--scope local`，

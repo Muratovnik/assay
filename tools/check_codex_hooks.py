@@ -10,9 +10,13 @@ import shutil
 import sys
 
 from install_json import unique_object
+from manifest_copy import UnusableInput, tree_differences
 
 
-MANIFEST = Path(__file__).resolve().parents[1] / "hooks/codex.json"
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "hooks/codex.json"
+# Seconds for the answer and, counted anew, for the exit after it. The app server
+# finishes its background plugin work before it exits, often for 5 s or more.
 TIMEOUT = 15
 
 
@@ -89,9 +93,23 @@ def inspect_hooks(result, cwd, expected):
                 if actual != value:
                     issues.append(f"{event} {field} changed")
     if changed_trust:
-        issues.append("Verify the installed package before reviewing trust. In a cached checkout, "
-                      "git status can rewrite .git/index and change the package fingerprint.")
-    return issues, next(iter(paths)) if not issues else None
+        issues.append("Verify the installed package with --revision before reviewing trust. In a cached "
+                      "checkout, git status and git diff can rewrite .git/index and change the package fingerprint.")
+    return issues, next(iter(paths)) if len(paths) == 1 else None
+
+
+def package_issues(manifest, revision):
+    """Compare the reported package with a revision of this checkout, without running Git in the package."""
+    if manifest is None:
+        raise UnusableInput("Codex reports no single Assay installation")
+    commit, differences = tree_differences(ROOT, revision, manifest.parents[1])
+    if not differences:
+        print(f"Installed files match {commit[:12]}. The cached Git metadata was not compared.", file=sys.stderr)
+        return []
+    shown = differences[:20]
+    if len(differences) > len(shown):
+        shown.append(f"and {len(differences) - len(shown)} more")
+    return [f"Installed files differ from {commit[:12]}:", *shown]
 
 
 def skill_path(manifest, name):
@@ -103,6 +121,10 @@ def skill_path(manifest, name):
             or skill.resolve(strict=True) != skill or not skill.is_file()):
         raise ValueError
     return skill
+
+
+class NoAnswer(Exception):
+    """A request ran out of time. The text names the request and quotes no protocol content."""
 
 
 async def reply(stream, request_id):
@@ -139,7 +161,28 @@ async def finish(process):
         raise ValueError
 
 
+async def stop(process, seconds):
+    """Leave no app server running. Return what went wrong with its exit, or None."""
+    process.stdin.close()
+    try:
+        await asyncio.wait_for(finish(process), seconds)
+    except TimeoutError:
+        with suppress(ProcessLookupError):
+            process.kill()
+        # The error code of a killed process says nothing new.
+        with suppress(OSError, ValueError):
+            await asyncio.wait_for(finish(process), 2)
+        # A child of the app server can outlive it and hold the pipe. asyncio.subprocess
+        # has no public way to let go of it.
+        process._transport.close()
+        return f"app-server did not exit within {seconds} seconds and was stopped"
+    except OSError:
+        return "app-server exited with an error"
+    return None
+
+
 async def query(executable, cwd):
+    """The hooks/list answer, and what went wrong with the exit after it, or None."""
     if sys.platform == "win32":
         binary = shutil.which(executable)
         if not binary or Path(binary).suffix.lower() != ".exe":
@@ -154,9 +197,10 @@ async def query(executable, cwd):
     def send(message):
         process.stdin.write((json.dumps(message) + "\n").encode())
 
+    method, answer = "initialize", None
     try:
         async with asyncio.timeout(TIMEOUT):
-            send({"id": 1, "method": "initialize", "params": {
+            send({"id": 1, "method": method, "params": {
                 "clientInfo": {"name": "assay_hook_check", "version": "1"},
                 "capabilities": {"experimentalApi": True},
             }})
@@ -164,17 +208,19 @@ async def query(executable, cwd):
             if not isinstance(hello["userAgent"], str):
                 raise ValueError
             send({"method": "initialized", "params": {}})
-            send({"id": 2, "method": "hooks/list", "params": {"cwds": [str(cwd)]}})
-            return await reply(process.stdout, 2)
+            method = "hooks/list"
+            send({"id": 2, "method": method, "params": {"cwds": [str(cwd)]}})
+            answer = await reply(process.stdout, 2)
+    except TimeoutError:
+        raise NoAnswer(f"Codex app-server did not answer {method} within {TIMEOUT} seconds.") from None
     finally:
-        process.stdin.close()
         try:
-            await asyncio.wait_for(finish(process), 2)
-        except TimeoutError:
-            with suppress(ProcessLookupError):
-                process.kill()
-            await asyncio.wait_for(finish(process), 2)
-            raise
+            # Without an answer there is no result to protect: stop a stuck process sooner.
+            problem = await stop(process, TIMEOUT if answer is not None else 2)
+        except ValueError:
+            if answer is not None:
+                raise
+    return answer, problem
 
 
 def main(argv=None):
@@ -183,18 +229,31 @@ def main(argv=None):
     parser.add_argument("--cwd", type=Path, default=Path("."))
     parser.add_argument("--skill-path", metavar="NAME",
                         help="print only the installed SKILL.md path after verifying the hook inventory")
+    parser.add_argument("--revision", metavar="COMMIT",
+                        help="also compare the installed files with this tag or commit of the checkout")
     args = parser.parse_args(argv)
     try:
         cwd = args.cwd.resolve(strict=True)
         expected = expected_hooks()
-        issues, manifest = inspect_hooks(asyncio.run(query(args.codex, cwd)), cwd, expected)
-    except TimeoutError:
-        print("Assay hook check timed out.", file=sys.stderr)
+        answer, problem = asyncio.run(query(args.codex, cwd))
+        issues, manifest = inspect_hooks(answer, cwd, expected)
+    except NoAnswer as error:
+        print(error, file=sys.stderr)
         return 2
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RuntimeError):
         print("Cannot verify Assay hooks. Check the executable, directory and hooks/list support.",
               file=sys.stderr)
         return 2
+    if problem:
+        print(f"Codex answered hooks/list, but {problem}. The result is not confirmed. The answer showed:",
+              *(issues or ["no differences from the expected hooks"]), sep="\n", file=sys.stderr)
+        return 2
+    if args.revision is not None:
+        try:
+            issues += package_issues(manifest, args.revision)
+        except (UnusableInput, OSError, ValueError) as error:
+            print(*issues, f"Cannot compare the installed files: {error}", sep="\n", file=sys.stderr)
+            return 2
     if issues:
         print(*issues, sep="\n", file=sys.stderr)
         return 1

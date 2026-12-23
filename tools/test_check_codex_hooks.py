@@ -138,15 +138,72 @@ sys.exit(int(sys.argv[1]))
         for code in (0, 7):
             process = None
             with self.subTest(code=code), patch.object(asyncio, "create_subprocess_exec", substitute):
-                result = check.query(sys.executable, self.cwd)
-                if code:
-                    with self.assertRaises(OSError):
-                        asyncio.run(result)
-                else:
-                    self.assertEqual(asyncio.run(result), {"data": []})
+                answer, problem = asyncio.run(check.query(sys.executable, self.cwd))
+                self.assertEqual(answer, {"data": []})
+                self.assertEqual(problem, "app-server exited with an error" if code else None)
                 self.assertEqual(process.returncode, code)
                 self.assertTrue(process.stdout.at_eof())
                 self.assertTrue(process.stdin.is_closing())
+
+    def run_child(self, child):
+        """Check hooks through a real child process. Return the exit code, the output and the process."""
+        launch = asyncio.create_subprocess_exec
+        started = []
+
+        async def substitute(*args, **kwargs):
+            started.append(await launch(sys.executable, "-I", "-B", "-c", child,
+                                        json.dumps(self.frames[-1]), **kwargs))
+            return started[-1]
+
+        output = StringIO()
+        with (patch.object(asyncio, "create_subprocess_exec", substitute),
+              redirect_stdout(output), redirect_stderr(output)):
+            code = check.main(["--codex", sys.executable])
+        process, = started
+        self.assertNotIn("private", output.getvalue())
+        return code, output.getvalue(), process
+
+    ANSWER = """
+import sys, time
+input()
+print('{"id":1,"result":{"userAgent":"synthetic"}}', flush=True)
+input()
+input()
+print(sys.argv[1], flush=True)
+sys.stdin.read()
+"""
+
+    def test_slow_exit_after_the_answer_keeps_the_result(self):
+        # Longer than the 2 seconds a process without an answer gets.
+        code, output, process = self.run_child(self.ANSWER + "time.sleep(2.5)")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(process.returncode, 0)
+
+    def test_failed_exit_after_the_answer_is_not_reported_as_a_missing_answer(self):
+        self.hooks[0]["trustStatus"] = "untrusted"
+        with patch.object(check, "TIMEOUT", 1):
+            code, output, process = self.run_child(self.ANSWER + "time.sleep(60)")
+        self.assertEqual(code, 2)
+        self.assertIn("answered hooks/list, but app-server did not exit within 1 seconds", output)
+        self.assertIn("preToolUse untrusted", output)
+        self.assertIsNotNone(process.returncode)
+
+        self.hooks[0]["trustStatus"] = "trusted"
+        code, output, _ = self.run_child(self.ANSWER + "sys.exit(7)")
+        self.assertEqual(code, 2)
+        self.assertIn("answered hooks/list, but app-server exited with an error", output)
+        self.assertNotIn("Execution was not tested", output)
+
+    def test_missing_answer_names_the_request_and_stops_the_process(self):
+        silent = self.ANSWER.replace("print(sys.argv[1], flush=True)", "")
+        late = silent + "print(sys.argv[1], flush=True)"
+        for child, method in (("import time; time.sleep(60)", "initialize"),
+                              (silent + "time.sleep(60)", "hooks/list"), (late, "hooks/list")):
+            with self.subTest(method=method, late=child is late), patch.object(check, "TIMEOUT", 1):
+                code, output, process = self.run_child(child)
+                self.assertEqual(code, 2)
+                self.assertEqual(output, f"Codex app-server did not answer {method} within 1 seconds.\n")
+                self.assertIsNotNone(process.returncode)
 
     def test_repeated_keys_and_invalid_paths(self):
         raw = json.dumps(self.frames[-1]).encode()
@@ -203,6 +260,27 @@ sys.exit(int(sys.argv[1]))
             hook["trustStatus"] = "untrusted"
         self.assertNotIn(".git/index", self.run_check(1))
 
+    def test_revision_adds_the_package_comparison_to_the_hook_result(self):
+        package = self.cwd / "private"
+        with patch.object(check, "tree_differences", return_value=("a" * 40, [])) as compare:
+            self.assertIn("Installed files match aaaaaaaaaaaa.", self.run_check(0, "--revision", "v1"))
+            compare.assert_called_once_with(check.ROOT, "v1", package)
+            # Matching files do not restore trust.
+            self.hooks[0]["trustStatus"] = "modified"
+            output = self.run_check(1, "--revision", "v1")
+            self.assertIn("Installed files match", output)
+            self.assertIn("preToolUse modified", output)
+            self.hooks[0]["trustStatus"] = "trusted"
+            compare.return_value = ("a" * 40, [f"changed: {number}" for number in range(25)])
+            output = self.run_check(1, "--revision", "v1")
+            self.assertIn("changed: 19\nand 5 more\n", output)
+            compare.side_effect = check.UnusableInput("unknown revision")
+            self.assertIn("unknown revision", self.run_check(2, "--revision", "v1"))
+            compare.reset_mock()
+            self.hooks.clear()
+            self.assertIn("preToolUse missing", self.run_check(2, "--revision", "v1"))
+            compare.assert_not_called()
+
     def test_duplicate_and_foreign_replacement(self):
         self.hooks.append(self.hooks[0])
         self.assertIn("duplicated", self.run_check(1))
@@ -236,7 +314,7 @@ sys.exit(int(sys.argv[1]))
         self.run_check(2)
         self.assertEqual(len(self.sent), 1)
         with patch.object(check, "TIMEOUT", 0):
-            self.assertIn("timed out", self.run_check(2, hang=True))
+            self.assertIn("did not answer initialize", self.run_check(2, hang=True))
 
 
 if __name__ == "__main__":

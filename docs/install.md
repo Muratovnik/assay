@@ -48,6 +48,26 @@ and look for `test-audit`. [Check the hook definitions and permissions](how-to/h
 separately. For the two agent profiles in `~/.codex/agents/`, follow the
 [profile-only steps](#the-symlink-installer).
 
+### Check that Codex installed from GitHub
+
+Codex downloads the marketplace and installs the plugin from that copy. The source
+it shows for Assay is therefore a local path, `.codex/.tmp/marketplaces/assay` in
+your home directory, even when the marketplace is on GitHub. To see the origin, run
+
+```sh
+codex plugin list --marketplace assay --json
+```
+
+| Field of `assay@assay` | GitHub marketplace | Your own checkout |
+|---|---|---|
+| `marketplaceSource.sourceType` | `git` | `local` |
+| `marketplaceSource.source` | `https://github.com/Muratovnik/assay.git` | path of the checkout |
+| `source.url` | path of the downloaded copy | path of the checkout |
+
+A GitHub address does not tell you which commit is installed, and neither does the
+version. [Compare the installed files with a release](how-to/hooks.md#check-the-codex-plugin-after-installation)
+to confirm that.
+
 ## Claude Code
 
 By default, the plugin is available across your projects. Add `--scope local` to

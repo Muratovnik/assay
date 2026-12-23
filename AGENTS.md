@@ -93,7 +93,9 @@ It does not package anything or keep install state.
 
 Run the level of your role, not the largest you can start. A worker on one task
 stops at `handoff`; whoever integrates the work runs `integration` once, on the
-integrated head; the release session runs `release`.
+integrated head; the release session runs `release`. If a content review is still
+due that can change what `integration` tests, such as the text of a skill, start
+`integration` after its corrections. Targeted checks need not wait for it.
 
 | Level | Command | Covers |
 |---|---|---|
@@ -232,9 +234,11 @@ Keep the repository and pin for the rollback window. When retiring a snapshot,
 run `python -B tools/manifest_copy.py --release-pin <snapshot>` in the same
 checkout before discarding it. This releases only its local Git reference.
 
-For a full Codex plugin installation, update, or rollback, verify the files
-and run `python -B tools/check_codex_hooks.py --cwd <project>` from the
-source checkout against each target client (`--codex <executable>`).
+For a full Codex plugin installation, update, or rollback, run
+`python -B tools/check_codex_hooks.py --cwd <project> --revision <installed tag or commit>`
+from the source checkout against each target client (`--codex <executable>`).
+It also verifies the files. Never run `git status` or `git diff` in the installed
+tree: either can rewrite its index, and Codex then withdraws trust.
 Report missing, disabled or changed hooks before relying on them. Keep
 trust decisions with the user. Reinstalling identical files can invalidate
 trust again. An accepted inventory alone cannot prove execution.

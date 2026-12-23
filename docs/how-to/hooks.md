@@ -79,7 +79,7 @@ checkout with the same hook manifest as the installed revision. Check a
 representative project in the environment where the hooks will run.
 
 ```text
-python -B tools/check_codex_hooks.py --cwd <project>
+python -B tools/check_codex_hooks.py --cwd <project> --revision <installed tag or commit>
 ```
 
 By default this uses `codex` on PATH and the current directory. Supply
@@ -90,22 +90,30 @@ clients or projects with different installations or settings.
 The check starts a temporary [app server](https://developers.openai.com/codex/app-server/)
 and asks for `hooks/list`. It does not start a conversation, invoke handlers
 or change approvals. It checks the bundled command definitions against the
-checkout. Verify the installed files separately.
+checkout. With `--revision` it also compares the installed files with that tag
+or commit and lists each changed, missing or extra path. Git runs only in the
+checkout, never in the plugin cache. The comparison leaves out the cache's own
+Git metadata.
 
 | Exit | What the client reported | Next step |
 |---|---|---|
 | 0 | All expected hooks match, are enabled and have status `trusted`. | Use a real occurrence of the relevant event to verify execution. |
-| 1 | The inventory differs, or a handler is disabled or lacks approval. | Inspect the listed events, package and [hook settings](https://developers.openai.com/codex/hooks/). |
-| 2 | The inventory could not be verified. | Check the binary, working directory and protocol support. |
+| 1 | The inventory or an installed file differs, or a handler is disabled or lacks approval. | Inspect the listed events, package and [hook settings](https://developers.openai.com/codex/hooks/). |
+| 2 | The inventory or the installed files could not be verified. | Follow the message: no answer in time, a failed exit after the answer, or an unusable answer. For the last one check the binary, working directory and protocol support. |
+
+The answer usually arrives within a second or two. The app server can then
+take several more seconds to exit while it refreshes plugin marketplaces. The
+check allows 15 seconds for each. If the exit fails, it stops the process, prints
+what the answer showed and returns 2. Run it again.
 
 With `modified`, review the installed package before deciding whether to
 trust it in `/hooks`. Even when the commands match, an update can change
 the content they run. Reinstalling the same revision can also change the
 [cached Git metadata](https://github.com/openai/codex/issues/63133)
-used in the content check. Compare installed files with the release from
-outside the cache. Even `git status` in the cache can refresh `.git/index`
-and change the fingerprint. If you also check Git state in a verified
-checkout, [`git --no-optional-locks status`](https://git-scm.com/docs/git-status#_background_refresh)
+used in the content check. Compare the files with `--revision`, not with Git
+in the cache: `git status` and `git diff` there can refresh `.git/index`, and a
+new tag or other ref also changes the fingerprint. If you need the Git state itself,
+[`git --no-optional-locks status`](https://git-scm.com/docs/git-status#_background_refresh)
 avoids that write. A metadata change alone cannot rule out other changes.
 Recheck after review. An already open session may still have an earlier
 configuration.
