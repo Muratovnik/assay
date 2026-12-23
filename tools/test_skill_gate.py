@@ -235,7 +235,7 @@ class SkillGateTests(unittest.TestCase):
                 self.assertNotIn("permissionDecision", output)
                 self.assertIn("assay:evidence-research", output["additionalContext"])
 
-    def test_only_a_unique_current_failure_can_refuse_a_fetch(self):
+    def test_a_fetch_is_held_for_a_current_failure_or_an_unopened_skill_only(self):
         skill = "evidence-research"
         call, result = delivery(skill)
         failure = delivery(skill, error=True)[1]
@@ -253,7 +253,8 @@ class SkillGateTests(unittest.TestCase):
             ("changed cwd", [call, failure, said("Done."), {**hand_back(), "cwd": "other"}], "note"),
             ("packet", [call, failure, said("Done."), worker], "note"),
             ("during work", [call, failure, hand_back()], "deny"),
-            ("compact", [call, failure, BOUNDARY], "note"),
+            # The new context holds neither the failure nor the skill.
+            ("compact", [call, failure, BOUNDARY], "deny"),
             ("later failure", [*stale, call, failure], "deny"),
             ("later stale", [call, failure, *stale], "note"),
             ("recovered", [call, failure, *delivery(skill, ident="ok")], "silent"),

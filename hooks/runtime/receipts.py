@@ -190,6 +190,7 @@ class Reads:
         self.attempted = set()
         self.failed = set()
         self.current_turn = True
+        self.whole = False  # Set by a scan that reached the start of the context or its latest compaction.
         self._expected = {}
 
     @property

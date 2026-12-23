@@ -173,6 +173,7 @@ def _scoped_entries(path, reads, *, history=False):
             turn = receipts.Turn()
             relayed = False
             if compact and not history:
+                reads.whole = True
                 return
             if boundary or compact:
                 yield entry, content
@@ -180,6 +181,7 @@ def _scoped_entries(path, reads, *, history=False):
         if history or reads.in_directory(entry):
             turn.add(entry, content, reads.event.get("tool_use_id"))
     yield from turn.paired()
+    reads.whole = Path(path).expanduser().stat().st_size <= MAX_TRANSCRIPT
 
 
 # The origins Claude Code gives the prompt entries it relays.

@@ -4,8 +4,11 @@ The skill check runs once per request, so a skill that the work calls for only
 after the first tool call is easy to miss: a shell download of documentation
 without `evidence-research`, an edit of a test file without `test-writing`.
 Each row of ROWS pairs a skill with a sign that one tool call shows by itself.
-On PreToolUse an unknown result earns only a note. Even the refusing rows
-require an observed load failure. The retry passes because the key is kept.
+On PreToolUse an unknown result earns only a note. A refusing row, or any row
+under the `deny` form, holds the first call when the transcript shows that the
+load failed or that nothing in this context asked for the skill: with a note
+instead, none of 11 fetches in live sessions was followed by a load, against
+22 of 31 with the hold. The retry passes because the key is kept.
 It runs no model. A skill file is no sign in a
 product's repository, which the file's path alone cannot show, so that row also
 looks at the directories above the file.
@@ -159,15 +162,21 @@ def _path(event):
     return None
 
 
-def _shown_loaded(event, skill):
-    """True for confirmed content, False for a failed attempt this turn, None when uncertain."""
+def _delivery(event, skill):
+    """What the transcript shows of the skill's content: "confirmed", "failed" this turn, "absent" or None, unknown.
+
+    Absent needs a scan of the whole context without one attempt to open the skill. A load
+    whose result is missing or partial, or a transcript read only in part, stays unknown.
+    """
     scan = transcript(_path(event), {skill}, event=event, loads_needed=lambda _, found: skill not in found)
     if scan:
         reads = scan[1]
         if skill in reads.available:
-            return True
+            return "confirmed"
         if (skill, None) in reads.failed:
-            return False
+            return "failed"
+        if reads.whole and (skill, None) not in reads.attempted:
+            return "absent"
     return None
 
 
@@ -195,8 +204,8 @@ def checked(event, rules, names, directory, *, form="note", clock=time.time):
         with PipelineStore(Path(directory) / "skill-note", clock=clock).transaction() as tx:
             if tx.get("note", key):
                 continue
-        delivered = _shown_loaded(event, row.skill)
-        if delivered:
+        delivered = _delivery(event, row.skill)
+        if delivered == "confirmed":
             continue
         with PipelineStore(Path(directory) / "skill-note", clock=clock).transaction() as tx:
             # A parallel call of the same request may have been named while the transcript was read.
@@ -208,9 +217,11 @@ def checked(event, rules, names, directory, *, form="note", clock=time.time):
             now = clock()
             tx.put("note", key, {"id": key, "at": now}, now + TTL)
         message = text(row, evidence)
-        if delivered is False:
+        if delivered == "failed":
             message += " The latest load failed. Respect access limits and report any relevant gap."
-        if delivered is False and (form == "deny" or row.refuses):
+        if delivered and (form == "deny" or row.refuses):
+            if delivered == "absent":
+                message += " Nothing in this context has opened it: load it first, or repeat the call if it does not apply."
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                     "permissionDecisionReason": "Assay: " + message + " This call was not run; the same call passes "
                     "when repeated."}}

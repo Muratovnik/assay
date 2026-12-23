@@ -738,13 +738,17 @@ not given. The note needs the plugin data directory and goes with the skill chec
 `disabled_rules: ["skill-check"]` turns it off with the check, and a disabled skill
 drops its row.
 
-The default `skill_note_form` is `note`. With `deny`, an observed failure of
-the latest `Skill` or `Read` attempt in this turn can hold the first matching
-call once. The retry passes even when access remains restricted. The
-`midturn-critical-discussion` and `midturn-evidence-research` rows use the
-same one-time hold after a failed load under either setting. A missing result
-or partial copy alone earns only a note. The independent source check can
-still refuse an owner question.
+The default `skill_note_form` is `note`. With `deny`, the first matching call is
+held once in two cases: the latest `Skill` or `Read` attempt in this turn failed,
+or nothing in this context has tried to open the skill. The retry passes even
+when access remains restricted or the skill does not apply. The
+`midturn-critical-discussion` and `midturn-evidence-research` rows use the same
+one-time hold under either setting, since a note there arrives when the owner has
+answered or the source is read. In one owner's sessions from 22 November to
+19 December 2026, 22 of 31 held fetches were followed by a load of the skill. In
+the four days when an unopened skill earned only a note, none of 11 was. A missing
+result, a partial copy or a transcript read only in part earns only a note. The
+independent source check can still refuse an owner question.
 
 Claude Code's built-in `web-fetch` agent gets neither form. It has `WebFetch` alone,
 so it can load no skill, and its prompt takes any refused fetch for a permanent

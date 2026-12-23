@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
-from runtime import activation, cli, midturn, predicates
+from runtime import activation, cli, midturn, predicates, skill_gate
 from runtime.cli import process
 from hook_material import delivery, failed_read, material
 
@@ -369,7 +369,7 @@ class NoteTests(unittest.TestCase):
         self.assertIn("test-writing", self.note(self.run_event(self.pre(session_id="other"))))
 
     def test_two_parallel_calls_of_one_request_are_named_once(self):
-        event, nested, real = self.pre(), [], midturn._shown_loaded
+        event, nested, real = self.pre(), [], midturn._delivery
 
         def racing(*args, **kwargs):
             # The second call arrives while the first is still reading the transcript.
@@ -378,7 +378,7 @@ class NoteTests(unittest.TestCase):
                 nested[0] = self.run_event(event)
             return real(*args, **kwargs)
 
-        with patch.object(midturn, "_shown_loaded", racing):
+        with patch.object(midturn, "_delivery", racing):
             outer = self.run_event(event)
         self.assertIn("assay:test-writing", self.note(nested[0]))
         self.assertEqual({}, outer)
@@ -588,6 +588,42 @@ class NoteTests(unittest.TestCase):
         with self.fresh_data():
             self.transcript(prompt(), load("assay:evidence-research"))
             self.assertEqual({}, self.run_event(self.launch()))
+
+    def test_a_context_without_the_skill_holds_the_first_call_of_a_refusing_row(self):
+        asked = {"questions": [{"question": "Which?", "header": "Approach", "options": [{"label": "A"}, {"label": "B"}]}]}
+        environment = {"disabled_rules": ["question-sources"]}
+        for skill, call in (("evidence-research", self.launch()), ("critical-discussion", self.pre("AskUserQuestion", asked))):
+            with self.subTest(skill=skill), self.fresh_data():
+                self.transcript(prompt(), load("assay:code-change"))
+                output = self.run_event(call, self.environment(**environment))["hookSpecificOutput"]
+                self.assertEqual("deny", output["permissionDecision"])
+                self.assertIn(f"assay:{skill}", output["permissionDecisionReason"])
+                self.assertIn("load it first", output["permissionDecisionReason"])
+                self.assertEqual({}, self.run_event(call, self.environment(**environment)))
+        # A compaction drops the text, so an earlier load does not stand for this context.
+        with self.fresh_data():
+            self.transcript(prompt(), load("assay:evidence-research"), {"type": "system", "subtype": "compact_boundary"},
+                            prompt("next"))
+            self.assertEqual("deny", self.run_event(self.launch())["hookSpecificOutput"]["permissionDecision"])
+        # The other rows keep the note, and say deny only under that form.
+        with self.fresh_data():
+            self.transcript(prompt())
+            self.assertIn("assay:test-writing", self.note(self.run_event(self.pre())))
+        with self.fresh_data():
+            output = self.run_event(self.pre(), self.environment(skill_note_form="deny"))["hookSpecificOutput"]
+            self.assertEqual("deny", output["permissionDecision"])
+
+    def test_an_unknown_delivery_is_never_held(self):
+        pending = tool("Skill", {"skill": "assay:evidence-research"}, "s1")
+        partial = delivery("evidence-research", output="---\nname: evidence-research\n")
+        for name, entries in (("pending", [pending]), ("partial", partial)):
+            with self.subTest(name), self.fresh_data():
+                self.transcript(prompt(), entries)
+                self.assertIn("unconfirmed", self.note(self.run_event(self.launch())))
+        # A tail that does not reach the start of the context proves no absence.
+        with self.fresh_data(), patch.object(skill_gate, "MAX_TRANSCRIPT", 200):
+            self.transcript(prompt("x" * 400), prompt("y" * 40))
+            self.assertIn("unconfirmed", self.note(self.run_event(self.launch())))
 
     def test_a_routing_refusal_goes_before_the_research_refusal(self):
         failed_read(self.directory / "session.jsonl", "evidence-research")
