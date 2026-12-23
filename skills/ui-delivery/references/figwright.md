@@ -115,7 +115,7 @@ those gaps stay in the reported result instead of turning into a pass.
 | Themes and shared finishes | Distinguish a color binding on the paint (`bind_variable_to_paint`), a scalar binding on the node (`bind_variable_to_node`) and a composite `apply_style_to_node`. When replacing a paints or effects array, carry the needed `boundVariables` through or the style stops tracking its token. Check nested mode/Theme overrides and the composed result; the judgment itself is [visual judgment](visual-judgment.md). |
 | Structural replacement | Preserve parent, order, grid row/column/span, sizing and the required links; verify the new node in its container before deleting the source. After a combine, rename or reparent, reread identifiers and property keys, suffixes included. Source fidelity and the allowed delta belong to [design transfer](design-transfer.md). |
 | Organizing an existing library | Read [Figwright design-system mechanics](figwright-design-system.md) when publication boundaries, slots or cross-file libraries matter. For order within the same parent use `reorder_nodes` (nodeIds, index); for a move into another container use `reparent_nodes` (nodeIds, newParentId, optional index). Both re-insert the same node, so component identity, keys and main-component links survive, while coordinates become relative to the new parent — read positions back. Both skip missing or detached nodes and return `{ ok, affected }`: compare `affected` with the requested set. `clone_node` duplicates the subtree as a new sibling with a new id; use it only for an ordered fork or replacement, never as a hidden substitute for moving. These three names come from the Figwright source at the pinned revision below, not from the vendor skills; recheck the exposed tool list before relying on them. Verify identifiers, keys, overrides, parent/order and geometry afterwards. |
-| A dependent series of reversible writes | Consider the documented `batch` when the operations, identifiers and dependencies are expressible in its contract, and check each result as well as the total. Keep destructive or non-batchable actions as separate verifiable stages. A single operation needs no batch. |
+| A dependent series of reversible writes | Consider the documented `batch` when the operations, identifiers and dependencies are expressible in its contract, and check each result as well as the total. Keep destructive or non-batchable actions as separate verifiable stages. A single operation needs no batch. In 0.8.1 put at most two `create_text` in one batch, and only one when it truncates its text: with more the batch stops answering and rolls nothing back. |
 | Visual acceptance | Export the composition after the last write — `get_screenshot` on the node you changed — and confirm the result is non-empty and current; an `empty: true` export rendered nothing. An image of an asset does not replace a screenshot of its placement. The required evidence level is [acceptance](scenario-testing.md). |
 
 For authored animation the vendor `motion` reference owns the Figwright command
@@ -129,6 +129,10 @@ cause — the repair differs, and retrying the same call answers none of them. A
 limited compatible fallback is acceptable only while it keeps the same required
 contract; a new variant axis or a detach is not a fix merely because the
 command returned success.
+
+After a timeout, read the tree before anything else: the call may have written
+part of its work, or still be running and finish later. Remove or keep what it
+left, then continue from there; a blind repeat makes duplicates.
 
 A documented rollback is a mechanism, not proof of restoration. When an undo
 fails or leaves residue, reread the affected nodes and their surroundings
