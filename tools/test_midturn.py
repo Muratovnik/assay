@@ -19,8 +19,9 @@ from hook_material import delivery, failed_read, material
 APP = "C:\\work\\src\\app.py"
 TESTS = "C:\\work\\tests\\test_app.py"
 PAGE = "C:\\work\\web\\src\\Panel.vue"
-# A skill of this library, in its own checkout.
-SKILL = str(ROOT / "skills" / "code-change" / "SKILL.md")
+# A skill library. Not this checkout's own path: the path rules would skip it in a clone kept under `tmp`.
+LIBRARY = "C:/work/library"
+SKILL = f"{LIBRARY}/skills/code-change/SKILL.md"
 DOCS = "https://docs.example.dev/guide/hooks"
 FETCH = f"curl -sL {DOCS} -o guide.html"
 # No path: a runner may keep its temporary directory where the path rules skip files, such as under `.git`.
@@ -98,9 +99,9 @@ class SignTableTests(unittest.TestCase):
                                     "C:\\work\\web\\index.html"],
             "midturn-technical-writing": ["C:\\work\\README.md", "C:\\work\\docs\\how-to\\setup.md", "C:\\work\\docs\\adr\\0001-x.md",
                                           "C:\\work\\docs\\ru\\README.ru.md"],
-            "midturn-skill-evaluation": [SKILL, str(ROOT / "skills" / "code-change" / "references" / "rules.md"),
-                                         str(ROOT / "skills" / "new-method" / "SKILL.md"),
-                                         str(ROOT / "hooks" / "activation-rules.toml")],
+            "midturn-skill-evaluation": [SKILL, f"{LIBRARY}/skills/code-change/references/rules.md",
+                                         f"{LIBRARY}/skills/new-method/SKILL.md",
+                                         f"{LIBRARY}/hooks/activation-rules.toml"],
         }
         for rule, paths in cases.items():
             for path in paths:
