@@ -89,7 +89,7 @@ staged runtime checks, use available code-change's
 compile and execution preflight. This method retains the independent consumer
 expectation and assertions; a reached stage limits what the test can establish.
 
-For shared mutable setup, growing suites or relocated tests, read
+For shared mutable or slow setup, growing suites or relocated tests, read
 [fixtures and suite maintenance](references/suite-maintenance.md).
 
 ## Implement without manufacturing success

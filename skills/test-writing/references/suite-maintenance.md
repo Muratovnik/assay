@@ -1,13 +1,23 @@
 # Fixtures and suite maintenance
 
-Use when test setup accumulates mutable state, a suite grows across operations,
-or tests/helpers move. The entrypoint owns oracle and regression-protection rules.
+Use when test setup accumulates mutable state or is slow to build, a suite grows
+across operations, or tests/helpers move. The entrypoint owns oracle and regression-protection rules.
 
 Prefer a fresh fixture factory for independent scenarios when a common mutable
 object requires coordinated resets. Keep state identity and lifetime visible;
 clearing spy history does not reset nested objects, module caches, timers or
 subscriptions. Share immutable data or intentionally shared resources with an
 explicit isolation/reset contract. Local mutation inside one scenario is valid.
+
+When a fresh fixture is expensive to build, such as a repository, a database or an
+installed environment, measure the share of the run its construction takes. If the
+share is material, build it once per process and give each test its own copy. Never
+hand out the original, and fail the test after which it has changed: a write to it
+reaches every later test. Rewrite what a copy still says about its old place, such
+as the absolute paths between a Git repository and its linked worktree, or the
+copy works on the original. Tests whose subject is the construction itself keep
+the real one. When the time goes into the tested actions instead, a copy saves
+little; look there.
 
 For external acquisition, cancellation or fault restoration, use
 [external resource lifecycle](../../code-change/references/external-resource-lifecycle.md).
