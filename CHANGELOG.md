@@ -7,6 +7,12 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.64.0](https://github.com/Muratovnik/assay/compare/v0.63.2...v0.64.0) (2026-12-23)
+
+### Features
+
+* **ui-delivery:** Check what people see while they drag something. The dragged item should stay recognizable, its landing place should show before release, and cancelling should restore the previous order, size and saved value. A press without movement should change nothing. After the drop, check the reading position, focus and any draft. A splitter that moves its own edge needs no copy. ([7f84fe6](https://github.com/Muratovnik/assay/commit/7f84fe67fa206ed502c8a3d217dacd49a5cafeb9))
+
 ## [0.63.2](https://github.com/Muratovnik/assay/compare/v0.63.1...v0.63.2) (2026-12-22)
 
 ### Bug Fixes
