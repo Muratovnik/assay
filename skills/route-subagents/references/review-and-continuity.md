@@ -213,6 +213,13 @@ is a finding the last repair did not touch and its correction is bounded. In one
 owner's week four repair chains reached a second failed review, and one of them
 ran to four.
 
+A first repair of a finding with an exact location goes to the worker that made
+the change. When the work goes on after a second failure, or after a finding
+against the approach itself, give it to a new worker. Its packet holds the
+original task, the current changes marked as not accepted, and the failing
+checks and findings verbatim. Without that mark a new worker tends to take
+inherited work for finished.
+
 Keep ambiguous findings as questions; do not turn reviewer disagreement into a
 vote or upgrade the model automatically. Deduplicate equivalent findings by
 contract, location and cause while retaining decisive evidence.
