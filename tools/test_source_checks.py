@@ -264,6 +264,13 @@ class SourceCheckTests(unittest.TestCase):
             "Прочитал целиком parser.py, README и reports.py.": ["parser.py", "reports.py"],
             "Read parser.py, notes.txt, reports.py in full.": ["parser.py", "reports.py"],
             "Read in full (notes.txt, `src/parser.py`).": ["parser.py"],
+            # No word for reading: the claim stands bare beside the names, or as the label of their list.
+            "- `src/parser.py` (whole file)": ["parser.py"],
+            "- `src/parser.py` целиком, все 900 строк.": ["parser.py"],
+            "- **Дифф и код:** `src/parser.py` и `reports.py` целиком, остальное поиском.": ["parser.py", "reports.py"],
+            "**In full (changed tree):** `parser.py`, `reports.py`.": ["parser.py", "reports.py"],
+            "Полностью: `src/parser.py`, раздел README про запуск.": ["parser.py"],
+            "| Reading | checked | parser.py headers, reports.py in full |": ["reports.py"],
         }
         for line, names in forms.items():
             with self.subTest(line=line):
@@ -271,6 +278,26 @@ class SourceCheckTests(unittest.TestCase):
                 for name in names:
                     self.assertIn(f"{name}: only lines 1-200 of 900", text)
                 self.assertEqual({}, self.stop(prompt(), *whole, said(line)))
+
+    def test_a_word_of_completeness_that_is_not_about_reading_claims_nothing(self):
+        partial = read("p1", 1, 200, 900, limit=200, path="C:\\work\\src\\parser.py")
+        for line in ("The table in `parser.py` now spells each code out in full.",
+                     "`parser.py`: оба значения целиком, в одну строку.",
+                     "Running `fmt --write` on `parser.py` reformatted the whole file.",
+                     "Полностью переписан `parser.py`.",
+                     "`parser.py` пришёл в контекст целиком.",
+                     "`parser.py` reads the entire stream before the first token.",
+                     "I did not run `parser.py` end to end.",
+                     # A disclosed gap or a plan is no claim of having read it.
+                     "I have not read `parser.py` in full.",
+                     "I'll re-read `parser.py` end to end once.",
+                     "Перед правкой нужно целиком прочитать `parser.py`.",
+                     "`parser.py` прочитан не целиком."):
+            with self.subTest(line=line):
+                self.assertEqual({}, self.stop(prompt(), partial, said(line)))
+        # Another claim on the same line is still held.
+        self.assertIn("parser.py: only lines 1-200 of 900", self.feedback(self.stop(prompt(), partial, said(
+            "The report prints each row in full; `parser.py` read in full."))))
 
     def test_words_after_a_name_without_a_read_still_end_the_list(self):
         partial = [read("p1", 1, 200, 900, limit=200, path="C:\\work\\src\\parser.py"),
@@ -307,6 +334,11 @@ class SourceCheckTests(unittest.TestCase):
         self.assertIn(PAGE + ": opened only through WebFetch", text)
         # A site that returns the page itself makes the claim true, so the objection leaves that open.
         self.assertIn("whose result is a model's summary unless the site returned the page itself", text)
+        for line in (f"- {PAGE} (страница полностью, без обрезки)", f"- {PAGE} — целиком (раздел 3)",
+                     f"{PAGE} (HTTP 200, text retrieved in full)."):
+            with self.subTest(line=line):
+                self.assertIn("only through WebFetch", self.feedback(self.stop(prompt(), fetch, said(line))))
+        self.assertEqual({}, self.stop(prompt(), fetch, said(f"The answer about {PAGE} quotes two sections in full.")))
         downloaded = [tool("Bash", {"command": f"curl -sL -A Mozilla {PAGE} -o page.html"}, "b1"), returned("b1", "")]
         self.assertEqual({}, self.stop(prompt(), fetch, downloaded, said("I read PMC12042776 in full.")))
         for command in (f"echo {PAGE}", f"curl -I {PAGE}", f"curl https://elsewhere.dev/; echo {PAGE}",

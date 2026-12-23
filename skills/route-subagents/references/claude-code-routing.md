@@ -130,11 +130,15 @@ then gets no Agent tool, and a fork's call fails. See the
 
 ## Files a subagent writes
 
-Claude Code 2.1.318 refuses a subagent's Write when the file name matches
-`/^(REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$/i`, with the text "Subagents should
-return findings as text, not write report files". The check is in the client, not
-a hook. So a [packet](packet-contracts.md) asks for findings as text, and a file
-it needs beside the report takes a name that starts with none of those words.
+Claude Code up to at least 2.1.332 refused a subagent's Write when the file name
+matched `/^(REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$/i`, with the text "Subagents
+should return findings as text, not write report files". On 2.1.357 a background
+subagent wrote `report.md` and `analysis-probe.md` without a refusal; its system
+prompt now tells it not to write report, summary, findings or analysis `.md`
+files, unless they are input to another tool. So a [packet](packet-contracts.md)
+asks for findings as text. A file it needs beside the report gets a stated
+purpose and a name that starts with none of those words, such as `verdicts.md`,
+which passes on either version.
 
 ## Waiting inside a background worker
 
@@ -176,6 +180,10 @@ For the wait the [packet](packet-contracts.md) asks for:
 - Do not stream progress lines into the wait.
 - Keep a Monitor for a worker that acts on each event, such as stopping a run
   at its first failure. Its filter prints only the lines the worker acts on.
+  Give it a `timeout_ms` of at most 270000 and re-arm it if it expires: that
+  leaves 30 seconds of the 5-minute cache below, and a host guard can refuse a
+  longer one. Do not offer a Monitor in the packet for the run's end; the loop
+  above is that wait.
 
 The limits come from the prompt cache. On 2.1.309 a background subagent's
 requests used the 5-minute prompt cache, and the main conversation's used the

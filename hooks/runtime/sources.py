@@ -52,6 +52,16 @@ SEARCH = "WebSearch"
 # A line claiming a whole source was read; the reference must sit on the same line.
 CLAIM = re.compile(r"целиком|полностью|in full\b|in its entirety|entire(?:ly)?\b|end to end|cover to cover"
                    r"|from start to finish|whole (?:file|page|paper|article|document|text|source)", re.I)
+# Words of completeness also describe output, a test run or a rewrite, so a claim needs a word for
+# reading in its clause or stands bare beside the file names; see _claim. "Reads" and «читает» are what code does.
+READING = re.compile(r"\b(?:(?:re-?)?read(?!-)|reviewed|studied|examined|inspected|fetched|retrieved"
+                     r"|(?:went|gone|going) through)\b|\b(?:про|пере|до|вы)чит(?!ыва)|\bпроч(?:[её]л|л[аи])\b|\b(?:чита|изуч|просмотре)л|\bполучен", re.I)
+# Before either word: a reading that did not happen, or is only planned.
+NOT_DONE = re.compile(r"(?:\b(?:not|never|cannot|will|to|не|без|нужно|надо)|['’](?:t|ll))\s+(?:\w+\s+){0,2}$", re.I)
+# What a bare claim may stand beside, with file names already blanked: joining words, articles and counts.
+BARE = re.compile(r"(?:[\W\d_]|\b(?:and|or|also|too|as well|the|its|all|both|files?|pages?|lines?|и|или"
+                  r"|а также|тоже|также|весь|вся|вс[её]|оба|обе|файлы?|страниц[аы]?|строк[аи]?)\b)*", re.I)
+NAMES = re.compile(r"\[[^\]\n]*\]\([^)\n]*\)|`[^`\n]*`")
 NUMBERED = re.compile(r"^[ \t]*(\d{1,8})(?:\t|→)", re.M)
 # The parts of a claim line that say which file it is about; see _tied.
 SENTENCE = re.compile(r"[;|]|[.!?](?=\s)")
@@ -426,7 +436,30 @@ def _only(text, start, end):
 
 
 def _claim(text):
-    return CLAIM.search(_blank(QUOTED, text))
+    """The first claim in a clause that a source was read in full, or None.
+
+    A word of completeness counts beside a word for reading, unless the reading
+    is denied or planned ("not read in full", "I'll read it in full"). With no such
+    word it counts only bare, between commas and colons, beside file names:
+    "`parser.py` in full", "In full:".
+    """
+    text = _blank(QUOTED, text)
+    reading = READING.search(text)
+    if reading and NOT_DONE.search(text[:reading.start()]):
+        return None
+    for claim in CLAIM.finditer(text):
+        if reading:
+            if not NOT_DONE.search(text[:claim.start()]):
+                return claim
+            continue
+        named = _blank(NAMES, text)
+        for match in TOKEN.finditer(named):
+            if FILE_LIKE.fullmatch(match[0][:LINE_SUFFIX.search(match[0]).start()]):
+                named = named[:match.start()] + " " * len(match[0]) + named[match.end():]
+        if (BARE.fullmatch(re.split("[,:]", named[:claim.start()])[-1])
+                and BARE.fullmatch(re.split("[,:]", named[claim.end():])[0])):
+            return claim
+    return None
 
 
 def _named(text, paths):
@@ -463,7 +496,8 @@ def _tied(text, paths):
     before it, when the claim opens its clause, as in `parser.py, read in full,`;
     in a table row, the first cell that names a file. A file named inside any
     other parenthesis belongs to it alone, and a claim inside one names its
-    files, or the clause's. A claim word inside quotation marks claims nothing.
+    files, or the clause's. A claim word inside quotation marks claims nothing, and
+    neither does one about something other than reading; see _claim.
     """
     outer = _blank(ASIDE, text)
     refs, tied = _named(outer, paths), []
@@ -578,7 +612,9 @@ def contradicted(claims, reads, fetched_urls, shell):
     for line in claims:
         for name, spans in _claimed(line[:MAX_LINE], reads):
             found.append(f"{name}: only {_span(spans)} were read")
-        for url in fetched_urls:
+        text = line[:MAX_LINE] if fetched_urls else ""
+        clauses = [*SENTENCE.split(_blank(ASIDE, text)), *(match[0] for match in ASIDE.finditer(text))]
+        for url in fetched_urls if any(map(_claim, clauses)) else ():
             handle = _handle(url)
             if (url in line or handle in line) and url.rstrip("/") not in downloaded:
                 found.append(f"{url}: opened only through WebFetch, whose result is a model's summary unless "
