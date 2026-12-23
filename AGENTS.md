@@ -93,7 +93,9 @@ It does not package anything or keep install state.
 
 Run the level of your role, not the largest you can start. A worker on one task
 stops at `handoff`; whoever integrates the work runs `integration` once, on the
-integrated head; the release session runs `release`.
+integrated head; the release session runs `release`. If a content review is still
+due that can change what `integration` tests, such as the text of a skill, start
+`integration` after its corrections. Targeted checks need not wait for it.
 
 | Level | Command | Covers |
 |---|---|---|
