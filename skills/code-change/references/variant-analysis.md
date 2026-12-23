@@ -55,8 +55,10 @@ Repair confirmed variants only inside the authorized scope and report the rest t
 the owner. Make the check that protects the fix discriminate the original case and
 at least one variant, using [test-writing](../../test-writing/SKILL.md) for the
 oracle. When the same mistake keeps being easy to make, name that as an interface
-question for the owner; changing the interface is a
-[design decision](../../software-architecture/SKILL.md), not part of the sweep.
+question for the owner, with the change
+[that makes the wrong call fail](../SKILL.md#responsibilities-and-interfaces);
+changing the interface is a [design decision](../../software-architecture/SKILL.md),
+not part of the sweep.
 Report the rule, the queries and dimensions searched, confirmed variants, excluded
 candidates with reasons, unresolved candidates and the coverage limit. An audit of
 such a sweep uses its

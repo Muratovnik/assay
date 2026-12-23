@@ -119,6 +119,17 @@ the helper name can miss an inline decision. Stop when you can distinguish
 shared policy from coincidental similarity. Reuse its owner or, where separate
 implementations are necessary, check agreement on the common contract.
 
+When you add or change a function, option or setting that other code calls, look
+for the easiest way to call it wrongly and have it run anyway: two arguments of
+one type swapped, options combined into a mode nobody defined, a zero or empty
+value read as "no limit", a safe default whose replacement nobody checks. If that
+silent mistake would matter, make it impossible or make it fail at the call: a
+named argument, one variant per mode, an explicit value for "unlimited",
+validation of what the caller passes. An independent switch stays a boolean, a
+documented and safe zero stays valid, and a value with one caller you control
+needs no wrapper type. Changing a published interface this way still needs its
+owner's decision.
+
 For material decisions about ownership, contracts, dependency direction or file
 placement, use [software architecture](../software-architecture/SKILL.md). It owns
 the shared boundary criteria; this method owns implementing the authorized change
