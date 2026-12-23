@@ -19,10 +19,10 @@ from unittest.mock import patch
 import prepare_case as prep
 
 
-def hashes(root):
+def hashes(root, published=None):
     return {
         path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in root.rglob("*") if path.is_file()
+        for path in root.rglob("*") if path.is_file() and (published is None or path in published)
     }
 
 
@@ -47,11 +47,8 @@ class PreparationTests(unittest.TestCase):
     def test_catalog_has_complete_real_inputs(self):
         cases = prep.load_cases()
         listed = {relative for case in cases.values() for relative in case["files"]}
-        actual = {
-            path.relative_to(prep.EVAL_ROOT).as_posix()
-            for path in (prep.EVAL_ROOT / "files").rglob("*") if path.is_file()
-        }
-        self.assertEqual(listed, actual)
+        published = prep.published_files(prep.SKILL_ROOT)
+        self.assertEqual(listed, {f"files/{name}" for name in hashes(prep.EVAL_ROOT / "files", published)})
         self.assertEqual(set(cases), set(range(1, 32)))
 
     def test_packets_contain_only_whitelisted_inputs_and_runtime_skill(self):
@@ -219,6 +216,7 @@ class PreparationTests(unittest.TestCase):
 
     def test_current_runtime_resources_are_complete_in_singletons_and_collection(self):
         repository = prep.SKILL_ROOT.parents[1]
+        published = prep.published_files(prep.SKILL_ROOT)
         catalog = tomllib.loads((repository / "catalog.toml").read_text(encoding="utf-8"))
         sources = [repository / asset["path"] for asset in catalog["assets"]
                    if asset["kind"] == "skill"]
@@ -230,7 +228,7 @@ class PreparationTests(unittest.TestCase):
                 self.assertEqual({path.name for path in (packet / "skill").iterdir()},
                                  {source.name for source in selected})
                 for source in selected:
-                    expected = {name: digest for name, digest in hashes(source).items()
+                    expected = {name: digest for name, digest in hashes(source, published).items()
                                 if name.split("/", 1)[0] != "evals"}
                     self.assertEqual(hashes(packet / "skill" / source.name), expected)
                 prep.verify_packet(packet, self.pin_manifest(packet))
@@ -266,6 +264,27 @@ class PreparationTests(unittest.TestCase):
         })
         self.assertEqual(hashes(frozen), before)
         prep.verify_packet(packet, self.pin_manifest(packet))
+
+    def test_a_checkout_supplies_what_git_publishes_and_a_frozen_copy_what_it_holds(self):
+        if shutil.which("git") is None:
+            self.skipTest("Git is not installed")
+        checkout = self.owned_root / "checkout"
+        skill = checkout / "skills" / "technical-writing"
+        for relative in (".gitignore", "SKILL.md", "references/tracked.md", "references/new.md",
+                         "references/draft.local", "scripts/cache/check.pyc"):
+            target = checkout / relative if relative == ".gitignore" else skill / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("*.local\n*.pyc\n", encoding="utf-8")
+        for command in (["init", "--quiet"], ["add", ".gitignore", "skills/technical-writing/references/tracked.md"]):
+            subprocess.run(["git", "-C", str(checkout), *command], check=True, capture_output=True)
+        source = {"SKILL.md", "references/tracked.md", "references/new.md"}
+        frozen = self.owned_root / "frozen" / "skills" / "technical-writing"
+        shutil.copytree(skill, frozen)
+        for root, expected in ((skill, source),
+                               (frozen, source | {"references/draft.local", "scripts/cache/check.pyc"})):
+            with self.subTest(root=root.parents[1].name):
+                packet = prep.prepare_case(18, self.parent, with_skill=False, criteria_roots=[root])
+                self.assertEqual(set(hashes(packet / "skill" / root.name)), expected)
 
     def test_runtime_resource_links_are_rejected_before_packet_allocation(self):
         for relative, directory in (("assets", True), ("scripts/support.py", False)):

@@ -64,6 +64,30 @@ class SourceSectionTest(unittest.TestCase):
         self.source.write_text("# Год\n## `A`\n## A\n## A-1\nvalue\n", encoding="utf-8")
         self.assertIn("#год", self.command("5", *self.draft("[v](study%20notes.md#a-1-1)")))
 
+    def test_an_order_dependent_link_names_one_that_survives_a_new_section_above(self):
+        older = "## 1.1\n### Fixes\nfirst\n\n## 1.0\n### Fixes\nsecond\n### Added\nthird\n"
+        newer = "# Changelog\n## 1.2\n### Fixes\nzero\n\n" + older
+        links = "[a](study%20notes.md#{}) [b](study%20notes.md#{}) [c](study%20notes.md#added)"
+        self.source.write_text("# Changelog\n" + older, encoding="utf-8")
+        by_order, by_release = links.format("fixes", "fixes-1"), links.format("11", "10")
+        report = self.command("4", "8", "10", *self.draft(by_order))
+        # Every link is right today, so the note leaves the verdict alone.
+        self.assertEqual(2, report.count("is numbered by order"))
+        self.assertIn("#11 keeps its place", report)
+        self.assertIn("#10 keeps its place", report)
+        self.assertNotIn("numbered by order", self.command("4", "8", "10", *self.draft(by_release)))
+        self.source.write_text(newer, encoding="utf-8")
+        self.command("8", "12", "14", *self.draft(by_release))
+        self.assertEqual(2, self.command("8", "12", "14", *self.draft(by_order), status=1).count("MISSES line"))
+
+    def test_an_order_dependent_link_without_a_fixed_heading_offers_none(self):
+        self.source.write_text('# Fixes\nfirst\n\n<a id="old"></a>\n\n# Fixes\nsecond\n', encoding="utf-8")
+        report = self.command("2", *self.draft("[a](study%20notes.md#fixes)"))
+        self.assertIn("is numbered by order", report)
+        self.assertNotIn("keeps its place", report)
+        self.assertIn("#old keeps its place", self.command("7", *self.draft("[b](study%20notes.md#fixes-1)")))
+        self.assertNotIn("numbered by order", self.command("7", *self.draft("[b](study%20notes.md#old)")))
+
     def test_unicode_evidence_preserves_the_link_verdict_on_a_legacy_code_page(self):
         self.source.write_text("# Before\n# После\nA → B\n", encoding="utf-8")
         for target, status in (("после", 0), ("before", 1)):

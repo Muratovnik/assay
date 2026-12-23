@@ -48,6 +48,7 @@
 `agents/openai.yaml` 适配器，以及 `references`、`assets`、`scripts`、`templates` 和
 `examples` 中资源的原始字节。`evals` 等评测者存储不在资源允许列表内。
 链接资源和特殊文件在分配材料包之前被拒绝。
+从检出目录生成的快照只包含 Git 跟踪或未忽略的文件；冻结副本则按其现有内容原样采用。
 保全性测试集（`skills/technical-writing/evals/test_text_check.py`）以夹具
 文件对运行该技能随附的 `text_check.py`，并按其文档约定核对：每种模式比较哪些区域、
 每种结果给出哪个退出码，以及该检查不会改动两个输入文件。

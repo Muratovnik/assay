@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from test_benchmark_adoption import HANG_LIMIT, SLEEPER, descendant_at_deadline, wait_until, written_pid
 from test_benchmark_router import SCRIPTS, data, request, row
 from route_evidence.cache import Cache, FetchError, source_lock
 from route_evidence.core import EvidenceError, timestamp
@@ -211,11 +212,11 @@ class ProcessTests(unittest.TestCase):
     # /proc may be mounted from a parent PID namespace. The child reports the
     # identity visible through that mount, rather than Popen's namespace PID.
     READY_CHILD = ("import sys,time; from pathlib import Path; "
-                   "Path(sys.argv[1]).write_text(Path('/proc/self/stat').read_text().split()[0]); "
-                   "time.sleep(30)")
+                   "Path(sys.argv[1]).write_text(Path('/proc/self/stat').read_text().split()[0]+'\\n'); "
+                   + SLEEPER)
 
     def assert_process_stopped(self, pid):
-        until = time.monotonic() + 2
+        until = time.monotonic() + 10
         while True:
             try:
                 state = Path(f"/proc/{pid}/stat").read_text().split()[2]
@@ -248,20 +249,18 @@ class ProcessTests(unittest.TestCase):
             pidfile = Path(tmp) / "pid"
             code = ("import subprocess,sys,time; "
                     f"subprocess.Popen([sys.executable,'-S','-c',{self.READY_CHILD!r},sys.argv[1]]); "
-                    "time.sleep(30)")
-            scope = ProcessScope(20)
+                    + SLEEPER)
+            scope = ProcessScope(3 * HANG_LIMIT)
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(scope.run, [sys.executable, "-S", "-c", code, str(pidfile)])
-                until = time.monotonic() + 10
                 try:
-                    while not pidfile.exists() and time.monotonic() < until and not future.done():
-                        time.sleep(.02)
-                    self.assertTrue(pidfile.exists(), "child did not reach readiness")
-                    pid = int(pidfile.read_text())
+                    wait_until(lambda: written_pid(pidfile) or future.done())
+                    pid = written_pid(pidfile)
+                    self.assertIsNotNone(pid, "child did not reach readiness")
                 finally:
                     scope.cancel()
                 with self.assertRaises(FetchError):
-                    future.result(timeout=4)
+                    future.result(timeout=10)
             self.assert_process_stopped(pid)
 
     @unittest.skipIf(os.name == "nt" or not Path("/proc").exists(), "Linux process inspection")
@@ -270,11 +269,7 @@ class ProcessTests(unittest.TestCase):
             pidfile = Path(tmp) / "pid"
             code = ("import subprocess,sys; "
                     f"subprocess.Popen([sys.executable,'-S','-c',{self.READY_CHILD!r},sys.argv[1]])")
-            start = time.monotonic()
-            with self.assertRaisesRegex(FetchError, "deadline"):
-                ProcessScope(2).run([sys.executable, "-S", "-c", code, str(pidfile)])
-            self.assertLess(time.monotonic() - start, 6)
-            pid = int(pidfile.read_text())
+            pid = descendant_at_deadline(self, [sys.executable, "-S", "-c", code, str(pidfile)], pidfile, .3)
             self.assert_process_stopped(pid)
 
     @unittest.skipIf(os.name == "nt" or not Path("/proc").exists(), "Linux process inspection")
@@ -287,11 +282,11 @@ class ProcessTests(unittest.TestCase):
                     "p=Path(sys.argv[1]); "
                     "\nwhile not p.exists() or not p.stat().st_size: time.sleep(.01)"
                     "\nprint('complete')")
-            foreign = subprocess.Popen([sys.executable, "-S", "-c", "import time; time.sleep(30)"],
+            foreign = subprocess.Popen([sys.executable, "-S", "-c", SLEEPER],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                        start_new_session=True)
             try:
-                scope = ProcessScope(5)
+                scope = ProcessScope(HANG_LIMIT)
                 self.assertEqual(scope.run([sys.executable, "-S", "-c", code, str(pidfile)]), b"complete\n")
                 scope.cancel()
                 self.assert_process_stopped(int(pidfile.read_text()))

@@ -2,6 +2,7 @@
 
 Pass --check DRAFT to pair each local Markdown section link to SOURCE with
 one evidence line in reading order. Only the two named files are read.
+A matching link that depends on the order of same-named headings gets a note.
 Exit 0 for matches, 1 for wrong or missing links and 2 for unusable inputs.
 This checks section membership, not the interpretation of the evidence.
 """
@@ -16,6 +17,13 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 
+def anchor_base(title: str) -> str:
+    """Return the GitHub-style anchor of a title before any repeat number."""
+    base = "".join(character for character in title.lower()
+                   if character in " -_" or unicodedata.category(character)[0] in "LN")
+    return base.replace(" ", "-")
+
+
 def heading_entries(tokens: list) -> list[tuple[int, str, str, int]]:
     """Return level, title, GitHub-style anchor and opening token index."""
     used: set[str] = set()
@@ -26,10 +34,7 @@ def heading_entries(tokens: list) -> list[tuple[int, str, str, int]]:
             continue
         title = "".join(child.content for child in tokens[index + 1].children or []
                         if child.type in {"text", "code_inline"}).strip()
-        base = "".join(character for character in title.lower()
-                       if character in " -_" or unicodedata.category(character)[0] in "LN")
-        base = base.replace(" ", "-")
-        anchor = base
+        base = anchor = anchor_base(title)
         while anchor in used:
             counts[base] = counts.get(base, 0) + 1
             anchor = f"{base}-{counts[base]}"
@@ -57,6 +62,16 @@ def section_aliases(tokens: list, entries: list) -> dict[str, int]:
                 aliases[name] = index
                 seen.add(name)
     return aliases
+
+
+def ordered_anchors(entries: list) -> set[str]:
+    """Return the anchors that another heading of the same name above them would move.
+
+    The first of several counts too: a new section above it takes the bare anchor.
+    """
+    bases = [anchor_base(title) for _, title, _, _ in entries]
+    return {anchor for (_, _, anchor, _), base in zip(entries, bases)
+            if anchor != base or bases.count(base) > 1}
 
 
 def read_markdown(path: Path):
@@ -92,7 +107,9 @@ def inspect(source: Path, numbers: list[int], draft: Path | None) -> int:
     lines, tokens = read_markdown(source)
     entries = heading_entries(tokens)
     targets = {anchor: index for _, _, anchor, index in entries if anchor}
-    targets.update(section_aliases(tokens, entries))
+    aliases = section_aliases(tokens, entries)
+    targets.update(aliases)
+    ordered = ordered_anchors(entries) - set(aliases)
     names: dict[int, list[str]] = {}
     for anchor, index in targets.items():
         names.setdefault(index, []).append(f"#{anchor}")
@@ -112,7 +129,8 @@ def inspect(source: Path, numbers: list[int], draft: Path | None) -> int:
                 break
             trail = {k: v for k, v in trail.items() if k < level}
             trail[level] = (index, start, title)
-        path = {index for index, _, _ in trail.values()}
+        trail_indexes = [index for index, _, _ in trail.values()]
+        path = set(trail_indexes)
         if not path.intersection(names):
             raise ValueError(f"No addressable heading for line {number}")
         print(f"{source}:{number}  {lines[number - 1].strip()}")
@@ -124,6 +142,13 @@ def inspect(source: Path, numbers: list[int], draft: Path | None) -> int:
             print(f"  Link {pos + 1} #{actual}  {'contains line' if match else 'MISSES line'}")
             if not match and actual in targets:
                 print(f"  Linked heading at line {tokens[targets[actual]].map[0] + 1}")
+            if match and actual in ordered:
+                print(f"  #{actual} is numbered by order: a new section of that name above it moves the link.")
+                # The closest heading at or above the linked one whose address has no such order.
+                fixed = [f"#{anchor}" for index in reversed(trail_indexes) if index <= targets[actual]
+                         for anchor, owner in targets.items() if owner == index and anchor not in ordered]
+                if fixed:
+                    print(f"  If {source.name} can still grow, {fixed[0]} keeps its place.")
             success &= match
     print("Check the wording, scope and later corrections against the source.")
     return 0 if success else 1

@@ -5,6 +5,26 @@ examples, not a new installed skill, runner or stable cross-product package API.
 Node.js is needed only for these examples, not for Agent Assets source validation
 or native-client installation. No dependency is installed by importing them.
 
+## Launch the expected browser
+
+```js
+import { chromium } from 'playwright';
+import { launchBrowser } from './launch.mjs';
+
+const browser = await launchBrowser(chromium, { headless: true });
+```
+
+Each Playwright release expects one build of each browser. When that build is
+missing, `launchBrowser` throws an error with its path in `expected` and the
+other builds of the same browser found beside it in `present`. The helper does
+not switch to one of them, since a result from an unnamed browser cannot be
+compared. Install the expected build if that is permitted, or pass a present
+path as `executablePath` and record its revision with the result. A successful
+launch starts one browser and reads nothing else.
+
+Do not check `chromium.executablePath()` instead: it names the full Chromium,
+while a headless launch uses the separate `chromium_headless_shell` build.
+
 ## Observe the risky state before helpers change it
 
 ```js
@@ -725,11 +745,12 @@ not implemented.
 ```js
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
+import { launchBrowser } from './launch.mjs';
 import { parseMatrix, sweepMatrix } from './matrix.mjs';
 import { measureText } from './layout.mjs';
 
 const matrix = parseMatrix(await readFile('ui-matrix.json', 'utf8'));
-const browser = await chromium.launch(matrix.launch);  // keeps scrollbars visible
+const browser = await launchBrowser(chromium, matrix.launch);  // keeps scrollbars visible
 try {
   const page = await browser.newPage();
   const result = await sweepMatrix(page, {

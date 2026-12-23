@@ -122,6 +122,10 @@ role/name or label locators and retrying assertions. A generator can translate a
 scenario plan into code, but review its assertions against the expected outcome;
 a recorded sequence is not its own acceptance oracle.
 
+In a script of your own, open the browser with
+[`launchBrowser`](../assets/playwright/README.md#launch-the-expected-browser).
+If Playwright's expected build is missing, it names that build and those present.
+
 Be precise about what an action or assertion establishes:
 
 - `toBeVisible()` does not mean inside the viewport. `toBeInViewport()` checks
