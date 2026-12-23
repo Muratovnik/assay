@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from route_evidence.core import EvidenceError, RetiredConfiguration, read_document
-from route_evidence.pipeline_config import plain_path
+from route_evidence.core import ConfigurationProblem, RetiredConfiguration
+from route_evidence.pipeline_config import owner_document, plain_path
 
 NAME = "routing.json"
 RETIRED_NAME = "routing-telemetry.json"
@@ -40,11 +40,11 @@ def configuration(environment):
             raise RetiredConfiguration(RENAMED)
         return None
     plain_path(path)
-    raw = read_document(path)
-    if not isinstance(raw, dict) or set(raw) != {"config", "cache_dir"}:
-        raise EvidenceError("routing binding requires config and cache_dir")
+    raw = owner_document(path, "routing binding")
+    if set(raw) != {"config", "cache_dir"}:
+        raise ConfigurationProblem(f"the routing binding {NAME} must hold exactly config and cache_dir")
     for value in raw.values():
         if not isinstance(value, str) or not Path(value).is_absolute():
-            raise EvidenceError("routing binding paths must be absolute")
+            raise ConfigurationProblem(f"the routing binding {NAME} must give config and cache_dir as absolute paths")
         plain_path(Path(value))
     return raw

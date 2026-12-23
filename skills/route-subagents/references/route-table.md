@@ -49,10 +49,13 @@ The table lives in the client's routing configuration (schema 5), next to
 - `model` is a value the client's spawn call accepts; `inherit` is refused.
 - `effort` is a level the client documents. A placeholder such as `default`,
   `auto`, `inherit` or `unspecified` is refused.
-- `when` tells the primary which work the class covers. `basis` records the
-  evidence and date behind the pairs.
+- `when` tells the primary which work the class covers, in at most 300
+  characters. `basis` records the evidence and date behind the pairs, in at most
+  2000 characters.
 
-An invalid table is a configuration error. `routing_status` returns the table
+An invalid table is a configuration error. The launch refusal, the note at
+session start and the hooks doctor name the key and what it accepts, or the file
+that is missing or is not valid JSON. `routing_status` returns the table
 under `routes`, or `{"status": "not_configured"}`. It rereads the configuration
 file on every call, as the hook does on every launch, so an edited table shows
 without restarting the MCP server. If an edit leaves the file invalid,

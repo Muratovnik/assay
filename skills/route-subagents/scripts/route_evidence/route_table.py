@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .core import ConfigurationProblem, EvidenceError, identity
-from .pipeline_config import EFFORT_ORDER, exempt_launch
+from .pipeline_config import EFFORT_ORDER, exempt_launch, invalid_key, unknown_keys
 
 CLASS_NAME = re.compile(r"[a-z][a-z0-9-]{0,31}\Z")
 CODEX_CLASS_NAME = re.compile(r"[a-z][a-z0-9]{0,31}")
@@ -49,21 +49,22 @@ SPAWN = {
 }
 
 
-def _text(value: Any, limit: int, code: str) -> str:
+def _text(value: Any, limit: int, key: str) -> str:
     if (not isinstance(value, str) or not value.strip() or len(value) > limit
             or any(ord(c) < 32 and c not in "\n\t" for c in value)):
-        raise EvidenceError(code)
+        raise invalid_key(key, f"a text of 1 to {limit} characters")
     return value
 
 
-def _effort(client: str, value: Any) -> str:
-    if not isinstance(value, str) or value in PLACEHOLDER_EFFORTS:
-        raise EvidenceError("invalid_route_table_effort")
+def _effort(client: str, value: Any, key: str) -> str:
     if client == "claude":
-        if value not in EFFORT_ORDER:
-            raise EvidenceError("invalid_route_table_effort")
-    elif not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", value):
-        raise EvidenceError("invalid_route_table_effort")
+        accepted, fits = "one of " + ", ".join(EFFORT_ORDER), isinstance(value, str) and value in EFFORT_ORDER
+    else:
+        accepted = "an effort level of the client, not " + ", ".join(sorted(PLACEHOLDER_EFFORTS))
+        fits = (isinstance(value, str) and value not in PLACEHOLDER_EFFORTS
+                and re.fullmatch(r"[a-z][a-z0-9-]{0,31}", value) is not None)
+    if not fits:
+        raise invalid_key(key, accepted)
     return value
 
 
@@ -72,14 +73,17 @@ def settings(config: dict | None) -> dict | None:
     raw = (config or {}).get("routes")
     if raw is None:
         return None
-    if not isinstance(raw, dict) or set(raw) - {"classes", "basis"} or "classes" not in raw:
-        raise EvidenceError("invalid_route_table")
+    if not isinstance(raw, dict) or "classes" not in raw:
+        raise invalid_key("routes", "an object with classes and, if wanted, basis")
+    if set(raw) - {"classes", "basis"}:
+        raise ConfigurationProblem("routing configuration key routes has " + unknown_keys(set(raw) - {"classes", "basis"})
+                                   + "; it accepts only basis, classes")
     client = (config or {}).get("client")
     if client not in SPAWN:
-        raise EvidenceError("route_table_unsupported_client")
+        raise invalid_key("client", " or ".join(sorted(SPAWN)) + " when routes is set")
     classes = raw["classes"]
     if not isinstance(classes, dict) or not 1 <= len(classes) <= MAX_CLASSES:
-        raise EvidenceError("invalid_route_table_classes")
+        raise invalid_key("routes.classes", f"an object of 1 to {MAX_CLASSES} classes")
     table = {}
     for name, entry in classes.items():
         if client == "codex" and (not isinstance(name, str) or not CODEX_CLASS_NAME.fullmatch(name)):
@@ -87,18 +91,21 @@ def settings(config: dict | None) -> dict | None:
                 "routes.classes for Codex requires names of 1–32 lowercase ASCII letters or digits, "
                 "starting with a letter. Remove hyphens and reserve underscores for task_name separators.")
         if not isinstance(name, str) or not CLASS_NAME.fullmatch(name):
-            raise EvidenceError("invalid_route_table_class_name")
+            raise ConfigurationProblem(
+                "routes.classes requires names of 1–32 lowercase ASCII letters, digits or hyphens, "
+                "starting with a letter")
+        key = "routes.classes." + name
         if not isinstance(entry, dict) or set(entry) != {"model", "effort", "when"}:
-            raise EvidenceError("invalid_route_table_class")
+            raise invalid_key(key, "an object with exactly effort, model and when")
         model = entry["model"]
         if (not isinstance(model, str) or not model or model != model.strip() or len(model) > 200
                 or any(ord(c) < 32 for c in model) or model == "inherit"):
-            raise EvidenceError("invalid_route_table_model")
-        table[name] = {"model": model, "effort": _effort(client, entry["effort"]),
-                       "when": _text(entry["when"], MAX_TEXT, "invalid_route_table_when")}
+            raise invalid_key(key + ".model", "a model name of 1 to 200 characters without outer spaces, not inherit")
+        table[name] = {"model": model, "effort": _effort(client, entry["effort"], key + ".effort"),
+                       "when": _text(entry["when"], MAX_TEXT, key + ".when")}
     basis = raw.get("basis")
     if basis is not None:
-        _text(basis, MAX_BASIS, "invalid_route_table_basis")
+        _text(basis, MAX_BASIS, "routes.basis")
     return {"classes": table, "basis": copy.deepcopy(basis)}
 
 

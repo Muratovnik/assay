@@ -45,15 +45,20 @@ DEFAULT_INVENTORY_TTL_HOURS = 24
 MAX_INVENTORY_TTL_HOURS = 720
 
 
+def invalid_key(key: str, accepted: str) -> ConfigurationProblem:
+    """The refusal of one configured value: the key and what it accepts, never the value itself."""
+    return ConfigurationProblem(f"routing configuration key {key} must be {accepted}")
+
+
 def invalid(key: str, accepted: str) -> ConfigurationProblem:
-    """The refusal of one `pipeline` value: the key and what it accepts, never the value itself."""
-    return ConfigurationProblem(f"routing configuration key pipeline.{key} must be {accepted}")
+    """The refusal of one `pipeline` value."""
+    return invalid_key("pipeline." + key, accepted)
 
 
 KEY_NAME = re.compile(r"[A-Za-z0-9_.-]{1,40}\Z")
 
 
-def _unknown(keys) -> str:
+def unknown_keys(keys) -> str:
     """Unknown keys by name, so a misspelling can be found; a key that is not a plain short name is only counted."""
     named = sorted(key for key in keys if isinstance(key, str) and KEY_NAME.match(key))
     other = len(keys) - len(named)
@@ -100,7 +105,7 @@ def settings(config: dict | None = None) -> dict:
     if not isinstance(raw, dict):
         raise ConfigurationProblem("routing configuration key pipeline must be an object")
     if set(raw) - KEYS:
-        raise ConfigurationProblem("routing configuration key pipeline has " + _unknown(set(raw) - KEYS)
+        raise ConfigurationProblem("routing configuration key pipeline has " + unknown_keys(set(raw) - KEYS)
                                    + "; it accepts only " + ", ".join(sorted(KEYS)))
     value = {"mode": "evidence-only", "unrouted_agents": [], "inventory_file": None,
              "inventory_ttl_hours": DEFAULT_INVENTORY_TTL_HOURS, "host": None,
@@ -141,6 +146,27 @@ def retired_message(removed):
             f"or execution telemetry; {remove}set schema_version to {SCHEMA_VERSION}")
 
 
+def owner_document(path: Path, kind: str) -> dict:
+    """The object a file the owner wrote holds, or a refusal that names the file and what is wrong with it."""
+    file = f"{kind} file {path.name}"
+    try:
+        config = read_document(path)
+    except FileNotFoundError as exc:
+        raise ConfigurationProblem(file + " does not exist") from exc
+    except OSError as exc:
+        raise ConfigurationProblem(file + " could not be read") from exc
+    except UnicodeDecodeError as exc:
+        raise ConfigurationProblem(file + " is not UTF-8 text") from exc
+    except EvidenceError as exc:
+        reason, duplicate, key = str(exc).partition("duplicate JSON key: ")
+        if duplicate:  # As with an unknown key, only a plain short name is repeated.
+            reason += "duplicate JSON key" + (" " + key if KEY_NAME.match(key) else "")
+        raise ConfigurationProblem(f"{file}: {reason}") from exc
+    if not isinstance(config, dict):
+        raise ConfigurationProblem(file + " must hold an object")
+    return config
+
+
 def load_config(path: Path | None):
     """The validated routing configuration, or {} without a path.
 
@@ -150,31 +176,37 @@ def load_config(path: Path | None):
     """
     if path is None:
         return {}
-    config = read_document(path)
-    if not isinstance(config, dict):
-        raise EvidenceError("configuration must be an object")
+    config = owner_document(path, "routing configuration")
     removed = [key for key in REMOVED_SECTIONS if key in config] + removed_keys(config.get("pipeline"))
     version = config.get("schema_version")
     if removed or (type(version) is int and version < SCHEMA_VERSION):
         raise RetiredConfiguration(retired_message(removed))
     if type(version) is not int or version != SCHEMA_VERSION:
-        raise EvidenceError(f"configuration requires schema_version={SCHEMA_VERSION}")
+        raise ConfigurationProblem(f"routing configuration requires schema_version={SCHEMA_VERSION}")
     if set(config) - CONFIG_KEYS:
-        raise EvidenceError("unknown configuration field")
+        raise ConfigurationProblem("routing configuration has " + unknown_keys(set(config) - CONFIG_KEYS)
+                                   + "; it accepts only " + ", ".join(sorted(CONFIG_KEYS)))
     preferences = config.get("preferences", {})
-    if not isinstance(preferences, dict) or set(preferences) - PREFERENCES:
-        raise EvidenceError("unknown routing preference")
+    if not isinstance(preferences, dict):
+        raise invalid_key("preferences", "an object")
+    if set(preferences) - PREFERENCES:
+        raise ConfigurationProblem("routing configuration key preferences has "
+                                   + unknown_keys(set(preferences) - PREFERENCES)
+                                   + "; it accepts only " + ", ".join(sorted(PREFERENCES)))
     inventory = config.get("inventory")
     if inventory is not None and (not isinstance(inventory, dict) or set(inventory) != {"available", "observed_at"}):
-        raise EvidenceError("inventory requires available and actual observed_at")
+        raise invalid_key("inventory", "an object with exactly available and observed_at")
     # Validate preferences even before a live inventory is available. The
     # placeholder is validation-only and never eligible for a recommendation.
     from .routing import validate_request
-    validate_request({"client": config.get("client", "unconfigured"), "task_types": ["implementation"],
-                      "available": (inventory or {}).get("available", [{"model": "validation-only", "efforts": ["low"]}]),
-                      **preferences})
-    if inventory:
-        epoch(inventory["observed_at"])
+    try:
+        validate_request({"client": config.get("client", "unconfigured"), "task_types": ["implementation"],
+                          "available": (inventory or {}).get("available", [{"model": "validation-only", "efforts": ["low"]}]),
+                          **preferences})
+        if inventory:
+            epoch(inventory["observed_at"])
+    except EvidenceError as exc:
+        raise ConfigurationProblem(f"routing configuration client, preferences or inventory: {exc}") from exc
     config["pipeline"] = settings(config)
     if "routes" in config:
         from .route_table import settings as route_settings
@@ -251,8 +283,8 @@ def inventory_ttl_seconds(config: dict | None) -> float:
 def plain_path(path: Path) -> Path:
     """Reject linked/reparse ancestors, including a missing path's existing parent."""
     if not path.is_absolute():
-        raise EvidenceError("pipeline_path_not_absolute")
+        raise ConfigurationProblem("a routing path must be absolute")
     for entry in (path, *path.parents):
         if is_reparse(entry):
-            raise EvidenceError("pipeline_linked_path")
+            raise ConfigurationProblem("a routing path must not pass through a link or a junction")
     return path

@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / 'hooks'))
 sys.path.insert(0, str(ROOT / 'skills/route-subagents/scripts'))
 from runtime import cli
 from route_evidence import route_table
-from route_evidence.core import EvidenceError
+from route_evidence.core import ConfigurationProblem, EvidenceError
 from route_evidence.service import load_config
 
 CLAUDE_TABLE = {'basis': 'fixture', 'classes': {
@@ -296,22 +296,30 @@ class RouteTableTests(unittest.TestCase):
 
     def test_the_table_is_validated_with_the_configuration(self):
         load_config(self.config(routes=CLAUDE_TABLE))
+        def one(**changed):
+            return {'classes': {'code': {'model': 'sonnet', 'effort': 'high', 'when': 'x', **changed}}}
+        entry = one()['classes']['code']
         bad = (
-            ('claude', {'classes': {}}),
-            ('claude', {'classes': {'Code': {'model': 'sonnet', 'effort': 'high', 'when': 'x'}}}),
-            ('claude', {'classes': {'code_x': {'model': 'sonnet', 'effort': 'high', 'when': 'x'}}}),
-            ('claude', {'classes': {'code': {'model': 'inherit', 'effort': 'high', 'when': 'x'}}}),
-            ('claude', {'classes': {'code': {'model': 'sonnet', 'effort': 'ultra', 'when': 'x'}}}),
-            ('claude', {'classes': {'code': {'model': 'sonnet', 'effort': 'high'}}}),
-            ('claude', {'classes': {'code': {'model': 'sonnet', 'effort': 'high', 'when': ' '}}}),
-            ('codex', {'classes': {'code': {'model': 'gpt-6.1-sol', 'effort': 'default', 'when': 'x'}}}),
-            ('claude', {'classes': CLAUDE_TABLE['classes'], 'extra': 1}),
-            ('gemini', CLAUDE_TABLE),
+            ('claude', [], 'key routes must be an object with classes'),
+            ('claude', {'classes': {}}, 'routes.classes must be an object of 1 to 16 classes'),
+            ('claude', {'classes': {'Code': entry}}, 'routes.classes requires names of 1–32 lowercase'),
+            ('claude', {'classes': {'code_x': entry}}, 'routes.classes requires names of 1–32 lowercase'),
+            ('claude', one(model='inherit'), 'routes.classes.code.model must be a model name'),
+            ('claude', one(effort='ultra'), 'routes.classes.code.effort must be one of low, medium, high, xhigh, max'),
+            ('claude', one(note='x'), 'routes.classes.code must be an object with exactly effort, model and when'),
+            ('claude', one(when=' '), 'routes.classes.code.when must be a text of 1 to 300 characters'),
+            ('claude', one(when='w' * 301), 'routes.classes.code.when must be a text of 1 to 300 characters'),
+            ('claude', {**one(), 'basis': 'b' * 2001}, 'routes.basis must be a text of 1 to 2000 characters'),
+            ('codex', one(effort='default'), 'routes.classes.code.effort must be an effort level of the client'),
+            ('claude', {**one(), 'extra': 1}, 'key routes has unknown key extra; it accepts only basis, classes'),
+            ('gemini', CLAUDE_TABLE, 'key client must be claude or codex when routes is set'),
         )
-        for client, routes in bad:
-            with self.subTest(client=client, routes=routes):
-                with self.assertRaises(EvidenceError):
+        for client, routes, cause in bad:
+            with self.subTest(client=client, cause=cause):
+                with self.assertRaises(ConfigurationProblem) as caught:
                     load_config(self.config(client, routes))
+                self.assertIn(cause, str(caught.exception))
+        load_config(self.config(routes={**one(when='w' * 300), 'basis': 'b' * 2000}))
         load_config(self.config('codex', {'classes': {'code': {'model': 'gpt-6.1-sol', 'effort': 'ultra',
                                                                'when': 'x'}}}))
 
@@ -433,13 +441,14 @@ class RouteTableTests(unittest.TestCase):
         # Either configured source must remain closed when validation fails.
         launch = self.claude(model='sonnet', effort='high')
         explicit = self.environment(routes={'classes': {}})
-        self.assertIn('could not be validated', self.reason(launch, explicit, 'claude'))
+        self.assertIn('routes.classes must be an object of 1 to 16 classes', self.reason(launch, explicit, 'claude'))
         data = self.root / 'plugin-data'; data.mkdir()
         (data / 'routing.json').write_text(json.dumps({'config': str(self.config(routes={'classes': {}})),
                                                        'cache_dir': str(self.root / 'cache')}), encoding='utf-8')
         result, error = cli.process(launch, 'claude', {'PLUGIN_DATA': str(data)})
         self.assertEqual('deny', result['hookSpecificOutput']['permissionDecision'])
-        self.assertIn('routing configuration could not be validated', result['hookSpecificOutput']['permissionDecisionReason'])
+        self.assertIn('routes.classes must be an object of 1 to 16 classes',
+                      result['hookSpecificOutput']['permissionDecisionReason'])
         self.assertIsNone(error)
 
 

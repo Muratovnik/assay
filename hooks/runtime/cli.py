@@ -108,9 +108,9 @@ def routing_config(environment):
     return load_config(Path(binding["config"])) if binding else None
 
 
-# Shown at session start when the routing configuration cannot be loaded for a reason
-# other than a retired contract or an invalid value, which carry their own message.
-ROUTING_UNUSABLE = "it could not be validated; run the hooks doctor for the cause."
+# Shown at session start when loading the routing configuration failed inside Assay. What the
+# owner must change in the configuration or its file carries its own message.
+ROUTING_UNUSABLE = "it could not be validated because of an internal error; launches stay refused until it loads."
 
 
 def session_routing(event, client, environment):

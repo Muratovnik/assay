@@ -66,6 +66,14 @@ class Fixture(unittest.TestCase):
         denied = output.get('permissionDecision') == 'deny'
         return ('deny' if denied else 'allow'), output.get('permissionDecisionReason' if denied else 'additionalContext'), error
 
+    def doctor(self, environment, client='claude'):
+        """What the hooks doctor prints when it cannot run on this environment."""
+        errors = io.StringIO()
+        with patch.object(os, 'environ', dict(os.environ, **environment)), patch.object(sys, 'stderr', errors), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(2, cli.main(['doctor', '--client', client]))
+        return errors.getvalue().strip()
+
 
 class SessionChecklistTests(Fixture):
     """The routing checklist appears at session start whenever the launch check would find a configuration."""
@@ -176,17 +184,27 @@ class SessionChecklistTests(Fixture):
         self.assertIn(self.CHECKLIST, text)
         self.assertIn(RENAMED, text)
 
-    def test_an_unreadable_configuration_keeps_the_checklist_without_leaking_its_error(self):
-        broken = self.root / 'broken.json'
-        broken.write_text('{not json', encoding='utf-8')
-        missing = self.root / 'missing.json'
-        for config in (broken, missing):
+    def test_an_unreadable_configuration_is_named_with_its_cause_and_without_its_path(self):
+        files = {'broken.json': (b'{"client": secret', 'broken.json: invalid JSON: Expecting value: line 1 column 12'),
+                 'twice.json': (b'{"client": 1, "client": 2}', 'twice.json: invalid JSON: duplicate JSON key client'),
+                 'odd.json': (b'{"a secret": 1, "a secret": 2}', 'odd.json: invalid JSON: duplicate JSON key'),
+                 'latin.json': (b'{"client": "\xff"}', 'latin.json is not UTF-8 text'),
+                 'list.json': (b'[]', 'list.json must hold an object'),
+                 'missing.json': (None, 'missing.json does not exist')}
+        for name, (content, cause) in files.items():
+            config = self.root / name
+            if content is not None:
+                config.write_bytes(content)
             for label, environment in (('binding', self.bind(config)), ('variable', {'ASSAY_ROUTING_CONFIG': str(config)})):
                 with self.subTest(config=config.name, via=label):
                     text = self.start(environment)
                     self.assertIn(self.CHECKLIST, text)
-                    self.assertIn('every launch it covers is blocked until it is fixed: it could not be validated', text)
+                    self.assertIn('every launch it covers is blocked until it is fixed: routing configuration file '
+                                  + cause, text)
                     self.assertNotIn(str(self.root), text)
+                    self.assertNotIn('secret', text)
+                    self.assertIn(cause, self.decide(self.launch(), environment)[1])
+                    self.assertIn(cause, self.doctor(environment))
 
     def test_an_object_form_of_exempt_agents_is_named_at_session_start(self):
         config = self.config({'schema_version': 5, 'client': 'claude', 'routes': TABLE,
@@ -351,11 +369,7 @@ class InvalidValueTests(Fixture):
                 session, _ = cli.process({'hook_event_name': 'SessionStart', 'source': 'startup', 'session_id': 's'},
                                          'claude', {'ASSAY_ROUTING_CONFIG': str(config)})
                 self.assertIn(message, session['hookSpecificOutput']['additionalContext'])
-                errors = io.StringIO()
-                with patch.object(os, 'environ', dict(os.environ, ASSAY_ROUTING_CONFIG=str(config))), \
-                        patch.object(sys, 'stderr', errors), redirect_stdout(io.StringIO()):
-                    self.assertEqual(2, cli.main(['doctor', '--client', 'claude']))
-                self.assertEqual('Assay: ' + message, errors.getvalue().strip())
+                self.assertEqual('Assay: ' + message, self.doctor({'ASSAY_ROUTING_CONFIG': str(config)}))
                 import benchmark_router
                 output = io.StringIO()
                 with redirect_stdout(output):
@@ -555,7 +569,7 @@ class BindingTests(Fixture):
                 decision, reason, _ = self.decide(self.launch(description='gather', model='haiku', effort='medium'),
                                                   {'PLUGIN_DATA': str(self.data)})
                 self.assertEqual(decision, 'deny')
-                self.assertIn('could not be validated', reason)
+                self.assertIn('the routing binding routing.json must', reason)
 
     @unittest.skipUnless(os.name == 'nt', 'directory junctions are a Windows reparse point')
     def test_a_junction_ancestor_of_the_cache_is_rejected(self):
@@ -568,7 +582,7 @@ class BindingTests(Fixture):
         (self.data / 'routing.json').write_text(json.dumps({'config': str(self.config()),
                                                             'cache_dir': str(link / 'cache')}), encoding='utf-8')
         from runtime import routing_binding
-        with self.assertRaisesRegex(EvidenceError, 'linked'):
+        with self.assertRaisesRegex(EvidenceError, 'link or a junction'):
             routing_binding.configuration({'PLUGIN_DATA': str(self.data)})
         self.assertEqual(list(target.iterdir()), [])
 
