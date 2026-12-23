@@ -486,6 +486,15 @@ The answer
 stands, and one line saying what was actually read is enough when nothing else
 changes: unlike the gate's closing words, that line corrects a claim.
 
+The words of completeness also describe output, a test run or a rewrite, so on
+their own they claim nothing. The clause needs a word for reading (`read`,
+`reviewed`, `прочитан` and similar), or the claim stands bare beside the file
+names: `parser.py in full`, `parser.py (whole file)`, `Целиком: a.md, b.md`.
+`The table in parser.py spells each code out in full` and
+`parser.py пришёл в контекст целиком` are left alone, and so is a reading the line
+denies or plans, such as `parser.py was not read in full`. A bare
+`parser.py in full, exit 0` still counts as a claim although it means a run.
+
 A claim is about the files its own clause names. A line splits into sentences at
 `;`, `|` and a sentence end outside parentheses, and a sentence splits into clauses
 at its commas. These forms tie a claim to the files around it:
@@ -532,6 +541,9 @@ these forms:
 - in another sentence, as in "Opened `parser.py`. Read it in full.";
 - in a parenthesis that also holds other words, as in "done in full (`tokenize` in
   `src/parser.py`)".
+
+Replayed over 22 holds recorded from October to December 2026, the condition on
+reading kept 19 and released 3, each of which was false.
 
 The check fires only on positive evidence. Printing a file in a shell leaves
 no `Read` entry. A successful download command targeting a URL can explain a
@@ -659,7 +671,7 @@ own actions or words show:
 
 | Rule | Skill and reference | Sign in this turn |
 | --- | --- | --- |
-| `coverage-claims` | `evidence-research` → `search-and-coverage` | a line saying that no tool, skill, library or other solution exists, or that none of the candidates qualifies (`none of these skills`, `there is no maintained library`, `ни один из навыков`, `готового решения нет` and similar) |
+| `coverage-claims` | `evidence-research` → `search-and-coverage` | a sentence saying that no tool, skill, library or other solution exists, or that none of the candidates qualifies (`none of these skills`, `there is no maintained library`, `ни один из навыков`, `готового решения нет` and similar) |
 | `branch-vue-structure` | `code-change` → `vue-structure` | a component write or a structural or reactive change, including Vue imports and composables in script files |
 | `branch-quality-checks` | `code-change` → `effective-quality-checks` | an edited linter, formatter, type-checker, test-runner, hook or CI configuration file, a tool section written into `pyproject.toml` or `setup.cfg`, or `git mv` |
 | `branch-bounded-review` | `independent-audit` → `bounded-review` | an agent launched as a reviewer or auditor, by its type or its description; a worker that fixes or implements findings does not count |
@@ -687,8 +699,14 @@ notification arrives while the turn is still running. A subagent's final stop is
 checked as before, since its notifications arrive inside its packet.
 
 The signs are deliberately narrow and still approximate. A write made through a
-shell command is not seen. The absence wording can match a documented fact about
-the work; a claim already limited to what was examined needs no correction.
+shell command is not seen. An absence counts when the negation and the noun for a
+solution stand in one sentence, or the noun stands in the sentence before a
+pronoun (`I tried five tools. None of them fits`). A sentence gives no sign when it
+names the place examined (`in this repository`, `в этой сессии`, `of the reviewed
+libraries`), states a condition or a thing to check (`if there is no library`), or
+denies the claim. "None of the skills I found" does give one: a fixed candidate
+list reads that way. The wording can still match a fact about the work: of 78 lines
+that continued a turn before these limits, 30 still do.
 A condition the transcript cannot show, such as whether a comparison is
 consequential, has no row. The skill gate's feedback and a contradicted full-read
 claim take priority at the same stop, since a turn continues at most once. Each
