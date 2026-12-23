@@ -48,6 +48,25 @@ codex plugin list --marketplace assay
 найдите `test-audit`. Отдельно [проверьте разрешения хуков](../how-to/hooks.md#check-the-codex-plugin-after-installation).
 Чтобы добавить два профиля в `~/.codex/agents/`, выберите [установку только профилей](#установщик-симлинков).
 
+### Как проверить, что плагин установлен с GitHub
+
+Codex скачивает каталог плагинов и устанавливает Assay из этой копии. Поэтому
+источником Assay он показывает локальный путь `.codex/.tmp/marketplaces/assay`
+в домашней папке, даже если каталог подключён с GitHub. Откуда он взят, покажет команда
+
+```sh
+codex plugin list --marketplace assay --json
+```
+
+| Поле у `assay@assay` | Каталог с GitHub | Ваша рабочая копия |
+|---|---|---|
+| `marketplaceSource.sourceType` | `git` | `local` |
+| `marketplaceSource.source` | `https://github.com/Muratovnik/assay.git` | путь к рабочей копии |
+| `source.url` | путь к скачанному каталогу | путь к рабочей копии |
+
+Ни адрес GitHub, ни номер версии не говорят, какой именно коммит установлен.
+Чтобы это проверить, [сравните установленные файлы с выпуском](../how-to/hooks.md#check-the-codex-plugin-after-installation).
+
 ## Claude Code
 
 По умолчанию плагин доступен вам во всех проектах. Добавьте к команде установки
