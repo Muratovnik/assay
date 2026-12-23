@@ -86,6 +86,12 @@ The worker must not spawn additional agents or change task/memory coordination
 state; the primary owns those decisions. Write ownership alone grants no
 publication, installation or external-action authority.
 
+Name a scratch directory of its own for every worker that may create files, a
+read-only one included: downloaded sources and probe scripts are files too. Put
+the child's name in the path, such as `tmp/<task>/<child name>/`, and have the
+worker remove only that directory. Two workers left to choose picked the same
+path, and the first to finish deleted the other's files.
+
 ## Recordings
 
 Split at changes of subject and overlap the transition. Return time ranges,
