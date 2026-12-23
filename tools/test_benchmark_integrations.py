@@ -39,7 +39,7 @@ class BrowserIntegrationTests(unittest.TestCase):
                 executable_path=os.environ.get("ROUTE_CHROMIUM_EXECUTABLE") or None)
         except Exception as exc:
             cls.pw.stop()
-            missing_dependency("Cannot launch Chromium: " + type(exc).__name__)
+            missing_dependency("Cannot launch Chromium: " + (str(exc).splitlines() or [type(exc).__name__])[0])
 
     @classmethod
     def tearDownClass(cls):

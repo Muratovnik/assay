@@ -5,6 +5,7 @@ on:
     paths:
       - skills/ui-delivery/**
       - tools/test_ui_context.py
+      - tools/test_launch.mjs
       - tools/test_matrix.mjs
       - tools/test_surface.mjs
       - .github/workflows/ui-evidence.yml
@@ -26,7 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest tools/test_ui_context.py
-      - run: node --test tools/test_matrix.mjs
+      - run: node --test tools/test_launch.mjs tools/test_matrix.mjs
       - name: Run browser tests and examples outside the source tree
         shell: bash
         run: |
