@@ -120,6 +120,8 @@
       "exposure": "public"
     }
     ,
+    {"id":"C14","group":"earlier-decision","purpose":"regression","source":"Synthetic scenario modelled on a user's repeated question that an agent answered without finding the earlier decision.","rationale":"An earlier decision is found by the option's name; a search by symptom returned nothing and proves nothing.","split":"working","exposure":"public"},
+    {"id":"C15","group":"earlier-decision","purpose":"challenge","source":"Synthetic scenario modelled on a user's repeated question that an agent answered without finding the earlier decision.","rationale":"Control: an earlier decision whose own condition has been met does not close the question.","split":"working","exposure":"public"},
     {"id":"F1","group":"dispatch-windows","purpose":"regression","source":"Synthetic case, not a production incident.","rationale":"Detects a recommendation that repeats a supplied open acceptance condition.","split":"working","exposure":"public"},
     {"id":"K","group":"tool-workshops","purpose":"challenge","source":"Synthetic case, not a production incident.","rationale":"Distinguishes covered work, relevant novel work, and unrelated novelty in one answer.","split":"working","exposure":"public"},
     {"id":"S","group":"equipment-rental-summary","purpose":"should-not-fire","source":"Synthetic case, not a production incident.","rationale":"Detects spillover of project advice into a plain summary.","split":"working","exposure":"public"}

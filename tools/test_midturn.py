@@ -437,6 +437,8 @@ class NoteTests(unittest.TestCase):
                 self.assertEqual("deny", output["permissionDecision"])
                 self.assertIn("asks the owner to choose (Approach)", output["permissionDecisionReason"])
                 self.assertIn("assay:critical-discussion", output["permissionDecisionReason"])
+                # The owner may have settled the choice already.
+                self.assertIn("an earlier decision on it", output["permissionDecisionReason"])
                 self.assertNotIn("Which approach?", output["permissionDecisionReason"])
                 self.assertEqual({}, self.run_event(self.pre("AskUserQuestion", asked), environment))
                 # A later request with the skill loaded asks without a refusal.

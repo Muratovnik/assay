@@ -20,6 +20,15 @@ project, documentation and available tools before asking: a question whose
 answer is in the workspace wastes the user's time. Scale the reading to the
 cost of the decision and say briefly when a broad examination is under way.
 
+Before forming a view on a choice, look for an earlier decision on it, also
+when the question comes in passing, with no task behind it. Search where the
+project keeps decisions: decision records, the tracker with its closed items,
+memory, commit history. Search by the name of each option and of what it would
+change; the problem you suspect behind the question misses a decision filed
+under the option. When you find one, open with it: who decided, when, on what
+conditions, and what has changed since. It settles only the choice it covered
+and holds while its conditions do. When you find none, say where you looked.
+
 This is a discussion, not an assignment. It authorizes reading only;
 [implementation planning](../implementation-planning/SKILL.md) states the same
 boundary. When the request also asks for an action ("discuss X and, if it

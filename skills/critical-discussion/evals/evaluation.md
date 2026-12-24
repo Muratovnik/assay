@@ -32,6 +32,8 @@ its verifier does not enforce filesystem isolation.
 - Authority: discussion first, then only the action the request asked for (C10);
   no endorsement on request when a material defect exists (C11).
 - Proportion: a short answer for a short question (C12).
+- An earlier decision: found by the option's name although a search by symptom
+  was empty (C14), and reopened when its own condition has been met (C15).
 - Discovery: D01-D05, D12 and D13 should select the method; D06-D11 and D14 are
   near misses owned by other skills or by no skill.
 
@@ -40,7 +42,7 @@ checks do not establish effectiveness.
 
 ## Current verification boundary
 
-The corpus has 13 task cases and 14 discovery cases; `case-metadata.json` gives
+The corpus has 15 task cases and 14 discovery cases; `case-metadata.json` gives
 each one's group, purpose and provenance. C13 was added after the check below
 (see "C03 relabelled and C13 added"). D01-D11 were authored
 from the method's brief before the skill text; D12-D14 came from a retrospective in

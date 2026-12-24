@@ -64,7 +64,7 @@ ROWS = (
     Row("midturn-skill-evaluation", "skill-evaluation", "edits a skill file",
         "what evidence shows the change helps and not only that it reads well"),
     Row("midturn-critical-discussion", "critical-discussion", "asks the owner to choose",
-        "the need behind it, doing nothing, existing solutions and each option's basis",
+        "the need behind it, an earlier decision on it, doing nothing, existing solutions and each option's basis",
         refuses=True),
 )
 RULES = tuple(row.rule for row in ROWS)

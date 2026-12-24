@@ -124,12 +124,14 @@ class SkillCheckActivationTests(unittest.TestCase):
                 self.assertIn("evaluate before selecting cases", answer["context"])
                 self.assertIn("authorized delegation", answer["context"])
                 self.assertIn("usability", answer["context"])
+                # A question of choice can come with no task; the check is all that reaches it.
+                self.assertIn("approaches: find past decisions", answer["context"])
             self.assertEqual([["explicit:skill/test-writing"], [], [], ["explicit:skill/code-change"]], choices)
 
     def test_recovery_advice_fits_both_existing_start_messages(self):
         # Shipped budgets for 17 entries, excluding the variable worker path.
         root = str((self.root / "skills").resolve())
-        for client, request, worker in (("claude", 2026, 1895), ("codex", 2099, 2014)):
+        for client, request, worker in (("claude", 2046, 1915), ("codex", 2099, 2034)):
             for render, budget in ((activation.skill_check, request), (activation.subagent_check, worker)):
                 with self.subTest(client=client, render=render.__name__):
                     message = render(self.rules, client=client)
