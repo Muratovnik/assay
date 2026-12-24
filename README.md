@@ -8,7 +8,7 @@ A research-driven toolkit for coding agents, refined through A/B testing.
 
 **English** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-[![Checks](https://img.shields.io/github/actions/workflow/status/Muratovnik/assay/check.yml?branch=main&label=checks&style=flat-square)](https://github.com/Muratovnik/assay/actions/workflows/check.yml)
+[![Checks](https://img.shields.io/github/check-runs/Muratovnik/assay/main?label=checks&style=flat-square)](https://github.com/Muratovnik/assay/actions/workflows/check.yml)
 [![Release](https://img.shields.io/github/v/release/Muratovnik/assay?style=flat-square)](https://github.com/Muratovnik/assay/releases)
 [![License](https://img.shields.io/github/license/Muratovnik/assay?style=flat-square)](LICENSE)
 

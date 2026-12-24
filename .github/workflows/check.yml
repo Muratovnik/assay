@@ -2,11 +2,18 @@ name: Check
 
 on:
   pull_request:
+  # A commit is checked here first and then pushed to `main` as it is, so a run on `main`
+  # would repeat this one: GitHub keeps the result with the commit, not with the branch.
   push:
-    branches: [main]
+    branches: [candidate]
 
 permissions:
   contents: read
+
+# A newer candidate, or a newer push to a pull request, ends the run before it.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:

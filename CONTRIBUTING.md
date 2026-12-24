@@ -61,6 +61,33 @@ manifests with `claude plugin validate .`.
 What the gates do **not** check is written down in [AGENTS.md](AGENTS.md); read
 that before trusting a green run.
 
+## Pushing to `main`
+
+This section is for the maintainer. People install Assay straight from `main`, so a commit
+gets there only after GitHub checked that same commit on Linux and Windows. Push it to the
+branch `candidate`, wait about five minutes for the checks, then push it to `main`:
+
+```text
+git push --force origin HEAD:candidate
+gh run list --workflow check.yml --branch candidate --limit 1
+gh run watch RUN_ID --exit-status
+git push origin HEAD:main
+git push origin --delete candidate
+```
+
+`RUN_ID` is the number `gh run list` prints. Check that its commit is yours: the run appears
+a few seconds after the push. The checks that must pass are `check (ubuntu-latest)` and
+`check (windows-latest)`.
+
+- The result belongs to the commit. After an amend, a rebase or a merge, push the new commit
+  to `candidate` again. The push to `main` starts no second run.
+- There is one `candidate`, and a new push to it cancels the run before it. If someone
+  else's check is still running there, wait for it.
+- If a check fails, `main` stays as it was. Fix the commit and push it to `candidate` again.
+- A release commit takes the same path before its tag.
+- To land a pull request, merge it locally and check the merge commit this way. The merge
+  button makes a commit without checks of its own.
+
 ## Adding a skill
 
 1. Create `skills/<name>/SKILL.md` with `name` (matching the directory),

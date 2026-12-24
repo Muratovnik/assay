@@ -44,6 +44,31 @@ python -B tools/check.py --all
 校验**不会**检查哪些方面，写在 [AGENTS.md](AGENTS.md)（英文）里；在信任一次绿色
 运行之前，请先读它。
 
+## 推送到 `main`
+
+本节面向维护者。用户直接从 `main` 安装 Assay，因此一个提交只有在 GitHub 于 Linux 和
+Windows 上检查过同一个提交之后，才能进入 `main`。先把它推送到 `candidate` 分支，等待约
+五分钟让检查完成，再推送到 `main`：
+
+```text
+git push --force origin HEAD:candidate
+gh run list --workflow check.yml --branch candidate --limit 1
+gh run watch RUN_ID --exit-status
+git push origin HEAD:main
+git push origin --delete candidate
+```
+
+`RUN_ID` 是 `gh run list` 输出的编号。请确认该运行对应你的提交：运行会在推送几秒后出现。
+必须通过的检查是 `check (ubuntu-latest)` 和 `check (windows-latest)`。
+
+- 检查结果属于提交本身。执行 amend、rebase 或合并之后，请把新的提交再次推送到
+  `candidate`。推送到 `main` 不会再次触发运行。
+- `candidate` 只有一个，新的推送会取消之前的运行。如果其他人的检查仍在进行，请等它结束。
+- 检查失败时 `main` 保持不变。修正提交后再次推送到 `candidate`。
+- 发布提交在打标签之前也走同样的流程。
+- 要接受 pull request，请在本地合并，并用同样的方式检查合并提交。合并按钮生成的提交
+  没有自己的检查结果。
+
 ## 如何新增技能
 
 1. 创建 `skills/<name>/SKILL.md`，在 frontmatter 中写明 `name`（与目录同名）、

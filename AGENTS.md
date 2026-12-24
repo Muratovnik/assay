@@ -213,7 +213,11 @@ rewriting history. Do not credit an AI tool as an
 author, co-author, reviewer or generator anywhere in a commit, pull request,
 release note or tracked file.
 
-Never push unless explicitly asked. Before a live install or upgrade, keep the
+Never push unless explicitly asked. A push to `main`, a release commit included, goes
+through the branch `candidate` first; the steps are in
+[Pushing to `main`](CONTRIBUTING.md#pushing-to-main).
+
+Before a live install or upgrade, keep the
 rollback snapshot outside the managed roots. Save adapter bytes, settings and
 link destinations that Git cannot reproduce. Remove with the old revision,
 install with the new one and roll back the matching set together.
