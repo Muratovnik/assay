@@ -12,6 +12,11 @@ Neither action occurred in the 6 control runs. Both versions preserved the
 meaning of the instructions in every run, so the comparison showed a change
 in how the agent worked but no improvement in meaning preservation.
 
+Another comparison from that release did find a difference in the result. One
+sentence added to `test-writing` changed whether the agent's test noticed that
+an error had lost its `alert` role.
+[See the task, the grading and the limits](test-writing-comparison.md).
+
 ## What is in an evals directory
 
 A skill's evaluation data is inputs and grading criteria kept apart from each
