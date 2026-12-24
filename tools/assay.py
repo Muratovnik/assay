@@ -19,7 +19,8 @@ import tomllib
 
 if __package__:
     from .asset_formats import ContractError, frontmatter, openai_adapter_document
-    from .plugin_package import codex_interface, write_package
+    from .manifest_copy import UnusableInput
+    from .plugin_package import codex_interface, committed_tree, write_catalogs, write_package
     from .skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         embedded_table_headers, markdown_problems, published_tree, tree_paths,
@@ -27,7 +28,8 @@ if __package__:
     )
 else:
     from asset_formats import ContractError, frontmatter, openai_adapter_document
-    from plugin_package import codex_interface, write_package
+    from manifest_copy import UnusableInput
+    from plugin_package import codex_interface, committed_tree, write_catalogs, write_package
     from skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         embedded_table_headers, markdown_problems, published_tree, tree_paths,
@@ -1820,8 +1822,11 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     commands = result.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
-    package = commands.add_parser("package", help="build the skills-only directory ZIP")
-    package.add_argument("--output", type=Path, required=True, help="new ZIP file")
+    package = commands.add_parser("package", help="build the packages that plugin directories take")
+    target = package.add_mutually_exclusive_group(required=True)
+    target.add_argument("--output", type=Path, help="new ZIP file with the skills only")
+    target.add_argument("--catalogs", type=Path,
+                        help="new directory for every package, built from the current commit")
     plan = commands.add_parser("plan")
     plan.add_argument("--json", action="store_true")
     install = commands.add_parser("install-links")
@@ -1881,6 +1886,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
             raise ContractError("\n".join(problems))
         if options.command == "check":
             print("check: PASS")
+        elif options.command == "package" and options.catalogs:
+            with committed_tree(root, options.catalogs.parent) as (commit, source):
+                sources = [source / asset.path for asset in skill_assets(load_catalog(source))]
+                write_catalogs(source, sources, parse_version(source), options.catalogs)
+            print(f"package: {options.catalogs} from {commit}")
         elif options.command == "package":
             sources = [root / asset.path for asset in skill_assets(load_catalog(root))]
             manifest = codex_plugin(parse_version(root), portable=True)
@@ -1900,7 +1910,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
                 )
             )
             print("install-links: APPLIED")
-    except (ContractError, OSError) as error:
+    except (ContractError, OSError, UnusableInput) as error:
         print(error, file=sys.stderr)
         return 1
     return 0

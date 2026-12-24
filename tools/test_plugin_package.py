@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -115,3 +116,121 @@ class DirectoryPackageTests(unittest.TestCase):
         self.logo.write_bytes(b'<svg width="512" height="64"/>')
         with self.assertRaisesRegex(assay.ContractError, "square"):
             self.build()
+
+
+class CatalogTests(unittest.TestCase):
+    """The packages built from a commit, checked as the recipient gets them."""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve() / "source"
+        self.output = self.root / "dist/catalogs"
+        self.claude = self.output / "claude"
+        self.skill = self.root / "skills/route-subagents"
+        write_fixture(self.root)
+        assay.write_rendered(self.root)
+        self.write("docs/images/assay-mark.svg", b'<svg width="512" height="512"/>\n')
+        self.write("docs/images/assay-mark.png", self.png(1024, 1024))
+        self.write("docs/guide.md", b"# Guide\n\n## Setup\n")
+        self.write("hooks/runtime/cli.py", b"# entry point\n")
+        self.write("skills/route-subagents/evals/cases.json", b"{}\n")
+        with (self.root / "README.md").open("ab") as readme:
+            readme.write(b'\n<img src="docs/images/assay-mark.svg" alt="">\n\n'
+                         b"[Set up](docs/guide.md#setup) under the [license](LICENSE).\n")
+        self.write(".gitignore", b"dist/\n")
+        self.git("init", "-q")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+
+    @staticmethod
+    def png(width: int, height: int) -> bytes:
+        return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", width, height)
+
+    def write(self, name: str, data: bytes) -> None:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def git(self, *arguments: str) -> str:
+        return subprocess.run(["git", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", *arguments],
+                              cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self) -> None:
+        self.git("add", "-A")
+        self.git("commit", "-q", "--no-verify", "-m", "fixture")
+
+    def build(self) -> None:
+        with plugin_package.committed_tree(self.root, self.output.parent) as (_, source):
+            sources = [source / "skills/route-subagents"]
+            plugin_package.write_catalogs(source, sources, assay.parse_version(source), self.output)
+
+    @staticmethod
+    def contents(directory: Path) -> dict[str, bytes]:
+        return {path.relative_to(directory).as_posix(): path.read_bytes()
+                for path in directory.rglob("*") if path.is_file()}
+
+    def test_claude_folder_holds_the_plugin_without_maintainer_files(self) -> None:
+        self.commit()
+        self.build()
+        files = self.contents(self.claude)
+        self.assertEqual({
+            ".claude-plugin/icon.png", ".claude-plugin/plugin.json", "LICENSE", "README.md", "VERSION",
+            "adapters/claude/agents/evidence-reviewer.md",
+            "adapters/claude/agents/official-docs-researcher.md",
+            "catalog.toml", "docs/images/assay-mark.svg", "hooks/hooks.json", "hooks/runtime/cli.py",
+            "skills/route-subagents/SKILL.md",
+        }, set(files))
+        for name, data in files.items():
+            source = {".claude-plugin/icon.png": "docs/images/assay-mark.png"}.get(name, name)
+            if name != "README.md":
+                with self.subTest(name=name):
+                    self.assertEqual((self.root / source).read_bytes(), data)
+        readme = files["README.md"].decode("utf-8")
+        release = "https://github.com/Muratovnik/assay/blob/v1.0.0/"
+        self.assertIn(f"[Set up]({release}docs/guide.md#setup) under the [license](LICENSE)", readme)
+        self.assertIn("(skills/route-subagents/SKILL.md)", readme)
+
+    def test_a_package_defect_stops_the_build_and_leaves_no_output(self) -> None:
+        manifest = json.loads((self.root / ".claude-plugin/plugin.json").read_bytes())
+        defects = {
+            "version '0.9.0', expected '1.0.0'": (
+                ".claude-plugin/plugin.json", assay.json_document({**manifest, "version": "0.9.0"})),
+            "missing resource .*/hooks/runtime/cli.py": ("hooks/runtime/cli.py", None),
+            "missing resource .*/evidence-reviewer.md": ("adapters/claude/agents/evidence-reviewer.md", None),
+            "missing file: docs/gone.md": ("README.md", b"[Gone](docs/gone.md)\n"),
+            "hooks/runtime/test_cli.py: test material": ("hooks/runtime/test_cli.py", b"# test\n"),
+            "scripts/fixtures/case.json: test material": (
+                "skills/route-subagents/scripts/fixtures/case.json", b"{}\n"),
+            "assets/evidence.zip: maintainer file or archive": (
+                "skills/route-subagents/assets/evidence.zip", b"PK"),
+            "references/log.txt: 262144 bytes": (
+                "skills/route-subagents/references/log.txt", b"x" * 256 * 1024),
+            "found 1024x512": ("docs/images/assay-mark.png", self.png(1024, 512)),
+        }
+        self.commit()
+        clean = self.git("rev-parse", "HEAD")
+        for message, (name, data) in defects.items():
+            with self.subTest(name=name):
+                self.write(name, data) if data is not None else (self.root / name).unlink()
+                self.commit()
+                with self.assertRaisesRegex(assay.ContractError, message):
+                    self.build()
+                self.assertFalse(self.output.exists())
+                self.git("reset", "-q", "--hard", clean)
+        self.build()
+
+    def test_packages_come_from_the_commit(self) -> None:
+        self.commit()
+        # Git treats a CRLF checkout of this file as unchanged; the package must not carry it.
+        self.write(".gitattributes", b"* text=auto\n")
+        self.commit()
+        self.write("LICENSE", b"MIT\r\n")
+        self.git("add", "LICENSE")
+        self.build()
+        self.assertEqual(b"MIT\n", (self.claude / "LICENSE").read_bytes())
+        self.write("LICENSE", b"Changed\n")
+        self.output = self.root / "dist/second"
+        with self.assertRaisesRegex(assay.ContractError, "commit the changes"):
+            self.build()
+        self.assertFalse(self.output.exists())

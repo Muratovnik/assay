@@ -180,6 +180,28 @@ selects tracked skill files. It checks the listing fields and opens a clean
 copy of the archive to verify the skill inventory and local links before
 writing the ZIP. It never uploads the file.
 
+## Claude directory package
+
+The [Claude directory](https://claude.com/docs/plugins/pre-submission-checklist)
+stops at a file of 5 MiB, and the evaluation data in this repository holds two.
+`claude plugin validate --strict` also refuses the root `CLAUDE.md`. The
+directory therefore gets its own folder with the skills, the hooks, both agent
+profiles, the README, the license and the icon. Its `plugin.json` is the same file
+that a GitHub installation reads. README links to files outside the folder point
+at the release tag.
+
+Commit your changes, then run the following command with a new directory name.
+
+```sh
+python -B tools/assay.py package --catalogs dist/catalogs
+```
+
+The command reads the files of the current commit, so a local draft or a changed
+line ending cannot reach the package. It stops on a wrong version, a missing file
+that a manifest, a hook or a document names, test material, and the directory's
+size limits. `claude plugin validate --strict dist/catalogs/claude` runs the
+client's own checks.
+
 ## Plugin hook ownership
 
 `hooks/runtime/` owns the per-request skill check, explicit-choice suggestions,
