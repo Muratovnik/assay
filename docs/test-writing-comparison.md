@@ -93,6 +93,10 @@ All three email tests written without the sentence still passed after
 address. All three written with the sentence did, and all three failed when the
 role was gone.
 
+All ten test files are published
+[as the agents left them](../skills/test-writing/evals/ui-sets-outputs.json), and
+you can [grade them yourself](#grade-the-original-tests).
+
 The [record of the runs](../skills/test-writing/evals/ui-sets-evaluation.md#repeat-run-outcome-2026-11-25)
 also has the token counts, times and a second model's grades.
 
@@ -124,9 +128,6 @@ a separate file did nothing, and one sentence in the main file changed the test.
   three runs per version.
 - **The second half of the sentence.** Tests from both versions already checked
   how many elements they had collected, so the runs say nothing about that part.
-
-The test files the agents wrote aren't in this repository. You can check the task,
-the criteria and the recorded results, but you can't grade the original runs again.
 
 ## The skill since then
 
@@ -163,3 +164,16 @@ prints the count for a valid and an invalid address, first `[0, 1]`, then `[0, 0
 ```sh
 python -c "from form import *; from testing_dom import *; print([len(by_role(parse(render_email_field(a)), 'alert')) for a in ('name@example.com', 'not-an-email')])"
 ```
+
+## Grade the original tests
+
+Prepare the task as above. Then, from the root of the clone, copy one of the saved
+tests into the `inputs` folder. Replace `INPUTS` with the path of that folder.
+
+```sh
+python -c "import json, pathlib, sys; pathlib.Path(sys.argv[2], 'test_form.py').write_text(json.load(open('skills/test-writing/evals/ui-sets-outputs.json', encoding='utf-8'))['outputs'][sys.argv[1]]['files']['test_form.py'], encoding='utf-8')" W11-without-1 INPUTS
+```
+
+Run `python -m unittest test_form` in that folder with `form.py` as supplied and
+again without ` role="alert"`. `W11-without-1` to `W11-without-3` pass both times.
+`W11-with-1` to `W11-with-3` fail the second time.
