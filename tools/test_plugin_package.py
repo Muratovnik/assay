@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import struct
 import subprocess
@@ -7,6 +9,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from tools import assay, plugin_package
 from tools.test_assay import write_fixture
@@ -161,9 +164,12 @@ class CatalogTests(unittest.TestCase):
         self.git("commit", "-q", "--no-verify", "-m", "fixture")
 
     def build(self) -> None:
-        with plugin_package.committed_tree(self.root, self.output.parent) as (_, source):
-            sources = [source / "skills/route-subagents"]
-            plugin_package.write_catalogs(source, sources, assay.parse_version(source), self.output)
+        errors = io.StringIO()
+        arguments = ["--root", str(self.root), "package", "--catalogs", str(self.output)]
+        with mock.patch.object(assay, "check", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+            if assay.main(arguments):
+                raise assay.ContractError(errors.getvalue())
 
     @staticmethod
     def contents(directory: Path) -> dict[str, bytes]:
@@ -206,19 +212,60 @@ class CatalogTests(unittest.TestCase):
                 "skills/route-subagents/assets/evidence.zip", b"PK"),
             "references/log.txt: 262144 bytes": (
                 "skills/route-subagents/references/log.txt", b"x" * 256 * 1024),
+            "repository: .cursor-plugin/plugin.json: version '0.9.0'": (
+                ".cursor-plugin/plugin.json", assay.json_document({"name": "assay", "version": "0.9.0"})),
             "found 1024x512": ("docs/images/assay-mark.png", self.png(1024, 512)),
         }
         self.commit()
         clean = self.git("rev-parse", "HEAD")
-        for message, (name, data) in defects.items():
+        for number, (message, (name, data)) in enumerate(defects.items()):
             with self.subTest(name=name):
+                self.output = self.root / f"dist/{number}"
                 self.write(name, data) if data is not None else (self.root / name).unlink()
                 self.commit()
-                with self.assertRaisesRegex(assay.ContractError, message):
-                    self.build()
-                self.assertFalse(self.output.exists())
-                self.git("reset", "-q", "--hard", clean)
+                try:
+                    with self.assertRaisesRegex(assay.ContractError, message):
+                        self.build()
+                    self.assertFalse(self.output.exists())
+                finally:
+                    self.git("reset", "-q", "--hard", clean)
+        self.output = self.root / "dist/clean"
         self.build()
+
+    def test_agent_plugin_folder_adds_a_readme_and_manifest_to_the_openai_files(self) -> None:
+        self.commit()
+        self.build()
+        files = self.contents(self.output / "agent-plugin")
+        with zipfile.ZipFile(self.output / "assay-openai.zip") as archive:
+            openai = {name: archive.read(name) for name in archive.namelist()}
+        self.assertEqual({"README.md", ".antigravity-plugin/plugin.json"}, files.keys() - openai.keys())
+        self.assertEqual(openai, {name: files[name] for name in openai})
+        # Fields the Antigravity marketplace requires: https://antigravity.google/docs/build-plugins/
+        manifest = json.loads(files[".antigravity-plugin/plugin.json"])
+        for key in ("name", "displayName", "description", "version", "logo", "suggestedPrompts", "author"):
+            self.assertTrue(manifest.get(key), key)
+
+    def test_two_builds_match_and_the_tree_is_what_a_release_commits(self) -> None:
+        self.commit()
+        self.build()
+        first = self.contents(self.output)
+        self.output = self.root / "dist/second"
+        self.build()
+        self.assertEqual(first, self.contents(self.output))
+        record = json.loads(first["catalogs.json"])
+        self.assertEqual(self.git("rev-parse", "HEAD"), record["commit"])
+        committed = self.git("ls-tree", "-r", "--name-only", record["branch"]["tree"]).splitlines()
+        self.assertEqual(sorted(name for name in first if "/" in name), sorted(committed))
+        self.assertEqual("", self.git("status", "--porcelain"))
+        self.assertEqual(
+            ["OpenAI", "Anthropic", "Cursor", "Awesome Copilot", "Antigravity", "Kiro", "LobeHub"],
+            [item["name"] for item in record["catalogs"]])
+        for item in record["catalogs"]:
+            with self.subTest(catalog=item["name"]):
+                self.assertIn(item["package"], {*record["packages"], "repository"})
+                self.assertTrue(item["sources"] and item["read"] and item["submission"])
+                if item["package"] in {"claude", "agent-plugin"}:
+                    self.assertIn(f"{item['package']}/{item['entry']}", first)
 
     def test_packages_come_from_the_commit(self) -> None:
         self.commit()

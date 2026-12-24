@@ -20,7 +20,9 @@ import tomllib
 if __package__:
     from .asset_formats import ContractError, frontmatter, openai_adapter_document
     from .manifest_copy import UnusableInput
-    from .plugin_package import codex_interface, committed_tree, write_catalogs, write_package
+    from .plugin_package import (
+        LOGO, codex_interface, committed_tree, write_catalogs, write_package,
+    )
     from .skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         embedded_table_headers, markdown_problems, published_tree, tree_paths,
@@ -29,7 +31,9 @@ if __package__:
 else:
     from asset_formats import ContractError, frontmatter, openai_adapter_document
     from manifest_copy import UnusableInput
-    from plugin_package import codex_interface, committed_tree, write_catalogs, write_package
+    from plugin_package import (
+        LOGO, codex_interface, committed_tree, write_catalogs, write_package,
+    )
     from skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
         embedded_table_headers, markdown_problems, published_tree, tree_paths,
@@ -1112,6 +1116,24 @@ def cursor_plugin(version: str) -> bytes:
     )
 
 
+def antigravity_plugin(version: str) -> bytes:
+    interface = codex_interface(AUTHOR["name"], CATEGORY, HOMEPAGE, portable=True)
+    return json_document({
+        "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+        "name": "assay",
+        "displayName": interface["displayName"],
+        "version": version,
+        "description": SUMMARY + ".",
+        "logo": "./" + LOGO,
+        "suggestedPrompts": interface["defaultPrompt"],
+        "author": AUTHOR,
+        "homepage": HOMEPAGE,
+        "repository": HOMEPAGE,
+        "license": "MIT",
+        "keywords": KEYWORDS,
+    })
+
+
 def gemini_extension(version: str) -> bytes:
     return json_document(
         {
@@ -1889,8 +1911,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
         elif options.command == "package" and options.catalogs:
             with committed_tree(root, options.catalogs.parent) as (commit, source):
                 sources = [source / asset.path for asset in skill_assets(load_catalog(source))]
-                write_catalogs(source, sources, parse_version(source), options.catalogs)
-            print(f"package: {options.catalogs} from {commit}")
+                version = parse_version(source)
+                record = write_catalogs(root, commit, source, sources, codex_plugin(version, portable=True),
+                                        antigravity_plugin(version), options.catalogs)
+            for name, size in record["packages"].items():
+                print(f"{name}: {size['files']} files, {size['bytes']} bytes")
+            print(f"package: {options.catalogs} from {commit}, tree {record['branch']['tree']}")
         elif options.command == "package":
             sources = [root / asset.path for asset in skill_assets(load_catalog(root))]
             manifest = codex_plugin(parse_version(root), portable=True)

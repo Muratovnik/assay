@@ -180,27 +180,54 @@ selects tracked skill files. It checks the listing fields and opens a clean
 copy of the archive to verify the skill inventory and local links before
 writing the ZIP. It never uploads the file.
 
-## Claude directory package
+## Directory packages
 
-The [Claude directory](https://claude.com/docs/plugins/pre-submission-checklist)
-stops at a file of 5 MiB, and the evaluation data in this repository holds two.
-`claude plugin validate --strict` also refuses the root `CLAUDE.md`. The
-directory therefore gets its own folder with the skills, the hooks, both agent
-profiles, the README, the license and the icon. Its `plugin.json` is the same file
-that a GitHub installation reads. README links to files outside the folder point
-at the release tag.
-
-Commit your changes, then run the following command with a new directory name.
+Some plugin directories cannot read the root of this repository. One command
+builds a package for each of them. Commit your changes, then run it with a new
+directory name.
 
 ```sh
 python -B tools/assay.py package --catalogs dist/catalogs
 ```
 
+| Output | Contents |
+| --- | --- |
+| `assay-openai.zip` | The [OpenAI package](#openai-directory-package) |
+| `claude/` | Skills, hooks, both agent profiles, README, license and icon for the Claude directory |
+| `agent-plugin/` | The files of the OpenAI package with the README and an Antigravity manifest, for directories that read an [Agent Plugins](https://agent-plugins.org/) folder from Git |
+| `catalogs.json` | The version, the commit, the Git tree of the two folders, and for every directory what it is given, the documents that say so and the date they were read |
+
+`CATALOGS` in `tools/plugin_package.py` is the source of that list. Cursor and
+LobeHub read the repository itself, so the command checks their paths there and
+builds nothing for them.
+
 The command reads the files of the current commit, so a local draft or a changed
-line ending cannot reach the package. It stops on a wrong version, a missing file
-that a manifest, a hook or a document names, test material, and the directory's
-size limits. `claude plugin validate --strict dist/catalogs/claude` runs the
-client's own checks.
+line ending cannot reach a package. It stops on a wrong version, a missing file
+that a manifest, a hook or a document names, test material, and a Claude directory
+limit. README links to files outside a folder point at the release tag. Two builds
+of one commit are identical. `claude plugin validate --strict dist/catalogs/claude`
+runs the client's own checks.
+
+### Delivery branch
+
+The two folders belong on the branch `catalog-dist`, not in `main`. There, every
+client that scans the repository for skills would find each skill again. The Claude
+directory also [stops](https://claude.com/docs/plugins/pre-submission-checklist) at
+a file of 5 MiB in the plugin folder, and the evaluation data in `main` holds two.
+Installing the plugin from GitHub still reads `main`.
+
+After the release tag is public, build from the tagged commit and commit the tree
+that the command prints. Leave out `-p origin/catalog-dist` the first time.
+
+```sh
+git fetch origin catalog-dist
+git commit-tree <tree> -p origin/catalog-dist -m "build: catalog packages for v<version>"
+git push origin <new commit>:refs/heads/catalog-dist
+```
+
+The push needs the maintainer's approval, like the release. A directory that asks for
+a fixed revision gets the full id of the new commit. To check the published branch,
+compare `git rev-parse origin/catalog-dist^{tree}` with the tree in `catalogs.json`.
 
 ## Plugin hook ownership
 

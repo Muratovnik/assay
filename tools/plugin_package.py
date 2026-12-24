@@ -2,29 +2,32 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import os
 import re
 import struct
+import subprocess
 import tempfile
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 from xml.etree import ElementTree
 
 if __package__:
     from .asset_formats import ContractError
-    from .manifest_copy import git, new_directory, read_blobs, revision_manifest
+    from .manifest_copy import GIT_REDIRECTS, git, new_directory, read_blobs, revision_manifest
     from .skill_resources import (
         PublishedTree, local_target, markdown_problems, markdown_targets, published_tree,
         selection_problems, tree_paths, validate_plain_tree,
     )
 else:
     from asset_formats import ContractError
-    from manifest_copy import git, new_directory, read_blobs, revision_manifest
+    from manifest_copy import GIT_REDIRECTS, git, new_directory, read_blobs, revision_manifest
     from skill_resources import (
         PublishedTree, local_target, markdown_problems, markdown_targets, published_tree,
         selection_problems, tree_paths, validate_plain_tree,
@@ -72,6 +75,83 @@ CLAUDE = Package(
     # The hooks read VERSION and catalog.toml.
     required=("LICENSE", "README.md", "VERSION", "catalog.toml", "hooks/hooks.json", CLAUDE_ICON),
     max_files=512, max_bytes=5 * MIB, max_text_bytes=256 * 1024,
+)
+ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
+AGENT_PLUGIN = Package(
+    manifests=("plugin.json", ANTIGRAVITY_MANIFEST), required=("LICENSE", "README.md", LOGO),
+)
+CURSOR_MANIFEST = ".cursor-plugin/plugin.json"
+
+OPENAI_ZIP = "assay-openai.zip"
+# The folders a directory reads from Git. A release commits them to this branch:
+# in `main` they would be a second copy of every skill for each client that scans it.
+DELIVERY_BRANCH = "catalog-dist"
+FOLDERS = {"claude": CLAUDE, "agent-plugin": AGENT_PLUGIN}
+
+
+@dataclass(frozen=True)
+class Catalog:
+    """One directory that lists the plugin: what it is given and where that is documented."""
+
+    name: str
+    # OPENAI_ZIP, a name in FOLDERS, or the repository at its release tag.
+    package: str
+    # Where the directory looks for the plugin, relative to the package.
+    entry: str
+    submission: str
+    sources: tuple[str, ...]
+    read: str
+    # What the public documents leave open.
+    open_point: str = ""
+
+
+REPOSITORY = "repository"
+CATALOGS = (
+    Catalog(
+        "OpenAI", OPENAI_ZIP, "plugin.json",
+        "ZIP uploaded to the portal; lifecycle hooks are refused",
+        ("https://developers.openai.com/plugins/deploy/submission",), "2026-12-24",
+    ),
+    Catalog(
+        "Anthropic", "claude", ".claude-plugin/plugin.json",
+        "GitHub repository, plugin path and the branch to follow",
+        ("https://claude.com/docs/plugins/pre-submission-checklist",
+         "https://claude.com/docs/plugins/submit"), "2026-12-24",
+        "The portal's own Validate step runs more checks than the command line.",
+    ),
+    Catalog(
+        "Cursor", REPOSITORY, CURSOR_MANIFEST,
+        "link to the public repository",
+        ("https://cursor.com/docs/reference/plugins", "https://cursor.com/marketplace/publish"),
+        "2026-12-24",
+        "The form's fields show only to a signed-in account; the reference names no branch or folder.",
+    ),
+    Catalog(
+        "Awesome Copilot", "agent-plugin", "plugin.json",
+        "issue form with the GitHub repository, plugin path and full commit SHA",
+        ("https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-external-plugins",
+         "https://github.com/github/awesome-copilot/blob/main/.github/ISSUE_TEMPLATE/external-plugin.yml"),
+        "2026-12-24",
+    ),
+    Catalog(
+        "Antigravity", "agent-plugin", ANTIGRAVITY_MANIFEST,
+        "partner form with company, contact and documentation details",
+        ("https://antigravity.google/docs/build-plugins/#publish-to-the-antigravity-marketplace",
+         "https://forms.gle/2EX5RFYPoJe1UgxR9"), "2026-12-24",
+        "The form asks for no repository or folder; how the source is handed over is not documented.",
+    ),
+    Catalog(
+        "Kiro", "agent-plugin", "plugin.json",
+        "form with a public GitHub URL, which can name a folder on a branch",
+        ("https://kiro.dev/docs/powers/create/", "https://kiro.dev/docs/powers/installation/",
+         "https://kiro.dev/registry/submit/?type=power"), "2026-12-24",
+    ),
+    Catalog(
+        "LobeHub", REPOSITORY, "skills/*/SKILL.md",
+        "public GitHub repository chosen on the creator page",
+        ("https://lobehub.com/docs/usage/community/become-a-creator",), "2026-12-24",
+        "The page needs an account; how the import finds several skills is not documented.",
+    ),
 )
 
 
@@ -339,11 +419,66 @@ def committed_tree(root: Path, scratch: Path) -> Iterator[tuple[str, Path]]:
         yield commit, source
 
 
-def write_catalogs(source: Path, sources: list[Path], version: str, output: Path) -> None:
-    """Write each package that differs from the repository to a new directory."""
+def agent_plugin_files(root: Path, sources: list[Path], manifest: bytes, antigravity: bytes,
+                       ) -> dict[str, bytes]:
+    """The skills-only package as a folder, for directories that read it from Git."""
+    files = package_files(root, sources, manifest) | {ANTIGRAVITY_MANIFEST: antigravity}
+    data = json.loads(manifest)
+    return files | readme_files(root, files, data["repository"], data["version"], tracked_files(root))
+
+
+def repository_problems(root: Path, skills: set[str], version: str) -> list[str]:
+    """Check the paths that a directory reads from the repository itself."""
+    problems = [f"{name}: missing" for name in ("LICENSE", "README.md") if not (root / name).is_file()]
+    problems.extend(manifest_problems(root, CURSOR_MANIFEST, version))
+    problems.extend(selection_problems(root / "skills", skills))
+    return problems
+
+
+def write_tree(repository: Path, directory: Path, names: Iterable[str]) -> str:
+    """Store the folders as a Git tree, so that a release can commit it without a checkout."""
+    git_dir = git(repository, "rev-parse", "--absolute-git-dir").decode().strip()
+    env = {key: value for key, value in os.environ.items() if key not in GIT_REDIRECTS}
+    with tempfile.TemporaryDirectory(dir=directory) as scratch:
+        env["GIT_INDEX_FILE"] = str(Path(scratch) / "index")
+        command = ["git", "-c", "core.autocrlf=false", f"--git-dir={git_dir}", f"--work-tree={directory}"]
+        for arguments in (["add", "--force", "--", *names], ["write-tree"]):
+            result = subprocess.run([*command, *arguments], cwd=directory, env=env, capture_output=True, text=True)
+            if result.returncode:
+                raise ContractError(f"git {arguments[0]}: {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def write_catalogs(repository: Path, commit: str, source: Path, sources: list[Path],
+                   manifest: bytes, antigravity: bytes, output: Path) -> dict[str, Any]:
+    """Build and check every package from one commit into a new directory."""
+    version = json.loads(manifest)["version"]
+    skills = {item.name for item in sources}
+    folders = {
+        "claude": claude_files(source, sources, version),
+        "agent-plugin": agent_plugin_files(source, sources, manifest, antigravity),
+    }
     with new_directory(output, source) as staging:
-        claude = staging / "claude"
-        write_files(claude, claude_files(source, sources, version))
-        problems = package_problems(claude, CLAUDE, {item.name for item in sources}, version)
+        write_package(source, sources, manifest, staging / OPENAI_ZIP)
+        problems = [f"{REPOSITORY}: {item}" for item in repository_problems(source, skills, version)]
+        for name, files in folders.items():
+            write_files(staging / name, files)
+            problems.extend(f"{name}: {item}" for item in
+                            package_problems(staging / name, FOLDERS[name], skills, version))
         if problems:
             raise ContractError("\n".join(problems))
+        archive = (staging / OPENAI_ZIP).read_bytes()
+        with zipfile.ZipFile(io.BytesIO(archive)) as opened:
+            packages: dict[str, Any] = {OPENAI_ZIP: {
+                "files": len(opened.namelist()), "bytes": len(archive),
+                "sha256": hashlib.sha256(archive).hexdigest(),
+            }}
+        for name, files in folders.items():
+            packages[name] = {"files": len(files), "bytes": sum(map(len, files.values()))}
+        record = {
+            "version": version, "commit": commit,
+            "branch": {"name": DELIVERY_BRANCH, "tree": write_tree(repository, staging, FOLDERS)},
+            "packages": packages, "catalogs": [asdict(item) for item in CATALOGS],
+        }
+        write_files(staging, {"catalogs.json": (json.dumps(record, indent=2) + "\n").encode("utf-8")})
+    return record
