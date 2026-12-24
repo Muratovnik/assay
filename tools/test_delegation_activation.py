@@ -4,7 +4,6 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
-import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -42,6 +41,10 @@ class SkillCheckActivationTests(unittest.TestCase):
                 target = self.root / asset["path"] / "SKILL.md"
                 target.parent.mkdir(parents=True)
                 target.write_text("Fixture for " + asset["id"] + "\n", encoding="utf-8")
+        # The hook reads the wait line from the installed reference.
+        self.reference = self.root / "skills/route-subagents/references/claude-code-routing.md"
+        self.reference.parent.mkdir()
+        shutil.copyfile(ROOT / self.reference.relative_to(self.root), self.reference)
         self.rules, self.fingerprint = activation.load_rules(self.root)
 
     def decide(self, prompt, rules=None):
@@ -271,7 +274,7 @@ class SkillCheckActivationTests(unittest.TestCase):
         for client in (None, "claude"):
             text = start(self.rules, client)
             self.assertIn("Assay wait form for this subagent", text)
-            self.assertIn("start a long run with `run_in_background` and its own deadline", text)
+            self.assertIn("Start a long run with `run_in_background` and its own deadline", text)
             # The loop ends before the client's 180 s move, and the tool's timeout lets it.
             self.assertIn("`timeout 170 bash -c 'until <the run has ended>; do sleep 5; done'`", text)
             self.assertIn("the Bash tool's `timeout` at 200000", text)
@@ -300,10 +303,28 @@ class SkillCheckActivationTests(unittest.TestCase):
         self.assertEqual(activation.wait_form(self.rules), start(only_wait))
         # Every Claude subagent pays for it at start, waiting or not; keep it short.
         self.assertLess(len(activation.wait_form(self.rules)), 500)
-        # The loop is the route-subagents packet line's, so the two cannot drift apart.
-        routing = (ROOT / "skills/route-subagents/references/claude-code-routing.md").read_text(encoding="utf-8")
-        loop = re.search(r"`(timeout 170 bash -c '[^`]*')`", activation.wait_form(self.rules)).group(1)
-        self.assertIn(loop, " ".join(line.removeprefix(">").strip() for line in routing.splitlines()))
+
+    def test_the_wait_line_has_one_source_and_its_loss_costs_only_that_line(self):
+        def start():
+            return activation.evaluate({"hook_event_name": "SubagentStart", "agent_id": "a1",
+                                        "agent_type": "general-purpose"}, self.rules, client="claude")["context"]
+        original = self.reference.read_text(encoding="utf-8")
+        # A changed reference changes what the worker is told, with no copy to edit in the hook.
+        self.reference.write_text(original.replace("timeout 170 bash", "timeout 150 bash"), encoding="utf-8")
+        self.assertIn("`timeout 150 bash -c 'until", start())
+        self.assertNotIn("timeout 170", start())
+        for label, text in (("no section", "# Claude Code\n\n> Another quoted line.\n"),
+                            ("no quoted line", "\n## Waiting inside a background worker\n\nProse.\n\n"
+                                               "## Next\n\n> Another quoted line.\n"),
+                            ("no file", None)):
+            with self.subTest(label=label):
+                if text is None:
+                    self.reference.unlink()
+                else:
+                    self.reference.write_text(text, encoding="utf-8")
+                self.assertNotIn("Assay wait form", start())
+                self.assertIn("Assay skill check for this subagent", start())
+                self.assertIn("Assay report form for this subagent", start())
 
     def test_skill_map_must_cover_the_catalog_with_short_ascii_cues(self):
         cue = self.rules[0]["cue"]

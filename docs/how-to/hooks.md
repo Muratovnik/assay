@@ -400,17 +400,13 @@ in Russian, against 6 of 82 when the packet asked for English, and 14 of 591
 packets stated the budget. `disabled_rules: ["report-form"]` turns off the report form
 and keeps the skill check; `"skill-check"` keeps the report form.
 
-In Claude Code the same start also says how to wait for a long run, in the
-words of the
-[route-subagents packet line](../../skills/route-subagents/references/claude-code-routing.md#waiting-inside-a-background-worker):
-start the run in the background with its own deadline, wait for it in a
-foreground loop of at most 170 seconds sent with the Bash tool's `timeout` set
-to 200000, and after 30 minutes of waiting, or behind a machine-wide lock, end
-the turn once and name the run's output file. A packet carries that line only
-when its author expected a long wait, and a worker that meets one anyway ends
-its turn on its run: each such stop wakes the agent that launched it, and a
-pause past five minutes makes the worker's next request write its whole context
-again. A packet that says how to wait wins.
+In Claude Code the same start also says how to wait for a long run. The hook
+reads the
+[route-subagents packet line](../../skills/route-subagents/references/claude-code-routing.md#waiting-inside-a-background-worker)
+and passes it on word for word, so its commands and limits are written there
+alone. It reaches a worker whose packet foresaw no long wait, which would
+otherwise end its turn on its run: each such stop wakes the agent that launched
+it. A packet that says how to wait wins.
 
 In Codex, follow a finite job through completion, failure or explicit
 handoff. Check readiness for a persistent service. Claude Code's timing and

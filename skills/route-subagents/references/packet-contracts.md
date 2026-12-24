@@ -142,18 +142,17 @@ re-reads everything in its context on every call.
 ## Waiting for a long run
 
 When the worker will wait for a long run, such as a build, a test round or a
-benchmark, the packet tells it how to wait. Some clients wake the primary every
-time a background worker stops while its own work still runs, so each event the
-worker waits through costs a primary turn. The worker therefore waits for the
-events it acts on: the run's end, whether success, failure or a deadline, and
+benchmark, the packet names the run, how its end shows and its deadline. Some
+clients wake the primary every time a background worker stops while its own work
+still runs, so each event the worker waits through costs a primary turn. The
+worker therefore waits for the events it acts on: the run's end, whether success, failure or a deadline, and
 not a stream of progress lines. A worker that acts on each event, for example by
 stopping a run at its first failure, keeps a stream filtered to those events. It
-hands back only when the work is done. Where the client lets a worker wait
-inside its own turn, the packet gives that wait, its limit and what the worker
-does past it; a periodic wake costs a primary turn each time. The worker does
-not read this skill, so the packet states the
-instruction; the line to copy, the client mechanics and the cache trade-off are
-in [Claude Code](claude-code-routing.md#waiting-inside-a-background-worker).
+hands back only when the work is done. The way to wait is not the packet's to
+compose: the Assay start hook gives the worker its client's line. For a worker
+without the hook, copy the line from
+[Claude Code](claude-code-routing.md#waiting-inside-a-background-worker), which
+also holds the limits, the client mechanics and the cache trade-off.
 
 ## Resumed, review and repair packets
 

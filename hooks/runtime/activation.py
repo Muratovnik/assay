@@ -352,26 +352,37 @@ def report_form(rules):
             "file. When the packet fixes an exact output format, follow it instead.")
 
 
+# The one statement of how a Claude Code worker waits: the quoted line of this section.
+WAIT_SOURCE = "route-subagents/references/claude-code-routing.md"
+WAIT_HEADING = "## Waiting inside a background worker"
+
+
+def packet_line(skills_root):
+    """The quoted wait line of the route-subagents reference as one line, or "" when it is not there."""
+    try:
+        text = (Path(skills_root) / WAIT_SOURCE).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return ""
+    section = text.partition(f"\n{WAIT_HEADING}\n")[2].partition("\n## ")[0]
+    quoted = re.search(r"(?m)(?:^> .*\n)+", section)
+    return " ".join(line[2:].strip() for line in quoted[0].splitlines()) if quoted else ""
+
+
 def wait_form(rules, *, client=None):
     """How a subagent waits for a long run, whatever its packet foresaw.
 
-    The route-subagents packet line reaches only the workers whose launcher expected a
-    long wait; a reviewer that met one unforeseen ended its turn on its run, which wakes
-    the launcher at every stop and lets the worker's 5-minute cache expire. The client
-    moves a background subagent's call to the background at 180 s and any call at the
-    tool's timeout, 120 s unless set. The norm was measured on Claude Code's Bash tool
-    only, so the Codex note specifies the outcome without that tool's syntax.
+    The packet line reaches only the workers whose launcher expected a long wait; a
+    reviewer that met one unforeseen ended its turn on its run, which wakes the launcher
+    at every stop and lets the worker's cache expire. The line was measured on Claude
+    Code's Bash tool only, so the Codex note specifies the outcome without its syntax.
     """
     if not getattr(rules, "wait_form", False):
         return ""
     if client == "codex":
         return ("Assay wait form for this subagent: follow a finite job to completion, failure or explicit handoff. "
                 "For a persistent service check readiness. A launch alone proves neither.")
-    return ("Assay wait form for this subagent: start a long run with `run_in_background` and its own deadline, "
-            "then wait in the foreground with `timeout 170 bash -c 'until <the run has ended>; do sleep 5; done'` "
-            "and the Bash tool's `timeout` at 200000, again until it ends, not by ending your turn. After 30 "
-            "minutes in total, or behind a machine-wide lock, end your turn once and name the run's output file. "
-            "A packet that says how to wait wins.")
+    line = packet_line(rules.skills_root)
+    return f"Assay wait form for this subagent: {line} A packet that says how to wait wins." if line else ""
 
 
 RELAY_CHECK = ("Assay skill check: this is a relayed report or notification, not a new request. If it changes "
@@ -412,7 +423,7 @@ def relayed(prompt):
 
 
 def evaluate(event, rules, *, client=None, loaded=()):
-    """Pure decision: no filesystem state, subprocesses, permissions or rewrites.
+    """Pure decision: no filesystem state beyond the installed wait line, subprocesses, permissions or rewrites.
 
     The caller supplies the client and the skills already loaded; this reads neither.
     """

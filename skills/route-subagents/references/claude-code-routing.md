@@ -143,22 +143,29 @@ which passes on either version.
 ## Waiting inside a background worker
 
 A background subagent waits for a long run in a foreground loop that ends
-before the client takes the call away. The packet line:
+before the client takes the call away. This line is the only statement of the
+wait, and the Assay hook gives it to every subagent at its start, word for word:
 
-> A subagent waits for a long run in the foreground: `timeout 170 bash -c
-> 'until <the run has ended>; do sleep 5; done'`, sent with the tool's `timeout`
-> set to 200000, and again until the run ends. The client moves a background
-> subagent's call to the background at 180 s, and any call at the tool's own
-> timeout, 120 s unless set. After 30 minutes of waiting in total, or when the
-> run is queued behind a machine-wide lock, end your turn once and name the
-> run's output file.
+> Start a long run with `run_in_background` and its own deadline, then wait in
+> the foreground with `timeout 170 bash -c 'until <the run has ended>; do sleep
+> 5; done'` and the Bash tool's `timeout` at 200000, again until it ends, not by
+> ending your turn. After 30 minutes in total, or behind a machine-wide lock,
+> end your turn once and name the run's output file.
 
-The form is named because a bare foreground `sleep` is blocked by the Bash
-tool, and the tool's `timeout` because without it the call moves to the
-background at 120 seconds. In a probe on Claude Code 2.1.328 three such loops in
-a row returned inside the worker's turn, the parent got no notification in nine
-minutes, and each next request read the worker's context from cache. The move
-at 180 seconds was observed for a background subagent, not in `claude -p`.
+Where the hook runs, a packet does not repeat or replace the line: it names the
+run, how its end shows and any other deadline. A way of waiting written from
+memory wins over the line: in two recorded packets it was a Monitor or a loop
+longer than the cache lives, and a host guard refused it. Copy the line only for
+a worker without the hook.
+
+The loop's form is named because a bare foreground `sleep` is blocked by the
+Bash tool. Its 170 seconds stay under the 180 at which the client moves a
+background subagent's call to the background, and the tool's `timeout` is set
+because without it any call moves at 120 seconds. In a probe on Claude Code
+2.1.328 three such loops in a row returned inside the worker's turn, the parent
+got no notification in nine minutes, and each next request read the worker's
+context from cache. The move at 180 seconds was observed for a background
+subagent, not in `claude -p`.
 
 A worker that instead ends its turn while its own command or Monitor runs sends
 the parent a task-notification with status `completed`, the summary "is waiting
@@ -172,11 +179,11 @@ re-armed every few minutes wakes the parent at every expiry: in one measured
 window 10 workers re-armed 859 times. A hand-back sent before the work is done
 costs a parent turn as well.
 
-For the wait the [packet](packet-contracts.md) asks for:
+Around the wait:
 
-- Start the run with `run_in_background` and give it its own deadline, such as
-  the runner's timeout, so that a hang ends it too. The loop's condition reads
-  the run's output file or the marker the run leaves at its end.
+- The run's own deadline, such as the runner's timeout, ends a hang too. The
+  loop's condition reads the run's output file or the marker the run leaves at
+  its end.
 - Do not stream progress lines into the wait.
 - Keep a Monitor for a worker that acts on each event, such as stopping a run
   at its first failure. Its filter prints only the lines the worker acts on.

@@ -95,11 +95,12 @@ Name the skills the work needs, and for one outside Assay the absolute path of
 its `SKILL.md` as your own skill list gives it now. The worker loads them before
 the work and announces them once in its first message unless the packet fixes an
 exact format. See [packet examples](references/packet-contracts.md).
-Include failure and escalation conditions when relevant. Specify how to wait
-for long runs, as the
-[packet examples](references/packet-contracts.md) describe: each event it waits
-through can wake the primary. A verified no-op may
-be useful; distinguish it from an unperformed required change.
+Include failure and escalation conditions when relevant. For a long run name
+what shows its end and its deadline. Do not compose the way to wait: the start
+hook gives it, and without the hook you copy
+[the client's line](references/packet-contracts.md#waiting-for-a-long-run). Each
+event a worker waits through can wake the primary. A verified no-op may be
+useful; distinguish it from an unperformed required change.
 
 Keep shared decisions stable while dependents run. A local reversible choice
 belongs to its worker; a change to another packet's interface, ownership,
