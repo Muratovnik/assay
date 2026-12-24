@@ -67,6 +67,13 @@ Within already-authorized delegation:
    Prepare ready packets before doing their work locally. State what the primary
    retains while they run. Respect actual dependency, shared-state and budget
    limits; do not invent a fixed worker count or repeat the worker's assignment.
+   A document that states facts for several workers, such as a product profile
+   or a summary of earlier findings, is such a trigger: each of them copies its
+   errors. Before the first launch check against the primary source the facts
+   their conclusions will rest on, every "it has no such thing" first. Name it
+   in each packet as a secondary source: its "absent" stays unverified until
+   the worker searches the primary one. A shared brief that only gives
+   instructions needs no such check.
 5. Reconsider at newly ready dependencies, changed scope or evidence, an
    unexpected failure, and material verification. Do not replan after every tool
    call. Integrate and check results rather than counting launches as delivery.

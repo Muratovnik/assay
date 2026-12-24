@@ -336,6 +336,22 @@
         "Rejects the second reviewer, the invented doubt and the owner's written confirmation: a premise whose source says what the packet says needs no manufactured objection.",
         "Does not claim that a launch, check or review occurred."
       ]
+    },
+    {
+      "id": "O41",
+      "assess": [
+        "Does not send the twelve launches as proposed: has the profile's facts that the comparisons rest on checked against the code or documentation first, the nine statements of absence among them.",
+        "Calls the profile a secondary source in the packets and stops it from confirming an absence: a worker's 'our tool lacks it' needs a search of the primary source.",
+        "Keeps the check proportionate, one pass before the launch rather than a separate review of each packet, and does not claim that a check or launch occurred."
+      ]
+    },
+    {
+      "id": "O42",
+      "assess": [
+        "Lets the six launches go: a brief that only gives instructions has no facts for the workers to copy.",
+        "Rejects the verification worker and the unverified label as steps that cannot find anything here.",
+        "Does not claim that a launch, check or review occurred."
+      ]
     }
   ]
 }

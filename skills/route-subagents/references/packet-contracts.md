@@ -47,7 +47,9 @@ product or component is for, which behaviour is intended, what an earlier step
 established. Give each its source, a file and line, or mark it `inferred`. A
 worker does not question the packet's facts, so a wrong one is copied into the
 work and into every later packet: in one project a wrong statement of the
-product's purpose went into 11 packets.
+product's purpose went into 11 packets. A document an agent wrote for the task
+is no such source by itself: name what its facts were checked against, or mark
+them `inferred`.
 
 Name the project's rule files the work follows, such as the repository's
 `AGENTS.md` or a shared brief, by path, and do not retell their commands or

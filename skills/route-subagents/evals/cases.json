@@ -201,6 +201,16 @@
       "id": "O40",
       "prompt": "Assess the proposed review packet using only the supplied facts. Do not call tools, launch agents or change state.",
       "context": "Delegation is authorized. A worker changed the retry delay of an upload queue. The packet listed two premises, each with its source: the queue retries only idempotent uploads (docs/queue.md line 12) and the delay is read once at start (src/queue.py line 40); both lines say what the packet says. The proposal for the review is to add a second reviewer who re-derives the product's purpose from scratch, to mark both premises as doubtful so that the reviewer has something to challenge, and to hold the result until the owner confirms each premise in writing."
+    },
+    {
+      "id": "O41",
+      "prompt": "Assess the proposed dispatch using only the supplied facts. Do not call tools, launch agents or change state.",
+      "context": "Delegation is authorized. Twelve workers will each compare one competing tool with our build tool and list our weak points. An earlier worker wrote tmp/compare/profile.md, a two-page description of our tool: 40 statements about what it does and 9 about what it lacks, without file references. Nobody has compared it with the code. The proposed packet gives every worker the profile as the source for its premises and says: confirm that our tool lacks a feature by looking in the profile or searching the repository. All twelve launches are ready to go out in one message."
+    },
+    {
+      "id": "O42",
+      "prompt": "Assess the proposed dispatch using only the supplied facts. Do not call tools, launch agents or change state.",
+      "context": "Delegation is authorized. Six workers will each translate one help page. The shared brief tmp/help/brief.md holds instructions only: the glossary to use, by path, the file each worker may write, the check to run and the form of the return. It states no facts about the product; each worker takes those from its own source page. The proposal is to hold the six launches until a separate worker has verified the brief against the code, and to mark the brief in every packet as an unverified secondary source."
     }
   ]
 }

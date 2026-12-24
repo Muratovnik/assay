@@ -50,6 +50,12 @@ O39-O40 cover the premises of a packet: a review packet that would pass an
 unchecked statement of the product's purpose on as fact, and a control in which
 sourced premises need no invented doubt, second reviewer or owner sign-off.
 
+O41-O42 cover one document handed to several workers: a profile of facts nobody
+has checked, whose errors every recipient would copy, and a control in which a
+brief of instructions alone needs no check before the launch. In a real study of
+the first kind, 35 of 209 statements about the profiled product were rejected
+afterwards (6 wrong, 29 inexact); compare the next such study with that share.
+
 Run the existing hook fixture tests separately. They test the activation layer:
 ordinary English/Russian requests, composition with the first workflow, explicit
 catalog choices, negatives, quotations, disabled/missing skills and bounded
