@@ -131,7 +131,7 @@ class SkillCheckActivationTests(unittest.TestCase):
     def test_recovery_advice_fits_both_existing_start_messages(self):
         # Shipped budgets for 17 entries, excluding the variable worker path.
         root = str((self.root / "skills").resolve())
-        for client, request, worker in (("claude", 2046, 1915), ("codex", 2099, 2034)):
+        for client, request, worker in (("claude", 2046, 1983), ("codex", 2099, 2102)):
             for render, budget in ((activation.skill_check, request), (activation.subagent_check, worker)):
                 with self.subTest(client=client, render=render.__name__):
                     message = render(self.rules, client=client)
@@ -218,7 +218,11 @@ class SkillCheckActivationTests(unittest.TestCase):
         for variant in (text, codex):
             self.assertIn("Only the primary delegates", variant)
         self.assertEqual(sorted(self.listed(text)), sorted(self.listed(codex)))
-        self.assertIn(str((self.root / "skills").resolve()), text)
+        # The named root holds Assay skills alone: workers sent there for another skill found nothing.
+        root = str((self.root / "skills").resolve())
+        for variant in (text, codex):
+            self.assertIn(f"<name>/SKILL.md under {root} for Assay skills, others at the path "
+                          "your packet or skill list gives", variant)
         self.assertEqual(sorted(name.split("/", 1)[1] for name in self.skills), sorted(self.listed(text)))
         self.assertEqual(text, start("assay:evidence-reviewer")["context"])
         disabled, _ = activation.load_rules(self.root, disabled_rules=["skill-check", "report-form", "wait-form"])

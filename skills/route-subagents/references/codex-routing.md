@@ -41,6 +41,7 @@ selection just to copy history. Recheck the callable schema if that changes.
 
 - [Route-table launches](#route-table-launches)
 - [Launches from a subagent](#launches-from-a-subagent)
+- [What a worker sees](#what-a-worker-sees)
 - [Workers and waits](#workers-and-waits)
 - [Model upgrades and API boundaries](#model-upgrades-and-api-boundaries)
 
@@ -99,6 +100,26 @@ setting is harmless and takes effect if the client starts enforcing it; confirm
 in a fresh session that a child's `spawn_agent` call fails before relying on it.
 
 The reminder alone enforces nothing; the launch check above is the hook's guard.
+
+## What a worker sees
+
+A child inherits the parent's sandbox, approvals, MCP servers and skills; a
+custom agent file can only disable single skills
+([subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)). Its
+context lists each skill by name and a short path whose root alias (`r1`) stands
+in a table above the list; the list can leave some out to fit its
+[budget](https://learn.chatgpt.com/docs/build-skills). A failed read of a
+`SKILL.md` is therefore a wrong path first and a lack of access second. In one
+owner's sessions of 1-23 December 2026, 3 of 485 children asked for a skill
+outside Assay in a folder they made up, such as `skills/openai-docs` for
+`skills/.system/openai-docs`. All three had full file access and the right path
+in their list. So the packet gives the
+[absolute path](packet-contracts.md#skills-and-authority).
+
+MCP tools arrive deferred: the child sees the server's name and has to look the
+tool up, in `ALL_TOOLS` inside `exec`. A child that reported a tool missing had
+its server on that list and had not looked. Name the server and the tool in the
+packet, and take "no such tool" as an answer only with the lookup shown.
 
 ## Workers and waits
 

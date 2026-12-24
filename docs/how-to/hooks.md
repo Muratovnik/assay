@@ -318,7 +318,9 @@ the per-request check. At `SubagentStart`, in Claude Code and Codex, the hook ad
 a check for the subagent instead: the skills its packet names apply, it may add
 others its work needs, it loads each before the work, through the skill tool or
 by reading `<name>/SKILL.md` under the installed `skills` directory, which the
-check names for profiles without the skill tool. It opens its first message with
+check names for profiles without the skill tool. That directory holds Assay
+skills only, so for any other skill the check points at the path in the packet
+or the worker's own skill list. It opens its first message with
 the same one-sentence announcement and does not restate it in its report.
 In Claude Code the gate above also runs at `SubagentStop`, on the subagent's own
 transcript. Unconfirmed delivery of an announced skill prompts one reminder.

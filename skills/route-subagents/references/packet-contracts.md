@@ -76,6 +76,12 @@ primary's loaded skills or its per-request skill check, so a packet without them
 leaves the method to chance.
 The worker loads the named skills and any others its assignment needs. Where
 the start hook is absent, give the worker the same instruction in the packet.
+Give a skill from any other source by the absolute path of its `SKILL.md`,
+copied from the primary's skill list with its root alias expanded, when the
+packet is written: a version in the path goes stale with the next update. A
+worker given only the name tried folders that did not hold the skill in each of
+three recorded cases. Do not paste the skill's text instead: it costs its length
+in every packet and leaves out the references it links to.
 Open the first message with one sentence such as “Using `assay:code-change`
 to patch the parser.” Omit it for an exact output format or when no skill
 applies. Do not repeat it in the report.

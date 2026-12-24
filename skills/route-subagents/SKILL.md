@@ -91,9 +91,10 @@ reads check the actual returned sections and recover only gaps. If a gap
 persists, change the slice or delivery method before continuing.
 Ask for source locations for independent observations, including limits on
 successful results. A worker returns anything outside its ownership to the primary.
-Name the skills the work needs. The worker loads them before the work and
-announces them once in its first message unless the packet fixes an exact
-format. See [packet examples](references/packet-contracts.md).
+Name the skills the work needs, and for one outside Assay the absolute path of
+its `SKILL.md` as your own skill list gives it now. The worker loads them before
+the work and announces them once in its first message unless the packet fixes an
+exact format. See [packet examples](references/packet-contracts.md).
 Include failure and escalation conditions when relevant. Specify how to wait
 for long runs, as the
 [packet examples](references/packet-contracts.md) describe: each event it waits

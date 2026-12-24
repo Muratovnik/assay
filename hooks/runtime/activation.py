@@ -323,7 +323,7 @@ def subagent_check(rules, *, client=None):
     message = (CODEX_NOTE + " If allowed, open" if client == "codex" else " Open")
     return ("Assay skill check for this subagent: skills your packet names apply. Add only needed skills. "
             "First load each via skill tool or <name>/SKILL.md under " + rules.skills_root +
-            ". " + READ_SCOPE + " Report missing access." + message + " your first message with one short sentence naming each skill in backticks "
+            " for Assay skills, others at the path your packet or skill list gives. " + READ_SCOPE + " Report missing access." + message + " your first message with one short sentence naming each skill in backticks "
             "and its purpose, e.g. \"" + ANNOUNCE_EXAMPLE + "\" Omit it for no skills or an exact format "
             "and do not restate it in your report. "
             "For code changes, your report carries its checks as a table `Status | Check | Result`, "
