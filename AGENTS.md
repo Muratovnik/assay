@@ -154,10 +154,11 @@ pinned Playwright into it and runs those suites with neither allowed to be
 missing. Its first run downloads that browser; one it cannot install fails the
 gate in one line naming the Playwright version and the reason.
 
-Prepare and publish a release in one invocation, since Release Kit reuses no check
-result across invocations and a separate `release prepare` makes `release run`
-repeat every gate. On the committed release head, run the two audits first: inside
-the release they come only after the checks.
+A later invocation counts a stage that passed earlier while everything it read is
+unchanged: the audits by themselves, the project checks by `[release.reuse]` in
+`relkit.toml`. When a check starts reading something else, a program, a package or a
+variable, add it there. On the committed release head, run the two audits first:
+inside the release they come only after the checks.
 
 ```text
 relkit audit --owner
@@ -167,7 +168,7 @@ relkit release run VERSION --publish --prepare --plan-hash HASH
 ```
 
 `HASH` is the one `plan` prints. Publishing needs the maintainer's approval of that
-plan. Use a separate `release prepare` only to inspect a candidate that is not yet
+plan. Use a separate `release prepare` to inspect a candidate that is not yet
 approved.
 
 Generated client manifests, profile adapters and the skills index are produced by

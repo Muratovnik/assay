@@ -65,3 +65,32 @@ smoke = [["{python}", "-B", "tools/release_check.py", "--environment", "{temp}/t
 smoke_platforms = ["linux", "win32"]
 require_guard = true
 owner_audit = true
+
+# What the two checks read besides the commit. While all of it is unchanged, a later
+# `release run` or `resume` counts their earlier pass instead of running them again,
+# so a new input of the checks belongs here. The requirements pin direct packages
+# only, so what is installed is listed rather than taken from the commit; the list
+# also names the Playwright that chooses the browser.
+[release.reuse]
+tools = [
+  ["{python}", "--version"],
+  ["{python}", "-B", "tools/release_check.py", "--", "--version"],
+  ["git", "--version"],
+]
+dependencies = [
+  ["{python}", "-B", "tools/release_check.py", "--",
+   "-m", "pip", "list", "--format=freeze", "--disable-pip-version-check"],
+  ["{python}", "-B", "tools/routing_check.py", "--packages"],
+]
+environment = [
+  "ASSAY_REQUIRE_SCANNER_CONTROLS",
+  "ASSAY_ROUTING_CONFIG",
+  "ASSAY_TOOLS_PYTHON",
+  "AUDIT_EVAL_TEST_TMP",
+  "LOCALAPPDATA",
+  "PYTHONPATH",
+  "RELKIT_CACHE_DIR",
+  "REQUIRE_ROUTING_INTEGRATIONS",
+  "ROUTE_CHROMIUM_EXECUTABLE",
+  "XDG_CACHE_HOME",
+]

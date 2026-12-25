@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 
@@ -225,6 +227,26 @@ class RoutingGate(unittest.TestCase):
         for name in named:
             self.assertTrue((rc.ROOT / name).is_file(), name)
         self.assertEqual(arguments[-2:], ["--", "tools/routing_check.py"])
+
+    def test_the_package_list_comes_from_the_same_environment_and_runs_no_suite(self):
+        with mock.patch.object(gate.release_check, "main", return_value=0) as build:
+            self.assertEqual(0, gate.main())
+            self.assertEqual(0, gate.main(["--packages"]))
+        suites, packages = (call.args[0] for call in build.call_args_list)
+        start = packages.index("--")
+        self.assertEqual(suites[:start], packages[:start])
+        self.assertEqual(["-m", "pip", "list"], packages[start + 1:start + 4])
+
+    def test_every_variable_the_checks_read_is_declared_for_a_reused_result(self):
+        # An undeclared one would let a release count checks that ran under another value.
+        declared = tomllib.loads((rc.ROOT / "relkit.toml").read_text("utf-8"))["release"]["reuse"]["environment"]
+        read = set()
+        for directory in ("tools", "hooks", "skills"):
+            for path in (rc.ROOT / directory).rglob("*.py"):
+                read.update(re.findall(r"environ(?:\.get\(|\[)\s*[\"']([A-Z][A-Z_]+)[\"']", path.read_text("utf-8")))
+        self.assertIn("ASSAY_REQUIRE_SCANNER_CONTROLS", read)
+        # CHECK_LOG is a test's own, set for the stand-in program that reads it.
+        self.assertEqual({"CHECK_LOG"}, read - set(declared))
 
     def test_the_browser_goes_into_the_environment_and_the_suites_require_it(self):
         self.assertEqual(0, self.run_inside())

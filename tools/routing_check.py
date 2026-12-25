@@ -12,6 +12,8 @@ names the Playwright version and the reason. Nothing is installed elsewhere.
 """
 from __future__ import annotations
 
+import argparse
+from collections.abc import Sequence
 import importlib.metadata
 import os
 from pathlib import Path
@@ -34,6 +36,8 @@ REQUIREMENTS = (
     SCRIPTS / "requirements-browser.txt",
 )
 ENTRY = "tools/routing_check.py"
+# Without the version check, whose notice would change the list from day to day.
+PACKAGES = ("-m", "pip", "list", "--format=freeze", "--disable-pip-version-check")
 # The suites the hosted routing workflow runs: every benchmark module with the
 # real browser and SDK required, then the routing modules with the SDK present.
 SUITES: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -94,17 +98,22 @@ def run_suites(variables: dict[str, str]) -> int:
     return 0
 
 
-def main() -> int:
+def main(argv: Sequence[str] = ()) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--packages", action="store_true",
+                        help="list what the routing environment holds and run no suite")
+    packages = parser.parse_args(list(argv)).packages
     if not inside(ENVIRONMENT):
         # Any interpreter may start the gate; the routing environment runs it.
         arguments = ["--environment", str(ENVIRONMENT)]
         for path in REQUIREMENTS:
             arguments += ["--requirements", path.as_posix()]
-        return release_check.main([*arguments, "--", ENTRY])
+        command = [*PACKAGES] if packages else [ENTRY]
+        return release_check.main([*arguments, "--", *command])
     variables = gate_variables(ENVIRONMENT)
     install_browser(variables)
     return run_suites(variables)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
