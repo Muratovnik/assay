@@ -84,7 +84,7 @@ a few seconds after the push. The checks that must pass are `check (ubuntu-lates
 - There is one `candidate`, and a new push to it cancels the run before it. If someone
   else's check is still running there, wait for it.
 - If a check fails, `main` stays as it was. Fix the commit and push it to `candidate` again.
-- A release commit takes the same path before its tag.
+- A release commit takes the same path before its tag; `relkit release run` does it itself.
 - To land a pull request, merge it locally and check the merge commit this way. The merge
   button makes a commit without checks of its own.
 
