@@ -7,6 +7,33 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.66.0](https://github.com/Muratovnik/assay/compare/v0.65.0...v0.66.0) (2026-12-25)
+
+### Features
+
+* **retrospective:** Confirm a cause by tracing the lost fact or instruction from its first record to the point where it was lost, through every handoff and compaction. List every instruction the user gave and what became of it. Look for earlier decisions that deferred or rejected the same fix, and check whether their condition for returning has been met. ([ca8d442](https://github.com/Muratovnik/assay/commit/ca8d4429e2155caa190cab213135cdbd5121cb8e))
+* **critical-discussion:** Before weighing a choice, look for an earlier decision on it by the name of each option. A search by the suspected symptom misses it. A decision found this way holds only while its own conditions do. ([3d1e1f3](https://github.com/Muratovnik/assay/commit/3d1e1f37a913f8f46d6bff2aea104e68fe4052df))
+* **route-subagents:** Check a document of facts against its source before several workers get it. Each of them copies its errors, and its "there is no such thing" passes for a check. ([f5e0134](https://github.com/Muratovnik/assay/commit/f5e013419a2157138b29e34c61ea90ccec66e8c1))
+* **route-subagents:** Say who repairs after a review. The worker that made the change takes the first repair. After a second failure, or a finding against the approach itself, a new worker gets the current changes marked as not accepted. ([e685631](https://github.com/Muratovnik/assay/commit/e685631767d19db620e1ee9ce7fbc4d1d1a4dda9))
+* **evidence-reviewer:** A premise review now lists every factual mismatch it finds, apart from its three observations. ([fcdb1c5](https://github.com/Muratovnik/assay/commit/fcdb1c5d3573c39231081ab44b849a713a4e898f))
+* **code-change:** Judge a check by its own exit code. `| tail`, `| grep` and `;` hide a failure behind the status of the last command. ([794cbb6](https://github.com/Muratovnik/assay/commit/794cbb6ad2217efb72a42ab74dd9ae6642077c5c))
+* **code-change:** In a Russian reply, the lines about changed tests and an optional proposal have a Russian form. ([bc712bd](https://github.com/Muratovnik/assay/commit/bc712bdd4f552dfee966fb9d36183c753cd58e32))
+* **test-writing:** When a repository, database or environment is slow to build for every test, build it once and give each test a copy. Fail the test that changes the original. ([af20d4d](https://github.com/Muratovnik/assay/commit/af20d4d826c7e8447bc8ce8298121956219093f0))
+* **test-writing:** Keep the machine's own configuration out of the tools a fixture runs. A developer's global Git hooks cost time on every fixture commit and can refuse it. ([4810f6e](https://github.com/Muratovnik/assay/commit/4810f6e49ed5b30f855228bb5c979f7c82cfd58e))
+* **ui-delivery:** A new Playwright helper, `launchBrowser`, names the expected browser build and the ones present when the expected build is missing. It never switches to another build by itself. ([4c1f755](https://github.com/Muratovnik/assay/commit/4c1f755e6c73dc2d62964a372c9af44b471b0488))
+* **technical-writing:** The source section checker notes a link that a new section of the same name would move, and suggests a stable address when there is one. ([39e5eec](https://github.com/Muratovnik/assay/commit/39e5eec61e8aa4053ec84246a04a5ce701087690))
+* **tools:** `check_codex_hooks.py --revision` compares the installed Codex package with a commit without running Git in the package. A Git command there can make Codex withdraw its trust from every hook. ([6776060](https://github.com/Muratovnik/assay/commit/677606030fbc4886e7839ba53a0035c17f55e952))
+* **packaging:** `python -B tools/assay.py package --catalogs <new directory>` builds the packages for the plugin directories from the current commit and checks each one. ([6391408](https://github.com/Muratovnik/assay/commit/63914087f8617a3ce8058af1716c6f71ce395e56)) ([3a7e3c2](https://github.com/Muratovnik/assay/commit/3a7e3c2f03c4958b33a12a4ace86fb3c4973b01d))
+
+### Bug Fixes
+
+* **hooks:** The check on reading a file in full now holds only a claim that speaks of reading. A table that spells codes out in full no longer triggers it. ([5213808](https://github.com/Muratovnik/assay/commit/52138089dd54f5acb5705344f2a56765bec9e73c))
+* **hooks:** The reminder to look for existing solutions no longer reacts to a sentence that names the place examined, such as "in this repository there is no .txt file". ([fd68cb9](https://github.com/Muratovnik/assay/commit/fd68cb9bfe11b64816536f0499a7a0705bb00a0b))
+* **route-subagents:** A worker gets the absolute path of a skill that comes from outside Assay. The start hook used to send it to the Assay skills directory for every skill. ([d44f1be](https://github.com/Muratovnik/assay/commit/d44f1be54eb454777da2aac4dad635baad4a1f67))
+* **route-subagents:** Every worker that may create files gets a scratch directory of its own. Two workers left to choose picked the same path, and the first to finish deleted the other's files. ([e06b44f](https://github.com/Muratovnik/assay/commit/e06b44f40e3a22c3a0c5ae8bae2c1ebd250e8580))
+* **route-subagents:** A packet for a Claude Code worker no longer says how to wait for a long run. The start hook already says it, and the packet's own wording could contradict the hook. ([ea8d32c](https://github.com/Muratovnik/assay/commit/ea8d32c1d6f579ef3225d39b21415d41091f388f))
+* **tools:** The Codex hook check keeps the answer when the app server exits slowly, and names the stage that failed. ([725aa3c](https://github.com/Muratovnik/assay/commit/725aa3c6325d718b6281610820e57b6f36e8af84))
+
 ## [0.65.0](https://github.com/Muratovnik/assay/compare/v0.64.0...v0.65.0) (2026-12-23)
 
 ### Features
