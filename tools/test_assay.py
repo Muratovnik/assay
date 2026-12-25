@@ -610,6 +610,10 @@ class AgentAssetsTests(unittest.TestCase):
             self.assertIn("evidence gap", premise)
             self.assertIn("Zero observations is a valid result", premise)
             self.assertIn("no overall assessment or verdict", premise)
+            # The limit of three is for observations; mismatches with a source go in a list of their own.
+            self.assertIn("list every factual mismatch", premise)
+            self.assertIn("no limit on their number", premise)
+            self.assertIn("then give the list of factual mismatches", projection)
             self.assertIn("When the selected mode requires a verdict, lead with it", projection)
             self.assertNotIn("Lead with the verdict.", projection)
             self.assertIn("an exact artifact or base-to-result snapshot identifier", projection)

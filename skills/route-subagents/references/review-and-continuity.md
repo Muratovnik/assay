@@ -23,7 +23,7 @@ For the existing evidence-reviewer profile:
 | decision_review | Assess a proposed commitment: proceed, change or stop. |
 | acceptance_review | Judge scoped acceptance: ship, fix-first, rethink or inconclusive. |
 | adversarial_review | Investigate one risk: findings and scoped risk status, no ship verdict. |
-| premise_review | Challenge assumptions behind conclusions or recommendations: up to three observations, each with an exact source and one question for the author. Zero is valid. Name evidence gaps and give no overall assessment or verdict. |
+| premise_review | Challenge assumptions behind conclusions or recommendations: up to three observations, each with an exact source and one question for the author. Zero is valid. A separate list, with no limit, names every factual mismatch with a source, each with its exact location there and without nitpicks. Name evidence gaps and give no overall assessment or verdict. |
 
 Missing load-bearing packet inputs return refused. On a valid acceptance
 packet, an established failure yields fix-first or rethink according to whether
