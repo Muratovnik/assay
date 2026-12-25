@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -185,6 +186,7 @@ class NoteTests(unittest.TestCase):
         text = self.context(self.success(self.pre()))
         self.assertIn(MARK + ": this call changes or removes existing lines of a test file (test_app.py).", text)
         self.assertIn("`Tests changed: <tests> — <why>`", text)
+        self.assertIn("`Изменённые тесты:`", text)
         self.assertNotIn(str(self.work), text)
         self.assertLessEqual(len(text[text.index(MARK):]), 360)
         # The next changing edit of the same agent, whatever its tool, gets nothing.
@@ -196,6 +198,13 @@ class NoteTests(unittest.TestCase):
         self.assertIn(MARK, self.context(self.success(self.pre(agent_id="a2"))))
         # Another session starts again.
         self.assertIn(MARK, self.context(self.success(self.pre(session_id="s2"))))
+
+    def test_the_note_names_the_forms_the_skill_asks_for(self):
+        skill = (ROOT / "skills" / changed_tests.SKILL / "SKILL.md").read_text(encoding="utf-8")
+        labels = re.findall(r"`([^`:]+:)", changed_tests.text("test_app.py"))
+        self.assertEqual(["Tests changed:", "Изменённые тесты:"], labels)
+        for label in labels:
+            self.assertIn(f"`{label} <", skill)
 
     def test_each_write_tool_that_drops_or_changes_a_line_counts(self):
         cases = {

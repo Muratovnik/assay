@@ -280,7 +280,8 @@ Write the labels and column names in the reply's language when it is Russian
 (`Проверено`, `Не проверено`, `Статус | Проверка | Итог`) or Chinese (`已验证`,
 `未验证`, `状态 | 检查 | 结果`); in any other language keep the English ones.
 When the change modified or removed
-existing tests, add `Tests changed: <tests> — <why>` under the table. Include the
+existing tests, add `Tests changed: <tests> — <why>` under the table, in a Russian
+reply `Изменённые тесты: <тесты> — <причина>`. Include the
 [reuse line](references/reuse-and-migration.md#report-the-reuse-decision)
 only when a reuse decision was taken: own code written or kept for behavior that
 commonly has an existing implementation, an existing implementation chosen or
@@ -288,7 +289,9 @@ rejected, or a dependency changed. A format, length or language the user set win
 over this table: checks and gaps then shrink to one phrase or a short line, and a
 gap that matters stays. When the work met a concrete unchecked contract
 outside the requested result, you may add `Optional proposal: <missing means> —
-risk: <unchecked contract or input>; not implemented`. Omit it when an existing
+risk: <unchecked contract or input>; not implemented`, in a Russian reply
+`Предложение: <чего не хватает> — риск: <непроверенный контракт или вход>; не
+реализовано`. Omit it when an existing
 check covers that guarantee; a guarantee the result needs is never optional.
 No mandatory new architecture document, metric target or separate reviewer.
 

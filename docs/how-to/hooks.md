@@ -843,8 +843,9 @@ before the owner intervened.
 ### Test note in Claude Code
 
 `code-change` asks a report whose work modified or removed existing tests to name
-them under its checks table: `Tests changed: <tests> — <why>`. The skill says so
-when it loads, the report is written much later, and reports, most often those of
+them under its checks table: `Tests changed: <tests> — <why>`, or
+`Изменённые тесты:` in a Russian reply. The reminder names both forms. The skill
+says so when it loads, the report is written much later, and reports, most often those of
 subagents, left the line out.
 
 Claude Code gets the `test-change-note` reminder with the first successful
