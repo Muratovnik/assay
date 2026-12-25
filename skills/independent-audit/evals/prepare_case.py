@@ -12,7 +12,8 @@ import tempfile
 
 EVAL_ROOT = Path(__file__).resolve().parent
 SKILL_ROOT = EVAL_ROOT.parent
-TOOLS = EVAL_ROOT.parents[2] / "tools"
+# A copy may stand closer to the filesystem root than the checkout's own depth.
+TOOLS = (EVAL_ROOT / "../../../tools").resolve()
 
 
 def plain_path(path):
