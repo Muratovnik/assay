@@ -94,9 +94,11 @@ names check levels (its "Checks" section), that is your role's level, not the
 largest you can start: a worker on one task runs `handoff`, and the whole suite
 runs once on the integrated head, by whoever integrates (`integration`); a change
 to documents alone runs the document checks and no tests. Where it names none,
-its instructions stand as written. A check that passed is not rerun while its
-inputs are unchanged. A small diff is not evidence of low risk, and no new test
-does not mean no verification.
+its instructions stand as written. Judge a check by its own exit code, not by the
+end of the shell line: `| tail`, `| grep` and `;` hide a failure behind the status
+of the last command, and empty filtered output can mean that the check never ran.
+A check that passed is not rerun while its inputs are unchanged. A small diff is
+not evidence of low risk, and no new test does not mean no verification.
 
 For an uncertain choice of checks, a diagnostic versus permanent test, or a
 proposed expansion or repeat of verification, read

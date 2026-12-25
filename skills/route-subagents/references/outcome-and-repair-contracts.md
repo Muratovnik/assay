@@ -76,10 +76,9 @@ DELIVERY
 - Exact changed artifact/diff, verified no-op, or finding set.
 
 ORACLE
-- Command/check, exit code or verdict, and decisive evidence. For a test run,
-  the number of tests the runner reports for each named file or test: zero
-  executed is a failed check, whatever the exit code. Read the exit code of the
-  command itself, not of a pipeline around it.
+- Command/check, its own exit code or verdict, and decisive evidence. For a test
+  run, the number of tests the runner reports for each named file or test: zero
+  executed is a failed check, whatever the exit code.
 
 SOURCE AND IDENTITY
 - Base/result identifiers and exact worker/task identity when exposed.
@@ -87,6 +86,9 @@ SOURCE AND IDENTITY
 UNRESOLVED
 - Missing criteria, changed assumptions, and residual risk.
 ```
+
+Code-change says how to
+[read a check's own exit code](../../code-change/SKILL.md#choose-verification-before-adding-tests).
 
 For a writer expected to deliver working behavior, a failed required check
 prevents completion. For an audit or requested reproduction, a demonstrated
