@@ -24,8 +24,9 @@ TRACKED = {
 
 
 def git(repository: Path, *arguments: str) -> None:
-    # Without this machine's own configuration, whose hooks would run on every fixture commit.
-    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    # Without this machine's own configuration, whose hooks would run on every fixture commit,
+    # and with the locks a release tool may turn off, so that `git status` refreshes the index.
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_OPTIONAL_LOCKS="1")
     subprocess.run(["git", "-C", str(repository), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                     *arguments], check=True, capture_output=True, env=env)
 
