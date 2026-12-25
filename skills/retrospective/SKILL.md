@@ -39,6 +39,10 @@ during the review period, including issues in its tracker. If the source
 changed, follow the transition and count each incident once. Check scope
 and access before interpreting an empty result.
 
+List every instruction the user gave in the work under review and name what
+became of each: done, changed, declined, lost or still open. One that was lost,
+or left open without a reason, is a signal.
+
 ## Form candidates
 
 Classify signals by [friction signals](references/friction-signals.md). Count one
@@ -49,6 +53,9 @@ not promote it into a rule. A cost or quota claim needs an aggregate over the
 period's sessions; a few sessions, however convincing, are a hypothesis. Each
 candidate cites its records — session, message time, commit, task or memory
 entry — and separates the observation, its interpretation and a cause
+hypothesis. Confirm a cause by tracing the fact or instruction from its first
+record to the point where it was lost or misread, through every handoff and every
+context compaction. Comparing only the start and the end leaves the cause a
 hypothesis.
 
 ## Reconcile with what is already in force
@@ -64,6 +71,11 @@ of:
   [skill-evaluation](../skill-evaluation/SKILL.md);
 - **conflicting** — two norms disagree; propose resolving the conflict;
 - **covered and working** — record the evidence that it holds.
+
+Search also for earlier decisions that deferred or rejected a fix for the same
+mechanism, reading inside closed records and not only their titles. Check whether
+the condition for returning to each has been met, and cite the decision in the
+proposal.
 
 A paraphrase of an existing rule does not fix an execution failure. Without a
 trace of what was loaded and applied, the layer stays `unknown`.
