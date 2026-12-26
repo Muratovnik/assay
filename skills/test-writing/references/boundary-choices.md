@@ -14,9 +14,8 @@ implementation detail. These are conditional decisions, not smell-based bans.
 
 ## Structural checks and interaction assertions
 
-An internal class, helper call, private state field or DOM shape usually is not
-the guarantee. Prefer the observable effect at the chosen boundary. Conversely,
-a public type/export, serialization format, published CSS hook or deliberate
+Apply the core decisions in [Choose an informative set](../SKILL.md#choose-an-informative-set).
+A public type/export, serialization format, published CSS hook or deliberate
 architecture rule can be the contract. Explain that connection and exercise a
 valid alternative and prohibited case where useful. Text scans establish text
 properties, not runtime behavior or absence of dynamic use.
@@ -28,10 +27,8 @@ a real obligation; asserting on a stub's own configured answer usually cannot.
 
 ## Doubles and real effects
 
-Use a real dependency when it is safe, controllable and needed for the claim.
-Use a fake, stub or mock to isolate nondeterminism, expense or an error boundary.
-Know which production behavior was removed. An in-memory fake can model domain
-logic without proving disk durability, transaction semantics or vendor fidelity.
+An in-memory fake can model domain logic without proving disk durability,
+transaction semantics or vendor fidelity.
 Reuse contract tests or a safe integration check where that difference matters.
 Do not require a real paid service merely to avoid mocks.
 
@@ -55,11 +52,8 @@ fault into disposable data; keep the normal control and recovery case intact.
 
 ## Identity and lifetime
 
-Choose identity assertions from the consumer's required lifetime. A session-local
-or network identifier can be valid within that session. Require a supported
-durable identifier or GUID only when the consumer must recognize the same entity
-after persistence, reopen or restart. A GUID-shaped value alone does not establish
-that guarantee.
+A session-local or network identifier can be valid within that session.
+A GUID-shaped value alone does not establish durable identity.
 Verify the relevant API semantics and observe the required lifetime through its
 supported consumer path.
 

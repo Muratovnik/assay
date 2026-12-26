@@ -83,6 +83,30 @@ For structural assertions, mocks, UI tests, snapshots, property tests or legacy
 characterization, read [boundary choices](references/boundary-choices.md).
 Use only the applicable techniques; none is a mandatory stack.
 
+Prefer the observable effect at the chosen boundary. An internal helper call,
+state field, DOM shape or text scan is insufficient for a runtime guarantee;
+structural and interaction assertions are valid when the structure, protocol or
+forbidden call itself is part of the contract. Use a real dependency when safe,
+controllable and needed for the claim; use doubles to isolate nondeterminism,
+expense or an error boundary. Identify the production behavior they remove and
+check it separately where it matters. For agreement, exercise actual producer
+output with the supported consumer and retain an independent semantic oracle.
+For delivered packages, exercise the supported entry in a clean consumer when
+missing files, ambient state or drift could invalidate the claim; reuse existing
+delivery evidence when sufficient. For persistence, recovery or identity across
+lifetimes, observe the supported read, reopen or retry path required by the
+consumer. Require durable identifiers only when the consumer needs durable identity.
+
+In UI tests choose stable user-facing roles/names or explicit test hooks and
+observe application-driven state changes before helpers can repair them. Use
+reviewed focused snapshots for representation; text or DOM snapshots cannot
+establish rendered appearance and screenshots cannot establish behavior or
+saved state. Use properties with independently justified invariants and verify
+the generated inputs reach the intended domain. Keep a concrete example and a
+minimized counterexample. Agreement between production components alone does
+not establish external correctness. Characterization preserves observed
+compatibility with the consumer and undecided intent explicitly recorded.
+
 For generated or dynamically compiled harness code, installed API semantics or
 staged runtime checks, use available code-change's
 [runtime boundaries](../code-change/references/runtime-boundaries.md) for input,

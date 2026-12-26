@@ -68,8 +68,31 @@ changes. Complete necessary in-scope repairs without inventing approval gates.
 For an explicit plan or consequential sequencing, dependencies or handoff, use
 available [implementation-planning](../implementation-planning/SKILL.md) with the
 scope, inspected consumers, shared contracts and required checks established here.
-Planning sequences the work; boundary decisions follow the next section, and a
+Planning sequences the work; boundary decisions follow the relevant sections, and a
 plan-only request grants no implementation authority.
+
+### Vue components and reactive state
+
+For Vue components, reactive state or composables, keep the component's rendered
+purpose and coordinated operations legible. Extract a child for a coherent UI
+interaction and keep composition with the parent; avoid forwarding-only layers.
+Use a composable for reusable or independently owned reactive behavior and
+lifecycle, with a focused interface for dependencies, returned state, mutations
+and cleanup. Pure transformations can remain ordinary functions. Trace
+important operations through UI,
+state and domain owners and follow the project's import contract.
+
+Prefer minimal authoritative state and computed derivations; use watchers for
+effects or necessary synchronization with an explicit reason. Drafts, caches and
+external synchronization need a reconciliation contract. Use explicit
+props/events and identify the provider and mutation actions of injected state.
+Check per-instance, shared and SSR request lifetimes, cleanup, stale async
+completion and the relevant Vue version. Keep component styles with the
+component by default; extract shared styles for real shared consumers. An
+external scoped stylesheet can be legitimate under a project convention.
+Preserve component contracts, including scoping and build behavior, while
+extracting. Read [Vue structure](references/vue-structure.md)
+for the implementation detail and exceptions before making these changes.
 
 ## Choose verification before adding tests
 
@@ -204,8 +227,6 @@ continuation procedure linked there.
 - For TypeScript/Vue style choices, read the
   [conventions profile](references/typescript-vue-conventions.md). Its adoption
   boundary matters; it is not a universal language standard.
-- For Vue components, reactive state or composables, read
-  [Vue structure](references/vue-structure.md).
 - For quality-tool changes, relocated files, or claims that checks enforce a
   rule, read [effective quality checks](references/effective-quality-checks.md).
 - For test changes, use [test-writing](../test-writing/SKILL.md), including its
