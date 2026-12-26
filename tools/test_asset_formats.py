@@ -8,7 +8,7 @@ from pathlib import Path
 
 from tools import assay as aa
 from tools.asset_formats import yaml_mapping
-from tools.test_assay import write_fixture
+from tools.test_assay import HardLinkCase, write_fixture
 
 
 class MetadataFormatTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class MetadataFormatTests(unittest.TestCase):
             self.assertEqual([], aa.skill_problems(path, asset, root))
 
 
-class UninstallBoundaryTests(unittest.TestCase):
+class UninstallBoundaryTests(HardLinkCase):
     def test_uninstall_does_not_require_publication_cleanliness(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root, home = Path(directory) / "source", Path(directory) / "home"

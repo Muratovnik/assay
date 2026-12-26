@@ -15,7 +15,7 @@ from pathlib import Path
 
 from tools import assay as aa
 from tools.skill_resources import selection_problems
-from tools.test_assay import README_TABLES, readme_with_rows, write_fixture
+from tools.test_assay import README_TABLES, readme_with_rows, require_hard_links, write_fixture
 from tools.test_skill_resources import skill
 
 
@@ -59,6 +59,7 @@ class AuditRegressionTests(unittest.TestCase):
             self.assertTrue(selection_problems(root, {"first", "second"}))
 
     def test_uninstall_rejects_redirected_sources_without_removal(self) -> None:
+        require_hard_links()
         for kind in ("catalog", "profile", "nested-skill-resource"):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
                 parent = Path(directory)

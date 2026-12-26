@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import errno
+import functools
 import json
 import os
 import shutil
@@ -160,6 +162,103 @@ def add_explicit_skill(root: Path) -> None:
     for name in README_TABLES:
         with (root / name).open("a", encoding="utf-8", newline="\n") as readme:
             readme.write(readme_row("explicit-example"))
+
+
+class FixtureEnvironmentError(RuntimeError):
+    """This run's environment refuses what the fixtures need, before any code under test."""
+
+
+@functools.cache
+def hard_link_refusal() -> str:
+    """Why a file made in a temporary directory cannot be hard-linked here, or "".
+
+    The installer publishes an adapter through a hard link. A sandbox can let a test
+    create that file and refuse to link it, and some volumes have no hard links. The
+    three calls are those of the tests and the installer, without its code.
+    """
+    step = "create a temporary directory"
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
+            step = f"write a file in {directory}"
+            source = Path(directory) / "source"
+            source.write_bytes(b"")
+            step = f"hard-link a file in {directory}"
+            os.link(source, Path(directory) / "link")
+    except OSError as error:
+        return f"cannot {step}: {error}"
+    return ""
+
+
+def require_hard_links() -> None:
+    """Fail, never skip: a test that did not run has not checked the installer."""
+    if refusal := hard_link_refusal():
+        raise FixtureEnvironmentError(
+            f"the environment, not the installer, stopped these tests: {refusal}"
+        )
+
+
+class HardLinkCase(unittest.TestCase):
+    """Tests that install adapters: where that cannot work, one error stands for the class."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        require_hard_links()
+
+
+class HardLinkCaseTests(unittest.TestCase):
+    def outcome(self, link: mock.Mock) -> tuple[unittest.TestResult, list[str]]:
+        """Run two installer tests and an independent one with `link` as os.link."""
+        ran: list[str] = []
+
+        class Installer(HardLinkCase):
+            def install(self) -> None:
+                ran.append("installer")
+                with tempfile.TemporaryDirectory() as directory:
+                    aa.atomic_create(Path(directory) / "adapter", b"")
+
+            test_first = test_second = install
+
+        class Independent(unittest.TestCase):
+            def test_other(self) -> None:
+                ran.append("independent")
+
+        load = unittest.defaultTestLoader.loadTestsFromTestCase
+        result = unittest.TestResult()
+        hard_link_refusal.cache_clear()
+        self.addCleanup(hard_link_refusal.cache_clear)
+        with mock.patch.object(os, "link", link):
+            unittest.TestSuite([load(Installer), load(Independent)]).run(result)
+        return result, ran
+
+    def test_a_refused_link_is_one_named_error_and_other_tests_run(self) -> None:
+        for refusal in (
+            PermissionError(errno.EACCES, "Access is denied"),
+            OSError(errno.ENOTSUP, "the volume has no hard links"),
+        ):
+            with self.subTest(refusal=refusal):
+                link = mock.Mock(side_effect=refusal)
+                result, ran = self.outcome(link)
+                self.assertEqual(["independent"], ran)
+                self.assertEqual(1, link.call_count)
+                self.assertEqual([], result.skipped)
+                [(_, report)] = result.errors
+                self.assertIn("FixtureEnvironmentError: the environment, not the", report)
+                self.assertIn(str(refusal), report)
+
+    def test_a_link_that_works_lets_the_installer_tests_run(self) -> None:
+        result, ran = self.outcome(mock.Mock(return_value=None))
+        self.assertEqual(["installer", "installer", "independent"], ran)
+        self.assertTrue(result.wasSuccessful())
+
+    def test_a_failure_of_the_installer_itself_stays_its_own(self) -> None:
+        fault = PermissionError(errno.EACCES, "refused to the installer")
+        result, ran = self.outcome(mock.Mock(side_effect=[None, fault, fault]))
+        self.assertEqual(["installer", "installer", "independent"], ran)
+        self.assertEqual(2, len(result.errors))
+        for _, report in result.errors:
+            self.assertIn("refused to the installer", report)
+            self.assertNotIn("FixtureEnvironmentError", report)
 
 
 class AgentAssetsTests(unittest.TestCase):
@@ -531,15 +630,6 @@ class AgentAssetsTests(unittest.TestCase):
             "otherwise the primary runs it directly", operations_words
         )
 
-    def test_current_catalog_installs_without_its_retired_skills(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            home = Path(directory)
-            aa.install_links(aa.ROOT, home)
-            self.assertFalse((home / ".agents/skills/orchestrated-delivery").exists())
-            self.assertFalse((home / ".claude/skills/avoid-ai-design").exists())
-            self.assertTrue((home / ".agents/skills/route-subagents/SKILL.md").is_file())
-            aa.uninstall_links(aa.ROOT, home)
-
     def test_catalog_rejects_compatibility_paths_and_system_targets(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -765,6 +855,74 @@ class AgentAssetsTests(unittest.TestCase):
                 )
             )
 
+    def test_install_preflight_refuses_a_real_directory_without_partial_writes(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, home = base / "source", base / "home"
+            root.mkdir()
+            home.mkdir()
+            write_fixture(root)
+            foreign = home / ".claude/skills/route-subagents"
+            foreign.mkdir(parents=True)
+            (foreign / "foreign.txt").write_text("keep\n", encoding="utf-8")
+            with self.assertRaisesRegex(aa.ContractError, "refused foreign targets"):
+                aa.install_links(root, home)
+            self.assertFalse(aa.lexists(home / ".agents/skills/route-subagents"))
+            self.assertEqual(
+                "keep\n", (foreign / "foreign.txt").read_text(encoding="utf-8")
+            )
+
+    def test_install_preflight_refuses_a_foreign_link(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, home, foreign_source = (
+                base / "source",
+                base / "home",
+                base / "foreign",
+            )
+            root.mkdir()
+            home.mkdir()
+            foreign_source.mkdir()
+            write_fixture(root)
+            target = home / ".agents/skills/route-subagents"
+            target.parent.mkdir(parents=True)
+            os.symlink(foreign_source, target, target_is_directory=True)
+            with self.assertRaisesRegex(aa.ContractError, "refused foreign targets"):
+                aa.install_links(root, home)
+            self.assertTrue(aa.same_path(aa.link_destination(target), foreign_source))
+            self.assertFalse((home / ".codex/agents/evidence-reviewer.toml").exists())
+
+    def test_linked_parent_is_rejected_before_any_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            root, home, foreign_parent = (
+                base / "source",
+                base / "home",
+                base / "foreign",
+            )
+            root.mkdir()
+            home.mkdir()
+            foreign_parent.mkdir()
+            write_fixture(root)
+            os.symlink(foreign_parent, home / ".agents", target_is_directory=True)
+            with self.assertRaisesRegex(aa.ContractError, "ancestor"):
+                aa.install_links(root, home)
+            self.assertFalse((home / ".codex/agents/evidence-reviewer.toml").exists())
+            self.assertEqual([], list(foreign_parent.iterdir()))
+
+
+class InstallerTests(HardLinkCase):
+    def test_current_catalog_installs_without_its_retired_skills(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            aa.install_links(aa.ROOT, home)
+            self.assertFalse((home / ".agents/skills/orchestrated-delivery").exists())
+            self.assertFalse((home / ".claude/skills/avoid-ai-design").exists())
+            self.assertTrue((home / ".agents/skills/route-subagents/SKILL.md").is_file())
+            aa.uninstall_links(aa.ROOT, home)
+
     def test_install_and_uninstall_touch_only_exact_entries(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
@@ -936,63 +1094,6 @@ class AgentAssetsTests(unittest.TestCase):
             removed = aa.uninstall_links(root, home, ["codex"], ["profile"])
             self.assertTrue(all(action.startswith("REMOVED ") for action in removed))
             self.assertTrue(aa.lexists(home / ".claude/skills/route-subagents"))
-
-    def test_install_preflight_refuses_a_real_directory_without_partial_writes(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
-            root, home = base / "source", base / "home"
-            root.mkdir()
-            home.mkdir()
-            write_fixture(root)
-            foreign = home / ".claude/skills/route-subagents"
-            foreign.mkdir(parents=True)
-            (foreign / "foreign.txt").write_text("keep\n", encoding="utf-8")
-            with self.assertRaisesRegex(aa.ContractError, "refused foreign targets"):
-                aa.install_links(root, home)
-            self.assertFalse(aa.lexists(home / ".agents/skills/route-subagents"))
-            self.assertEqual(
-                "keep\n", (foreign / "foreign.txt").read_text(encoding="utf-8")
-            )
-
-    def test_install_preflight_refuses_a_foreign_link(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
-            root, home, foreign_source = (
-                base / "source",
-                base / "home",
-                base / "foreign",
-            )
-            root.mkdir()
-            home.mkdir()
-            foreign_source.mkdir()
-            write_fixture(root)
-            target = home / ".agents/skills/route-subagents"
-            target.parent.mkdir(parents=True)
-            os.symlink(foreign_source, target, target_is_directory=True)
-            with self.assertRaisesRegex(aa.ContractError, "refused foreign targets"):
-                aa.install_links(root, home)
-            self.assertTrue(aa.same_path(aa.link_destination(target), foreign_source))
-            self.assertFalse((home / ".codex/agents/evidence-reviewer.toml").exists())
-
-    def test_linked_parent_is_rejected_before_any_write(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
-            root, home, foreign_parent = (
-                base / "source",
-                base / "home",
-                base / "foreign",
-            )
-            root.mkdir()
-            home.mkdir()
-            foreign_parent.mkdir()
-            write_fixture(root)
-            os.symlink(foreign_parent, home / ".agents", target_is_directory=True)
-            with self.assertRaisesRegex(aa.ContractError, "ancestor"):
-                aa.install_links(root, home)
-            self.assertFalse((home / ".codex/agents/evidence-reviewer.toml").exists())
-            self.assertEqual([], list(foreign_parent.iterdir()))
 
     def test_uninstall_refuses_modified_adapter_before_removing_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

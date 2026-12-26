@@ -7,7 +7,7 @@ import unittest
 from unittest import mock
 
 from tools import assay as aa
-from tools.test_assay import write_fixture
+from tools.test_assay import HardLinkCase, write_fixture
 
 
 def observed(home: Path) -> dict[str, tuple[str, object]]:
@@ -21,7 +21,7 @@ def observed(home: Path) -> dict[str, tuple[str, object]]:
     return result
 
 
-class LifecycleSequenceTests(unittest.TestCase):
+class LifecycleSequenceTests(HardLinkCase):
     def test_each_entry_failure_restores_observed_owned_vector(self) -> None:
         for operation in ("install", "uninstall"):
             for phase in ("before", "after"):
