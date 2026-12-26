@@ -434,12 +434,15 @@ def antigravity_logo(data: bytes) -> bytes:
         return svg.toxml(encoding="utf-8")
 
 
-def agent_plugin_files(root: Path, sources: list[Path], manifest: bytes, antigravity: bytes,
+def agent_plugin_files(root: Path, sources: list[Path], manifest: bytes, antigravity: bytes, commit: str,
                        ) -> dict[str, bytes]:
     """The skills-only package as a folder, for directories that read it from Git."""
     files = package_files(root, sources, manifest)
     data = json.loads(manifest)
     interface = data["extensions"]["com.openai"]["interface"]
+    privacy = "docs/skills-privacy.md"
+    if not source_file(root, privacy, None).decode("utf-8").strip():
+        raise ContractError(f"empty privacy policy: {privacy}")
     lines = [
         f"# {interface['displayName']}", "",
         data["description"], "",
@@ -449,6 +452,10 @@ def agent_plugin_files(root: Path, sources: list[Path], manifest: bytes, antigra
         "give your agent the relevant tests, patch or migration requirements.",
         "Try one of these requests.", "",
         *(f"- {prompt}" for prompt in interface["defaultPrompt"]), "",
+        "## Support and privacy", "",
+        f"For help with Assay, open a [GitHub issue]({interface['supportURL']}). "
+        "Do not include private code, personal data or credentials.", "",
+        f"[Privacy policy]({data['repository']}/blob/{commit}/{privacy})", "",
         "## Skills", "",
         *(f"- [{skill.name}](skills/{skill.name}/SKILL.md)" for skill in sorted(sources)), "",
         "[MIT license](LICENSE)", "",
@@ -489,7 +496,7 @@ def write_catalogs(repository: Path, commit: str, source: Path, sources: list[Pa
     skills = {item.name for item in sources}
     folders = {
         "claude": claude_files(source, sources, version),
-        "agent-plugin": agent_plugin_files(source, sources, manifest, antigravity),
+        "agent-plugin": agent_plugin_files(source, sources, manifest, antigravity, commit),
     }
     with new_directory(output, source) as staging:
         write_package(source, sources, manifest, staging / OPENAI_ZIP)

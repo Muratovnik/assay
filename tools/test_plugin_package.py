@@ -137,6 +137,7 @@ class CatalogTests(unittest.TestCase):
         self.write("docs/images/assay-mark.svg", b'<svg width="512" height="512"/>\n')
         self.write("docs/images/assay-mark.png", self.png(1024, 1024))
         self.write("docs/guide.md", b"# Guide\n\n## Setup\n")
+        self.write("docs/skills-privacy.md", b"# Privacy policy\n\nData use.\n")
         self.write("hooks/runtime/cli.py", b"# entry point\n")
         self.write("skills/route-subagents/evals/cases.json", b"{}\n")
         with (self.root / "README.md").open("ab") as readme:
@@ -235,6 +236,13 @@ class CatalogTests(unittest.TestCase):
         self.output = self.root / "dist/clean"
         self.build()
 
+    def test_agent_plugin_requires_a_privacy_notice_in_the_source_commit(self) -> None:
+        self.write("docs/skills-privacy.md", b" \n")
+        self.commit()
+        with self.assertRaisesRegex(assay.ContractError, "empty.*docs/skills-privacy.md"):
+            self.build()
+        self.assertFalse(self.output.exists())
+
     def test_agent_plugin_folder_adds_a_readme_and_manifest_to_the_openai_files(self) -> None:
         self.write("skills/route-subagents/references/guide.md", b"# Routing guide\n")
         with (self.skill / "SKILL.md").open("ab") as skill:
@@ -248,6 +256,11 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("skills only", readme)
         self.assertNotIn("# Fixture", readme)
         self.assertIn("(skills/route-subagents/SKILL.md)", readme)
+        repository = "https://github.com/Muratovnik/assay"
+        commit = self.git("rev-parse", "HEAD")
+        self.assertIn(f"[Privacy policy]({repository}/blob/{commit}/docs/skills-privacy.md)", readme)
+        self.assertIn(f"For help with Assay, open a [GitHub issue]({repository}/issues). "
+                      "Do not include private code, personal data or credentials.", readme)
         self.assertEqual(b"# Routing guide\n", files["skills/route-subagents/references/guide.md"])
         self.assertEqual({"README.md", ".antigravity-plugin/plugin.json", "assets/logo.svg"},
                          files.keys() - openai.keys())

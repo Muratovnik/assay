@@ -194,7 +194,7 @@ python -B tools/assay.py package --catalogs dist/catalogs
 | --- | --- |
 | `assay-openai.zip` | The [OpenAI package](#openai-directory-package) |
 | `claude/` | Skills, hooks, both agent profiles, README, license and icon for the Claude directory |
-| `agent-plugin/` | The OpenAI package files, a README with example requests and links to the bundled skills, and an Antigravity manifest and icon |
+| `agent-plugin/` | The OpenAI package files, a README with example requests and links to the bundled skills, support and [privacy policy](skills-privacy.md), and an Antigravity manifest and icon |
 | `catalogs.json` | The version, the commit, the Git tree of the two folders, and for every directory what it is given, the documents that say so and the date they were read |
 
 `CATALOGS` in `tools/plugin_package.py` is the source of that list. Cursor and
@@ -230,6 +230,10 @@ git fetch origin catalog-dist
 git commit-tree <tree> -p origin/catalog-dist -m "build: catalog packages for v<version>"
 git push origin <new commit>:refs/heads/catalog-dist
 ```
+
+The package README links to the privacy policy at the source commit. Before
+[submitting to Kiro](https://kiro.dev/registry/submit/?type=power), open that link
+and the GitHub Issues link from the published folder while signed out.
 
 The push needs the maintainer's approval, like the release. A directory that asks for
 a fixed revision gets the full id of the new commit. To check the published branch,
