@@ -77,10 +77,19 @@ MIN_PROSE = 40
 # claim about the landscape names what is absent; "no test selected", "committed nowhere"
 # and "none of them ran" are facts about the work, so a common negation needs that noun.
 SOLUTION = re.compile(
-    r"\b(?:skills?|tools?|solutions?|librar(?:y|ies)|packages?|plugins?|mods?|extensions?|alternatives?"
+    r"\b(?:skills?|tools?|trackers?|solutions?|librar(?:y|ies)|packages?|plugins?|mods?|extensions?|alternatives?"
     r"|implementations?|projects?|products?|frameworks?|services?|options?|candidates?|utilit(?:y|ies)|apps?)\b"
     r"|навык|инструмент|решени|библиотек|пакет|плагин|\bмод(?:а|ы|ов)?\b|расширени|аналог|альтернатив|реализаци"
-    r"|проект|продукт|фреймворк|сервис|вариант|кандидат|утилит|приложени", re.I)
+    r"|проект|продукт|фреймворк|сервис|вариант|кандидат|утилит|приложени|\bтрекер\w*\b", re.I)
+# Current use of a specific object can describe the work. Keep candidate lists and capability claims.
+CURRENT_USE = re.compile(
+    r"(?:\bни один (?:инструмент|трекер) (?:(?:его|е[её]|их) (?:пока|ещ[её]) не использует"
+    r"|(?:пока|ещ[её]) не использует (?:его|е[её]|их))"
+    r"|\bnone of the (?:tools|trackers) (?:uses? (?:it|them) yet|(?:has|have) used (?:it|them) yet))"
+    r"(?=\s*[.!]?\s*$)", re.I)
+CANDIDATE_SET = re.compile(
+    r"\b(?:среди|найденных|из всех|кандидатов|альтернатив"
+    r"|among|of (?:all|the|these|those)|candidates|alternatives|found(?! an?\b))\b", re.I)
 ABSENCE = re.compile(
     r"\bnothing (?:like (?:this|that|it)|similar|comparable)\b|\bnot aware of any\b"
     r"|\bтакого нет\b|\bничего (?:подобного|похожего)|\bнет (?:ни )?(?:готов|существующ|подобн)"
@@ -149,8 +158,13 @@ def _claims(line):
         subject = before + sentence if ANAPHOR.search(sentence) else sentence
         before = sentence + " "
         absent = ABSENCE.search(sentence) or (SOLUTION.search(subject) and NEGATION.search(sentence))
-        if (absent and not SUPPOSED.search(sentence[:absent.start()])
-                and (EVERYWHERE.search(sentence) or not SCOPED.search(sentence))):
+        if not absent or SUPPOSED.search(sentence[:absent.start()]):
+            continue
+        if EVERYWHERE.search(sentence):
+            return True
+        if CURRENT_USE.match(sentence, absent.start()) and not CANDIDATE_SET.search(sentence, 0, absent.start()):
+            continue
+        if not SCOPED.search(sentence):
             return True
     return False
 
