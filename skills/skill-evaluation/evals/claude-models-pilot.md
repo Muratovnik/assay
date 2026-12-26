@@ -154,3 +154,59 @@ command and left a test with a placeholder value that fails. It reported both.
 The 12 paired runs cost 1.02 USD; selection and permission smoke runs added
 0.03 USD. One run per cell and coordinator grading still apply: this round shows
 two single-run differences, not a measured improvement.
+
+## Assay 0.27.1 pilot reruns, 2026-11-01
+
+The two October 2026 pilots compared Claude Code with its bundled skills (A)
+against the same client with Assay 0.27.1 added (B). The first pilot covered
+three assessment tasks on Haiku, Sonnet and Opus 5.5 at medium effort. The
+second added two Python change tasks on the same models and six baseline
+screening runs.
+
+The original working directories had condition names in their paths, and
+the skill condition could see the path of a live plugin installation. The
+directories were outside any Git repository, so the client did not receive
+the surrounding project's Git context.
+
+All 36 original runs were repeated using randomly named working directories,
+one neutral Git commit per directory and a copy of the same Assay 0.27.1
+tree under a neutral path. Task inputs were byte-identical, the models stayed
+at medium effort, and both pilots retained their original `--open` setting.
+The reruns cost $1.42 at reported API rates.
+
+The original and repeated samples were evaluated blindly with Opus 5.5
+at high effort, using the November campaign rubric, absolute scores and
+pairwise comparisons in both presentation orders. A win required agreement
+between the two orders. Net B win share is B wins minus A wins, divided by
+the number of pairs. Evaluation cost $1.57 at reported API rates.
+
+| Pilot | Pairs | Original net B win share | Rerun net B win share |
+| --- | ---: | ---: | ---: |
+| Assessment tasks | 9 | +0.33 | 0.00 |
+| Python changes | 6 | +0.83 | +0.50 |
+
+The deterministic findings were as follows.
+
+- Assessment tasks retained the same skill selection in six of nine B runs.
+  The code-change skill again failed to activate for one assessment task.
+  The adverse result from the corresponding original Haiku run did not
+  recur. The assessment pilot still demonstrated no improvement.
+- For the two Python change tasks, checking for a failing test before the
+  fix and checking behavior across processes gave the same result in every
+  one of the 12 condition/task/model combinations. Both original advantages
+  for B recurred. The Opus run executed a failing test before its fix, and
+  the Sonnet run checked behavior across processes.
+- All six baseline screening runs passed their checks in both the original
+  and repeated samples.
+
+The original samples favored B more strongly in the pairwise evaluation.
+The winner changed in four of nine assessment pairs and three of six
+Python-change pairs between the original and rerun. With only one run per
+condition/task/model combination in each sample, the data cannot separate
+the effect of exposed condition cues from ordinary run-to-run variance.
+Whether the models noticed the exposed paths is also unknown. Of 183
+recorded reasoning blocks, 181 were empty.
+
+The reruns preserve the limited original conclusions. Improvement on the
+assessment tasks remains unestablished. The specific process advantages
+on the two Python changes persisted.
