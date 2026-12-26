@@ -10,6 +10,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 from tools import assay, plugin_package
 from tools.test_assay import write_fixture
@@ -215,6 +216,8 @@ class CatalogTests(unittest.TestCase):
             "repository: .cursor-plugin/plugin.json: version '0.9.0'": (
                 ".cursor-plugin/plugin.json", assay.json_document({"name": "assay", "version": "0.9.0"})),
             "found 1024x512": ("docs/images/assay-mark.png", self.png(1024, 512)),
+            "Antigravity expects a square logo": (
+                "docs/images/assay-mark.svg", b'<svg width="127" height="127"/>'),
         }
         self.commit()
         clean = self.git("rev-parse", "HEAD")
@@ -233,17 +236,42 @@ class CatalogTests(unittest.TestCase):
         self.build()
 
     def test_agent_plugin_folder_adds_a_readme_and_manifest_to_the_openai_files(self) -> None:
+        self.write("skills/route-subagents/references/guide.md", b"# Routing guide\n")
+        with (self.skill / "SKILL.md").open("ab") as skill:
+            skill.write(b"\n[Guide](references/guide.md)\n")
         self.commit()
         self.build()
         files = self.contents(self.output / "agent-plugin")
         with zipfile.ZipFile(self.output / "assay-openai.zip") as archive:
             openai = {name: archive.read(name) for name in archive.namelist()}
-        self.assertEqual({"README.md", ".antigravity-plugin/plugin.json"}, files.keys() - openai.keys())
+        readme = files["README.md"].decode("utf-8")
+        self.assertIn("skills only", readme)
+        self.assertNotIn("# Fixture", readme)
+        self.assertIn("(skills/route-subagents/SKILL.md)", readme)
+        self.assertEqual(b"# Routing guide\n", files["skills/route-subagents/references/guide.md"])
+        self.assertEqual({"README.md", ".antigravity-plugin/plugin.json", "assets/logo.svg"},
+                         files.keys() - openai.keys())
         self.assertEqual(openai, {name: files[name] for name in openai})
-        # Fields the Antigravity marketplace requires: https://antigravity.google/docs/build-plugins/
+        root = json.loads(files["plugin.json"])
+        common = {"name", "version", "author", "homepage", "repository", "license", "keywords"}
+        self.assertEqual(common | {"$schema", "description", "extensions"}, root.keys())
+        self.assertEqual("https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", root["$schema"])
+        self.assertTrue(root["author"]["name"])
+        self.assertIn("testing", root["keywords"])
         manifest = json.loads(files[".antigravity-plugin/plugin.json"])
+        self.assertEqual(common | {"$schema", "description", "displayName", "logo", "suggestedPrompts"},
+                         manifest.keys())
+        self.assertEqual("https://antigravity.google/schemas/v1/plugin.json", manifest["$schema"])
+        for key in common:
+            self.assertEqual(root[key], manifest[key], key)
         for key in ("name", "displayName", "description", "version", "logo", "suggestedPrompts", "author"):
             self.assertTrue(manifest.get(key), key)
+        self.assertEqual(root["extensions"]["com.openai"]["interface"]["defaultPrompt"],
+                         manifest["suggestedPrompts"])
+        for prompt in manifest["suggestedPrompts"]:
+            self.assertIn(prompt, readme)
+        logo = ElementTree.fromstring(files[manifest["logo"].removeprefix("./")])
+        self.assertEqual("-64 -64 640 640", logo.get("viewBox"))
 
     def test_two_builds_match_and_the_tree_is_what_a_release_commits(self) -> None:
         self.commit()

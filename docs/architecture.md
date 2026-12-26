@@ -194,7 +194,7 @@ python -B tools/assay.py package --catalogs dist/catalogs
 | --- | --- |
 | `assay-openai.zip` | The [OpenAI package](#openai-directory-package) |
 | `claude/` | Skills, hooks, both agent profiles, README, license and icon for the Claude directory |
-| `agent-plugin/` | The files of the OpenAI package with the README and an Antigravity manifest, for directories that read an [Agent Plugins](https://agent-plugins.org/) folder from Git |
+| `agent-plugin/` | The OpenAI package files, a README with example requests and links to the bundled skills, and an Antigravity manifest and icon |
 | `catalogs.json` | The version, the commit, the Git tree of the two folders, and for every directory what it is given, the documents that say so and the date they were read |
 
 `CATALOGS` in `tools/plugin_package.py` is the source of that list. Cursor and
@@ -204,9 +204,15 @@ builds nothing for them.
 The command reads the files of the current commit, so a local draft or a changed
 line ending cannot reach a package. It stops on a wrong version, a missing file
 that a manifest, a hook or a document names, test material, and a Claude directory
-limit. README links to files outside a folder point at the release tag. Two builds
-of one commit are identical. `claude plugin validate --strict dist/catalogs/claude`
-runs the client's own checks.
+limit. The Claude README links to files outside the folder at the release tag.
+Two builds of one commit are identical.
+
+Awesome Copilot and Kiro read the [Agent Plugins](https://agent-plugins.org/)
+manifest at `agent-plugin/plugin.json`. Antigravity reads
+`agent-plugin/.antigravity-plugin/plugin.json`. Both manifests use the same
+`skills/` directory. To run the clients' own checks with their CLIs installed,
+use `claude plugin validate --strict dist/catalogs/claude` and
+[`agy plugin validate --strict dist/catalogs/agent-plugin`](https://antigravity.google/docs/build-plugins/).
 
 ### Delivery branch
 
