@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
+from xml.dom import minidom
 from xml.etree import ElementTree
 
 if __package__:
@@ -77,6 +78,7 @@ CLAUDE = Package(
     max_files=512, max_bytes=5 * MIB, max_text_bytes=256 * 1024,
 )
 ANTIGRAVITY_MANIFEST = ".antigravity-plugin/plugin.json"
+ANTIGRAVITY_LOGO = "assets/logo.svg"
 AGENT_PLUGIN = Package(
     manifests=("plugin.json", ANTIGRAVITY_MANIFEST), required=("LICENSE", "README.md", LOGO),
 )
@@ -419,12 +421,43 @@ def committed_tree(root: Path, scratch: Path) -> Iterator[tuple[str, Path]]:
         yield commit, source
 
 
+def antigravity_logo(data: bytes) -> bytes:
+    """Leave 10% transparent space on each side of the mark in the marketplace."""
+    with minidom.parseString(data) as document:
+        svg = document.documentElement
+        size = int(svg.getAttribute("width"))
+        if size < 128 or svg.getAttribute("viewBox") not in ("", f"0 0 {size} {size}"):
+            raise ContractError("Antigravity expects a square logo of at least 128 px with matching viewBox")
+        margin = size / 8
+        span = size + 2 * margin
+        svg.setAttribute("viewBox", f"{-margin:g} {-margin:g} {span:g} {span:g}")
+        return svg.toxml(encoding="utf-8")
+
+
 def agent_plugin_files(root: Path, sources: list[Path], manifest: bytes, antigravity: bytes,
                        ) -> dict[str, bytes]:
     """The skills-only package as a folder, for directories that read it from Git."""
-    files = package_files(root, sources, manifest) | {ANTIGRAVITY_MANIFEST: antigravity}
+    files = package_files(root, sources, manifest)
     data = json.loads(manifest)
-    return files | readme_files(root, files, data["repository"], data["version"], tracked_files(root))
+    interface = data["extensions"]["com.openai"]["interface"]
+    lines = [
+        f"# {interface['displayName']}", "",
+        data["description"], "",
+        "## Quick start", "",
+        "Use a client that loads skills from plugins. Install the entire folder so each",
+        "skill can use the others and their supporting files. Open your project and",
+        "give your agent the relevant tests, patch or migration requirements.",
+        "Try one of these requests.", "",
+        *(f"- {prompt}" for prompt in interface["defaultPrompt"]), "",
+        "## Skills", "",
+        *(f"- [{skill.name}](skills/{skill.name}/SKILL.md)" for skill in sorted(sources)), "",
+        "[MIT license](LICENSE)", "",
+    ]
+    return files | {
+        ANTIGRAVITY_MANIFEST: antigravity,
+        ANTIGRAVITY_LOGO: antigravity_logo(files[LOGO]),
+        "README.md": "\n".join(lines).encode("utf-8"),
+    }
 
 
 def repository_problems(root: Path, skills: set[str], version: str) -> list[str]:

@@ -21,7 +21,7 @@ if __package__:
     from .asset_formats import ContractError, frontmatter, openai_adapter_document
     from .manifest_copy import UnusableInput
     from .plugin_package import (
-        LOGO, codex_interface, committed_tree, write_catalogs, write_package,
+        ANTIGRAVITY_LOGO, codex_interface, committed_tree, write_catalogs, write_package,
     )
     from .skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
@@ -32,7 +32,7 @@ else:
     from asset_formats import ContractError, frontmatter, openai_adapter_document
     from manifest_copy import UnusableInput
     from plugin_package import (
-        LOGO, codex_interface, committed_tree, write_catalogs, write_package,
+        ANTIGRAVITY_LOGO, codex_interface, committed_tree, write_catalogs, write_package,
     )
     from skill_resources import (
         GENERATED_DEFAULTS, PublishedTree, contents_problems, distribution_problems,
@@ -1059,26 +1059,32 @@ def claude_marketplace(version: str) -> bytes:
     )
 
 
+def directory_metadata(version: str, *, description: str) -> dict[str, Any]:
+    return {
+        "name": "assay",
+        "version": version,
+        "description": description,
+        "author": AUTHOR,
+        "homepage": HOMEPAGE,
+        "repository": HOMEPAGE,
+        "license": "MIT",
+        "keywords": KEYWORDS,
+    }
+
+
 def codex_plugin(version: str, *, portable: bool = False) -> bytes:
     interface = codex_interface(AUTHOR["name"], CATEGORY, HOMEPAGE, portable=portable)
-    identity = {
+    if portable:
+        return json_document({
+            "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+            **directory_metadata(version, description=interface["longDescription"]),
+            "extensions": {"com.openai": {"interface": interface}},
+        })
+    return json_document({
         "name": "assay",
         "version": version,
         "description": interface["longDescription"],
         "author": AUTHOR,
-    }
-    if portable:
-        return json_document({
-            "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-            **identity,
-            "homepage": HOMEPAGE,
-            "repository": HOMEPAGE,
-            "license": "MIT",
-            "keywords": KEYWORDS,
-            "extensions": {"com.openai": {"interface": interface}},
-        })
-    return json_document({
-        **identity,
         "skills": "./skills/",
         "hooks": "./hooks/codex.json",
         "interface": {**interface, "capabilities": ["Read", "Write"]},
@@ -1120,17 +1126,10 @@ def antigravity_plugin(version: str) -> bytes:
     interface = codex_interface(AUTHOR["name"], CATEGORY, HOMEPAGE, portable=True)
     return json_document({
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-        "name": "assay",
+        **directory_metadata(version, description=SUMMARY + "."),
         "displayName": interface["displayName"],
-        "version": version,
-        "description": SUMMARY + ".",
-        "logo": "./" + LOGO,
+        "logo": "./" + ANTIGRAVITY_LOGO,
         "suggestedPrompts": interface["defaultPrompt"],
-        "author": AUTHOR,
-        "homepage": HOMEPAGE,
-        "repository": HOMEPAGE,
-        "license": "MIT",
-        "keywords": KEYWORDS,
     })
 
 
