@@ -179,6 +179,36 @@ class CoverageCheckTests(TranscriptCase):
             with self.subTest(line=line):
                 self.feedback(self.stop(prompt(), load(), said(line)))
 
+    def test_candidate_coverage_and_current_api_usage(self):
+        found = "Ни один трекер из найденных не экспортирует метки."
+        usage = "Добавлен метод, но ни один инструмент его пока не использует."
+        for line in (found, usage):
+            with self.subTest(unloaded=line):
+                self.assertEqual({}, self.stop(prompt(), last=line))
+        self.assertEqual({}, self.stop(prompt(), load(), read(), last=found))
+        for line in (usage,
+                     "Ни один инструмент пока не использует её.",
+                     "None of the tools uses it yet.",
+                     "None of the tools have used them yet.",
+                     "Ни один из проверенных трекеров не экспортирует метки.",
+                     "None of the trackers we examined exports labels.",
+                     "Ни один файл из найденных не пуст."):
+            with self.subTest(silent=line):
+                self.assertEqual({}, self.stop(prompt(), load(), last=line))
+        for line in (found,
+                     "None of the trackers I found exports labels.",
+                     "Ни один из найденных инструментов его пока не использует.",
+                     "Среди найденных ни один инструмент его ещё не использует.",
+                     "Вообще ни один инструмент пока не использует его.",
+                     "Готовой библиотеки нет, и ни один инструмент его пока не использует.",
+                     "Ни один инструмент пока не поддерживает его.",
+                     "Ни один инструмент не использует открытый формат.",
+                     "None of the tools supports it yet.",
+                     "None of the tools uses it yet, and there is no suitable library.",
+                     usage + " Готового решения нет."):
+            with self.subTest(claim=line):
+                self.assertIn("search-and-coverage.md", self.feedback(self.stop(prompt(), load(), last=line)))
+
     def test_a_claim_from_an_earlier_turn_or_a_load_before_compaction_is_not_counted(self):
         self.assertEqual({}, self.stop(prompt("first"), load(), said(CLAIM_EN), prompt(), said("Done.")))
         boundary = {"type": "system", "subtype": "compact_boundary"}
