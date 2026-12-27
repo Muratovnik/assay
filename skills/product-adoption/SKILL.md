@@ -10,9 +10,10 @@ metadata:
 
 ## Which outcome counts?
 
-When asked which records qualify or how many succeeded, give just the
-matches or count and the decisive evidence. A login or demonstration
-alone cannot establish success. A one-time need may end without a return.
+For a count, give the qualifying cases and decisive evidence.
+Say how many **demonstrated** the outcome. Without complete
+observation, others may have succeeded too. A login alone does not
+establish use. A one-time need may end without a return.
 
 For a comparison, fix the unit first. A team can complete a task even
 when different members do the work. For a return after success, link
@@ -20,17 +21,16 @@ an earlier success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
-For a rollout comparison, **give the results before the recommendation**.
-Use one row per route with the outcome, eligible units with equal
-follow-up and the resulting share. Leave recent entrants pending.
-Separate return among starters from return in the full group if it
-changes the advice. Count a remainder only when needed and reconcile
-it with the original group.
+For a rollout, start with the observed results for each route.
+Use the actual counts and eligible units with equal follow-up.
+Keep recent entrants pending. Where it matters, distinguish the
+share returning among starters from that in the full group.
+Reconcile any remainder with the original group.
 
-Which route leads on the requested measure? Did people choose it?
-Distinguish a lead from evidence of cause. If recommending another
-route, name the observed advantage that outweighs the gap. If none
-is known, qualify the choice or defer expansion.
+Show the difference on the requested measure before applying a
+target or tradeoff. Which route leads? Was participation voluntary?
+Separate a lead from evidence of cause. Give the observed advantage
+that could justify another choice, or qualify the decision.
 
 ## Locate a barrier
 
@@ -49,22 +49,23 @@ understand the change and still prefer the old route.
 Use [first use and transfer](references/first-use.md). Name the task,
 usual approach and who can verify a useful result. Choose one design.
 
-- For independent first use, give the same task to separate comparable
-  groups, each using just one route. Keep the usual tools available
-  on the comparison route.
-- If the same people must try both routes, give each person different
-  equivalent cases with different answers and vary the order. Treat
-  any remaining practice effect as a limit on the comparison.
+- For independent first use, assign people to one route each,
+  at random within experience levels where feasible. Give the
+  same task and keep the usual tools on the comparison route.
+- If people must try both, vary the order and give each person
+  equivalent cases with different answers. If practice carries
+  over, the second attempt cannot show independent first use.
 
-Specify a safe start, expected result, plausible mistake and recovery.
-Name the fields or clues visible on each route that distinguish
-success from the mistake. Check them from the participant's view.
-Keep the key private.
+Specify a safe start, the expected result and recovery from a likely
+mistake. Name the visible clues needed to do the task and verify
+that each route supplies them. The evaluator can score the result
+against a private key.
 
-For unaided first use, give a neutral task before any instruction in
-the method. For transfer, give a fresh task after training. Compare
-correctness before help, total time and assistance with the usual route.
-Keep blocked starts in the total and report them separately.
+Keep the experience being compared intact. To measure unaided use
+before instruction, present a neutral task first. To measure transfer,
+use a fresh task after training. Compare correctness before rescue,
+time from the agreed start and assistance. Include blocked starts
+in the overall result and identify them separately.
 
 ## Decide whether to expand
 

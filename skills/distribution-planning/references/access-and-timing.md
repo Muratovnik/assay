@@ -26,8 +26,11 @@ submission, review period, publication and expiry on the same timeline.
 Check embargoes, exclusivity, availability and capacity for replies.
 Keep one dated source for the underlying facts.
 
-Exclusivity during review can block a second submission. Exclusivity
-of public display can leave private preparation and submission open.
+Review exclusivity can bar simultaneous submissions even if the
+other outlet permits them. Public exclusivity can leave private
+preparation and submission open. Check what is already public
+at the start of the exclusive period as well as what appears later.
+
 For a timed restriction, name the act that starts it, calculate its
 end from that act, then place the next restricted act. For instance,
 an embargo lasting six hours after a 09:00 premiere permits a second

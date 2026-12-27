@@ -36,20 +36,22 @@ sampling, trends or growth. Match opportunities. Without a common
 basis, report the observations and what they leave open. Never invent
 a rate, missing outcome or return.
 
-For a simple rate comparison, give the two labelled fractions. When
-several comparisons can lead to different conclusions, **open with a
-table, without an introductory claim**. One row per measure, one
-column per option. A question about “more” in unequal groups needs
-both a count row and a rate row, even when asking about a cause.
+For a simple rate comparison, give the two labelled fractions.
+Where measures can favor different choices, start with a small
+table. Use a row per relevant measure with its unit and a column
+per option. For “more” in unequal groups, compare counts and
+rates separately. At equal spend the counts already compare yield
+for that budget. A count per unit of money is never a percentage.
 
 - With missing answers, separate respondents from the whole group.
   Bound the result for everyone. Leave the order open if it can reverse.
 - For a target mix, weight both sets of rates by that mix. The resulting
   difference must lie between the smallest and largest group differences.
 
-Below the figures, interpret each requested comparison once. For two
-options use the sign of the first value minus the second in that row.
-Preserve ties. When outcomes disagree, say which choice each supports.
+If measurement changed, reconstruct both periods under one definition
+where the parts are known. State the missing part otherwise. Then
+interpret each requested comparison once, including ties. Where
+outcomes disagree, say which choice each supports.
 
 ## What would justify a change?
 
@@ -65,11 +67,14 @@ For a rollout decision, answer both questions.
    plausible range over the observed period. Use the interval in
    the reference for suitable independent proportions. Say whether
    no gain or harm fits the data, or why the design prevents a bound.
-2. **Is that enough?** Compare the range with the minimum worthwhile
-   gain. With unknown prices, leave the break-even condition in
-   matching units. For example, for each offer, extra successes per
-   offer × value per success = added cost per offer. A gain in net
-   value requires the left side to be larger.
+2. **Is that enough?** Apply the stated decision rule. Convert a
+   change in percentage points to extra outcomes by dividing by 100
+   and multiplying by the number of units to which that rate applies.
+   State any assumption about future coverage. Use the same calculation
+   for both ends of a range. At break-even, the value of the extra
+   outcomes equals all added costs. If prices are missing, give
+   the threshold in matching units and say which side favors the
+   change.
 
 Test the strongest rival explanation. Vary a consequential definition,
 window, missing outcome or influential source. Say whether the decision

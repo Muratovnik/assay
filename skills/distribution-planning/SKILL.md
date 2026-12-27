@@ -49,10 +49,12 @@ coverage, compare eligible sequences by total distinct reach. Count
 people once, using known overlap. A ranking of individual outlets
 answers a separate question.
 
-When timing matters, give one feasible sequence in time order. Pick
-a specific allowed time where a delay would matter. Show the start
-and end of each restriction. Check private deadlines separately from
-public appearances. Remove steps too late for the audience.
+Work backward from the deadline through all required steps,
+including checks that need the live release. Test the longest delay
+against the deadline and the earliest possible release against
+any embargo. Show one feasible sequence in time order, with the
+start and end of each restriction. A fallback must still be open
+when its condition occurs. Omit branches ruled out by earlier steps.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts

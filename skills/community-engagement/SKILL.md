@@ -54,12 +54,17 @@ any prescribed format. Separately disclose a relevant personal or
 commercial connection. Never invent identity, experience, agreement
 or social proof. Do not seek votes or coordinate artificial support.
 
-For unresolved work, name who can act without promising their time.
-Acknowledge the latest result. Ask only for details needed to reproduce
-it safely. Have the responsible editor check a correction against the
-original problem before release. Respect reuse rights. Verify delivery
-and a fresh result before calling the issue fixed. Thanks, silence
-and thread closure cannot prove resolution.
+Acknowledge the latest result in the reply. Address a request only to
+people whose answer is still needed. Honor a refusal. When both
+a reply and a handoff are requested, give each separately. Preserve
+the breakdown of reports and what was reproduced for the team.
+
+For a defect ask only for missing evidence that could change the
+diagnosis. Name who can act without promising their time. Have the
+responsible editor check a correction against the original problem
+before release. Respect reuse rights. Check delivery and a fresh
+result before calling the issue fixed. Thanks, silence and thread
+closure cannot prove resolution.
 
 Drafting grants no authority to post, contact people, collect personal
 data, moderate or change a project. When available use

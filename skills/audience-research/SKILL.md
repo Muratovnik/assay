@@ -22,24 +22,27 @@ for decisions that remain open.
 
 ## Whose choice could change?
 
-Trace the task from the person doing the work to the person using
-its result. Who bears the burden? Someone who lacks access may have
-no need for it. Attribute only needs the episode shows. Split
-audiences when their barriers or the benefit you can offer differ.
+For an open decision, follow one real task through to the person
+using its result. Who does the extra work? Who can grant access,
+authorize spending or decline? Attribute a need only to someone
+the evidence connects to it. Respect a refusal even without a reason.
 
-For an open choice, compare keeping the existing method, simplifying
-it and switching. Check access, effort and whether the change would
-remove the burden or shift it. A case where the current method
-suffices sets a limit on the claim.
+Compare the proposed change with keeping or simplifying the present
+method. Check who can use each option, what work disappears and
+what merely moves. If cost decides, compare the benefit after
+switching costs with the buyer's threshold. If a necessary value
+is missing, give the condition under which switching would pay.
 
-For an unresolved need, include a **way to test it without buying**
-or explain what prevents one. Respect a refusal without guessing
-its reasons. Permission to use something and authority to pay are
-distinct. Check any capability the choice depends on.
+Split audiences where barriers or benefits differ. Count the distinct
+people each option can help with their stated problem. Separate
+resolved cases from unknown outcomes. Keep unverified capabilities
+conditional.
 
-If only some cases are resolved, check the rest before counting
-them as current unmet needs. Silence establishes neither persistence
-nor absence. Give the smallest check that could change the choice.
+For a remaining uncertainty, give the smallest check that could
+change the choice. For a buyer weighing a purchase, try to test
+the need with existing tools first or explain why that cannot
+settle it. For a seller asking about demand at a price, look for
+a commitment at that price. Preserve payment and refund terms.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

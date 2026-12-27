@@ -2,9 +2,11 @@
 
 ## Start with the decision
 
-Write down what would count as success, what nearby failure would look
-similar and how the participant could tell them apart. Include the right
-version, data, environment and permission. For a multi-step task, distinguish
+Separate what participants need to see to act from the evidence
+needed to score their work. If recognizing success is itself a
+goal, check how they can distinguish it from a plausible mistake.
+Otherwise a recorded result may suffice. Include the right version,
+data, environment and permission. For a multi-step task, distinguish
 a working prerequisite from the result the person came for.
 
 Prepare a public or synthetic input with an unambiguous expected output.
