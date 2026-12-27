@@ -469,12 +469,20 @@ class AdapterTests(unittest.TestCase):
         import urllib.request
         opener = unittest.mock.MagicMock()
         with patch("urllib.request.build_opener", return_value=opener):
-            opener.open.side_effect = urllib.error.HTTPError("https://example.invalid", 304, "", {}, None)
-            self.assertEqual(Fetcher()(SOURCES["deepswe"], {"etag": "x"}), (None, {"etag": "x"}))
-            opener.open.side_effect = urllib.error.HTTPError("https://example.invalid", 429, "", {"Retry-After": "123"}, None)
-            with self.assertRaises(FetchError) as raised:
-                Fetcher()(SOURCES["deepswe"], {})
-            self.assertEqual(raised.exception.retry_after, 123)
+            with self.subTest(code=304):
+                unchanged = urllib.error.HTTPError("https://example.invalid", 304, "", {}, None)
+                self.addCleanup(unchanged.close)
+                opener.open.side_effect = unchanged
+                self.assertEqual(Fetcher()(SOURCES["deepswe"], {"etag": "x"}), (None, {"etag": "x"}))
+                self.assertTrue(unchanged.closed)
+            with self.subTest(code=429):
+                limited = urllib.error.HTTPError("https://example.invalid", 429, "", {"Retry-After": "123"}, None)
+                self.addCleanup(limited.close)
+                opener.open.side_effect = limited
+                with self.assertRaises(FetchError) as raised:
+                    Fetcher()(SOURCES["deepswe"], {})
+                self.assertEqual(raised.exception.retry_after, 123)
+                self.assertTrue(limited.closed)
 
     def test_infinite_retry_after_does_not_break_cache(self):
         self.assertEqual(retry_delay("inf"), 0)
@@ -486,6 +494,27 @@ class AdapterTests(unittest.TestCase):
         body = "<h1>CursorBench 5.0</h1><p>Changelog: CursorBench 4.0</p>"
         with self.assertRaises(EvidenceError):
             table_snapshot(SOURCES["cursorbench"], body)
+
+    def test_redirect_handlers_close_only_the_responses_they_reject(self):
+        import io
+        import urllib.request
+        from route_evidence.terminal_hub import NoRedirect
+
+        request = urllib.request.Request("https://source.example/")
+        local = "https://source.example/next"
+        for handler, target, reason in (
+            (SameHostRedirect(), "https://other.example/", "cross-origin redirect refused"),
+            (NoRedirect(), local, "terminal_hub_redirect_refused"),
+        ):
+            with self.subTest(target=target), io.BytesIO(b"redirect") as response:
+                with self.assertRaisesRegex(FetchError, reason):
+                    handler.http_error_302(request, response, 302, "", {"location": target})
+                self.assertTrue(response.closed)
+
+        with io.BytesIO(b"redirect") as response:
+            next_request = SameHostRedirect().redirect_request(request, response, 302, "", {}, local)
+            self.assertEqual(next_request.full_url, local)
+            self.assertFalse(response.closed)
 
     def test_cross_origin_redirect_is_refused(self):
         import urllib.request

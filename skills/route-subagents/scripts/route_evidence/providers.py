@@ -432,11 +432,19 @@ def atlas(source, body):
         "Missing effort remains unknown and is never mapped to a client's default."])
 
 
+def refused_redirect(response, reason):
+    # urllib closes the response after redirect_request returns. Raising here
+    # leaves that job to the handler that refused the redirect.
+    if response is not None:
+        response.close()
+    return FetchError(reason)
+
+
 class SameHostRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
         if new.scheme != "https" or new.netloc != old.netloc:
-            raise FetchError("cross-origin redirect refused; update the source definition")
+            raise refused_redirect(fp, "cross-origin redirect refused; update the source definition")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -504,6 +512,7 @@ class Fetcher:
                 result = {"etag": response.headers.get("ETag"),
                           "last_modified": response.headers.get("Last-Modified")}
         except urllib.error.HTTPError as exc:
+            exc.close()
             if exc.code == 304:
                 return None, validators
             raise FetchError(f"source returned HTTP {exc.code}", retry_delay(exc.headers.get("Retry-After"))) from exc

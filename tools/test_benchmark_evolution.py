@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -506,10 +507,16 @@ class HubSourceTests(unittest.TestCase):
                     Fetcher(browser=True)(SOURCES["terminal-bench"], {})
 
     def test_http_status_decides_whether_the_enabled_browser_may_substitute(self):
+        @contextmanager
         def responding(code, headers=None):
+            error = urllib.error.HTTPError(hub.ENDPOINT, code, "fixture", headers or {}, None)
+            self.addCleanup(error.close)
             opener = Mock()
-            opener.open.side_effect = urllib.error.HTTPError(hub.ENDPOINT, code, "fixture", headers or {}, None)
-            return patch.object(hub.urllib.request, "build_opener", return_value=opener)
+            opener.open.side_effect = error
+            with patch.object(hub.urllib.request, "build_opener", return_value=opener):
+                yield
+            self.assertTrue(error.closed, f"HTTP {code} response left open")
+
         for code in (401, 403, 404, 503):
             with self.subTest(code=code), responding(code), \
                     patch.object(Fetcher, "browser_snapshot", return_value=data("terminal-bench")) as browser:

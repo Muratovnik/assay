@@ -33,7 +33,8 @@ class HubUnavailable(FetchError):
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise FetchError("terminal_hub_redirect_refused")
+        from .providers import refused_redirect
+        raise refused_redirect(fp, "terminal_hub_redirect_refused")
 
 
 def fetch_page(body: dict, timeout: float) -> bytes:
@@ -49,6 +50,7 @@ def fetch_page(body: dict, timeout: float) -> bytes:
                 raise FetchError("terminal_hub_response_too_large")
             return content
     except urllib.error.HTTPError as exc:
+        exc.close()
         # A refused anonymous read (401/403, e.g. a rotated application key)
         # leaves this API unavailable, like 404/410/5xx: an enabled browser may
         # read the same public page. Throttling and other client errors never do.
