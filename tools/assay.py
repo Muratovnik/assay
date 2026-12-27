@@ -748,7 +748,7 @@ def readme_registration_problems(root: Path, catalog: Catalog,
 CUE_TERMS: dict[str, tuple[str, ...]] = {
     "code-change": ("code",),
     "critical-discussion": ("idea", "cover"),
-    "evidence-research": ("current", "solution"),
+    "evidence-research": ("current", "solution", "venue", "audience"),
     "implementation-planning": ("plan",),
     "independent-audit": ("audit",),
     "instruction-maintenance": ("instruction", "agents.md"),
@@ -761,7 +761,7 @@ CUE_TERMS: dict[str, tuple[str, ...]] = {
     "technical-writing": ("documentation", "readme", "release note"),
     "test-audit": ("review", "regression"),
     "test-writing": ("test", "repair"),
-    "text-writing": ("prose", "message"),
+    "text-writing": ("prose", "message", "article", "post"),
     "ui-delivery": ("screen", "artifact"),
 }
 CUE_TERMS_HOME = "tools/assay.py CUE_TERMS"

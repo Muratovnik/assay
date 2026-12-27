@@ -48,6 +48,23 @@ it does not go in, and no "example figure" is left in a draft for someone to
 mistake for a real one. Status words are part of this: something planned,
 prototyped or in a private trial is not described as available.
 
+## When the reader can try it
+
+For an invitation, choose a task the intended user can actually attempt.
+Give the shortest supported route from an available starting point to a
+result they can recognize. Name any access, cost or setup requirement that
+could change their decision. Link the instructions if the details need space.
+
+Suppose a ticketing demo includes a sample queue and a routing rule.
+
+> In the sample queue, label a ticket “Billing” and save it. Reopen the
+> ticket and check the owner. It should now be the billing team.
+
+A saved label alone would leave the routing claim untested. If the demo is
+private, offer the real way to request access. If the reader is choosing for
+a team, a relevant comparison with their current process may serve them
+better than a trial. Keep the next step proportionate to that choice.
+
 ## Keep conversion devices inside this genre
 
 Urgency, escalating enthusiasm, a call to action, a rhetorical question aimed at
@@ -55,9 +72,7 @@ the reader's anxiety, a superlative before the evidence — these belong, at mos
 to copy the reader knows is selling something. They must not travel into a
 neutral genre: a status note, an incident update, a message to a colleague, a
 letter answering a complaint, an internal announcement, an explanatory article.
-A reader who came for facts and met a pitch trusts the facts less.
-
-Two consequences in practice:
+Check whether a pitch has displaced an answer or concealed a limitation.
 
 - When a task supplies marketing material as the source for a neutral text, take
   the facts out of it and leave the register behind.

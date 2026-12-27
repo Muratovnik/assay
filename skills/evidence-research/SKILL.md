@@ -1,6 +1,6 @@
 ---
 name: evidence-research
-description: Investigate questions or compare options using source-grounded research and synthesis. Use when consequential claims require locating and reconciling evidence, including how a current product, tool or service behaves and whether a ready-made solution exists; skip facts already in the conversation or workspace, text summaries and routine implementation.
+description: Investigate questions, compare options, check current facts or existing solutions, choose publication venues and interpret audience response. Use sources or supplied evidence to assess consequential claims, including how a product, tool or service behaves. Skip settled facts, simple summaries and routine implementation.
 license: MIT
 metadata:
   assay-optional-skills: "code-change implementation-planning"
@@ -46,6 +46,15 @@ no survey.
   use [evidence and claims](references/evidence-and-claims.md).
 - For choosing options, explaining causes or generalizing a pattern, use
   [comparison and synthesis](references/comparison-and-synthesis.md).
+- For [publication venues](references/publication-channels.md), check the
+  current rules for the author, format and intended action before advising
+  on a contribution. Rank eligible options by the requested outcome. Keep
+  unresolved eligibility visible and separate from suitability.
+- For [audience response](references/audience-response.md), including feedback
+  already supplied, identify what people actually judged or did. Keep interest,
+  approval, understanding and use separate. A reply can praise the idea and
+  report a failure. Preserve both. Compare like outcomes over like periods
+  and state who or what each count represents.
 - For consequential package freshness, maintenance or platform-support claims,
   also use [component evidence](references/component-evidence.md).
 - Before copying, adapting or redistributing someone else's code, behavior

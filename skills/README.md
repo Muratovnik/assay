@@ -13,7 +13,7 @@ Declared automatic activation is eligibility, not a successful-run receipt.
 | [product-flow-mapping](product-flow-mapping/SKILL.md) | automatic | Reconstruct, document, review or update existing product journeys and their screens, states and controls for redesign, handoff or coverage analysis. |
 | [independent-audit](independent-audit/SKILL.md) | automatic | Audit a requested plan, change, architecture, repository, release or migration against its brief and evidence. |
 | [skill-evaluation](skill-evaluation/SKILL.md) | automatic | Evaluate a new skill or a material change before choosing test tasks. |
-| [evidence-research](evidence-research/SKILL.md) | automatic | Investigate questions or compare options using source-grounded research and synthesis. |
+| [evidence-research](evidence-research/SKILL.md) | automatic | Investigate questions, compare options, check current facts or existing solutions, choose publication venues and interpret audience response. |
 | [research-driven-change](research-driven-change/SKILL.md) | automatic | Coordinate research-backed changes across requested stages, from comparing existing solutions and choosing an approach to planning, implementation, review and delivery. |
 | [test-writing](test-writing/SKILL.md) | automatic | Write or repair automated tests for justified behavior and meaningful regression protection. |
 | [test-audit](test-audit/SKILL.md) | automatic | Review requested test suites or regression-protection claims for wrong expectations, missed defects and brittle checks. |
@@ -21,7 +21,7 @@ Declared automatic activation is eligibility, not a successful-run receipt.
 | [code-change](code-change/SKILL.md) | automatic | Implement or refactor code with clear responsibilities, controlled state and effective quality checks. |
 | [implementation-planning](implementation-planning/SKILL.md) | automatic | Create, review or update implementation plans, from a bounded change to a multi-stage roadmap. |
 | [technical-writing](technical-writing/SKILL.md) | automatic | Write, edit, translate or review product documentation and repository or package descriptions, including README, guides, references and release notes. |
-| [text-writing](text-writing/SKILL.md) | automatic | Write, edit or review ordinary prose for a particular reader — messages, letters, articles, topic explanations, portfolio and product copy — including prose within a larger task. |
+| [text-writing](text-writing/SKILL.md) | automatic | Write, edit or review prose for a particular reader, including messages, letters, articles, headlines, news, community posts, topic explanations, portfolio and product copy, even within a larger task. |
 | [retrospective](retrospective/SKILL.md) | automatic | Review a period of agent work for recurring friction, reconcile it with the rules already in force and propose evidence-backed, owner-routed changes for the user to decide. |
 | [critical-discussion](critical-discussion/SKILL.md) | automatic | Challenge an idea, decision, design or existing tool in discussion instead of agreeing by default. |
 | [instruction-maintenance](instruction-maintenance/SKILL.md) | automatic | Use when editing, compressing, merging or reviewing agent instruction files such as AGENTS.md, CLAUDE.md or a SKILL.md body, fixing their stale references, or moving an accepted lesson into instructions, a skill, a check or a record. |

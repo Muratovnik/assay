@@ -44,6 +44,10 @@ Do not silently repair a disputed source claim in only one language. A substanti
 
 ## Other research records
 
+[What readers take away](reader-outcomes.md) explains how to check the promise
+of a headline, distinguish approval from understanding and decide whether
+a contribution fits a publication channel.
+
 [Routing quality and total cost](routing-quality-cost.md) compares routing
 alternatives, records reproduced defects and repairs, and separates executable
 contract checks from still-unmeasured task quality and complete cost.

@@ -6,7 +6,7 @@ schema = 2
 
 [[skills]]
 skill = "skill/evidence-research"
-cue = "research, current facts, existing solutions, comparisons"
+cue = "current facts, existing solutions, comparisons, venues, audience data"
 
 [[skills]]
 skill = "skill/code-change"
@@ -34,7 +34,7 @@ cue = "documentation, README, guides, release notes"
 
 [[skills]]
 skill = "skill/text-writing"
-cue = "messages, articles or other prose for a reader"
+cue = "prose, messages, articles, posts"
 
 [[skills]]
 skill = "skill/instruction-maintenance"

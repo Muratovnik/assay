@@ -1,9 +1,9 @@
 ---
 name: text-writing
-description: Write, edit or review ordinary prose for a particular reader — messages, letters, articles, topic explanations, portfolio and product copy — including prose within a larger task. Skip product documentation and repository or package descriptions, code-only changes, commit records, agent instructions and standalone test runs.
+description: Write, edit or review prose for a particular reader, including messages, letters, articles, headlines, news, community posts, topic explanations, portfolio and product copy, even within a larger task. Skip product documentation and repository or package descriptions, code-only changes, commit records, agent instructions and standalone test runs.
 license: MIT
 metadata:
-  assay-optional-skills: "technical-writing"
+  assay-optional-skills: "evidence-research technical-writing"
 ---
 
 # Text writing
@@ -12,9 +12,9 @@ Give the reader a text they can use: a clear point, enough context, a coherent
 sequence and an appropriate voice. Preserve facts and intent while making
 choices about emphasis and form. Removing stock phrases alone is not writing.
 
-Product documentation and repository or package descriptions use
-[technical-writing](../technical-writing/SKILL.md). For a mixed request, choose
-the owner by the text's purpose; ordinary correspondence remains here.
+For product documentation, release notes and repository or package descriptions,
+use [technical-writing](../technical-writing/SKILL.md). A news story about a
+release and ordinary correspondence belong here.
 
 ## Understand the assignment
 
@@ -30,6 +30,20 @@ A short message needs no written plan or new file.
 
 Infer the mode. Requested shortening or translation retains material conditions.
 Examples of an author's writing supply style, not facts for a new subject.
+
+For a submission to a particular venue, check the rules that govern the
+requested contribution **before** drafting or editing. If a restriction rules
+out that help or a decisive condition remains unknown, hold that part and
+continue with what is allowed. Use [evidence research](../evidence-research/SKILL.md)
+when available to resolve venue rules, compare outlets or interpret audience
+response. This method owns the text.
+
+For [articles and posts](references/articles-and-posts.md), distinguish what
+readers should take away from any separate invitation to try a product. Keep
+both when requested. A standalone explanation can end with its answer.
+Check the headline and opening on their own for a misleading inference.
+For [product copy](references/product-copy.md), support the claims. When
+inviting a trial, show what the reader can try and how to verify the result.
 
 ## Compose before polishing
 
@@ -112,15 +126,16 @@ leaves delivery unknown.
 Read a reference only for the decision that needs it:
 [editorial core](references/editorial-core.md), [Russian](references/ru.md),
 [English](references/en.md), [Simplified Chinese](references/zh-cn.md),
-[product copy](references/product-copy.md), or a supplied [author profile](references/author-profile.md).
+or a supplied [author profile](references/author-profile.md).
 Preserve identifiers, commands, addresses and link targets in every language
 unless the requested change covers them. Check destinations after editing labels.
 
-For `draft/edit`, return one finished text, or a short summary after an authorized
-file edit. Add an explanation only when requested or a material unresolved choice
-requires the author. For `review`, report the real problem, its location and useful
-correction; mark a preference as optional. With no issue, a short conclusion is
-enough. Do not narrate the skill, list passed checks or manufacture findings.
+For `draft/edit`, deliver each requested text. After an authorized file edit,
+give a short summary. Explain only when asked or when a material unresolved
+choice requires the author. For `review`, give the problem, its location, its
+effect and a useful correction. Mark preferences as optional.
+With no issue, a short conclusion is enough. Do not narrate the skill, list
+passed checks or manufacture findings.
 
 Inspect the final artifact. A Markdown file needs no surrounding code fence;
 when showing literal source, the outer fence must exceed matching fences inside.
