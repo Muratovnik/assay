@@ -26,17 +26,18 @@ submission, review period, publication and expiry on the same timeline.
 Check embargoes, exclusivity, availability and capacity for replies.
 Keep one dated source for the underlying facts.
 
-Review exclusivity can bar simultaneous submissions even if the
-other outlet permits them. Public exclusivity can leave private
-preparation and submission open. Check what is already public
-at the start of the exclusive period as well as what appears later.
+For a fixed deadline work backward through each required step,
+including checks on the live release. Test the longest delay against
+the deadline and the earliest possible release against any embargo.
+If a deadline is missed, remove the option before ranking.
 
-For a timed restriction, name the act that starts it, calculate its
-end from that act, then place the next restricted act. For instance,
-an embargo lasting six hours after a 09:00 premiere permits a second
-showing at 15:00 unless another condition applies. Check both the
-booking deadline and the actual showing. An on-time booking can still
-miss the audience.
+For each restriction identify the act it covers. For example, a
+gallery requires the first public showing and six hours alone. A
+private upload to a second venue can close at 08:00, before the
+09:00 premiere. If the upload stays private and the agreement
+allows it, submit in time and show the second copy at 15:00 or
+later. An exclusive submission rule could forbid that same plan.
+Check what is already public when an exclusive period starts.
 
 | Situation | A reasonable choice | What would reverse it |
 |---|---|---|

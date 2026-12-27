@@ -49,12 +49,12 @@ coverage, compare eligible sequences by total distinct reach. Count
 people once, using known overlap. A ranking of individual outlets
 answers a separate question.
 
-Work backward from the deadline through all required steps,
-including checks that need the live release. Test the longest delay
-against the deadline and the earliest possible release against
-any embargo. Show one feasible sequence in time order, with the
-start and end of each restriction. A fallback must still be open
-when its condition occurs. Omit branches ruled out by earlier steps.
+For a schedule, show the feasible sequence. Keep private submission
+and public release separate. **Exclusive review rules out concurrent
+consideration** even if the other outlet permits it. For a public
+restriction, mark its start and end. Fit permitted private steps
+around it. Work backward from a deadline, allowing for the longest
+delay. Keep a fallback only if still open when needed.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts

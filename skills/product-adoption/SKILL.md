@@ -46,26 +46,27 @@ understand the change and still prefer the old route.
 
 ## Design a trial or demonstration
 
-Use [first use and transfer](references/first-use.md). Name the task,
-usual approach and who can verify a useful result. Choose one design.
+Use [first use and transfer](references/first-use.md). What must
+the person do, and who can tell whether it worked?
 
-- For independent first use, assign people to one route each,
-  at random within experience levels where feasible. Give the
-  same task and keep the usual tools on the comparison route.
-- If people must try both, vary the order and give each person
-  equivalent cases with different answers. If practice carries
-  over, the second attempt cannot show independent first use.
+- **Can someone do it?** Give one realistic task on a route where
+  the required result can occur. A simulation suffices if it
+  reproduces everything the question tests. Stop at this check
+  unless a comparison or later use matters.
+- **Which route works better?** For independent first use, give the
+  same task to separate groups. Assign at random within experience
+  levels where feasible. Preserve the usual tools on the comparison
+  route. If everyone must try both, vary the order and use equivalent
+  cases with different answers. Where practice carries over,
+  the second attempt cannot show independent first use.
 
-Specify a safe start, the expected result and recovery from a likely
-mistake. Name the visible clues needed to do the task and verify
-that each route supplies them. The evaluator can score the result
-against a private key.
-
-Keep the experience being compared intact. To measure unaided use
-before instruction, present a neutral task first. To measure transfer,
-use a fresh task after training. Compare correctness before rescue,
-time from the agreed start and assistance. Include blocked starts
-in the overall result and identify them separately.
+Give a safe start, the expected result and recovery from a likely
+mistake. Verify each route exposes the clues needed to act. Keep
+the scoring key private. To test unaided use before instruction,
+present a neutral task first. For transfer, use a fresh task after
+training. Record the result before outside help, including spoken
+hints. Count blocked starts in the whole group. For comparisons,
+also report elapsed time, assistance and who could start.
 
 ## Decide whether to expand
 

@@ -24,7 +24,7 @@ step and state how far the safe demonstration reaches.
 ## Decide whether to teach or observe
 
 A walkthrough may show the answer first. For unaided performance,
-compare people using the actual tools with neutral instructions.
+let the participant use the actual tools with neutral instructions.
 Even a tutorial with the answer removed can teach a strategy. Test it
 separately if learning is the question. A recording only establishes
 what happened in that demonstration.
@@ -34,11 +34,12 @@ first obstacle, relevant errors and result before help. Offer appropriate
 help and record what changed. Do not withhold essential help to preserve
 a measurement. Preserve early exits and failures alongside successes.
 
-Keep task facts and scoring comparable. If one group receives training,
-preserve that difference and check both groups on a fresh task without
-help. Match starting experience. With repeat participants, change the
-answer as well as the example and vary which path comes first. If
-learning would spoil the second attempt, use separate groups.
+When comparing routes, keep task facts and scoring comparable.
+If one group receives training, preserve that difference and check
+both groups on a fresh task without help. Match starting experience.
+With repeat participants, change the answer as well as the example
+and vary which path comes first. If learning would spoil the second
+attempt, use separate groups.
 A short note may suffice for a single task. Include the cost of creating,
 updating and finding it.
 
@@ -50,9 +51,10 @@ decision and which needs a corrected label. Asking for the missing address
 is unfair if only the setup record contains it. Request the source label
 or change the task. Do not reveal private data to rescue a bad example.
 
-For a visual task, hold size, version and content constant. Give both groups
-the same intended change and what must remain intact. Distinguish identifying
-the target, finding the right component and confirming the corrected result.
+For a visual comparison, hold size, version and content constant.
+Give both groups the same intended change and what must remain intact.
+Distinguish identifying the target, finding the right component and
+confirming the corrected result.
 A marked screenshot can be entirely adequate for the first step.
 
 ## Check transfer

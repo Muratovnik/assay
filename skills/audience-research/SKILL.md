@@ -27,22 +27,22 @@ using its result. Who does the extra work? Who can grant access,
 authorize spending or decline? Attribute a need only to someone
 the evidence connects to it. Respect a refusal even without a reason.
 
-Compare the proposed change with keeping or simplifying the present
-method. Check who can use each option, what work disappears and
-what merely moves. If cost decides, compare the benefit after
-switching costs with the buyer's threshold. If a necessary value
-is missing, give the condition under which switching would pay.
+Check the simplest existing option. If a purchase is meant to
+remove a workaround, **name a cheaper change to that workflow**
+or explain why none is feasible. Compare the work left over with
+and without the purchase. Who can use each option and who bears
+the cost? If cost decides, include the effort to switch and apply
+the buyer's threshold. Give a condition if a necessary value is
+missing.
 
 Split audiences where barriers or benefits differ. Count the distinct
 people each option can help with their stated problem. Separate
 resolved cases from unknown outcomes. Keep unverified capabilities
 conditional.
 
-For a remaining uncertainty, give the smallest check that could
-change the choice. For a buyer weighing a purchase, try to test
-the need with existing tools first or explain why that cannot
-settle it. For a seller asking about demand at a price, look for
-a commitment at that price. Preserve payment and refund terms.
+Where uncertainty matters, name the smallest check that could
+change the choice. If a seller needs evidence of demand at a price,
+look for a commitment at that price. Preserve payment and refund terms.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown
