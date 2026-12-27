@@ -21,16 +21,16 @@ an earlier success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
-When choosing which route to expand based on use, **lead with the
-comparison**. Put the results for each route and the lead or tie
-on one line per deciding measure.
-Show each count out of the eligible group with equal follow-up.
-Keep recent entrants pending and account for unknown outcomes.
-Show rates among starters separately when useful. If counts and
-rates favor different routes, say so. Project volume only with
-evidence of future reach. Where people chose their route, the
-observed lead may reflect selection. End with the action supported
-by the measure that matters to the decision.
+For a rollout, start with the observed results for each route.
+Use the actual counts and eligible units with equal follow-up.
+Keep recent entrants pending. Where it matters, distinguish the
+share returning among starters from that in the full group.
+Reconcile any remainder with the original group.
+
+Show the difference on the requested measure before applying a
+target or tradeoff. Which route leads? Was participation voluntary?
+Separate a lead from evidence of cause. Give the observed advantage
+that could justify another choice, or qualify the decision.
 
 ## Locate a barrier
 

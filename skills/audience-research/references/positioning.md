@@ -6,13 +6,6 @@ learning cost, reversibility and the result that matters to this person.
 Compare on the same input and constraints. A full-featured product and
 a deliberately incomplete account of a simpler option make a poor test.
 
-For instance, several branches request a booking service. A shared
-schedule already prevents clashes in some branches. In the others,
-check whether staff have access, whether clashes still occur and what
-the extra service would change. Several reports of the same problem
-may represent a single purchasing decision. A supervisor who
-can grant access need not be able to authorize spending.
-
 ## Put the claim where it belongs
 
 - **Need.** The writer wants a reader to tell provisional estimates from

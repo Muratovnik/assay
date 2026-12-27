@@ -12,10 +12,8 @@ metadata:
 
 Read the request, relevant replies and latest correction. Before
 drafting, editing or translating, check the destination's rules and
-who may answer, decide or moderate. Check permission separately
-for each action. A ban on posting can still allow a draft. A ban on
-writing help can rule out the draft itself. Continue permitted work
-and hold only the uncertain or prohibited action.
+who may answer, decide or moderate. Withhold prohibited or unresolved
+work. Continue permitted parts such as a private assessment.
 
 For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while

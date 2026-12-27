@@ -15,32 +15,26 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If one mismatch answers the whole request, stop after one sentence.
+When one mismatch settles the request, use one sentence like
 “Decline the express courier because the delay occurs before
-dispatch.” A refusal can settle spending while leaving a question
-about the work itself. Respect the refusal and answer that question.
+dispatch.” Stop there. Save alternatives and further investigation
+for decisions that remain open.
 
 ## Whose choice could change?
 
-Follow one real task through to the person using its result.
-Who does the extra work? Who can grant access, spend or decline?
-Establish each role separately. Attribute a need only to someone
-the evidence connects to it.
+For an open decision, work from the episode. Split audiences only
+when their barriers or the benefit you can offer differ.
 
-For a proposed purchase to replace a workaround, start with the
-work. Give the person doing it and the simplest change they could
-try without buying. If none fits, give the constraint. Then say
-what the purchase would still save. Include switching costs when
-applying the buyer's threshold.
-
-Split audiences where barriers or benefits differ. Count the distinct
-people each option can help with their stated problem. Separate
-resolved cases from unknown outcomes. Keep unverified options
-conditional.
-
-Where uncertainty matters, name the smallest check that could
-change the choice. If a seller needs evidence of demand at a price,
-look for a commitment at that price. Preserve payment and refund terms.
+- Start with the person doing the extra work. Trace the obstacle,
+  workaround and cost. Assign needs and authority only from evidence.
+  Someone who grants access may have no budget. A refusal can be
+  decisive even when its reason is unknown.
+- Check the simplest existing option under the conditions that matter.
+  Can people find and use it? Include a case where it suffices.
+  Compare the cost of switching with doing nothing.
+- State whose problem the proposal could solve and under what
+  conditions. Keep a proposed capability conditional until verified.
+  Name the smallest check that could change the decision.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown
