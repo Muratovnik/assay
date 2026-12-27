@@ -29,9 +29,14 @@ who could respond, the observable event and the comparison it supports.
   distinct. Capture the input, version, environment, expected and observed
   result when available. Locate the first obstacle. A blocked download and
   an error after entry require different checks. Distinguish a reported
-  success from an independently verified result. A previous user may reply
-  today. Repeat use needs evidence of separate uses by the same participant.
-  One person's success leaves team adoption open.
+  success from an independently verified result. A reply today can describe
+  use that predates the post. One person's success leaves team adoption open.
+
+For a return after success, establish the earlier success and a separate
+later use by the same participant. Link events only when permitted. A failed
+export yesterday followed by a working retry today shows one reported
+success. A successful export yesterday and a new export today support a
+return. Repeated downloads alone establish neither.
 
 ## Read the whole response
 
