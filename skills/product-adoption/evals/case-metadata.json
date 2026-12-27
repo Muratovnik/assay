@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "skill_name": "product-adoption",
+  "cases": [
+    {
+      "id": "PA01",
+      "group": "product-adoption-unaided",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Training can reveal the answer and access can select who is observed.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "PA02",
+      "group": "product-adoption-return",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Repeated events can occur without a distinct successful task.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "PA03",
+      "group": "product-adoption-teams",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Payment can be passive even when a rollout is blocked.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "PA04",
+      "group": "product-adoption-one-off",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A one-time sale has a payment path even without a trial or renewal.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "PAD1",
+      "group": "product-adoption-transfer",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Independent transfer is the requested decision.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "PAD2",
+      "group": "product-adoption-setup",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The task is documentation of known steps.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "PAD3",
+      "group": "product-adoption-announce",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "Placement and timing are undecided.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

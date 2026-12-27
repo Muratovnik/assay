@@ -25,6 +25,10 @@ who could respond, the observable event and the comparison it supports.
 - **Trust or agreement.** A reader can accept the data and reject the
   recommendation. Identify the source, claim or inference they questioned.
   A rating of accuracy measures perceived accuracy. Verify facts separately.
+  Ask separately about trusting the source and following its advice. To
+  claim a change lasts, measure again after a stated delay on comparable
+  material. Check prior agreement, familiarity with the source and who
+  dropped out. One immediate rating cannot show lasting damage.
 - **Use.** Keep access, installation, an attempted task and its outcome
   distinct. Capture the input, version, environment, expected and observed
   result when available. Locate the first obstacle. A blocked download and
@@ -53,21 +57,21 @@ the categories on contrasting examples. Check ambiguous cases independently
 where possible and show how a different reading affects the conclusion.
 Respect privacy when quoting or linking accounts.
 
-## Compare like with like
+## Define a response rate
 
-- Choose a unit and a time window. Separate posts with a reply, total replies
-  and distinct participants. Check author, team and repeat activity. A staff
-  reply may count for support while telling little about outside interest.
-- Include weak results and zeros where observed. Track selection, duplicates,
-  unavailable counts, removed items and posts still inside the observation
-  window. Compare like formats at similar ages and exposure. If impressions
-  are missing, raw counts cannot establish a response rate per impression.
-- Rank each requested outcome on comparable data. Equal likes remain tied
-  even if saves differ. Show group sizes and uncertainty. Check whether a
-  standout item, one prolific participant or a different window changes
-  the order. Separate platforms when their measures have different meanings.
-- Before recommending a pattern, look for it in less successful work too.
-  Consider audience, topic, distribution and author history. To attribute a
-  result to a title or a post, use a comparison that can distinguish that
-  effect from other explanations. Otherwise describe the association and
-  the next observation that would distinguish them.
+Specify what a response could refer to, when the item was visible and
+who had a real opportunity to respond. Separate posts receiving a reply,
+number of replies and different respondents. A staff reply can count for
+support while telling little about outside interest. A burst of answers
+from one person measures activity more readily than breadth.
+
+If five of twenty questions receive a useful answer, the result is 5/20
+questions. Ten messages addressing them would still be five answered
+questions. Report the cutoff, definition of useful and number waiting
+without enough follow-up. For comparisons use
+[comparable groups](comparable-groups.md).
+
+When interpreting a product trial, distinguish the rate among people
+reaching a step from the rate among everyone originally offered it.
+A visible purchase decision can precede a failed charge. A whole team can
+share one account. Check the actor, outcome and opportunity explicitly.

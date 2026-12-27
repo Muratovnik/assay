@@ -45,6 +45,12 @@
 | [independent-audit](skills/independent-audit/SKILL.md) | 对照需求检查补丁，列出遗漏，不修改文件。 |
 | [technical-writing](skills/technical-writing/SKILL.md) | 为首次安装的用户重写安装指南。 |
 | [text-writing](skills/text-writing/SKILL.md) | 向顾客解释重复扣款的退款情况。 |
+| [audience-research](skills/audience-research/SKILL.md) | 了解哪些人核对账单时遇到了困难，以及他们现在怎么处理。 |
+| [content-strategy](skills/content-strategy/SKILL.md) | 哪些读者问题值得单独写一篇文章，哪些适合在现有指南中补充说明？ |
+| [distribution-planning](skills/distribution-planning/SKILL.md) | 我们可以在哪里介绍这个工具？演示什么？什么情况下应该暂缓发布？ |
+| [community-engagement](skills/community-engagement/SKILL.md) | 读者复现了错误。请起草回复，并说明如何跟进验证。 |
+| [product-adoption](skills/product-adoption/SKILL.md) | 新用户能否完成示例，并独立完成下一个任务？ |
+| [impact-analysis](skills/impact-analysis/SKILL.md) | 新指南对读者有帮助吗？还是只带来了更多评论？ |
 | [instruction-maintenance](skills/instruction-maintenance/SKILL.md) | 精简项目说明，保留全部发布条件。 |
 | [skill-evaluation](skills/skill-evaluation/SKILL.md) | 找出技能被无关请求触发的原因。 |
 | [retrospective](skills/retrospective/SKILL.md) | 找出最近几次会话中反复出现的延误原因。 |

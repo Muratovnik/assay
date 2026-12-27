@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "skill_name": "content-strategy",
+  "cases": [
+    {
+      "id": "CS01",
+      "group": "content-strategy-reader-choice",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Editorial value and product promotion can be independent.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CS02",
+      "group": "content-strategy-erratum",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Existing readers can need a correction before a new piece.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CS03",
+      "group": "content-strategy-series",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A maintenance constraint can conflict with a minority need.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CS04",
+      "group": "content-strategy-format",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A format decision depends on the entire task and the validity of the comparison.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CSD1",
+      "group": "content-strategy-pick",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "The editor needs a priority decision.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CSD2",
+      "group": "content-strategy-wording",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The piece and its form are already settled.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CSD3",
+      "group": "content-strategy-outlets",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "Submission rules determine the placement.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

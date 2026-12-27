@@ -2,6 +2,8 @@
 name: technical-writing
 description: Write, edit, translate or review product documentation and repository or package descriptions, including README, guides, references and release notes. Apply to documentation within larger build or maintenance tasks too. Skip code-only changes, source comments and docstrings, commit records, agent instructions, ordinary messages and standalone test runs.
 license: MIT
+metadata:
+  assay-optional-skills: "product-adoption"
 ---
 
 # Technical writing
@@ -146,6 +148,12 @@ before choosing headings or polishing sentences:
 4. **Use examples for a decision or unfamiliar action.** When an example helps,
    give it supported inputs, outputs and explained placeholders. Preserve the
    difference between an example, a default and a measured or executed result.
+   Check the answer against what the reader will actually see. If a necessary
+   fact exists only in setup code, provide a safe way to find it or narrow the
+   question. A working example alone does not establish independent use.
+   For a requested trial, transfer or return decision, use
+   [product adoption](../product-adoption/SKILL.md) when available.
+   An ordinary documentation edit needs no adoption study.
 5. **Read the artifact as its audience.** Necessary context supplied only to the
    editor belongs in a standalone document. A prerequisite genuinely guaranteed
    to the intended reader can be inherited. Avoid both missing steps and a

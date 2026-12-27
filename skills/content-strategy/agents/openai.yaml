@@ -1,0 +1,4 @@
+interface:
+  display_name: "Content Strategy"
+  short_description: "Choose topics, editorial briefs and what to update"
+  default_prompt: "Use $content-strategy to decide which questions deserve an article, which belong in an update and what to leave out."

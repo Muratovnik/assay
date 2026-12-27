@@ -132,9 +132,10 @@ class SkillCheckActivationTests(unittest.TestCase):
             self.assertEqual([["explicit:skill/test-writing"], [], [], ["explicit:skill/code-change"]], choices)
 
     def test_recovery_advice_fits_both_existing_start_messages(self):
-        # Shipped budgets for 17 entries, excluding the variable worker path.
+        # Keep the original fixed-text budgets independent of the catalog
+        # and worker path. The whole rendered check is bounded separately.
         root = str((self.root / "skills").resolve())
-        for client, request, worker in (("claude", 2046, 1983), ("codex", 2099, 2102)):
+        for client, request, worker in (("claude", 775, 712), ("codex", 828, 831)):
             for render, budget in ((activation.skill_check, request), (activation.subagent_check, worker)):
                 with self.subTest(client=client, render=render.__name__):
                     message = render(self.rules, client=client)
@@ -143,8 +144,10 @@ class SkillCheckActivationTests(unittest.TestCase):
                     if render is activation.subagent_check:
                         self.assertIn("Explain test changes", message)
                         message = message.replace(root, "")
-                    if len(self.rules) == 17:
-                        self.assertLessEqual(len(message), budget)
+                    advice, _, entries = message.partition(" Skills: ")
+                    self.assertTrue(entries)
+                    self.assertLessEqual(len(advice), budget)
+                    self.assertLessEqual(len(message), activation.MAX_CHECK)
 
     def test_codex_progress_names_the_chosen_procedure_without_an_extra_message(self):
         request = {"hook_event_name": "UserPromptSubmit", "prompt": "Check the available evidence"}

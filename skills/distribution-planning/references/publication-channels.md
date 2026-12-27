@@ -14,6 +14,10 @@ An old post can illustrate a format. It cannot grant permission today.
 - Check restrictions on assistance **before** drafting, editing or translating
   for that destination. Human authorship, disclosure, automated posting and
   eligibility to reply are distinct questions. Check each one that matters.
+- For a submission, check first-publication rights, prior appearances,
+  parallel submissions, exclusivity, embargoes and deadlines. A public
+  preview may already count. Check what the outlet actually treats as
+  publication before preparing a version for it.
 - Separate a prohibition from a condition the author can meet. If assistance
   is allowed with disclosure, keep that condition with the draft. If the
   author's role is unknown, do not invent a disclosure.
@@ -38,12 +42,17 @@ missing demonstration when neither an outlet nor a thread fits.
 
 ## Rank viable options
 
-State whose response would make a placement worthwhile. Compare eligible
-options on evidence for that response, reader fit, effort to participate and
-capacity to handle the follow-up. For observed results use
-[audience response](audience-response.md). Keep a forecast of fit separate
-from a ranking of past results. Show ties, data gaps and what would change
-the recommendation. Avoid adding unrelated counters into one score.
+State whose response would make a placement worthwhile. For each eligible
+option, give a comparable example and a weak or rejected one where available.
+Record the selection rule, period, number observed, denominator, missing data
+and the actual outcome. Keep interest, useful replies and successful trials
+separate. If one outlet hides counts, its silence is unknown.
+
+Rank past results within comparable groups. Then choose the next placement
+using fit, reach to the intended people, effort, delay and capacity to help.
+Show ties and what would change the order. Avoid adding unrelated counters
+into one score. A strong result from a small group can guide a trial without
+supporting a general claim about the channel.
 
 Suppose four of ten posts received an answer from the same maintainer in a
 week at one venue. At another, three of ten comparable posts drew replies

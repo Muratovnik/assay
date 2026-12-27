@@ -1,0 +1,4 @@
+interface:
+  display_name: "Distribution Planning"
+  short_description: "Choose publication venues and plan follow-up"
+  default_prompt: "Use $distribution-planning to build a distribution plan for this project, with eligible venues, a demonstration and reasons to wait."

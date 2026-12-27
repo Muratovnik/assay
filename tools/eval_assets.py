@@ -21,7 +21,9 @@ PAIRED_SKILLS = ("route-subagents", "code-change", "evidence-research", "test-wr
                  "technical-writing", "text-writing", "implementation-planning",
                  "software-architecture", "product-flow-mapping",
                  "research-driven-change", "skill-evaluation", "ui-delivery", "retrospective",
-                 "critical-discussion", "instruction-maintenance")
+                 "critical-discussion", "instruction-maintenance",
+                 "audience-research", "content-strategy", "distribution-planning",
+                 "community-engagement", "product-adoption", "impact-analysis")
 INPUT_KEYS = {"id", "prompt", "context", "files"}
 COLLECTIONS = ("cases", "discovery_cases", "triggers")
 METADATA_KEYS = {"id", "group", "purpose", "source", "rationale", "split", "exposure"}

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "skill_name": "distribution-planning",
+  "cases": [
+    {
+      "id": "DP01",
+      "group": "distribution-planning-permission",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Eligibility can reverse a ranking by visible reach.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "DP02",
+      "group": "distribution-planning-version",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A release event need not make a trial available.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "DP03",
+      "group": "distribution-planning-reach",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Publication constraints and the desired response can outweigh reach.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "DP04",
+      "group": "distribution-planning-first-publication",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Even a single outlet can have an overriding prior-publication condition.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "DPD1",
+      "group": "distribution-planning-route",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Directory access and placement are open decisions.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "DPD2",
+      "group": "distribution-planning-reply",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The work concerns one reply and correction.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "DPD3",
+      "group": "distribution-planning-trial",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The decision is trial design after access.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

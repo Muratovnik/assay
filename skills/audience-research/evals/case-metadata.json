@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "skill_name": "audience-research",
+  "cases": [
+    {
+      "id": "AR01",
+      "group": "audience-research-weekend",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Repeated mentions can conceal a narrow but real need.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "AR02",
+      "group": "audience-research-approver",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "The person doing extra work can lack authority to change the workflow.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "AR03",
+      "group": "audience-research-language",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A familiar word can hide a different action in a new setting.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "AR04",
+      "group": "audience-research-counterexample",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A genuine problem can coexist with a solution that will not help.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "ARD1",
+      "group": "audience-research-need",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "The need and the existing alternatives are open.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "ARD2",
+      "group": "audience-research-known",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The reader is known and only prose is requested.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "ARD3",
+      "group": "audience-research-agenda",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "Editorial priority is the decision.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

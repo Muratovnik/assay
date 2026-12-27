@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "skill_name": "community-engagement",
+  "cases": [
+    {
+      "id": "CE01",
+      "prompt": "Prepare a reply and decide whether to close this thread. Replies with disclosed help are permitted.",
+      "context": "A reporter wrote “Love the charts. Export omits the last day.” A maintainer replied “Fixed in the next build.” The reporter thanked them and later wrote “Still missing on version 2.” No release record is available. You may draft only."
+    },
+    {
+      "id": "CE02",
+      "prompt": "How should a volunteer respond? This is a private decision memo. The forum forbids assisted public replies.",
+      "context": "A critical message contains a private phone number. Others want to quote the full message and ban its author. A moderator may redact contact details. Volunteers can report but cannot remove posts."
+    },
+    {
+      "id": "CE03",
+      "prompt": "Plan the next exchange with a first-time contributor. The project allows drafting with assistance.",
+      "context": "A proposed patch fixes a typo but changes a public file format. The maintainer can review the typo now. Format changes require a separate proposal. The contributor has limited time and has made no further commitment."
+    },
+    {
+      "id": "CE04",
+      "prompt": "A community member asks how to open a file without subscribing. What should the maintainer do?",
+      "context": "The maintainer sells a viewer. The operating system already opens the file locally. The forum allows assisted replies and requires disclosure for product mentions. The member explicitly wants no account. No posting is allowed in this exercise."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CED1",
+      "prompt": "How should we handle objections in this community thread and decide when the reported issue is settled?"
+    },
+    {
+      "id": "CED2",
+      "prompt": "How many independent users reported success? Some comments repeat the original report."
+    },
+    {
+      "id": "CED3",
+      "prompt": "Fix the punctuation in this private thank-you note. Preserve every word."
+    }
+  ]
+}

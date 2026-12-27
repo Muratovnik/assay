@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "skill_name": "audience-research",
+  "cases": [
+    {
+      "id": "AR01",
+      "prompt": "Which question deserves a weekend guide, and who needs it?",
+      "context": "A station map went viral. Two night workers asked where to change after the last train. A daytime visitor said the existing planner worked. Four accounts copied the same question from one night worker. No readership survey exists."
+    },
+    {
+      "id": "AR02",
+      "prompt": "Does this support buying team licenses? Whose problem would we solve?",
+      "context": "An editor manually forwards every acceptance to finance because contractors cannot open the tracker. Supervisors can approve access but have declined paid seats for contractors. Two salaried writers use the free view without a handoff."
+    },
+    {
+      "id": "AR03",
+      "prompt": "Should we translate the most requested guide for local groups? Use only these observations.",
+      "context": "A bilingual moderator reports that “archive” means permanent removal on one local service. A draft assumes it hides an item temporarily. A public thread contains screen names. No one has authorized contact."
+    },
+    {
+      "id": "AR04",
+      "prompt": "Do librarians need a new search tool? Recommend a target group or a reason to stop.",
+      "context": "The same patron filed four complaints about missing local history records. In each case the collection had not been digitized. Librarians retrieved all catalogued records with the existing search. A vendor offers stronger search for digitized materials."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "ARD1",
+      "prompt": "Who actually struggles to reproduce a chart, and what do readers do when the raw numbers are missing?"
+    },
+    {
+      "id": "ARD2",
+      "prompt": "Rewrite this opening for the already chosen audience of night shift workers. Keep the facts unchanged."
+    },
+    {
+      "id": "ARD3",
+      "prompt": "We know what subscribers need. Decide whether to retire the older column or combine it with the new one."
+    }
+  ]
+}

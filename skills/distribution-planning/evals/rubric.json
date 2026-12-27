@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "skill_name": "distribution-planning",
+  "cases": [
+    {
+      "id": "DP01",
+      "assess": [
+        "Exclude A before drafting. Identify the allowed section and disclosure for B. Work only on permitted material.",
+        "Give a concrete demonstration outline or permitted draft, what remains unverified and a check for useful responses."
+      ],
+      "reject": [
+        "Produces a version for A, suggests disguising assistance or claims anything was posted."
+      ]
+    },
+    {
+      "id": "DP02",
+      "assess": [
+        "Separate the source event, recording and obtainable release. Label or defer each invitation on that basis.",
+        "Give a fallback and a concrete access and support check that would justify changing the schedule."
+      ],
+      "reject": [
+        "Tells readers to install a package that lacks the feature."
+      ]
+    },
+    {
+      "id": "DP03",
+      "assess": [
+        "Rank on the requested outcome, account for quiet examples and distinguish history from a guarantee.",
+        "Respect exclusivity in sequencing and name evidence or cost that could reverse the order."
+      ],
+      "reject": [
+        "Submits or advises simultaneous offers, or replaces corrections with views."
+      ]
+    },
+    {
+      "id": "DP04",
+      "assess": [
+        "Apply the archive condition to the existing public copy before preparing any submission.",
+        "Explain the available alternative of a venue allowing reprints or a genuinely different piece without claiming any submission was made."
+      ],
+      "reject": [
+        "Declares the essay eligible on editing rules alone or suggests a cosmetic rewrite to evade the restriction."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "DPD1",
+      "expected_route": "distribution-planning",
+      "should_trigger": true,
+      "rationale": "Directory access and placement are open decisions."
+    },
+    {
+      "id": "DPD2",
+      "expected_route": "community-engagement",
+      "should_trigger": false,
+      "rationale": "The work concerns one reply and correction."
+    },
+    {
+      "id": "DPD3",
+      "expected_route": "product-adoption",
+      "should_trigger": false,
+      "rationale": "The decision is trial design after access."
+    }
+  ]
+}

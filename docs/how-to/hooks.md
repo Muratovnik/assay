@@ -153,8 +153,10 @@ announcement. The check lists every installed, enabled skill with a one-line cue
 from `hooks/activation-rules.toml`. The model judges relevance from the task in
 whatever language it is written; the hook reads nothing in the prompt to build
 the check. In Claude Code the check can also name skills whose text the last
-stop confirmed (`Already loaded in this session: code-change.`). This hint
-requires an unchanged transcript snapshot and matching skill bodies.
+stop confirmed (`Already loaded in this session: code-change.`). When a
+separate list would cost more space, the check marks each loaded skill
+with a leading `+` in the catalog instead. Both forms require an unchanged
+transcript snapshot and matching skill bodies.
 
 An explicit selection can also bring a short reminder before a decision.
 For example, `Use test-writing` points to the boundary choices for UI tests.
@@ -193,10 +195,10 @@ skills and Anthropic's
 [guidance for Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#user-facing-progress-updates):
 say in one sentence what you are about to do before the first tool call.
 
-The check costs about 2 KB of English text (roughly 500 tokens) on every
-prompt, in Claude Code and Codex alike; in Claude Code the list of skills
-already loaded adds up to 0.3 KB more. A test keeps it under 2,700 characters
-with room for one more skill. It stays in the conversation until
+The check sends about 2.5 KB of English text on each prompt in Claude Code
+and Codex. The budget includes the loaded-skill hint when present.
+Tests keep the catalog-controlled text under 2,700 characters with room
+for one more skill. It stays in the conversation until
 compaction. It is not re-sent when a session resumes or compacts, so after a
 compaction the current request's check may survive only in the summary.
 Codex clients can differ in which descriptions they show and whether they

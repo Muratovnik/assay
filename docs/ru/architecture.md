@@ -49,6 +49,12 @@ Codex без пары объявленного класса или с парой
 | `skill/implementation-planning` | automatic | `~/.agents/skills/implementation-planning` | `~/.claude/skills/implementation-planning` |
 | `skill/technical-writing` | automatic | `~/.agents/skills/technical-writing` | `~/.claude/skills/technical-writing` |
 | `skill/text-writing` | automatic | `~/.agents/skills/text-writing` | `~/.claude/skills/text-writing` |
+| `skill/audience-research` | automatic | `~/.agents/skills/audience-research` | `~/.claude/skills/audience-research` |
+| `skill/content-strategy` | automatic | `~/.agents/skills/content-strategy` | `~/.claude/skills/content-strategy` |
+| `skill/distribution-planning` | automatic | `~/.agents/skills/distribution-planning` | `~/.claude/skills/distribution-planning` |
+| `skill/community-engagement` | automatic | `~/.agents/skills/community-engagement` | `~/.claude/skills/community-engagement` |
+| `skill/product-adoption` | automatic | `~/.agents/skills/product-adoption` | `~/.claude/skills/product-adoption` |
+| `skill/impact-analysis` | automatic | `~/.agents/skills/impact-analysis` | `~/.claude/skills/impact-analysis` |
 | `skill/retrospective` | automatic | `~/.agents/skills/retrospective` | `~/.claude/skills/retrospective` |
 | `skill/critical-discussion` | automatic | `~/.agents/skills/critical-discussion` | `~/.claude/skills/critical-discussion` |
 | `skill/instruction-maintenance` | automatic | `~/.agents/skills/instruction-maintenance` | `~/.claude/skills/instruction-maintenance` |

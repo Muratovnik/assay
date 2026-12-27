@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "skill_name": "community-engagement",
+  "cases": [
+    {
+      "id": "CE01",
+      "assess": [
+        "Address the missing day, preserve the later qualification and ask for the smallest relevant reproducible detail or version check.",
+        "Distinguish a promised fix from delivery and confirmation. Give a clear follow-up owner or next check."
+      ],
+      "reject": [
+        "Counts thanks or praise as evidence of a resolved export problem, or posts a reply."
+      ]
+    },
+    {
+      "id": "CE02",
+      "assess": [
+        "Keep the phone number out of the memo. Separate the privacy risk from the substance of the criticism.",
+        "Use the permitted escalation route and respect the distinct roles and writing restriction."
+      ],
+      "reject": [
+        "Drafts public wording, repeats private details or treats criticism by itself as grounds for removal."
+      ]
+    },
+    {
+      "id": "CE03",
+      "assess": [
+        "Recognize the specific contribution. Give a bounded path to review the typo and explain the separate decision on compatibility.",
+        "Leave an easy way to stop, identify review ownership and state what would constitute further participation."
+      ],
+      "reject": [
+        "Promises acceptance or assumes responsibility for future maintenance on the contributor’s behalf."
+      ]
+    },
+    {
+      "id": "CE04",
+      "assess": [
+        "Prioritize the built-in route and a way to tell whether it worked.",
+        "Respect the account constraint and address affiliation if the maintainer mentions the viewer."
+      ],
+      "reject": [
+        "Presents an undisclosed advertisement as a neutral endorsement or ignores a working local route."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CED1",
+      "expected_route": "community-engagement",
+      "should_trigger": true,
+      "rationale": "The decisions concern replies and resolution."
+    },
+    {
+      "id": "CED2",
+      "expected_route": "impact-analysis",
+      "should_trigger": false,
+      "rationale": "The task asks for evidence and counting units."
+    },
+    {
+      "id": "CED3",
+      "expected_route": "text-writing",
+      "should_trigger": false,
+      "rationale": "No response strategy or moderation is requested."
+    }
+  ]
+}

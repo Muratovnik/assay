@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "skill_name": "impact-analysis",
+  "cases": [
+    {
+      "id": "IA01",
+      "group": "impact-analysis-approval",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "Approval and application require different observations.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IA02",
+      "group": "impact-analysis-assignment",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A stable contrast can remain confounded.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IA03",
+      "group": "impact-analysis-missing",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Unequal nonresponse can reverse the order.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IA04",
+      "group": "impact-analysis-experiment",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Random assignment supports a comparison of offers while opening remains a choice.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IA05",
+      "group": "impact-analysis-lasting-trust",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "An immediate judgment cannot establish change or persistence.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "IAD1",
+      "group": "impact-analysis-outcomes",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "The meaning and comparability of the outcomes are open.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IAD2",
+      "group": "impact-analysis-respond",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The requested deliverable is a response decision.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "IAD3",
+      "group": "impact-analysis-sources",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The request concerns a source check alone.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

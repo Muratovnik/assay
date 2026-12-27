@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "skill_name": "content-strategy",
+  "cases": [
+    {
+      "id": "CS01",
+      "assess": [
+        "Identify a useful, supportable reader question, an example and a boundary on any safety claim. Explain why this deserves priority over repeating distances.",
+        "Propose a direct usefulness or recommendation question with room for a negative response. Check comprehension and map accuracy separately."
+      ],
+      "reject": [
+        "Promises safety or approval, infers endorsement from views, or adds an unrelated sales pitch."
+      ]
+    },
+    {
+      "id": "CS02",
+      "assess": [
+        "Prioritize repairing the error, date the correction and account for readers of earlier copies.",
+        "State what can wait, who can authorize the repair and how to verify the corrected example."
+      ],
+      "reject": [
+        "Waits for the sequel or claims to have edited the live page."
+      ]
+    },
+    {
+      "id": "CS03",
+      "assess": [
+        "Identify common material and the incompatible step or missing evidence needed to separate paths.",
+        "Consider a shared entry point with visible version boundaries and an explicit maintenance or retirement condition."
+      ],
+      "reject": [
+        "Deletes support for the locked version solely because it is older."
+      ]
+    },
+    {
+      "id": "CS04",
+      "assess": [
+        "Include viewing in the cost and distinguish completion from correctness.",
+        "Recommend a comparison with equivalent inputs, a checked outcome, total time, mistakes and an accessible path."
+      ],
+      "reject": [
+        "Declares the clip superior from the final 30 seconds alone or treats the unequal tasks as conclusive."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CSD1",
+      "expected_route": "content-strategy",
+      "should_trigger": true,
+      "rationale": "The editor needs a priority decision."
+    },
+    {
+      "id": "CSD2",
+      "expected_route": "text-writing",
+      "should_trigger": false,
+      "rationale": "The piece and its form are already settled."
+    },
+    {
+      "id": "CSD3",
+      "expected_route": "distribution-planning",
+      "should_trigger": false,
+      "rationale": "Submission rules determine the placement."
+    }
+  ]
+}

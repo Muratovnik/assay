@@ -20,6 +20,12 @@ EXPECTED_ASSETS = {
     "skill/route-subagents",
     "skill/skill-evaluation",
     "skill/evidence-research",
+    "skill/audience-research",
+    "skill/content-strategy",
+    "skill/distribution-planning",
+    "skill/community-engagement",
+    "skill/product-adoption",
+    "skill/impact-analysis",
     "skill/test-writing",
     "skill/test-audit",
     "skill/code-change",
@@ -46,108 +52,41 @@ def assert_native_plan(catalog: aa.Catalog) -> None:
     with tempfile.TemporaryDirectory(prefix="assay-compat-") as directory:
         home = Path(directory)
         entries = aa.native_plan(ROOT, home)
-        targets = {entry.target for entry in entries}
+        skills = sorted(
+            asset_id.removeprefix("skill/") for asset_id in EXPECTED_ASSETS
+            if asset_id.startswith("skill/")
+        )
         expected_targets = {
-            home / ".agents/skills/route-subagents",
-            home / ".claude/skills/route-subagents",
-            home / ".agents/skills/ui-delivery",
-            home / ".claude/skills/ui-delivery",
-            home / ".agents/skills/product-flow-mapping",
-            home / ".claude/skills/product-flow-mapping",
-            home / ".agents/skills/independent-audit",
-            home / ".claude/skills/independent-audit",
-            home / ".agents/skills/skill-evaluation",
-            home / ".claude/skills/skill-evaluation",
-            home / ".agents/skills/evidence-research",
-            home / ".claude/skills/evidence-research",
-            home / ".agents/skills/test-writing",
-            home / ".claude/skills/test-writing",
-            home / ".agents/skills/test-audit",
-            home / ".claude/skills/test-audit",
-            home / ".agents/skills/code-change",
-            home / ".claude/skills/code-change",
-            home / ".agents/skills/implementation-planning",
-            home / ".claude/skills/implementation-planning",
-            home / ".agents/skills/software-architecture",
-            home / ".claude/skills/software-architecture",
-            home / ".agents/skills/research-driven-change",
-            home / ".claude/skills/research-driven-change",
-            home / ".agents/skills/technical-writing",
-            home / ".claude/skills/technical-writing",
-            home / ".agents/skills/text-writing",
-            home / ".claude/skills/text-writing",
-            home / ".agents/skills/retrospective",
-            home / ".claude/skills/retrospective",
-            home / ".agents/skills/critical-discussion",
-            home / ".claude/skills/critical-discussion",
-            home / ".agents/skills/instruction-maintenance",
-            home / ".claude/skills/instruction-maintenance",
+            home / client / "skills" / name
+            for name in skills for client in (".agents", ".claude")
+        } | {
             home / ".codex/agents/evidence-reviewer.toml",
             home / ".claude/agents/evidence-reviewer.md",
             home / ".codex/agents/official-docs-researcher.toml",
             home / ".claude/agents/official-docs-researcher.md",
         }
-        if targets != expected_targets:
+        targets = {entry.target for entry in entries}
+        if targets != expected_targets or len(entries) != len(expected_targets):
             raise aa.ContractError(
                 f"compatibility fixture: native targets drifted: {sorted(map(str, targets))}"
             )
-        claude_skill = next(
-            entry
-            for entry in entries
-            if entry.asset_id == "skill/route-subagents" and entry.client == "claude"
-        )
-        if claude_skill.source != home / ".agents/skills/route-subagents":
-            raise aa.ContractError(
-                "compatibility fixture: Claude must link through native skills"
-            )
-        operations = next(
-            entry
-            for entry in entries
-            if entry.asset_id == "skill/ui-delivery"
-            and entry.client == "claude"
-        )
-        if operations.source != home / ".agents/skills/ui-delivery":
-            raise aa.ContractError(
-                "compatibility fixture: operations UI delivery must use native skills"
-            )
-        skill_design = next(
-            entry
-            for entry in entries
-            if entry.asset_id == "skill/skill-evaluation" and entry.client == "claude"
-        )
-        if skill_design.source != home / ".agents/skills/skill-evaluation":
-            raise aa.ContractError(
-                "compatibility fixture: skill design must use native skills"
-            )
-        if next(
-            asset for asset in catalog.assets if asset.id == "skill/skill-evaluation"
-        ).activation != "automatic":
-            raise aa.ContractError(
-                "compatibility fixture: skill design must retain automatic discovery"
-            )
-        if any(".codex/skills" in entry.target.as_posix() for entry in entries):
-            raise aa.ContractError(
-                "compatibility fixture: deprecated Codex skill root returned"
-            )
 
-        for name in ("test-writing", "test-audit", "evidence-research", "code-change",
-                     "implementation-planning", "software-architecture", "product-flow-mapping",
-                     "research-driven-change"):
+        assets = {asset.id: asset for asset in catalog.assets}
+        by_target = {entry.target: entry for entry in entries}
+        for name in skills:
             asset_id = f"skill/{name}"
-            asset = next(item for item in catalog.assets if item.id == asset_id)
-            if asset.activation != "automatic":
+            if assets[asset_id].activation != "automatic":
                 raise aa.ContractError(
                     f"compatibility fixture: {name} must allow automatic discovery"
                 )
-            for client, expected_source in (
-                ("codex", ROOT / "skills" / name),
-                ("claude", home / ".agents/skills" / name),
+            native = home / ".agents/skills" / name
+            for client, target, source in (
+                ("codex", native, ROOT / "skills" / name),
+                ("claude", home / ".claude/skills" / name, native),
             ):
-                entry = next(
-                    item for item in entries
-                    if item.asset_id == asset_id and item.client == client
-                )
-                if entry.source != expected_source or entry.mode != "link":
+                entry = by_target[target]
+                if (entry.asset_id != asset_id or entry.client != client
+                        or entry.source != source or entry.mode != "link"):
                     raise aa.ContractError(
                         f"compatibility fixture: {name} lost its native {client} link"
                     )

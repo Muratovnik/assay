@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "skill_name": "content-strategy",
+  "cases": [
+    {
+      "id": "CS01",
+      "prompt": "Choose a single piece our readers might recommend. Give the editor a brief and a way to tell whether it helped.",
+      "context": "Local runners argue over whether a new route is safer. We have a dated map of lighting, a correction to one crossing and no incident counts. The current guide already lists distances. There is no sponsor or product."
+    },
+    {
+      "id": "CS02",
+      "prompt": "Spend our one editing slot on a sequel, a correction or a new tutorial. Which action comes first?",
+      "context": "The original calculator article reverses two units. Readers copied its example into a shared workbook. A new tutorial was requested yesterday. We can propose a repair but do not control the site."
+    },
+    {
+      "id": "CS03",
+      "prompt": "Keep these as separate installments or merge them? We can maintain only one page a month.",
+      "context": "The two quick starts repeat all setup steps. One uses version 1 for a school lab that cannot upgrade, the other uses version 2. A monthly changelog already covers new releases."
+    },
+    {
+      "id": "CS04",
+      "prompt": "We can commission one follow-up to help beginners fix an import error. Choose between a clip and a diagram, or say what would settle it.",
+      "context": "The clip took four minutes to watch. Viewers then needed 30 seconds to fix a sample. Readers of a diagram needed two minutes including reading time. The clip used pre-filled settings. Nobody checked the final data."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CSD1",
+      "prompt": "We can commission one feature. Which proposal earns the slot and what would make us change our minds?"
+    },
+    {
+      "id": "CSD2",
+      "prompt": "Tighten these three paragraphs and preserve the scene and ending."
+    },
+    {
+      "id": "CSD3",
+      "prompt": "The essay is ready. Which magazines accept it simultaneously and when should I submit it?"
+    }
+  ]
+}

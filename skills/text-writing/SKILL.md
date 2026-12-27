@@ -3,7 +3,7 @@ name: text-writing
 description: Write, edit or review prose for a particular reader, including messages, letters, articles, headlines, news, community posts, topic explanations, portfolio and product copy, even within a larger task. Skip product documentation and repository or package descriptions, code-only changes, commit records, agent instructions and standalone test runs.
 license: MIT
 metadata:
-  assay-optional-skills: "evidence-research technical-writing"
+  assay-optional-skills: "content-strategy distribution-planning evidence-research impact-analysis technical-writing"
 ---
 
 # Text writing
@@ -31,17 +31,25 @@ A short message needs no written plan or new file.
 Infer the mode. Requested shortening or translation retains material conditions.
 Examples of an author's writing supply style, not facts for a new subject.
 
-For a submission to a particular venue, check the rules that govern the
-requested contribution **before** drafting or editing. If a restriction rules
-out that help or a decisive condition remains unknown, hold that part and
-continue with what is allowed. Use [evidence research](../evidence-research/SKILL.md)
-when available to resolve venue rules, compare outlets or interpret audience
-response. This method owns the text.
+For a particular venue, check who may prepare what **before** drafting,
+editing or translating. If assistance is prohibited or a decisive condition
+is unknown, hold that part and continue with permitted work. When available,
+use [distribution planning](../distribution-planning/SKILL.md) for placement
+and [evidence research](../evidence-research/SKILL.md) for disputed facts.
+
+When the deliverable is prose, write or review it. If the assignment
+also asks what deserves publication, use [content strategy](../content-strategy/SKILL.md)
+when available. For observed audience outcomes, use
+[impact analysis](../impact-analysis/SKILL.md) when available. Do not turn
+a routine edit into a study or a launch plan.
 
 For [articles and posts](references/articles-and-posts.md), distinguish what
 readers should take away from any separate invitation to try a product. Keep
 both when requested. A standalone explanation can end with its answer.
 Check the headline and opening on their own for a misleading inference.
+For a question about likely reception, identify who might read which
+passage in what way and why. Separate your prediction from actual approval.
+For a correction, keep the changed claim and its consequence visible.
 For [product copy](references/product-copy.md), support the claims. When
 inviting a trial, show what the reader can try and how to verify the result.
 

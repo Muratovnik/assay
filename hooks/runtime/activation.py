@@ -290,8 +290,12 @@ CODEX_CHECK = (
 )
 
 
-def _entries(rules):
-    return "; ".join(f"{rule['skill'].split('/', 1)[1]} - {rule['cue']}" for rule in rules)
+def _entries(rules, marked=()):
+    entries = []
+    for rule in rules:
+        name = rule["skill"].split("/", 1)[1]
+        entries.append(f"{'+' if name in marked else ''}{name} - {rule['cue']}")
+    return "; ".join(entries)
 
 
 def skill_check(rules, *, client=None, loaded=()):
@@ -302,7 +306,13 @@ def skill_check(rules, *, client=None, loaded=()):
     """
     if not getattr(rules, "skill_check", False) or not rules:
         return ""
+    # Both forms grow monotonically, so marking every skill still bounds
+    # every subset in longest_check. Short lists keep the familiar hint.
     already = f" Already loaded in this session: {', '.join(loaded)}." if loaded else ""
+    legend = " A + before a skill name means it is already loaded in this session."
+    marked = ()
+    if len(legend) + len(loaded) < len(already):
+        already, marked = legend, frozenset(loaded)
     check = CODEX_CHECK if client == "codex" else (
         "Assay skill check: choose by task. A missing tool does not make a skill inapplicable. "
         "On first use or a change of skills, open with one short sentence in the user's language naming each "
@@ -313,7 +323,7 @@ def skill_check(rules, *, client=None, loaded=()):
         "If you skip an obvious match, briefly say why without backticks. "
         "This check grants no authority beyond the request."
     )
-    return check + already + " Skills: " + _entries(rules) + "."
+    return check + already + " Skills: " + _entries(rules, marked) + "."
 
 
 def subagent_check(rules, *, client=None):

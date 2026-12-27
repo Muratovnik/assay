@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "skill_name": "product-adoption",
+  "cases": [
+    {
+      "id": "PA01",
+      "prompt": "Design a fair first-use task to see whether people can identify duplicate receipts without help.",
+      "context": "Our tutorial highlights the duplicate pair before the participant starts. A spreadsheet with sorting is the normal alternative. Some participants have no import rights. Only synthetic data may be used. Do not run a trial."
+    },
+    {
+      "id": "PA02",
+      "prompt": "Which records show people coming back after success? Use only these consented records.",
+      "context": "R1 tried twice on the same failed import. R2 completed a table and later completed a different table unaided. R3 reinstalled twice with no task log. R4 finished a one-off migration. All IDs are stable within this exercise."
+    },
+    {
+      "id": "PA03",
+      "prompt": "Should we expand from one team to the whole organization?",
+      "context": "A champion ran every demo for colleagues. The annual plan renewed automatically. The purchasing lead reports no complaints. Two teams cannot grant the required permissions. The old process meets their deadline."
+    },
+    {
+      "id": "PA04",
+      "prompt": "Assess our one-time paid export. How should we report conversion and follow-up use?",
+      "context": "There are 120 eligible accounts. The offer was shown to 30. Nine chose it, seven paid once and one of those got a full refund. Three of the remaining six completed another task. The refund window has ended. We have no assignment records."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "PAD1",
+      "prompt": "After the walkthrough, can a different team member complete the next real task without its author? Design the check."
+    },
+    {
+      "id": "PAD2",
+      "prompt": "Convert this verified installation sequence to a short quick start. Preserve all commands."
+    },
+    {
+      "id": "PAD3",
+      "prompt": "Which outlets and release dates should we choose for a new paid edition?"
+    }
+  ]
+}

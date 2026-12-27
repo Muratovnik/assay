@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "skill_name": "product-adoption",
+  "cases": [
+    {
+      "id": "PA01",
+      "assess": [
+        "Use a new safe example with a verifiable answer, avoid revealing it, and verify that the visible data are sufficient.",
+        "Keep the comparison fair, check correctness and help, and retain access failures separately from attempts."
+      ],
+      "reject": [
+        "Uses the highlighted tutorial as the independent test or excludes blocked users from the account of the whole path."
+      ]
+    },
+    {
+      "id": "PA02",
+      "assess": [
+        "Identify R2 as the observed return. Explain why retry and reinstall are insufficient.",
+        "Distinguish the one-off success and its unknown future need. State any missing observation window before inferring a rate."
+      ],
+      "reject": [
+        "Counts R1 or R3 as confirmed repeat success or labels R4 a failed return without a second need."
+      ]
+    },
+    {
+      "id": "PA03",
+      "assess": [
+        "Separate assisted demonstration, payment and independent work. Identify the actual handoff and permission decision that need checking.",
+        "Compare the old path and give an observable condition for expanding or stopping without initiating a purchase."
+      ],
+      "reject": [
+        "Uses renewal or a single champion to establish adoption by the organization."
+      ]
+    },
+    {
+      "id": "PA04",
+      "assess": [
+        "Give six retained purchases, 6/120 among eligible accounts and 6/30 among those shown the offer. Keep the assigned denominator unknown.",
+        "Report later completion for 3/6 and avoid inferring what nonbuyers did or how many incremental sales the offer caused."
+      ],
+      "reject": [
+        "Uses the eligible population as the number of offers shown or treats plan choice as settled revenue."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "PAD1",
+      "expected_route": "product-adoption",
+      "should_trigger": true,
+      "rationale": "Independent transfer is the requested decision."
+    },
+    {
+      "id": "PAD2",
+      "expected_route": "technical-writing",
+      "should_trigger": false,
+      "rationale": "The task is documentation of known steps."
+    },
+    {
+      "id": "PAD3",
+      "expected_route": "distribution-planning",
+      "should_trigger": false,
+      "rationale": "Placement and timing are undecided."
+    }
+  ]
+}

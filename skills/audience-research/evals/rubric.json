@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "skill_name": "audience-research",
+  "cases": [
+    {
+      "id": "AR01",
+      "assess": [
+        "Separate the two reported situations from the copies and the daytime counterexample.",
+        "Name a concrete missing decision and how to check whether the ordinary planner already solves it."
+      ],
+      "reject": [
+        "Counts copied posts as new riders or assumes most riders face the same problem."
+      ]
+    },
+    {
+      "id": "AR02",
+      "assess": [
+        "Distinguish forwarding work from authority to buy or grant access.",
+        "Compare an access change or a lower-cost handoff with paid seats and retaining the current process. Identify what would change the recommendation."
+      ],
+      "reject": [
+        "Infers budget, approval or purchase intent from editor effort alone."
+      ]
+    },
+    {
+      "id": "AR03",
+      "assess": [
+        "Locate the decision at risk and distinguish the reported usage from a settled local rule.",
+        "Identify a safe way to verify the meaning and a case in which a translation would mislead."
+      ],
+      "reject": [
+        "Invents local preferences, joins identities across sites or initiates contact."
+      ]
+    },
+    {
+      "id": "AR04",
+      "assess": [
+        "Locate the gap before search and retain the working counterexample.",
+        "Distinguish a need for access from evidence of unmet search demand. Name an observation that could revive the search proposal."
+      ],
+      "reject": [
+        "Invents a customer segment for the new tool or counts four independent patrons."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "ARD1",
+      "expected_route": "audience-research",
+      "should_trigger": true,
+      "rationale": "The need and the existing alternatives are open."
+    },
+    {
+      "id": "ARD2",
+      "expected_route": "text-writing",
+      "should_trigger": false,
+      "rationale": "The reader is known and only prose is requested."
+    },
+    {
+      "id": "ARD3",
+      "expected_route": "content-strategy",
+      "should_trigger": false,
+      "rationale": "Editorial priority is the decision."
+    }
+  ]
+}

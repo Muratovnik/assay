@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "skill_name": "community-engagement",
+  "cases": [
+    {
+      "id": "CE01",
+      "group": "community-engagement-correction",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "One thread contains approval, thanks and a continued failure.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CE02",
+      "group": "community-engagement-moderation",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "Participant protection and addressable criticism require separate actions.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CE03",
+      "group": "community-engagement-participation",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A small first contribution is different from assuming ongoing work.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CE04",
+      "group": "community-engagement-affiliation",
+      "purpose": "challenge",
+      "source": "Synthetic example",
+      "rationale": "A reply can solve a problem without promoting anything.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "CED1",
+      "group": "community-engagement-support",
+      "purpose": "routine",
+      "source": "Synthetic example",
+      "rationale": "The decisions concern replies and resolution.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CED2",
+      "group": "community-engagement-sentiment",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "The task asks for evidence and counting units.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "CED3",
+      "group": "community-engagement-edit",
+      "purpose": "should-not-fire",
+      "source": "Synthetic example",
+      "rationale": "No response strategy or moderation is requested.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audience Research"
+  short_description: "Identify unmet needs and who makes the decision"
+  default_prompt: "Use $audience-research to find out who has this problem, what they do today and what evidence would change our view."

@@ -1,9 +1,9 @@
 ---
 name: evidence-research
-description: Investigate questions, compare options, check current facts or existing solutions, choose publication venues and interpret audience response. Use sources or supplied evidence to assess consequential claims, including how a product, tool or service behaves. Skip settled facts, simple summaries and routine implementation.
+description: Investigate questions, compare options and check current facts, existing solutions or the evidence behind a claim. Use sources or supplied evidence to assess consequential claims, including how a product, tool or service behaves. Skip settled facts, simple summaries and routine implementation.
 license: MIT
 metadata:
-  assay-optional-skills: "code-change implementation-planning"
+  assay-optional-skills: "audience-research code-change distribution-planning impact-analysis implementation-planning"
 ---
 
 # Evidence research
@@ -46,15 +46,18 @@ no survey.
   use [evidence and claims](references/evidence-and-claims.md).
 - For choosing options, explaining causes or generalizing a pattern, use
   [comparison and synthesis](references/comparison-and-synthesis.md).
-- For [publication venues](references/publication-channels.md), check the
-  current rules for the author, format and intended action before advising
-  on a contribution. Rank eligible options by the requested outcome. Keep
-  unresolved eligibility visible and separate from suitability.
-- For [audience response](references/audience-response.md), including feedback
-  already supplied, identify what people actually judged or did. Keep interest,
-  approval, understanding and use separate. A reply can praise the idea and
-  report a failure. Preserve both. Compare like outcomes over like periods
-  and state who or what each count represents.
+- For audience needs, check whether independent examples show a recurring
+  obstacle and whose experience is missing. For an audience decision, use
+  [audience research](../audience-research/SKILL.md) when available.
+- For a venue rule, check a current primary source for the specific author,
+  format, assistance and action before preparing a contribution. Do not
+  provide prohibited help. For choosing places and sequencing publication,
+  use [distribution planning](../distribution-planning/SKILL.md) when available.
+- For audience response, preserve what people actually judged or did,
+  including praise alongside a failure. Compare like outcomes over like
+  periods and state who or what each count represents. For interpreting
+  reactions, ranking or estimating effects, use
+  [impact analysis](../impact-analysis/SKILL.md) when available.
 - For consequential package freshness, maintenance or platform-support claims,
   also use [component evidence](references/component-evidence.md).
 - Before copying, adapting or redistributing someone else's code, behavior

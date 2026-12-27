@@ -6,7 +6,7 @@ A reader can praise an explanation, disagree with its conclusion and report
 a failed attempt in the same reply. Which part matters depends on the
 question. This note connects published findings to editorial decisions in
 [text writing](../../skills/text-writing/SKILL.md) and measurement choices
-in [evidence research](../../skills/evidence-research/SKILL.md). The studies
+in [impact analysis](../../skills/impact-analysis/SKILL.md). The studies
 examined people and publications. They did not evaluate Assay.
 
 ## Which headlines do readers choose and what do they remember?
@@ -62,7 +62,7 @@ was positively associated with shares, likes and comments in models using
 either readers' or journalists' ratings. Public importance showed no
 significant association with those counts. The surveys and public counters
 were linked by article. They cannot reveal why an individual reacted.
-Rank the [outcomes](../../skills/evidence-research/references/audience-response.md)
+Rank the [outcomes](../../skills/impact-analysis/references/audience-response.md)
 the evidence can distinguish. Keep approval, understanding and actual use
 separate.
 
@@ -75,4 +75,70 @@ posts and allowed a sample chapter for a book. The
 asked people to write their own text and avoid automated posting.
 [Reddit's spam policy](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam)
 also directs contributors to local rules. Check authorship, format and
-submission conditions before comparing [places to publish](../../skills/evidence-research/references/publication-channels.md).
+submission conditions before comparing [places to publish](../../skills/distribution-planning/references/publication-channels.md).
+
+## Whose question is it?
+
+In the first survey in [Voice of the users, sections 3.4 and 4.1](https://kblincoe.github.io/publications/2021_REJ_Demographics.pdf),
+30.96% of 1,040 respondents reported giving written feedback through at
+least one of the three channels studied. Among those who did, 77.64%
+used just one. These self-reports from volunteers cannot estimate the
+share for another product. They give a practical reason to look beyond
+one forum. In [audience research](../../skills/audience-research/SKILL.md),
+check an episode where the old way worked as well as a reported obstacle.
+
+Choosing a format comes next. In a [study with 90 undergraduates](https://pubmed.ncbi.nlm.nih.gov/17908374/),
+learning and recall of material on the circulatory system showed no
+overall advantage for narrative or expository text. The results varied
+with prior knowledge. This does not decide which technical article a
+reader will enjoy. For [content strategy](../../skills/content-strategy/SKILL.md),
+choose the reader's question and check what they already know before
+committing to a genre or a series.
+
+## When does a public response call for action?
+
+[Matias's experiment in 2,190 science discussions](https://pmc.ncbi.nlm.nih.gov/articles/PMC6525516/) found that
+displaying rules increased newcomers' participation and compliance, while
+also increasing the volume of comments to remove. A smaller proportion
+of violations can leave moderators with more work. This intervention
+involved a moderator. An ordinary author has different permissions. In
+[community engagement](../../skills/community-engagement/SKILL.md), check the
+ability to help and the absolute workload alongside the response rate.
+
+A correction can also change two outcomes in different directions.
+In [The Corrections Dilemma](https://www.cambridge.org/core/journals/journal-of-experimental-political-science/article/corrections-dilemma-media-retractions-increase-belief-accuracy-but-decrease-trust/A6A9A16D97F22E1CA22B051D215E752B), a publisher's retraction, compared
+with no correction, increased belief accuracy by 0.86 points and reduced
+trust in the publisher by 0.11 points on four-point scales. This was an
+immediate comparison in a simulated feed. It cannot establish a lasting
+reputation effect. Fix a material error promptly within authority. Check
+whether readers now use the right information separately from how much
+they trust the source.
+
+## Is a first success enough?
+
+A [study of novice programmers, sections 4–5 and figure 9](https://www.terpconnect.umd.edu/~weintrop/papers/Kazemitabaar_et_al_CHI_2023.pdf)
+reports better exercise scores during training with a code generator.
+The next day's unaided scores were 61.3% and 62.9%. This comparison
+established neither superiority nor equivalence. Of 90 beginners aged
+10–17, 69 completed all three stages. These results do not predict the
+experience of professionals. For [product adoption](../../skills/product-adoption/SKILL.md)
+check success on a different task with the intended level of help.
+
+The denominator can even reverse an observed difference.
+[Wikimedia's Add a Link report](https://analytics.wikimedia.org/published/reports/growth/add_a_link_enwiki_ab_test_report.html) gives counts for constructive
+activation and retention by platform. Pooling the reported counts for
+the access and comparison groups gives the following descriptive check.
+
+| Outcome | Access | Comparison |
+|---|---:|---:|
+| First qualifying edit | 508/2,948 | 4,155/32,242 |
+| First and later qualifying edits | 92/2,948 | 972/32,242 |
+| Both among those with a first qualifying edit | 92/508 | 972/4,155 |
+
+The difference for both edits is about +0.11 percentage points across
+the groups and −5.28 points among initial successes. Access can change who
+reaches that step. The allocation also changed during enrollment, so
+pooling the counts cannot stand in for a comparison within periods with
+common weights. [Impact analysis](../../skills/impact-analysis/references/attribution.md)
+keeps the assigned comparison separate from a description of the people
+who got through.

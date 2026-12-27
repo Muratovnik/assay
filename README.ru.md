@@ -45,6 +45,12 @@
 | [independent-audit](skills/independent-audit/SKILL.md) | Сверь патч с требованиями и перечисли расхождения без правок. |
 | [technical-writing](skills/technical-writing/SKILL.md) | Перепиши инструкцию по установке для нового пользователя. |
 | [text-writing](skills/text-writing/SKILL.md) | Объясни покупателю, как мы вернули повторно списанную сумму. |
+| [audience-research](skills/audience-research/SKILL.md) | Выясни, кому трудно сверять счета и как эти люди сейчас выходят из положения. |
+| [content-strategy](skills/content-strategy/SKILL.md) | Какие вопросы читателей заслуживают отдельной статьи, а на какие лучше ответить в руководстве? |
+| [distribution-planning](skills/distribution-planning/SKILL.md) | Где стоит рассказать об инструменте, что показать и когда лучше отложить публикацию? |
+| [community-engagement](skills/community-engagement/SKILL.md) | Читатель воспроизвёл ошибку. Подготовь ответ и предложи, как проверить исправление вместе с ним. |
+| [product-adoption](skills/product-adoption/SKILL.md) | Удастся ли новичку пройти пример, а затем самостоятельно выполнить другую задачу? |
+| [impact-analysis](skills/impact-analysis/SKILL.md) | Новая инструкция помогла читателям или просто собрала больше комментариев? |
 | [instruction-maintenance](skills/instruction-maintenance/SKILL.md) | Сократи инструкции проекта, сохранив все условия выпуска. |
 | [skill-evaluation](skills/skill-evaluation/SKILL.md) | Выясни, почему навык срабатывает на посторонние запросы. |
 | [retrospective](skills/retrospective/SKILL.md) | Найди причины повторяющихся задержек в последних сессиях. |

@@ -175,6 +175,78 @@ projections = [
 ]
 
 [[assets]]
+id = "skill/audience-research"
+kind = "skill"
+path = "skills/audience-research"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/audience-research", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/audience-research", mode = "link" },
+]
+
+[[assets]]
+id = "skill/content-strategy"
+kind = "skill"
+path = "skills/content-strategy"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/content-strategy", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/content-strategy", mode = "link" },
+]
+
+[[assets]]
+id = "skill/distribution-planning"
+kind = "skill"
+path = "skills/distribution-planning"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/distribution-planning", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/distribution-planning", mode = "link" },
+]
+
+[[assets]]
+id = "skill/community-engagement"
+kind = "skill"
+path = "skills/community-engagement"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/community-engagement", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/community-engagement", mode = "link" },
+]
+
+[[assets]]
+id = "skill/product-adoption"
+kind = "skill"
+path = "skills/product-adoption"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/product-adoption", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/product-adoption", mode = "link" },
+]
+
+[[assets]]
+id = "skill/impact-analysis"
+kind = "skill"
+path = "skills/impact-analysis"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/impact-analysis", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/impact-analysis", mode = "link" },
+]
+
+[[assets]]
 id = "skill/retrospective"
 kind = "skill"
 path = "skills/retrospective"

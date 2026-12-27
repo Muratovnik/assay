@@ -126,9 +126,24 @@ class ActivationTests(unittest.TestCase):
             with self.subTest(render=render.__name__):
                 self.assertIn(example, render(self.rules))
 
+    def test_long_loaded_hints_keep_the_exact_subset_and_every_cue(self):
+        names = [r['skill'].split('/', 1)[1] for r in self.rules]
+        bound = activation.longest_check(self.rules)
+        for loaded in (names[::2], names[1::2], names):
+            with self.subTest(loaded=loaded):
+                check = activation.skill_check(self.rules, loaded=loaded)
+                self.assertIn('already loaded in this session', check)
+                self.assertLessEqual(len(check), bound)
+                listed = check.split(' Skills: ', 1)[1].removesuffix('.').split('; ')
+                self.assertEqual([('+' if name in loaded else '') + name + ' - ' + rule['cue']
+                                  for name, rule in zip(names, self.rules)], listed)
+        sizes = [len(activation.skill_check(self.rules, loaded=names[:i])) for i in range(len(names) + 1)]
+        self.assertEqual(sorted(sizes), sizes)
+        self.assertLessEqual(max(sizes), bound)
+
     def test_skill_check_leaves_room_for_one_more_skill(self):
-        # A new skill adds its entry and its name in the loaded list. Without
-        # this room the next skill fails load_rules and every skill hint drops.
+        # Without room for a new entry and its loaded hint, the next skill
+        # fails load_rules and every skill hint drops.
         name = max((r['skill'].split('/', 1)[1] for r in self.rules), key=len)
         extra = {'id': 'explicit:skill/x' + name[1:], 'skill': 'skill/x' + name[1:],
                  'cue': 'x' * activation.MAX_CUE}

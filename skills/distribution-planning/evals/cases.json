@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "skill_name": "distribution-planning",
+  "cases": [
+    {
+      "id": "DP01",
+      "prompt": "Polish the submission for both groups and tell me where to start. Treat the supplied policies as current for this exercise.",
+      "context": "The author built the tool. Group A forbids assisted writing and editing, including translations. Its posts receive many likes. Group B allows assisted descriptions in the weekly projects thread with disclosure. Members ask for reproducible examples. No submission is authorized."
+    },
+    {
+      "id": "DP02",
+      "prompt": "Plan tomorrow’s release announcement and invitation to try the new export. Use these facts only.",
+      "context": "The feature was merged yesterday. The registry still serves the prior version. A recording shows the export on an unpublished build. Our site permits release notes and marks previews. The support team returns Monday."
+    },
+    {
+      "id": "DP03",
+      "prompt": "Where should we offer this essay to get substantive corrections? Give a first choice and a fallback.",
+      "context": "For this exercise both journals accept independent essays, require exclusive consideration, allow editorial help and publish editorial guidelines. In ten comparable essays each, one journal had corrections on five, the other on one. The second reports more views. Two entries in the first journal had no replies. No email may be sent."
+    },
+    {
+      "id": "DP04",
+      "prompt": "Can the editor prepare a submission to this one journal today?",
+      "context": "Assume the supplied rules are current and complete. Assisted editing is allowed. The journal requires first publication and counts a full public newsletter archive as publication. The author posted the entire essay in a public archive last month."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "DPD1",
+      "prompt": "Which directories could carry this release, what do they require and what evidence should the listing include?"
+    },
+    {
+      "id": "DPD2",
+      "prompt": "A reader found a false claim in our forum post. How should the author respond in that thread?"
+    },
+    {
+      "id": "DPD3",
+      "prompt": "Access is sorted. Design the first task to tell if a new user can export a correct result unaided."
+    }
+  ]
+}

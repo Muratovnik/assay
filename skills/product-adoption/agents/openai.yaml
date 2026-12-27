@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Adoption"
+  short_description: "Check first use, repeat use and adoption barriers"
+  default_prompt: "Use $product-adoption to design a first trial and show how to tell whether someone can use the product again on their own task."

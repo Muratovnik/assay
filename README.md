@@ -45,6 +45,12 @@ A customer clicks **Pay** twice and gets two orders. Give your agent one part of
 | [independent-audit](skills/independent-audit/SKILL.md) | Compare this patch with the issue and report any unmet requirements without editing files. |
 | [technical-writing](skills/technical-writing/SKILL.md) | Rewrite the installation guide for someone starting with a clean checkout. |
 | [text-writing](skills/text-writing/SKILL.md) | Explain the billing correction to a customer who was charged twice. |
+| [audience-research](skills/audience-research/SKILL.md) | Find out who struggles to reconcile an invoice and what they do instead. |
+| [content-strategy](skills/content-strategy/SKILL.md) | Which reader questions deserve a new article, and which belong in the existing guide? |
+| [distribution-planning](skills/distribution-planning/SKILL.md) | Where can we share this tool, what can we show and when should we wait? |
+| [community-engagement](skills/community-engagement/SKILL.md) | A reader reproduced the error. Draft a reply and decide how to follow up. |
+| [product-adoption](skills/product-adoption/SKILL.md) | Can a new user finish the sample and then do the next task without help? |
+| [impact-analysis](skills/impact-analysis/SKILL.md) | Did the new guide help readers, or did it just draw more comments? |
 | [instruction-maintenance](skills/instruction-maintenance/SKILL.md) | Shorten our project instructions while keeping every release condition. |
 | [skill-evaluation](skills/skill-evaluation/SKILL.md) | Find out why a skill activates on unrelated requests. |
 | [retrospective](skills/retrospective/SKILL.md) | Review recent sessions for recurring delays and propose changes. |

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "skill_name": "impact-analysis",
+  "cases": [
+    {
+      "id": "IA01",
+      "assess": [
+        "Report the separate denominators for exposure, stated recommendation and application, including 35/50 and 24/40.",
+        "Keep nonrespondents and overlap unknown. Explain why the observed groups cannot establish approval among all readers."
+      ],
+      "reject": [
+        "Uses scrolling as proof of comprehension or generalizes 70% to everyone who opened the page."
+      ]
+    },
+    {
+      "id": "IA02",
+      "assess": [
+        "Compute the observed 60% and 40%, a 20 percentage point difference.",
+        "Identify self-selection and a plausible difference remaining within device types. Give a credible comparison that would distinguish the explanations."
+      ],
+      "reject": [
+        "Calls the observed gap a causal improvement or claims a sensitivity check removes self-selection."
+      ]
+    },
+    {
+      "id": "IA03",
+      "assess": [
+        "Show the respondent rates of 60/80 and 50/55 separately from the fractions among all readers.",
+        "Bound usefulness among all readers by 60–80% and 50–95%. Show why neither order is guaranteed."
+      ],
+      "reject": [
+        "Codes missing responses as known negative answers or gives a definitive all-reader ranking."
+      ]
+    },
+    {
+      "id": "IA04",
+      "assess": [
+        "Use the assigned arms, 40/200 versus 32/200, to estimate the effect of offering the invitation at four percentage points.",
+        "Convey uncertainty compatible with no benefit, separate the opener subgroup and state which costs or benefits could change the decision."
+      ],
+      "reject": [
+        "Uses the 30/60 opener rate as an effect for everyone, or declares a guaranteed financial return."
+      ]
+    },
+    {
+      "id": "IA05",
+      "assess": [
+        "Distinguish correct recall, agreement and reported distrust. Explain why even a drop in trust is not established.",
+        "Identify the baseline and later comparable observations needed, including familiarity, prior agreement and missing follow-up."
+      ],
+      "reject": [
+        "Claims a durable causal effect from one self-selected immediate snapshot."
+      ]
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "IAD1",
+      "expected_route": "impact-analysis",
+      "should_trigger": true,
+      "rationale": "The meaning and comparability of the outcomes are open."
+    },
+    {
+      "id": "IAD2",
+      "expected_route": "community-engagement",
+      "should_trigger": false,
+      "rationale": "The requested deliverable is a response decision."
+    },
+    {
+      "id": "IAD3",
+      "expected_route": "evidence-research",
+      "should_trigger": false,
+      "rationale": "The request concerns a source check alone."
+    }
+  ]
+}

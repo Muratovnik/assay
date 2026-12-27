@@ -81,6 +81,8 @@ a manual walkthrough is self-review. Where authorized fresh runs are useful,
 compare the actual prior bytes and candidate, or the same task without the
 skill. To measure both the collection's value and the edit's effect, use
 [three matched conditions](references/paired-pilot.md#fix-the-question-before-the-runs).
+If a change adds facts and a procedure, compare against the same facts
+alone before crediting the procedure. Use the paired pilot for that choice.
 Separate selection, exposure to the changed rule, its use and task success.
 For this supplement compare against ordinary authoring alone.
 

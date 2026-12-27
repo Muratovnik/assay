@@ -1,0 +1,52 @@
+# Decisions beyond a first user
+
+## Team use
+
+Identify the work that changes for the group. Who requested the change,
+approved access, performed the work, reviewed it and supported it? Separate
+an individual trial, a shared output, a mandated rollout and repeated
+use by the team. A seat count is an access measure.
+
+Trace one work item through the old and proposed routes. Include handoffs,
+permissions, maintenance, error recovery and work still done in parallel.
+A faster author may create extra work for reviewers. A new tool can move
+the effort to someone outside the measured group.
+
+For a comparison, retain teams that declined, stayed with the old process
+or stopped after a trial. Check who selected the teams and whether they
+shared training, managers or outputs. A change assigned to five teams
+provides five assignment units even if hundreds of employees contributed
+events. Use the actual unit of assignment and account for spillovers.
+Do not infer a voluntary preference from a requirement to use the tool.
+
+Decide what would justify extending, limiting or ending the rollout.
+A material access problem or loss of required controls may rule it out
+even when participating people finish faster.
+
+## Paid offers
+
+Skip this branch without a real paid option and a relevant question.
+For a purchase, trial, subscription or renewal, verify eligibility, the
+terms shown, amount, consent, defaults, cancellation path and refund
+window. For recurring charges also check the billing period. Flag an
+unknown or misleading condition before recommending a wider offer.
+
+Distinguish offer assigned, actually seen, trial started, useful result,
+plan selected, charge settled, refund, renewal, cancellation and another
+useful action. A selected plan is not evidence that money changed hands.
+An automatic renewal can coexist with inactivity or an intent to cancel.
+
+Compare equivalent offers and eligible groups over a complete billing and
+refund window. Keep nonbuyers in the assessment of the offer. Show losses,
+support, fees and complaints separately from gross receipts. If only a
+threshold is knowable, report when the choice would reverse.
+
+Example. Of 100 eligible accounts, 50 see the offer, 12 of those choose
+a plan and ten pay once. Two receive full refunds. The eight remaining
+payers represent 8% of eligible accounts and 16% of those shown the
+offer. The number assigned the offer is unknown. If six of those eight
+finish another task, that is evidence about later use among those eight
+only. Without a comparison we cannot attribute eight sales to the offer.
+
+Recommend changes only within the evidence. Never obscure renewal terms,
+impede cancellation or use a payment as a test without authority.

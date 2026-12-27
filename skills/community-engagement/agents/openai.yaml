@@ -1,0 +1,4 @@
+interface:
+  display_name: "Community Engagement"
+  short_description: "Respond to feedback and support contributors"
+  default_prompt: "Use $community-engagement to review this discussion and decide how to help, what needs fixing and how to follow up."

@@ -6,7 +6,7 @@ schema = 2
 
 [[skills]]
 skill = "skill/evidence-research"
-cue = "current facts, existing solutions, comparisons, venues, audience data"
+cue = "current facts, existing solutions and evidence"
 
 [[skills]]
 skill = "skill/code-change"
@@ -35,6 +35,30 @@ cue = "documentation, README, guides, release notes"
 [[skills]]
 skill = "skill/text-writing"
 cue = "prose, messages, articles, posts"
+
+[[skills]]
+skill = "skill/audience-research"
+cue = "audience needs, demand and decision makers"
+
+[[skills]]
+skill = "skill/content-strategy"
+cue = "content priorities, editorial briefs and series"
+
+[[skills]]
+skill = "skill/distribution-planning"
+cue = "publication venues, distribution and launch timing"
+
+[[skills]]
+skill = "skill/community-engagement"
+cue = "community replies, moderation and contributions"
+
+[[skills]]
+skill = "skill/product-adoption"
+cue = "product trials, adoption, return, paid offers"
+
+[[skills]]
+skill = "skill/impact-analysis"
+cue = "audience response, outcomes and impact"
 
 [[skills]]
 skill = "skill/instruction-maintenance"

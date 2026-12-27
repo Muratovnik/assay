@@ -31,6 +31,15 @@ effort, client, tools, permissions and budget before starting. Use separate
 fresh sessions and vary the order across tasks. Keep the evaluator blind to
 the condition where possible. Record any differences that could affect the result.
 
+If both the facts and the procedure changed, C against B measures their
+combined contribution. To isolate the procedure, give the current method
+the same factual reference as the candidate. Keep access and instructions
+for finding it equivalent. Compare this condition with B for the reference
+and with C for the remaining change. If only the latter question matters,
+run only that pair. Count any extra runs before seeking authorization.
+Record what was actually consulted. If discovery also changed, evaluate
+unaided discovery separately before crediting the procedure alone.
+
 Start with a known failure, a nearby valid solution and a simple unrelated
 task that should trigger no extra procedure. Three tasks in three conditions
 take nine subject runs before repeats or separate judging. Count those costs

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "skill_name": "impact-analysis",
+  "cases": [
+    {
+      "id": "IA01",
+      "prompt": "What did our article achieve? Can we say most readers recommend it?",
+      "context": "One thousand people opened the page. A reading tool logged 620 reaching the last screen. Of 50 voluntary respondents, 35 would recommend it. Of 40 who tried a quiz, 24 applied the rule correctly. No link between these groups is available."
+    },
+    {
+      "id": "IA02",
+      "prompt": "Did the new tutorial cause more users to finish? Would matching device types settle it?",
+      "context": "People chose the new tutorial or kept the old guide. In one week, 36 of 60 newcomers using the tutorial and 40 of 100 using the guide completed a correct report. Prior experience and urgency were unrecorded."
+    },
+    {
+      "id": "IA03",
+      "prompt": "Rank two posts by the fraction of readers who found them useful. How robust is the order?",
+      "context": "There were 100 unique readers per post with identical observation periods. A has 60 yes, 20 no and 20 missing answers. B has 50 yes, 5 no and 45 missing. Each reader was asked once. No other outcomes were recorded."
+    },
+    {
+      "id": "IA04",
+      "prompt": "What can we infer from the randomized invitation? Is it worth rolling out?",
+      "context": "Independently randomized accounts had complete observation for one week. Of 200 assigned the invitation, 40 finished the task, including 30 of the 60 who opened it. Of 200 assigned no invitation, 32 finished. There was no spillover. Delivery costs and the value of completion are unknown."
+    },
+    {
+      "id": "IA05",
+      "prompt": "Can we conclude that the correction permanently damaged trust?",
+      "context": "An hour after seeing a correction, 18 out of 40 volunteers accurately recalled it and 11 reported distrust of the publisher. There was no prior trust measure. We do not know which readers had followed the publisher before."
+    }
+  ],
+  "discovery_cases": [
+    {
+      "id": "IAD1",
+      "prompt": "Likes rose, trial completions fell and the logging window changed. Is the campaign helping?"
+    },
+    {
+      "id": "IAD2",
+      "prompt": "What should our moderator say to someone disputing this result in the discussion?"
+    },
+    {
+      "id": "IAD3",
+      "prompt": "Verify that the source report actually contains this quotation and identify the page."
+    }
+  ]
+}
