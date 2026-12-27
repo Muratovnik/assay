@@ -1,6 +1,6 @@
 {
   "name": "assay",
-  "version": "0.66.0",
+  "version": "0.67.0",
   "description": "Evidence-grounded methods for coding agents.",
   "contextFileName": "GEMINI.md"
 }

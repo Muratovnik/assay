@@ -7,6 +7,22 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.67.0](https://github.com/Muratovnik/assay/compare/v0.66.0...v0.67.0) (2026-12-27)
+
+### Features
+
+* **skills:** Six new skills bring the collection to 23. Use `audience-research` to identify a need, `content-strategy` to choose what to publish and `distribution-planning` to check venues and timing. `community-engagement` helps with responses and contributions, `product-adoption` with trials and repeat use, and `impact-analysis` with interpreting outcomes. ([13b47b2](https://github.com/Muratovnik/assay/commit/13b47b2dbe2fdd68b5cbc4e67c0431ccecd643fa))
+* **writing:** Set the goal of an article separately from any invitation to try a product. Check the venue’s rules before helping with a submission. In a guide, check that the reader can find the facts needed to follow it. ([9204c0f](https://github.com/Muratovnik/assay/commit/9204c0f2a0b0dfdedfa4641184046627dc7a94e9), [13b47b2](https://github.com/Muratovnik/assay/commit/13b47b2dbe2fdd68b5cbc4e67c0431ccecd643fa))
+* **skill-evaluation:** When a new procedure also introduces facts, compare it with the existing method given the same facts to isolate the effect of the procedure. ([13b47b2](https://github.com/Muratovnik/assay/commit/13b47b2dbe2fdd68b5cbc4e67c0431ccecd643fa))
+* **code-change, test-writing:** Guidance on Vue reactive state and on checking a result through its consumer now appears directly in the skills. ([c3e1daa](https://github.com/Muratovnik/assay/commit/c3e1daac31769413248ae57b9c67529b77a6b74e))
+* **packaging:** The `agent-plugin` folder now includes a quick start, links to the bundled skills, support and a privacy policy pinned to the source commit. The Antigravity icon has transparent margins. ([8ba4115](https://github.com/Muratovnik/assay/commit/8ba4115ab6d9c01bf6df5a9f46a8cdf4553a48e2), [15e05e1](https://github.com/Muratovnik/assay/commit/15e05e19b9377259d1c29358eb97485b7a438af9))
+
+### Bug Fixes
+
+* **impact-analysis:** Count a successful retry after a failed export as one success. Evidence of a return requires a separate use by the same participant after that success. ([07e0c39](https://github.com/Muratovnik/assay/commit/07e0c39aa6347bbb8430e5b55e2010bfd1eec071), [13b47b2](https://github.com/Muratovnik/assay/commit/13b47b2dbe2fdd68b5cbc4e67c0431ccecd643fa))
+* **hooks:** The research reminder distinguishes a comparison of candidate tools from a statement about what a team currently uses, in English and Russian. ([a602f8b](https://github.com/Muratovnik/assay/commit/a602f8bf89bc96dc7ba69ec6cd247dd2fa3ad5d1), [7631bb1](https://github.com/Muratovnik/assay/commit/7631bb1fc2b77acc3c73eaf0b1a9db1bdd3a810d))
+* **route-subagents:** Close HTTP error responses and responses to redirects the routing evidence collector refuses. ([ef7b83b](https://github.com/Muratovnik/assay/commit/ef7b83b9d75a32e437e49d8dc19e740742a7d631))
+
 ## [0.66.0](https://github.com/Muratovnik/assay/compare/v0.65.0...v0.66.0) (2026-12-25)
 
 ### Features
