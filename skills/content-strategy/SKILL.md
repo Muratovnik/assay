@@ -8,60 +8,57 @@ metadata:
 
 # Content strategy
 
-Choose what is worth publishing, changing or leaving alone. Give the
-editor a decision that survives a change of headline or channel. When
-someone already knows what they want to say and asks for a draft or an
-edit, let the writing task proceed without a strategy exercise.
+## What should change for the reader?
 
-## Set a reader outcome
+A piece may offer recognition or pleasure, explain a claim, help
+someone act or report a change that matters now. Selling something
+is a separate goal. If the piece is settled, let writing proceed
+without a strategy exercise.
 
-Name the reader's situation and the difference a good piece would make.
-An essay may offer recognition or pleasure. An explanation may help someone
-judge a claim. A guide may enable an action. A news item needs a change
-that matters now. Selling something is a separate goal.
+For **one priority**, give the choice and the reason it comes first.
+Propose a prompt, visible correction for a material error through the
+authorized process. Give affected readers a way to check their copies.
+Never delay a correction for an experiment or a new release. Stop
+there unless a wider plan is requested.
 
-If the goal is **approval**, say what readers would approve of. Would they
-find the explanation useful, recommend the piece, enjoy the story or agree
-with an argument? Choose a direct question for the intended readers, leave
-room for a negative or mixed answer and state whose view remains unknown.
-Check correctness and understanding separately. A desk review can predict
-a possible misunderstanding. It cannot certify audience approval.
+## Choose the work
 
-If the need is disputed, compare concrete episodes and the best answer
-available today. Use [audience research](../audience-research/SKILL.md)
-when available for a wider investigation. With little evidence, identify
-the uncertainty and choose a reversible next step.
+Compare the idea with the closest existing answer, a clearer path to it
+and leaving it alone. What can this piece add? Check evidence, timing,
+rights and upkeep. If the need is disputed, compare concrete episodes.
+Use [audience research](../audience-research/SKILL.md) when available
+for a wider investigation. With little evidence, prefer a reversible
+choice and state what would change it.
 
-## Make the editorial choice
+- For competing ideas, news, explanations, formats or mixed experience
+  levels, use [topic and format choices](references/editorial-decisions.md).
+  Choose the form and depth for the reader's next step. Explain a
+  trade-off that could justify combining, postponing or declining a piece.
+- For duplication, updates, retirement, series or subscriptions, use
+  [series and upkeep](references/series-and-upkeep.md). Maintain shared
+  instructions once. Identify the first step known to differ before
+  recommending a split. Version labels alone prove no incompatibility.
+  Keep a visible path for each supported audience and check that one
+  urgent correction can reach all of them within the upkeep budget.
 
-1. Compare the candidate with the closest existing answer, including a
-   small correction or clearer path to it. State the distinct contribution.
-2. Check the evidence, timing, rights and effort to keep it accurate.
-   Correct a material error promptly through the authorized process.
-   Do not wait for a new feature or an experiment to repair a false claim.
-3. Choose the form, depth and priority by what the reader will need next.
-   Include a reason to decline, combine or postpone a piece. For a list of
-   topics, show the trade-off that changes their order.
-4. Use [topic and format choices](references/editorial-decisions.md) for
-   competing ideas, news, explanatory work and mixed experience levels.
-   For repeat demand, subscriptions, duplication or aging advice, use
-   [series and upkeep](references/series-and-upkeep.md).
+## Match the handoff to the request
 
-## Hand off only the work requested
+For a brief, give the reader's question, takeaway, form, decisive source
+or example, strongest objection and the limit the piece must preserve.
+Verify the underlying facts. A comparison needs evidence about both
+sides. For a portfolio, explain what loses priority and when to revisit.
 
-For one idea, a few sentences can be enough. Give the question, intended
-reader, takeaway, form, decisive example or source, strongest objection
-and one condition the finished piece must preserve. Explain what you would
-check with readers. For a portfolio, also say what loses priority, why
-and when that choice should be revisited.
+For approval, propose a direct question about the judgment at issue,
+such as enjoyment, agreement or usefulness. “What, if anything, did
+this help you decide?” and “Would you recommend it?” can have different
+answers. Allow negative or mixed judgments. Keep unknown views visible.
+Separate a check of understanding from either judgment. A desk review
+cannot establish approval.
 
-Example. A tax table was corrected last night. Readers who acted yesterday
-need a dated correction and a way to check their filing. Readers preparing
-next month need the corrected table. A general essay on the error can wait.
-
-If the user also wants prose, use [text writing](../text-writing/SKILL.md)
-when available. For a named venue, check who may prepare what **before**
-drafting or adapting. Use [distribution planning](../distribution-planning/SKILL.md)
-when placement or timing needs a decision. If the required assistance is
-forbidden or unresolved, withhold that part and continue permitted fact
-checks. A plan grants no publication, removal or contact authority.
+For a named venue, check who may prepare what before drafting or
+adapting. Withhold prohibited or uncertain assistance and continue
+permitted checks. Planning grants no authority to publish, remove
+material or contact people. When available use
+[text writing](../text-writing/SKILL.md) for prose and
+[distribution planning](../distribution-planning/SKILL.md) for placement
+or timing.

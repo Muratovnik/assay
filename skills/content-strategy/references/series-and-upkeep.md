@@ -10,8 +10,13 @@ still matters. Never silently erase a material change to the claim.
 
 - **Update** a stable page when the question remains the same. Preserve
   valid version-specific guidance, inbound links and the date of the change.
-- **Split** when two audiences need incompatible paths or distinct answers.
-  State how each entry names the right one. Keep shared facts in one place.
+- **Share** the common steps on one maintained page or in a source that
+  updates every copy. Test the maintenance budget with a correction due
+  everywhere today. Alternating updates may leave a known error in use.
+- **Split** at a verified incompatibility. Mark the choice where readers
+  must act. Keep a safe route for readers who cannot switch. If the
+  differences are unknown, preserve version labels and check the steps
+  before separating pages.
 - **Consolidate** duplicates when they cause conflicting decisions. Identify
   the surviving source and test links, search entry points and copies.
 - **Retire** only with authority and a plan for dependent readers. A dated

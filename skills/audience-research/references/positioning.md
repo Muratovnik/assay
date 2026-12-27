@@ -30,10 +30,12 @@ local names and differently organized sources. A missing page under the
 source title may be a section of a broader guide. Verify dates, units,
 eligibility and whether the same option is available there.
 
-Preserve the comparison, uncertainty and condition for refusal. Ask someone
-unfamiliar with the proposal to identify the intended user, the trade-off
-and a case in which they would keep the old approach. A back-translation
-can reveal changed meaning. It cannot establish comprehension or interest.
+Preserve the comparison, uncertainty and reason to decline. Verify the
+action against the local instructions, especially if a word could imply
+a different or irreversible result. With permission, ask an unfamiliar
+reader who would benefit and when they would keep the old approach.
+A back-translation can expose a change of meaning. It cannot establish
+comprehension or interest.
 
 If comparing versions, hold the task, experience and presentation constant
 where possible. Changes to venue, language and topic at once describe a new

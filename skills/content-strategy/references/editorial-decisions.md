@@ -8,11 +8,10 @@ can add. Look for an original example, a comparison on equal terms, a
 hard-to-find source or a useful way to see the issue. A current answer
 that is difficult to find may need a better entry point.
 
-Check both popular and little-noticed work on comparable subjects. A
-technique found in both can be useful without explaining the difference
-in attention. Read a few examples without counters before deciding what
-to emulate. Check whether a seemingly strong topic was one author's
-following, one event or a series of copies.
+If audience response would change the choice, compare popular and
+little-noticed pieces on similar subjects. Read some without counters
+first. A technique common to both may help without explaining attention.
+Check whether one author's following, one event or copies explain a peak.
 
 Choose among viable topics by the cost of leaving the question unanswered,
 the ability to resolve it, timeliness, reach to the intended readers and
@@ -46,10 +45,11 @@ Avoid inventing a misconception to make the opening dramatic.
 ## Test a disputed choice
 
 For a demonstration, ask what the reader must see. A screenshot can
-identify the field. A short sequence can show how its state changes. If
-choosing by performance, give comparable beginners the same starting
-input. Check the finished work, mistakes and total time including viewing.
-Check whether someone unable to play the clip can still complete the task.
+identify the field. A short sequence can show how its state changes.
+To compare performance, start comparable beginners on equivalent fresh
+inputs with the same settings. Count viewing or reading in total time.
+Check the finished work and mistakes, including whether the task can
+still be completed without access to the chosen format.
 
 For prose, compare the same facts with similar time and space. Account
 for prior experience. Ask what readers expect and what they take away.

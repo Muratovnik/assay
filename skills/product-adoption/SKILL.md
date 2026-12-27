@@ -8,60 +8,63 @@ metadata:
 
 # Product adoption
 
-Start with a task someone already needs to do. Identify the usual way to
-do it, what a useful result would look like and who can verify it. Choose
-the first uncertain step that would change the recommendation. An occasional
-or one-time task may end successfully without a return.
+## Which decision is needed?
 
-## Locate the barrier
+**Which records qualify?** Give just the matching records and their
+decisive evidence. A return after success needs the same participant
+to succeed and then do a distinct later task. Stop after identifying
+the matches unless an exclusion is genuinely ambiguous.
 
-Reconstruct the path from the person's starting point. Use the actual
-version, environment, permissions and constraints. A first installation,
-an upgrade and a demonstration with preloaded data are different paths.
+For a proposed change, identify the task, usual approach, useful
+result and who can verify it. Compare effort, access, safety and
+support. Check the first uncertainty that could change the choice.
+Someone may reasonably prefer the old way. A one-time need may end
+without a return.
 
-- Separate availability, discovery, access, setup, an attempt, a correct
-  result and independent use. Record the last confirmed step, the first
-  observed obstacle and where observation stopped. Silence leaves use unknown.
-- For a report, establish who tried what, when, with which input, help
-  and outcome. Keep reported and verified results distinct. A later reply
-  can describe an earlier experience.
-- Look for an existing solution that already works. Check switching effort,
-  accessibility, safety, support and a case where adopting is a poor choice.
-  Do not turn a preference for the old way into a failure of understanding.
+## Locate a barrier
 
-## Show the difference
+Trace who tried what and when, with which version, environment,
+input, permissions and help. A later report may describe earlier use.
+Distinguish a fresh installation, upgrade and preloaded demo. Where
+did progress stop between availability, discovery, access, setup,
+attempt, correct result and independent use? Give the last confirmed
+step and first observed obstacle. Keep reports, verified outcomes
+and unknowns distinct.
 
-For a trial or demo, use [first use and transfer](references/first-use.md).
-Give a safe starting state, a representative task, the expected result,
-one likely failure and a way to recover. Verify **that the evidence the
-participant can see actually answers the question**. Knowing the answer
-from setup code is not enough. Keep the answer out of an unaided task.
+## Design a trial or demonstration
 
-Compare with a realistic alternative given the same relevant facts.
-Check correctness alongside elapsed time and help. A completed command
-can still produce a useless result. Keep people blocked before starting
-in the account of the whole path.
+Use [first use and transfer](references/first-use.md). Specify a safe
+starting state, task, expected result, plausible mistake and recovery.
+Check that the participant can see the evidence needed to tell the
+two results apart. For **unaided first use**, give a neutral task
+before any tutorial, hint or solution. For transfer after training,
+use a new task without hints. Record the result before help.
 
-## Decide what comes next
+Say who tries each alternative. Hold conditions equal except for
+the difference being tested. Separate groups can use identical inputs.
+For repeat participants, use fresh equivalent inputs and account
+for order and learning.
+Compare correctness, total time and help against the usual approach.
+Report blocked starts separately and retain them in the overall result.
 
-- For learning, interruption, a handoff or return, use
-  [continuation and repeat use](references/continuation.md). Returning
-  after success requires a prior success and a distinct later task by the
-  same participant. A retry or repeated download cannot establish it.
-- For shared work, organizational decisions, one-time purchases, paid
-  trials or renewals, use [teams and payments](references/teams-and-payments.md).
-  Neither a single user's success nor an automatic charge proves adoption.
+## Interpret continued use
 
-Return the smallest change worth trying, the evidence for it, a check that
-could refute it and the reason to keep, revise or abandon the old path.
-Separate a proposed test from an observed result. A material privacy risk
-or a broken prerequisite can justify stopping the trial immediately.
+- For learning, interruption, handoff or frequency of return, use
+  [continuation and repeat use](references/continuation.md).
+- For shared work or rollout, use the team section of
+  [teams and payments](references/teams-and-payments.md). Can the team
+  complete a real handoff without the demonstrator, under its own
+  permissions, at least as well as before? Preserve a working fallback.
+- Use the paid offer section for purchasing, conversion or billing
+  decisions. An automatic charge tells little about team use. For
+  counts, reconcile each group with its outcomes before reporting.
 
-Use only authorized environments, data and actions. Planning a trial grants
-no right to install software, change live state, track people, invite them
-or incur charges. Use a safe example or stop at the last verifiable step.
+For a recommendation, give the smallest worthwhile change, evidence
+and what would reverse it. Distinguish proposals from observations.
+Stop at a material privacy risk or a broken prerequisite. Use only
+authorized data, environments and actions. Planning grants no right
+to install, track people, invite them, change live state or incur charges.
 
-Use [technical writing](../technical-writing/SKILL.md) when the deliverable
-is a guide and [impact analysis](../impact-analysis/SKILL.md) for estimates
-and comparisons, when available. Keep the outcome check even when working
-from the product alone.
+When available use [technical writing](../technical-writing/SKILL.md)
+for a guide and [impact analysis](../impact-analysis/SKILL.md) for
+estimates. Keep the outcome check even when working from the product alone.

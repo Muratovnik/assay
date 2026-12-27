@@ -8,57 +8,56 @@ metadata:
 
 # Community engagement
 
-Decide what a conversation needs from the author, helper, maintainer or
-moderator. Help with the actual issue, including when the best outcome
-is a correction, a documented disagreement, a referral or no reply.
-Participation is not a request for promotion.
+## Decide what is permitted
 
-## Establish the role and the limits
+Read the request, relevant replies and latest correction. Before
+drafting, editing or translating, check the destination's rules and
+who may answer, decide or moderate. Withhold prohibited or unresolved
+work. Continue permitted parts such as a private assessment.
 
-Read the original request, relevant replies, corrections and current state.
-Identify who can answer, decide, moderate or make a change. Check the rules
-of the destination and the person's role **before** drafting, editing or
-translating. If assistance is prohibited or a decisive rule is unresolved,
-withhold that part and continue permitted work such as verifying facts.
+For routine help give the simplest safe step and stop. Omit a product
+that the person does not need. If the step can appear to work while
+leaving the problem unsolved, say how to check the result.
 
-Keep the author's connection to the subject clear. Never invent identity,
-experience, agreement or social proof. Drafting grants no authority to post,
-contact people, collect personal data, remove content or change a project.
-Do not seek votes or coordinate artificial support.
+## Respond to the actual need
 
-## Choose a helpful action
-
-- **Ask.** Show the situation, what was tried and one uncertainty another
-  person can resolve. Welcome a contrary case. Avoid fishing for agreement
-  or asking for information that is already available.
-- **Help.** Answer in place where permitted. Give the smallest safe next
-  step and a way to tell whether it helped. A link can add detail. Keep
-  a product out if it does not address the question.
-- **Handle criticism.** Separate the object of praise, reported action,
-  failure and disputed inference. Check whether a reply changes an earlier
-  position. Accept a specific correction when supported. Explain an unresolved
-  difference without inventing a consensus.
-- **Protect participants.** Stop a request for unsafe details or a public
-  pile-on. Avoid repeating harmful or private material. Use a permitted
-  reporting route or refer to the authorized moderator. A critical opinion
-  alone does not establish a rule violation.
+- **Question.** Say what happened, what was tried and which uncertainty
+  someone else can resolve. Welcome a contrary case. Avoid asking for
+  information already available.
+- **Contribution.** Thank the contributor. Start with what the reviewer
+  can check **now** in the existing submission. Keep acceptance and
+  release separate. Leave additional proposals voluntary. Ask for
+  more work only to clear a specific blocker at the step that needs it.
+- **Criticism.** Distinguish praise, reported action, failure and
+  disputed inference. Accept supported corrections. Preserve contrary
+  evidence and changed positions. A referral, documented disagreement
+  or no reply may be appropriate.
+- **Conduct.** Protect private details. Avoid public pile-ons and
+  requests for unsafe evidence. Report through a permitted route to
+  someone who can act. Criticism alone establishes no violation.
 
 For mixed feedback, support, corrections or moderation, use
-[replies and resolution](references/resolution.md). For external participation,
-new contributors or sustained involvement, use
+[replies and resolution](references/resolution.md). For contributors,
+invitations or sustained participation, use
 [contributions](references/contributions.md).
 
-## Close the loop
+## Deliver the reply or decision
 
-Return the proposed response or decision, a responsible role, and what
-would confirm help. For a defect, distinguish a reported symptom, a verified
-example, a change, its availability and a fresh check. Do not mark an issue
-resolved solely from thanks, silence or a closed thread. Keep unresolved
-parts and contrary evidence visible.
+**Could the recipient copy the draft as written?** When permission
+depends on disclosing writing help, put an accurate disclosure in the
+reply itself, for example “I used help to draft this reply.” Follow
+any prescribed format. Separately disclose a relevant personal or
+commercial connection. Never invent identity, experience, agreement
+or social proof. Do not seek votes or coordinate artificial support.
 
-When a decision depends on participation rates or differences across
-channels, use [impact analysis](../impact-analysis/SKILL.md) when available.
-For a destination's eligibility or a submission across communities, use
-[distribution planning](../distribution-planning/SKILL.md). For finished
-wording use [text writing](../text-writing/SKILL.md) where allowed. A single
-reply needs no outreach program.
+For unresolved work, name who can act and what would confirm resolution.
+For a defect distinguish the report, reproduction, change, availability
+to the affected person and a fresh check. Thanks, silence or thread
+closure cannot prove the issue is fixed.
+
+Drafting grants no authority to post, contact people, collect personal
+data, moderate or change a project. When available use
+[distribution planning](../distribution-planning/SKILL.md) for venue
+eligibility or multiple communities, [text writing](../text-writing/SKILL.md)
+for permitted wording and [impact analysis](../impact-analysis/SKILL.md)
+for comparisons of channels or participation rates.

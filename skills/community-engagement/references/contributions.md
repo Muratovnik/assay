@@ -22,12 +22,21 @@ safe alternative or keep the work with an authorized maintainer.
 
 ## Follow through on the decision
 
-Distinguish interest, an attempted contribution, review, requested changes,
-acceptance, inclusion in a release and subsequent reversal. Explain what
-changed or why it was declined. If the proposal was useful but the change
-was unsuitable, record both. Recheck availability before directing someone
-to the result. A further invitation should offer a useful opportunity
-without treating a one-time contribution as a commitment.
+A volunteer sends a map correction and suggests a new naming convention
+in the same message. Review the map now. Discuss the convention only
+if someone chooses to pursue it. A separate policy decision is no
+reason to send the same correction back through intake.
+
+If combining the changes actually blocks review or acceptance, check
+whether the maintainer can separate them with permission. Request the
+smallest change from the contributor only if needed. Explain what it
+unblocks. A review carries no promise of acceptance.
+
+Distinguish interest, an attempt, review, requested changes, acceptance,
+release and reversal. Explain what changed or why it was declined. Record
+a useful proposal even if the change was unsuitable. Check availability
+before referring anyone to the result. A further invitation should offer
+a useful opportunity without assuming a commitment.
 
 ## Interpret growth carefully
 

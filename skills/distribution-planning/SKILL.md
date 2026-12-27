@@ -8,65 +8,65 @@ metadata:
 
 # Distribution planning
 
-Decide where, when and how the intended reader can encounter, verify or
-try the work. Start at the question the user actually asked. A single
-eligibility check needs no launch plan. A request to promote a project
-may need a complete package, including a reason to wait.
+## Decide eligibility before preparing material
 
-## Check the route before making material for it
+Check the current first-party rules for the author, their connection
+to the work, destination, section, format and action. Include community
+rules and restrictions on editing or translation. Keep the condition,
+source and date where known.
 
-Identify the author, their relationship to the work, destination, section,
-format and requested action. Check current first-party rules, including
-community rules, **before** preparing, editing or translating a submission.
-Record the applicable condition, source and date. Permission to disclose
-assistance does not override a prohibition.
+For a single eligibility question give the decision, the rule and
+the fact that settles it. Stop. Finding other outlets is a separate task.
 
-Exclude a forbidden route. If a decisive condition is unclear, hold the
-affected action and say what would settle it. Continue permitted work on
-facts and alternatives. Never repackage prohibited text, solicit votes or
-manufacture independent endorsements. Sending, publishing, changing a listing
-or contacting others requires separate authority.
+Apply the rules separately to each action at each destination.
 
-## Build from a verifiable result
+- Exclude forbidden work. Disclosure cannot override a prohibition.
+  Hold an uncertain action and say what would settle permission.
+  Continue permitted work on facts and alternatives.
+- Complete requested, permitted preparation even when sending is off
+  limits. If editing requires missing text, ask for it and offer an
+  outline where useful. Keep required disclosures with the material.
+- Never send, publish, change listings or contact people without
+  authority. Never repackage prohibited text, solicit votes or invent
+  endorsements.
 
-- For an article, preserve its own answer. For an event, establish what
-  changed, the date and who is affected. For a project, inspect the actual
-  release, access path and best existing alternative. A branch, package and
-  listing may describe different versions.
-- Identify who has the problem, where they seek help and what they should
-  be able to do. Distinguish discovering, trusting, using and discussing.
-  Choose the outcome that could change the decision.
-- For a promised trial, check that a newcomer can reach the right version
-  and recognize success. If the route fails, repair it within authority,
-  offer a clearly limited demonstration or defer that invitation. A verified
-  event can still warrant news.
+## Choose a place and time
 
-## Choose a place and a sequence
+Identify who has the problem, where they look and the result that
+matters. Discovery, trust, a successful trial and substantive replies
+call for different evidence.
 
-For eligibility, discovery of outlets, community fit, editorial submissions
-and ranking, use [publication channels](references/publication-channels.md).
-Compare viable options on like outcomes, actual examples including quiet
-ones, effort and ability to respond. Separate forecasts from historical
-results. Give a first choice, fallback and reason the order could reverse.
+For venue discovery, community fit, eligibility checks and submissions,
+use [publication channels](references/publication-channels.md). Compare
+eligible routes on like outcomes, including quiet examples, effort and
+capacity to respond. Separate forecasts from past results. When ranking,
+give a first choice, fallback and reason the order could reverse.
 
-For a directory, search visibility, coordinated release, reuse of material
-or decisions after launch, use [access and timing](references/access-and-timing.md).
-Allow for overlap, changing requirements, delays, corrections and unattended
-questions. A larger list of destinations is useful only if it improves the
-requested outcome.
+For release timing, directories, search visibility, reuse, coordination
+or follow-up, use [access and timing](references/access-and-timing.md).
+Allow for overlap, delays and corrections.
 
-## Deliver the requested package
+- Preserve an article's own answer. For an event identify what changed,
+  when and for whom. Keep relative times relative unless the facts
+  establish a calendar date.
+- Distinguish a merge, a published package and the version a listing
+  actually serves. A verified event can justify a preview. Before
+  inviting people to try something, check that a newcomer can reach
+  the released version, complete a first task and recognize success.
+  Confirm support coverage. If blocked, repair the path within
+  authority or defer the invitation.
 
-For a project strategy, bring together the audience and alternative, one
-supported promise, a reproducible example, ranked placements and exclusions,
-permitted drafts or a demonstration outline when requested, responsibility
-for replies, and a way to decide whether to repeat or stop. Adapt each
-item to its destination. Name any unresolved access or authorship condition
-beside the affected step. Make clear what has actually been sent.
+## Assemble a project strategy when requested
 
-When available, use [audience research](../audience-research/SKILL.md) for
-an uncertain need, [product adoption](../product-adoption/SKILL.md) for a
-trial, [text writing](../text-writing/SKILL.md) for permitted prose and
-[impact analysis](../impact-analysis/SKILL.md) for comparisons. Reuse an
-adequate answer instead of repeating those tasks. Without another skill,
-preserve the scope of the evidence and omit claims you cannot support.
+Include the audience and current alternative, supported promise,
+reproducible example, placements and exclusions, responsibility for
+replies and a reason to repeat or stop. When requested, adapt permitted
+drafts or a demonstration outline to each venue. Name unresolved
+conditions and say what was actually sent.
+
+Reuse existing evidence. When available use
+[audience research](../audience-research/SKILL.md) for an uncertain need,
+[product adoption](../product-adoption/SKILL.md) for a trial,
+[text writing](../text-writing/SKILL.md) for permitted prose and
+[impact analysis](../impact-analysis/SKILL.md) for comparisons. Omit
+claims the available evidence cannot support.

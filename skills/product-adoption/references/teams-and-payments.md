@@ -7,8 +7,9 @@ approved access, performed the work, reviewed it and supported it? Separate
 an individual trial, a shared output, a mandated rollout and repeated
 use by the team. A seat count is an access measure.
 
-Trace one work item through the old and proposed routes. Include handoffs,
-permissions, maintenance, error recovery and work still done in parallel.
+Follow one real item through both routes. Who can finish it when the
+demonstrator is away? Include handoffs, permissions, support, maintenance,
+error recovery and work still done in parallel.
 A faster author may create extra work for reviewers. A new tool can move
 the effort to someone outside the measured group.
 
@@ -25,10 +26,11 @@ even when participating people finish faster.
 
 ## Paid offers
 
-Skip this branch without a real paid option and a relevant question.
-For a purchase, trial, subscription or renewal, verify eligibility, the
+A payment cited only as evidence of adoption calls for a check of use.
+Leave the commercial review out of that decision. Before recommending
+a purchase, paid trial, subscription or renewal, verify eligibility,
 terms shown, amount, consent, defaults, cancellation path and refund
-window. For recurring charges also check the billing period. Flag an
+window. For recurring charges check the billing period. Flag an
 unknown or misleading condition before recommending a wider offer.
 
 Distinguish offer assigned, actually seen, trial started, useful result,
@@ -46,7 +48,9 @@ a plan and ten pay once. Two receive full refunds. The eight remaining
 payers represent 8% of eligible accounts and 16% of those shown the
 offer. The number assigned the offer is unknown. If six of those eight
 finish another task, that is evidence about later use among those eight
-only. Without a comparison we cannot attribute eight sales to the offer.
+only. If reporting the remainder, subtract the six from the same
+eight. The other two have no recorded repeat. Their reasons are
+unknown. Without a comparison we cannot attribute sales to the offer.
 
 Recommend changes only within the evidence. Never obscure renewal terms,
 impede cancellation or use a payment as a test without authority.
