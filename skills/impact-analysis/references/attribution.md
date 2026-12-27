@@ -56,18 +56,11 @@ with wide uncertainty may support several decisions.
 ## Decide whether to continue
 
 Use an uncertainty method appropriate to the unit, pairing, dependencies
-and sampling design. Report group sizes, absolute differences and
-plausible values. For example, an estimated gain of two percentage
-points with an interval from −1 to +5 leaves both harm and no gain
-plausible for the measured period. If breaking even requires a gain
-of three points, the interval spans that threshold. If it requires
-seven, even the upper end falls short. Uncertainty about later periods
-is a separate issue.
-
-Distinguish exploratory cuts from planned outcomes. Account for repeated
-looks and multiple comparisons when material. Lack of a clear difference
-cannot establish equivalence without a defensible tolerance and adequate
-precision.
+and sampling design. Report group sizes, absolute differences and plausible
+values. Distinguish exploratory cuts from planned outcomes. Account for
+repeated looks and multiple comparisons when material. Lack of a clear
+difference cannot establish equivalence without a defensible tolerance
+and adequate precision.
 
 Subtract what the usual route would cost over the same period. Include
 preparation, support, displaced work, corrections, cancellations and harm.

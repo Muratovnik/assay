@@ -8,67 +8,60 @@ metadata:
 
 # Impact analysis
 
-## What do the observations support?
+Answer the decision behind the numbers. A single comment may establish
+what its author reported. A ranking needs comparable observations. An
+effect needs evidence of what would otherwise have happened. Use the
+lightest analysis that answers the question.
 
-For a narrow inference, answer with the decisive observation or
-missing comparison. Stop there unless asked to design a study.
+## Establish the strongest supported inference first
 
-Establish the outcome, unit, period and who had the opportunity. Separate
-what was offered, seen, attempted and achieved. Check event definitions,
-versions, capture failures and negative results. Keep missing, removed,
-incomplete and observed zero distinct.
+Name the action under consideration, whom it could affect, the outcome
+that matters, the realistic alternative and the period. Identify what
+was offered, seen, attempted and achieved. Do not silently substitute one
+for another. Preserve negative results and a reason to do nothing.
 
-- For reviews, reactions, approval or usage, identify the object of
-  each judgment with [audience response](references/audience-response.md).
-  Interest, understanding, agreement, trust, successful use and return
-  can all differ.
+Before interpreting a difference, inspect how people or items entered
+the data, how the alternatives were assigned and what was observable.
+Distinguish a documented case, an association, a prediction and a causal
+effect. A stable association still leaves self-selection unresolved.
+For causal claims, interventions or a decision about cost, use
+[attribution and decisions](references/attribution.md).
+
+## Verify what was measured
+
+- Define one observation, who could produce it, what counts, the denominator
+  and the time at risk. Keep missing, removed, incomplete and observed zero
+  separate. Check actual event definitions, capture failures and versions.
+- For reviews, reactions, approval or usage reports, use
+  [audience response](references/audience-response.md). Identify the object
+  of each judgment. Interest, understanding, agreement, trust, successful
+  use and repeat use can differ in the same response.
 - For reading, memory, sharing or corrections, use
-  [reader evidence](references/reader-evidence.md). What could a reader
-  see? What changed afterward? Visibility cannot show understanding.
-- For rankings, sampling, trends or growth, use
-  [comparable groups](references/comparable-groups.md). Compare like
-  opportunities. Preserve ties. If missing outcomes could reverse the
-  order, show the bounds for the whole group.
+  [reader evidence](references/reader-evidence.md). Ask what a reader could
+  actually see and what changed afterward. A visible paragraph does not
+  establish understanding.
+- For rankings, sampling, comparisons over time or community growth, use
+  [comparable groups](references/comparable-groups.md). Compare like with
+  like before ordering. Preserve ties. If requested outcomes disagree,
+  show the different answers and which decision each supports.
 
-## Put the numbers first in a comparison
+## Challenge the decision
 
-Compare totals directly. For rates, show the fractions before naming
-a leader. For example, “East 9/10 (90%), West 12/20 (60%). East has
-the higher rate. West has more successes.” Check each direction
-against its own values and state it once.
+Check the strongest alternative explanation. Vary a defensible definition,
+window, missing outcome or influential source. Keep denominators visible,
+state precision where it matters and say whether the decision changes.
+Never select the most favorable measure after seeing the results and
+present it as the original test.
 
-For missing responses, give the result among respondents and a
-separate line for the full group. If either order fits, leave that
-group unranked. To count the remaining people in a group, subtract
-only a known subset. Unlinked counters do not establish overlap.
-When outcomes disagree, say which decision each supports.
+Return the finding, its basis, what it cannot establish and a proportionate
+action or next discriminating observation. Give the relevant counts and
+enough of the calculation to reproduce a material result. Name actual
+costs, adverse outcomes and uncertainty. Do not invent a rate or financial
+return to complete a table.
 
-## For effects and decisions
-
-Use [attribution and decisions](references/attribution.md). Name the
-action, affected group and realistic alternative. Check how
-participants entered, how alternatives were assigned, what was observed
-and what would otherwise have happened. Distinguish a case, association,
-prediction and causal estimate. Selection can explain a stable difference.
-
-A rollout decision needs two separate judgments.
-
-1. **Could the effect be zero or harmful?** Estimate a plausible range
-   for the actual design when possible. State whether it includes zero.
-   Random assignment alone cannot establish the sign. Explain any limit
-   that prevents an estimate.
-2. **Would the gain justify the change?** Compare that range with the
-   cost and harm threshold. At break-even, added value equals added
-   cost. State the condition if prices are unknown. Never invent a return.
-
-Test the strongest rival explanation. Vary a consequential definition,
-window, missing outcome or influential source. Report whether the
-decision changes. Show enough calculation to check the result. Label
-measures chosen after seeing it. Recommend further work only if it
-could change the answer.
-
-Use only permitted data and links. Analysis authorizes no monitoring,
-recruitment, publication or live change. When available use
-[evidence research](../evidence-research/SKILL.md) for additional
-sources and [skill evaluation](../skill-evaluation/SKILL.md) for a
-skill test. Reader outcomes need evidence beyond answer quality.
+For additional sources use [evidence research](../evidence-research/SKILL.md)
+when available. For a test of a skill itself use
+[skill evaluation](../skill-evaluation/SKILL.md). A better answer from an
+agent and a better outcome for a reader require separate evidence.
+Use only permitted data and links between records. Analysis authorizes
+no monitoring, recruitment, publication or change to a live experiment.
