@@ -15,8 +15,8 @@ Consider this fictional response to a scheduling guide.
 
 The reader praises the guide, reports a real attempt and declines wider
 use. Sunday could be a display issue, a time zone difference or a dispatch
-error. Confirm what the schedule promised. Where permitted and still welcome,
-ask for missing time zones or a made-up example. Never request a customer
+error. Confirm what the schedule promised. If the forum permits a reply,
+ask for the time zones and a made-up example. Never request a customer
 address, real schedule, private link or full log in public. If the promise
 was unclear, fix the explanation even if the implementation is correct.
 

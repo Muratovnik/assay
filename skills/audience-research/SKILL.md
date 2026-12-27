@@ -15,29 +15,27 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-When one mismatch settles the request, use one sentence like
+If one mismatch answers the whole request, stop after one sentence.
 “Decline the express courier because the delay occurs before
-dispatch.” Stop there. Save alternatives and further investigation
-for decisions that remain open.
+dispatch.” A refusal can settle spending while leaving a question
+about the work itself. Respect the refusal and answer that question.
 
 ## Whose choice could change?
 
-For an open decision, follow one real task through to the person
-using its result. Who does the extra work? Who can grant access,
-authorize spending or decline? Attribute a need only to someone
-the evidence connects to it. Respect a refusal even without a reason.
+Follow one real task through to the person using its result.
+Who does the extra work? Who can grant access, spend or decline?
+Establish each role separately. Attribute a need only to someone
+the evidence connects to it.
 
-Check the simplest existing option. If a purchase is meant to
-remove a workaround, **name a cheaper change to that workflow**
-or explain why none is feasible. Compare the work left over with
-and without the purchase. Who can use each option and who bears
-the cost? If cost decides, include the effort to switch and apply
-the buyer's threshold. Give a condition if a necessary value is
-missing.
+For a proposed purchase to replace a workaround, start with the
+work. Give the person doing it and the simplest change they could
+try without buying. If none fits, give the constraint. Then say
+what the purchase would still save. Include switching costs when
+applying the buyer's threshold.
 
 Split audiences where barriers or benefits differ. Count the distinct
 people each option can help with their stated problem. Separate
-resolved cases from unknown outcomes. Keep unverified capabilities
+resolved cases from unknown outcomes. Keep unverified options
 conditional.
 
 Where uncertainty matters, name the smallest check that could
