@@ -38,9 +38,10 @@ call for different evidence.
 
 For venue discovery, community fit, eligibility checks and submissions,
 use [publication channels](references/publication-channels.md). Compare
-eligible routes on like outcomes, including quiet examples, effort and
-capacity to respond. Separate forecasts from past results. When ranking,
-give a first choice, fallback and reason the order could reverse.
+like outcomes, quiet examples, effort and capacity to respond. For a
+ranking, put the result beside each choice. Use a distinguishing fact
+if names are missing. Say when to use the fallback. A clear historical
+lead can support a choice even when the next result is uncertain.
 
 For release timing, directories, search visibility, reuse, coordination
 or follow-up, use [access and timing](references/access-and-timing.md).

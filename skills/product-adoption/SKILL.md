@@ -33,19 +33,21 @@ and unknowns distinct.
 
 ## Design a trial or demonstration
 
-Use [first use and transfer](references/first-use.md). Specify a safe
-starting state, task, expected result, plausible mistake and recovery.
-Check that the participant can see the evidence needed to tell the
-two results apart. For **unaided first use**, give a neutral task
-before any tutorial, hint or solution. For transfer after training,
-use a new task without hints. Record the result before help.
+Use [first use and transfer](references/first-use.md). Choose the
+comparison before preparing inputs. **Different groups** can try the
+same case. **The same person** needs fresh, comparable cases with
+different answers and a plan for order and learning. Hold other
+conditions equal. Name which design the trial uses.
 
-Say who tries each alternative. Hold conditions equal except for
-the difference being tested. Separate groups can use identical inputs.
-For repeat participants, use fresh equivalent inputs and account
-for order and learning.
-Compare correctness, total time and help against the usual approach.
-Report blocked starts separately and retain them in the overall result.
+Specify a safe start, task, expected result, plausible mistake and
+recovery. Identify the visible clue that distinguishes success from
+the mistake. If participants cannot see it, fix the task first. For
+unaided first use, give a neutral task before any instruction in the
+method. For transfer, give a fresh task after training. Record the
+result before help.
+
+Compare correctness, total time and help with the usual approach.
+Keep blocked starts in the total and report them separately.
 
 ## Interpret continued use
 
@@ -55,9 +57,12 @@ Report blocked starts separately and retain them in the overall result.
   [teams and payments](references/teams-and-payments.md). Can the team
   complete a real handoff without the demonstrator, under its own
   permissions, at least as well as before? Preserve a working fallback.
-- Use the paid offer section for purchasing, conversion or billing
-  decisions. An automatic charge tells little about team use. For
-  counts, reconcile each group with its outcomes before reporting.
+- Use the paid offer section for purchasing, conversion or billing.
+  Distinguish initial and retained payments. For each requested outcome,
+  report the share of all eligible accounts and the share of those
+  shown the offer where known. Count only outcomes in each group.
+  Missing assignment leaves the assigned rate unknown. Preserve other
+  measurable rates. Reconcile follow-up counts within the same group.
 
 For a recommendation, give the smallest worthwhile change, evidence
 and what would reverse it. Distinguish proposals from observations.

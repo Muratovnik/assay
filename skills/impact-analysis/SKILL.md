@@ -10,8 +10,8 @@ metadata:
 
 ## What do the observations support?
 
-For a narrow inference, give the answer and the decisive observation
-or missing comparison. Stop there unless asked to design a study.
+For a narrow inference, answer with the decisive observation or
+missing comparison. Stop there unless asked to design a study.
 
 Establish the outcome, unit, period and who had the opportunity. Separate
 what was offered, seen, attempted and achieved. Check event definitions,
@@ -30,13 +30,18 @@ incomplete and observed zero distinct.
   opportunities. Preserve ties. If missing outcomes could reverse the
   order, show the bounds for the whole group.
 
-## Calculate before stating a winner
+## Put the numbers first in a comparison
 
-Write each count over its own denominator. Compare **counts** and
-**fractions** separately. A smaller group can have fewer successes
-and a higher success rate. Name the population in each conclusion.
-Read the comparison back against the numbers before giving a verdict.
-When measures disagree, say which decision each supports.
+Compare totals directly. For rates, show the fractions before naming
+a leader. For example, “East 9/10 (90%), West 12/20 (60%). East has
+the higher rate. West has more successes.” Check each direction
+against its own values and state it once.
+
+For missing responses, give the result among respondents and a
+separate line for the full group. If either order fits, leave that
+group unranked. To count the remaining people in a group, subtract
+only a known subset. Unlinked counters do not establish overlap.
+When outcomes disagree, say which decision each supports.
 
 ## For effects and decisions
 
@@ -53,8 +58,8 @@ A rollout decision needs two separate judgments.
    Random assignment alone cannot establish the sign. Explain any limit
    that prevents an estimate.
 2. **Would the gain justify the change?** Compare that range with the
-   cost and harm threshold. If value is unknown, give the break-even
-   condition. Never invent a return.
+   cost and harm threshold. At break-even, added value equals added
+   cost. State the condition if prices are unknown. Never invent a return.
 
 Test the strongest rival explanation. Vary a consequential definition,
 window, missing outcome or influential source. Report whether the

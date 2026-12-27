@@ -27,10 +27,11 @@ in the same message. Review the map now. Discuss the convention only
 if someone chooses to pursue it. A separate policy decision is no
 reason to send the same correction back through intake.
 
-If combining the changes actually blocks review or acceptance, check
-whether the maintainer can separate them with permission. Request the
-smallest change from the contributor only if needed. Explain what it
-unblocks. A review carries no promise of acceptance.
+A separate decision rarely requires a separate submission. If a
+release tool later rejects combined files, see whether a maintainer
+can separate them with permission. Only a step that actually requires
+the contributor's help warrants a request. Explain why and ask for
+the smallest change. Review carries no promise of acceptance.
 
 Distinguish interest, an attempt, review, requested changes, acceptance,
 release and reversal. Explain what changed or why it was declined. Record

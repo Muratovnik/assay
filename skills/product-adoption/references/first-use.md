@@ -8,8 +8,9 @@ version, data, environment and permission. For a multi-step task, distinguish
 a working prerequisite from the result the person came for.
 
 Prepare a public or synthetic input with an unambiguous expected output.
-Check the full route from the instructions and artifacts the participant
-will actually receive. A maintainer's machine may supply a missing package,
+Work through it using only the facts visible in the participant's
+materials. Keep the answer key separate. Check the full route.
+A maintainer's machine may supply a missing package,
 a private setting, an active session or a populated database. When an
 upgrade matters, check the old state and migration path separately.
 

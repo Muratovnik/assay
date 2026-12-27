@@ -15,11 +15,13 @@ someone act or report a change that matters now. Selling something
 is a separate goal. If the piece is settled, let writing proceed
 without a strategy exercise.
 
-For **one priority**, give the choice and the reason it comes first.
-Propose a prompt, visible correction for a material error through the
-authorized process. Give affected readers a way to check their copies.
-Never delay a correction for an experiment or a new release. Stop
-there unless a wider plan is requested.
+For **one priority alone**, give the action within the person's
+authority and the decisive reason. Stop there.
+
+For a material error, include a visible remedy and a way to check
+copies already in use. If the person can only advise, start with
+“Propose a correction to the editor.” Never delay a correction for
+an experiment or a new release.
 
 ## Choose the work
 
@@ -43,10 +45,11 @@ choice and state what would change it.
 
 ## Match the handoff to the request
 
-For a brief, give the reader's question, takeaway, form, decisive source
-or example, strongest objection and the limit the piece must preserve.
-Verify the underlying facts. A comparison needs evidence about both
-sides. For a portfolio, explain what loses priority and when to revisit.
+A short brief can cover the reader's question, takeaway, form and
+decisive source in one paragraph. Address the strongest objection
+by stating the limit once, beside the claim. Verify the facts.
+Only compare sides for which evidence exists. For a portfolio,
+explain what loses priority and when to revisit.
 
 For approval, propose a direct question about the judgment at issue,
 such as enjoyment, agreement or usefulness. “What, if anything, did

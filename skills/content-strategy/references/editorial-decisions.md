@@ -48,8 +48,8 @@ For a demonstration, ask what the reader must see. A screenshot can
 identify the field. A short sequence can show how its state changes.
 To compare performance, start comparable beginners on equivalent fresh
 inputs with the same settings. Count viewing or reading in total time.
-Check the finished work and mistakes, including whether the task can
-still be completed without access to the chosen format.
+Check the finished work and mistakes. If some readers cannot use a
+format, preserve an accessible route to the same information.
 
 For prose, compare the same facts with similar time and space. Account
 for prior experience. Ask what readers expect and what they take away.

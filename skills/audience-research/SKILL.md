@@ -15,26 +15,26 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If one mismatch rules out a proposal and the user asks whether to
-proceed, **give the verdict and the mismatch, then stop**. A faster
-courier cannot fix a delay before dispatch. No search for another
-market or follow-up study is needed to explain that decision.
+When one mismatch settles the request, use one sentence like
+“Decline the express courier because the delay occurs before
+dispatch.” Stop there. Save alternatives and further investigation
+for decisions that remain open.
 
 ## Whose choice could change?
 
 For an open decision, work from the episode. Split audiences only
 when their barriers or the benefit you can offer differ.
 
-- Identify who faces the obstacle, does the work, pays or can veto a
-  change. Name only roles that matter here. A refusal establishes a
-  constraint. Keep the person's own explanation separate from a guess.
-- Try the simplest existing answer under the conditions that caused
-  the problem. Does it work there? Can people find it? Compare the
-  actual cost of a workaround, switching and leaving things alone.
-- State who would gain what, why they might decline and the observation
-  that would change the choice. Check a case where the current approach
-  suffices. When evidence is thin, give the smallest check that can
-  distinguish the alternatives.
+- Start with the person doing the extra work. Trace the obstacle,
+  workaround and cost. Assign needs and authority only from evidence.
+  Someone who grants access may have no budget. A refusal can be
+  decisive even when its reason is unknown.
+- Check the simplest existing option under the conditions that matter.
+  Can people find and use it? Include a case where it suffices.
+  Compare the cost of switching with doing nothing.
+- State whose problem the proposal could solve and under what
+  conditions. Keep a proposed capability conditional until verified.
+  Name the smallest check that could change the decision.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown
@@ -51,8 +51,9 @@ gaps. A support queue cannot establish prevalence among all users.
 For a new language, setting, decision maker or claim that depends on
 recognizing a difference, use [positioning and transfer](references/positioning.md).
 Check local meaning, alternatives, rights, costs and constraints.
-If an action might have different consequences, verify it in an
-authorized source before recommending it.
+Attribute a reported difference to its source. For a potentially
+harmful ambiguity, pause the recommendation. Verify the local action
+in an authorized source before deciding what needs to change.
 
 Protect identities, unpublished work and sensitive details. A public
 account of an incident grants no permission to link identities, enter

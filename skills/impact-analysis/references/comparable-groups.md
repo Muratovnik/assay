@@ -15,11 +15,17 @@ impression. A platform change can split the period into two definitions.
 Keep platforms separate when they count different things.
 
 Include weak results and genuine zeros. Show unavailable or removed items
-and those still inside the window separately. If 12 of 20 known results
-are positive and ten more eligible results are unknown, the observed
-fraction is 12/20. For the 30, the possible fraction ranges from 12/30 to
-22/30 if the outcome is binary. The range does not include people outside
-the sample.
+and those still inside the window separately. For a binary outcome the
+lower bound counts confirmed positives alone. The upper bound adds all
+missing cases. Both use the full eligible denominator.
+
+A course with 18 positive replies from 30 respondents and another
+with 14 from 20 both reached 40 students.
+
+- **Respondents.** 18/30 = 60% and 14/20 = 70%. The second rate is higher.
+- **All students.** The first could be 18–28 of 40 and the second 14–34
+  of 40. Either could lead. Treating every missing reply as negative
+  would give the first course an unwarranted lead.
 
 ## Make the selection visible
 
