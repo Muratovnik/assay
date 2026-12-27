@@ -285,12 +285,14 @@ class ManifestCopyTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_directory_link_in_place_of_a_package_is_never_followed(self):
-        package = self.installed / "skills"
-        outside = self.installed.parent / "other-package"
-        package.rename(outside)
+        linked = self.installed.parent / "linked-install"
+        shutil.copytree(self.installed, linked, ignore=shutil.ignore_patterns("skills"))
+        package = linked / "skills"
+        outside = self.installed / "skills"
         self.make_link(package, outside, directory=True)
+        self.assertTrue(package.samefile(outside))
         with self.assertRaisesRegex(mc.UnusableInput, "linked directory"):
-            mc.copy_by_manifest(self.repository, "HEAD", self.installed, self.output)
+            mc.copy_by_manifest(self.repository, "HEAD", linked, self.output)
         self.assertFalse(self.output.exists())
 
     def test_missing_blob_after_capture_stops_before_publishing_a_tree(self):
