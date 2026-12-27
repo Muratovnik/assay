@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Assay</title>
+  <path fill="#082936" d="M0 0h512v512H0z"/>
+  <path fill="#28a484" d="M230 97h72l151 316h-93L254 202z"/>
+  <path fill="#fcf2dc" d="M59 413 230 97h72L156 413z"/>
+  <circle fill="#ffc716" cx="256" cy="320" r="33"/>
+</svg>

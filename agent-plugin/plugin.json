@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "assay",
+  "version": "0.67.0",
+  "description": "Assay helps developers check code changes against requirements. Find a case your tests miss, review a patch against the original issue, or turn primary sources into an implementation plan. Give the skill your requirements and the files or diff to inspect. This edition includes skills only. It adds no hooks or agent profiles.",
+  "author": {
+    "name": "Nikolai Muratov",
+    "url": "https://github.com/Muratovnik"
+  },
+  "homepage": "https://github.com/Muratovnik/assay",
+  "repository": "https://github.com/Muratovnik/assay",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "architecture",
+    "audit",
+    "code-review",
+    "delegation",
+    "planning",
+    "research",
+    "testing",
+    "user-flows",
+    "writing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Assay",
+        "shortDescription": "Plan, test and review code",
+        "longDescription": "Assay helps developers check code changes against requirements. Find a case your tests miss, review a patch against the original issue, or turn primary sources into an implementation plan. Give the skill your requirements and the files or diff to inspect. This edition includes skills only. It adds no hooks or agent profiles.",
+        "developerName": "Nikolai Muratov",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/Muratovnik/assay",
+        "supportURL": "https://github.com/Muratovnik/assay/issues",
+        "logo": "./docs/images/assay-mark.svg",
+        "composerIcon": "./docs/images/assay-mark.svg",
+        "defaultPrompt": [
+          "Find a case these tests miss and show the smallest test that would catch it.",
+          "Review this patch against the original issue and cite the code behind each finding.",
+          "Compare the options using primary sources and propose a migration plan with acceptance tests."
+        ]
+      }
+    }
+  }
+}

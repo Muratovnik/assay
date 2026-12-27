@@ -1,0 +1,97 @@
+schema = 2
+# One short cue per catalog skill for the per-request skill check. The model
+# judges which skills apply, in whatever language the request uses; nothing
+# here matches the user's words. Every catalog skill appears exactly once, and
+# the order is the order of the check.
+
+[[skills]]
+skill = "skill/evidence-research"
+cue = "current facts, existing solutions and evidence"
+
+[[skills]]
+skill = "skill/code-change"
+cue = "code, Vue, tools, diagnosis, comments/docstrings (skip exact simple edit+check)"
+
+[[skills]]
+skill = "skill/test-writing"
+cue = "write or repair tests: choose boundaries first (skip named expected value)"
+
+[[skills]]
+skill = "skill/test-audit"
+cue = "review tests or regression protection"
+
+[[skills]]
+skill = "skill/implementation-planning"
+cue = "plans, sequencing or resuming planned work"
+
+[[skills]]
+skill = "skill/software-architecture"
+cue = "architecture, boundaries, contracts or file placement"
+
+[[skills]]
+skill = "skill/technical-writing"
+cue = "documentation, README, guides, release notes"
+
+[[skills]]
+skill = "skill/text-writing"
+cue = "prose, messages, articles, posts"
+
+[[skills]]
+skill = "skill/audience-research"
+cue = "audience needs, demand and decision makers"
+
+[[skills]]
+skill = "skill/content-strategy"
+cue = "content priorities, editorial briefs and series"
+
+[[skills]]
+skill = "skill/distribution-planning"
+cue = "publication venues, distribution and launch timing"
+
+[[skills]]
+skill = "skill/community-engagement"
+cue = "community replies, moderation and contributions"
+
+[[skills]]
+skill = "skill/product-adoption"
+cue = "product trials, adoption, return, paid offers"
+
+[[skills]]
+skill = "skill/impact-analysis"
+cue = "audience response, outcomes and impact"
+
+[[skills]]
+skill = "skill/instruction-maintenance"
+cue = "edit AGENTS.md, CLAUDE.md or skill instructions"
+
+[[skills]]
+skill = "skill/ui-delivery"
+cue = "design, build or audit UI screens, artifacts and usability"
+
+[[skills]]
+skill = "skill/critical-discussion"
+cue = "challenge ideas, scope, coverage, plans, approaches: find past decisions"
+
+[[skills]]
+skill = "skill/product-flow-mapping"
+cue = "trace product journeys, screens and states"
+
+[[skills]]
+skill = "skill/independent-audit"
+cue = "a requested audit or independent review"
+
+[[skills]]
+skill = "skill/skill-evaluation"
+cue = "skill misfires or changes: evaluate before selecting cases"
+
+[[skills]]
+skill = "skill/retrospective"
+cue = "explicit review of past agent work or stored lessons"
+
+[[skills]]
+skill = "skill/research-driven-change"
+cue = "research through delivery of a planned change"
+
+[[skills]]
+skill = "skill/route-subagents"
+cue = "plan authorized delegation to subagents before solo work"

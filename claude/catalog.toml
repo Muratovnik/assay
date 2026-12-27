@@ -1,0 +1,307 @@
+schema = 2
+
+[source]
+generated_paths = [
+  ".cache", ".claude", ".mypy_cache", ".private", ".pytest_cache", ".ruff_cache",
+  ".state", "dist", "tmp", "tools/__pycache__",
+]
+
+[[assets]]
+id = "skill/route-subagents"
+kind = "skill"
+path = "skills/route-subagents"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/route-subagents", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/route-subagents", mode = "link" },
+]
+
+[[assets]]
+id = "skill/ui-delivery"
+kind = "skill"
+path = "skills/ui-delivery"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/ui-delivery", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/ui-delivery", mode = "link" },
+]
+
+[[assets]]
+id = "skill/product-flow-mapping"
+kind = "skill"
+path = "skills/product-flow-mapping"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/product-flow-mapping", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/product-flow-mapping", mode = "link" },
+]
+
+[[assets]]
+id = "skill/independent-audit"
+kind = "skill"
+path = "skills/independent-audit"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/independent-audit", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/independent-audit", mode = "link" },
+]
+
+[[assets]]
+id = "skill/skill-evaluation"
+kind = "skill"
+path = "skills/skill-evaluation"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/skill-evaluation", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/skill-evaluation", mode = "link" },
+]
+
+[[assets]]
+id = "skill/evidence-research"
+kind = "skill"
+path = "skills/evidence-research"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/evidence-research", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/evidence-research", mode = "link" },
+]
+
+[[assets]]
+id = "skill/research-driven-change"
+kind = "skill"
+path = "skills/research-driven-change"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/research-driven-change", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/research-driven-change", mode = "link" },
+]
+
+[[assets]]
+id = "skill/test-writing"
+kind = "skill"
+path = "skills/test-writing"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/test-writing", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/test-writing", mode = "link" },
+]
+
+[[assets]]
+id = "skill/test-audit"
+kind = "skill"
+path = "skills/test-audit"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/test-audit", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/test-audit", mode = "link" },
+]
+
+[[assets]]
+id = "skill/software-architecture"
+kind = "skill"
+path = "skills/software-architecture"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/software-architecture", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/software-architecture", mode = "link" },
+]
+
+[[assets]]
+id = "skill/code-change"
+kind = "skill"
+path = "skills/code-change"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/code-change", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/code-change", mode = "link" },
+]
+
+[[assets]]
+id = "skill/implementation-planning"
+kind = "skill"
+path = "skills/implementation-planning"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/implementation-planning", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/implementation-planning", mode = "link" },
+]
+
+[[assets]]
+id = "skill/technical-writing"
+kind = "skill"
+path = "skills/technical-writing"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/technical-writing", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/technical-writing", mode = "link" },
+]
+
+[[assets]]
+id = "skill/text-writing"
+kind = "skill"
+path = "skills/text-writing"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/text-writing", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/text-writing", mode = "link" },
+]
+
+[[assets]]
+id = "skill/audience-research"
+kind = "skill"
+path = "skills/audience-research"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/audience-research", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/audience-research", mode = "link" },
+]
+
+[[assets]]
+id = "skill/content-strategy"
+kind = "skill"
+path = "skills/content-strategy"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/content-strategy", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/content-strategy", mode = "link" },
+]
+
+[[assets]]
+id = "skill/distribution-planning"
+kind = "skill"
+path = "skills/distribution-planning"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/distribution-planning", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/distribution-planning", mode = "link" },
+]
+
+[[assets]]
+id = "skill/community-engagement"
+kind = "skill"
+path = "skills/community-engagement"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/community-engagement", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/community-engagement", mode = "link" },
+]
+
+[[assets]]
+id = "skill/product-adoption"
+kind = "skill"
+path = "skills/product-adoption"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/product-adoption", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/product-adoption", mode = "link" },
+]
+
+[[assets]]
+id = "skill/impact-analysis"
+kind = "skill"
+path = "skills/impact-analysis"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/impact-analysis", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/impact-analysis", mode = "link" },
+]
+
+[[assets]]
+id = "skill/retrospective"
+kind = "skill"
+path = "skills/retrospective"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/retrospective", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/retrospective", mode = "link" },
+]
+
+[[assets]]
+id = "skill/critical-discussion"
+kind = "skill"
+path = "skills/critical-discussion"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/critical-discussion", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/critical-discussion", mode = "link" },
+]
+
+[[assets]]
+id = "skill/instruction-maintenance"
+kind = "skill"
+path = "skills/instruction-maintenance"
+activation = "automatic"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "agents", path = "skills/instruction-maintenance", mode = "link" },
+  { client = "claude", root = "claude", path = "skills/instruction-maintenance", mode = "link" },
+]
+
+[[assets]]
+id = "profile/evidence-reviewer"
+kind = "profile"
+path = "profiles/evidence-reviewer.json"
+activation = "explicit"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "codex", path = "agents/evidence-reviewer.toml", mode = "render" },
+  { client = "claude", root = "claude", path = "agents/evidence-reviewer.md", mode = "render" },
+]
+
+[[assets]]
+id = "profile/official-docs-researcher"
+kind = "profile"
+path = "profiles/official-docs-researcher.json"
+activation = "explicit"
+license = "MIT"
+attribution = "Nikolai Muratov and contributors"
+projections = [
+  { client = "codex", root = "codex", path = "agents/official-docs-researcher.toml", mode = "render" },
+  { client = "claude", root = "claude", path = "agents/official-docs-researcher.md", mode = "render" },
+]

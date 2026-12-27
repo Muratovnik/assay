@@ -1,0 +1,32 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "assay",
+  "version": "0.67.0",
+  "description": "Evidence-grounded methods for coding agents.",
+  "author": {
+    "name": "Nikolai Muratov",
+    "url": "https://github.com/Muratovnik"
+  },
+  "homepage": "https://github.com/Muratovnik/assay",
+  "repository": "https://github.com/Muratovnik/assay",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "architecture",
+    "audit",
+    "code-review",
+    "delegation",
+    "planning",
+    "research",
+    "testing",
+    "user-flows",
+    "writing"
+  ],
+  "displayName": "Assay",
+  "logo": "./assets/logo.svg",
+  "suggestedPrompts": [
+    "Find a case these tests miss and show the smallest test that would catch it.",
+    "Review this patch against the original issue and cite the code behind each finding.",
+    "Compare the options using primary sources and propose a migration plan with acceptance tests."
+  ]
+}

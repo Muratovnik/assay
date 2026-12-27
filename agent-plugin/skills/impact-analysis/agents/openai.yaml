@@ -1,0 +1,4 @@
+interface:
+  display_name: "Impact Analysis"
+  short_description: "Interpret response, compare outcomes and test impact"
+  default_prompt: "Use $impact-analysis to compare these results and explain what the evidence supports, where it is uncertain and what to do next."
