@@ -8,54 +8,80 @@ metadata:
 
 # Product adoption
 
-Start with a task someone already needs to do. Identify the usual way to
-do it, what a useful result would look like and who can verify it. Choose
-the first uncertain step that would change the recommendation. An occasional
-or one-time task may end successfully without a return.
+## Which outcome counts?
 
-## Locate the barrier
+When asked which records qualify or how many succeeded, give just the
+matches or count and the decisive evidence. A login or demonstration
+alone cannot establish success. A one-time need may end without a return.
 
-Reconstruct the path from the person's starting point. Use the actual
-version, environment, permissions and constraints. A first installation,
-an upgrade and a demonstration with preloaded data are different paths.
+For a comparison, fix the unit first. A team can complete a task even
+when different members do the work. For a return after success, link
+an earlier success and a distinct later task to the same unit. Use
+[continuation and repeat use](references/continuation.md) for learning,
+interruption, handoff and return.
 
-- Separate availability, discovery, access, setup, an attempt, a correct
-  result and independent use. Record the last confirmed step, the first
-  observed obstacle and where observation stopped. Silence leaves use unknown.
-- For a report, establish who tried what, when, with which input, help
-  and outcome. Keep reported and verified results distinct. A later reply
-  can describe an earlier experience.
-- Look for an existing solution that already works. Check switching effort,
-  accessibility, safety, support and a case where adopting is a poor choice.
-  Do not turn a preference for the old way into a failure of understanding.
+For a rollout comparison, **give the results before the recommendation**.
+Use one row per route with the outcome, eligible units with equal
+follow-up and the resulting share. Leave recent entrants pending.
+Separate return among starters from return in the full group if it
+changes the advice. Count a remainder only when needed and reconcile
+it with the original group.
 
-## Show the difference
+Which route leads on the requested measure? Did people choose it?
+Distinguish a lead from evidence of cause. If recommending another
+route, name the observed advantage that outweighs the gap. If none
+is known, qualify the choice or defer expansion.
 
-For a trial or demo, use [first use and transfer](references/first-use.md).
-Give a safe starting state, a representative task, the expected result,
-one likely failure and a way to recover. Verify **that the evidence the
-participant can see actually answers the question**. Knowing the answer
-from setup code is not enough. Keep the answer out of an unaided task.
+## Locate a barrier
 
-Compare with a realistic alternative given the same relevant facts.
-Check correctness alongside elapsed time and help. A completed command
-can still produce a useless result. Keep people blocked before starting
-in the account of the whole path.
+Trace who tried what and when, with which version, environment,
+input, permissions and help. A later report may describe earlier use.
+Distinguish a fresh installation, upgrade and preloaded demo. Where
+did progress stop between availability, discovery, access, setup,
+attempt, correct result and independent use? Give the last confirmed
+step and first observed obstacle. Keep reports, verified outcomes
+and unknowns distinct. Check whether the usual route already works.
+Consider access, safety, support and effort to switch. Someone may
+understand the change and still prefer the old route.
 
-## Decide what comes next
+## Design a trial or demonstration
 
-- For learning, interruption, a handoff or return, use
-  [continuation and repeat use](references/continuation.md). Returning
-  after success requires a prior success and a distinct later task by the
-  same participant. A retry or repeated download cannot establish it.
-- For shared work, organizational decisions, one-time purchases, paid
-  trials or renewals, use [teams and payments](references/teams-and-payments.md).
-  Neither a single user's success nor an automatic charge proves adoption.
+Use [first use and transfer](references/first-use.md). Name the task,
+usual approach and who can verify a useful result. Choose one design.
 
-Return the smallest change worth trying, the evidence for it, a check that
-could refute it and the reason to keep, revise or abandon the old path.
-Separate a proposed test from an observed result. A material privacy risk
-or a broken prerequisite can justify stopping the trial immediately.
+- For independent first use, give the same task to separate comparable
+  groups, each using just one route. Keep the usual tools available
+  on the comparison route.
+- If the same people must try both routes, give each person different
+  equivalent cases with different answers and vary the order. Treat
+  any remaining practice effect as a limit on the comparison.
+
+Specify a safe start, expected result, plausible mistake and recovery.
+Name the fields or clues visible on each route that distinguish
+success from the mistake. Check them from the participant's view.
+Keep the key private.
+
+For unaided first use, give a neutral task before any instruction in
+the method. For transfer, give a fresh task after training. Compare
+correctness before help, total time and assistance with the usual route.
+Keep blocked starts in the total and report them separately.
+
+## Decide whether to expand
+
+- For shared work, use the team section of
+  [teams and payments](references/teams-and-payments.md). Can the team
+  finish a real handoff without the demonstrator under its own permissions?
+  Compare effort, access, support and safety. Preserve a working fallback.
+- For purchase, conversion or renewal, use the paid offer section.
+  Separate selection, payment and retained payment. Report conversion
+  among eligible and exposed accounts where known. Count only outcomes
+  in each group. Missing assignment leaves the assigned rate unknown.
+  Keep event dates separate from observation cutoffs. A charge alone
+  cannot establish use.
+
+For a recommendation, give the smallest worthwhile change, its evidence
+and what would reverse it. Distinguish proposals from observations.
+Stop at a material privacy risk or a broken prerequisite.
 
 Use only authorized environments, data and actions. Planning a trial grants
 no right to install software, change live state, track people, invite them

@@ -8,60 +8,59 @@ metadata:
 
 # Content strategy
 
-Choose what is worth publishing, changing or leaving alone. Give the
-editor a decision that survives a change of headline or channel. When
-someone already knows what they want to say and asks for a draft or an
-edit, let the writing task proceed without a strategy exercise.
+## What should change for the reader?
 
-## Set a reader outcome
+A piece may offer recognition or pleasure, explain a claim, help
+someone act or report a change that matters now. Selling something
+is a separate goal. If the piece is settled, let writing proceed
+without a strategy exercise.
 
-Name the reader's situation and the difference a good piece would make.
-An essay may offer recognition or pleasure. An explanation may help someone
-judge a claim. A guide may enable an action. A news item needs a change
-that matters now. Selling something is a separate goal.
+For **one priority**, give the action within the person's authority
+and the decisive reason. Stop there. A material error calls for a
+prompt, visible correction through the authorized editor. Include a way
+to check copies already in use. Never delay a correction for an experiment
+or a new release.
 
-If the goal is **approval**, say what readers would approve of. Would they
-find the explanation useful, recommend the piece, enjoy the story or agree
-with an argument? Choose a direct question for the intended readers, leave
-room for a negative or mixed answer and state whose view remains unknown.
-Check correctness and understanding separately. A desk review can predict
-a possible misunderstanding. It cannot certify audience approval.
+## Choose the work
 
-If the need is disputed, compare concrete episodes and the best answer
-available today. Use [audience research](../audience-research/SKILL.md)
-when available for a wider investigation. With little evidence, identify
-the uncertainty and choose a reversible next step.
+Compare the idea with the closest existing answer, a clearer path to it
+and leaving it alone. What can this piece add? Check evidence, timing,
+rights and upkeep. If the need is disputed, compare concrete episodes.
+Use [audience research](../audience-research/SKILL.md) when available
+for a wider investigation. With little evidence, prefer a reversible
+choice and state what would change it.
 
-## Make the editorial choice
+- For competing ideas, news, explanations, formats or mixed experience
+  levels, use [topic and format choices](references/editorial-decisions.md).
+  Name what each reader needs to do, where and with what access. Follow
+  each path to a checkable result. Verify that every source supplies
+  the particular answer you send readers there to find.
+- For duplication, updates, retirement, series or subscriptions, use
+  [series and upkeep](references/series-and-upkeep.md). When material
+  overlaps, keep common steps in one maintained source. Give distinct
+  entry points when useful. Split instructions at the first demonstrated
+  difference in action. If only labels differ, preserve them and verify
+  the paths before recommending separate upkeep. For multiple copies,
+  trace one urgent change to all of them within the time available.
 
-1. Compare the candidate with the closest existing answer, including a
-   small correction or clearer path to it. State the distinct contribution.
-2. Check the evidence, timing, rights and effort to keep it accurate.
-   Correct a material error promptly through the authorized process.
-   Do not wait for a new feature or an experiment to repair a false claim.
-3. Choose the form, depth and priority by what the reader will need next.
-   Include a reason to decline, combine or postpone a piece. For a list of
-   topics, show the trade-off that changes their order.
-4. Use [topic and format choices](references/editorial-decisions.md) for
-   competing ideas, news, explanatory work and mixed experience levels.
-   For repeat demand, subscriptions, duplication or aging advice, use
-   [series and upkeep](references/series-and-upkeep.md).
+## Match the handoff to the request
 
-## Hand off only the work requested
+A short brief can cover the reader's question, takeaway, form and
+decisive source in one paragraph. Address the strongest objection
+by stating the limit beside the claim. Name an essential fact to
+verify before publication. For a portfolio, explain what loses priority,
+why and when to revisit.
 
-For one idea, a few sentences can be enough. Give the question, intended
-reader, takeaway, form, decisive example or source, strongest objection
-and one condition the finished piece must preserve. Explain what you would
-check with readers. For a portfolio, also say what loses priority, why
-and when that choice should be revisited.
+For approval, ask about the judgment at issue. “What, if anything,
+did this help you decide?” and “Would you recommend it?” can have
+different answers. Keep questions separate. Allow negative or mixed
+judgments. Say whose views remain unknown. A desk review cannot
+establish approval.
 
-Example. A tax table was corrected last night. Readers who acted yesterday
-need a dated correction and a way to check their filing. Readers preparing
-next month need the corrected table. A general essay on the error can wait.
-
-If the user also wants prose, use [text writing](../text-writing/SKILL.md)
-when available. For a named venue, check who may prepare what **before**
-drafting or adapting. Use [distribution planning](../distribution-planning/SKILL.md)
-when placement or timing needs a decision. If the required assistance is
-forbidden or unresolved, withhold that part and continue permitted fact
-checks. A plan grants no publication, removal or contact authority.
+For a named venue, check who may prepare what before drafting or
+adapting. Withhold prohibited or uncertain assistance and continue
+permitted checks. Planning grants no authority to publish, remove
+material or contact people. When available use
+[text writing](../text-writing/SKILL.md) for prose and
+[distribution planning](../distribution-planning/SKILL.md) for placement
+or timing.

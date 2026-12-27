@@ -10,8 +10,13 @@ still matters. Never silently erase a material change to the claim.
 
 - **Update** a stable page when the question remains the same. Preserve
   valid version-specific guidance, inbound links and the date of the change.
-- **Split** when two audiences need incompatible paths or distinct answers.
-  State how each entry names the right one. Keep shared facts in one place.
+- **Share** common instructions once. If an urgent change needs two manual
+  edits and only one is possible, alternating months leaves readers exposed.
+  One guide with labelled paths can serve both audiences. Separate views
+  also work if one edit reliably updates both.
+- **Split** where actions or answers actually diverge. Show how to choose
+  the right path before the consequential step. Protect readers who cannot
+  switch. A version name alone cannot tell you which instruction to change.
 - **Consolidate** duplicates when they cause conflicting decisions. Identify
   the surviving source and test links, search entry points and copies.
 - **Retire** only with authority and a plan for dependent readers. A dated
@@ -23,6 +28,12 @@ still matters. Never silently erase a material change to the claim.
 Example. A guide to reading a bill should track the current layout. An
 account of last year's billing error still needs the old layout and a
 dated note. Redirecting every reader to the new bill hides what happened.
+
+For mixed formats, separate stable instructions from changing facts.
+A live register can supply current values, but does it also explain
+exceptions? Identify a source for each. Check the printed path without
+a connection and the lookup path on the reader's device. If a necessary
+fact is inaccessible, name the gap before promising a working route.
 
 ## Decide whether to make a series
 

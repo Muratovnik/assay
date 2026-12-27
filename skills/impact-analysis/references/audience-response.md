@@ -14,8 +14,9 @@ who could respond, the observable event and the comparison it supports.
   criticism. An open leaves reading and recall unknown.
 - **Approval.** Use an evaluation directed at the relevant object. Separate
   judgments of the prose, the evidence, the argument and the product. Four
-  positive and one negative vote across 30 page opens means four of five
-  votes were positive. The number of readers who approved is unknown.
+  positive and one negative vote alongside 30 page opens means four of
+  five votes were positive. Report opens separately. Neither the number
+  of approving readers nor the number who abstained is known.
 - **Understanding.** “That was clear” reports an impression. To check recall,
   look for the reader's account without the answer in the question. To check
   transfer, use a fresh case where a plausible misconception predicts a

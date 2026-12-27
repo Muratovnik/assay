@@ -21,9 +21,19 @@ every consequential copy, including the places a search still sends people.
 
 ## Pick the sequence
 
-Start with constraints that would make a step impossible. Check exclusivity,
-embargoes, preparation rules, lead time, release availability and whether
-someone can handle replies. Keep one dated source for the underlying facts.
+Start from the last useful moment for the reader. Place each preparation,
+submission, review period, publication and expiry on the same timeline.
+Check embargoes, exclusivity, availability and capacity for replies.
+Keep one dated source for the underlying facts.
+
+Exclusivity during review can block a second submission. Exclusivity
+of public display can leave private preparation and submission open.
+For a timed restriction, name the act that starts it, calculate its
+end from that act, then place the next restricted act. For instance,
+an embargo lasting six hours after a 09:00 premiere permits a second
+showing at 15:00 unless another condition applies. Check both the
+booking deadline and the actual showing. An on-time booking can still
+miss the audience.
 
 | Situation | A reasonable choice | What would reverse it |
 |---|---|---|
@@ -37,13 +47,15 @@ the check for actual appearance and the stop condition. A severe error,
 unsafe example or changed rule can call for correction before further
 distribution. A calendar full of posts is no substitute for that decision.
 
-With equal time, compare additional readers reached or useful replies per
-hour, including preparation, duplicate questions and follow-up. If two
-channels report 80 and 50 distinct eligible people for the same period but
-overlap is unknown, the combined count can be 80 to 130. The second may
-add none. The bound assumes comparable people and definitions. It does
-not apply to views mixed with users. A fast pair of posts by a prominent
-author cannot identify the effect of simultaneous publication.
+Compare additional readers or useful replies over equal time, including
+preparation, duplicate questions and follow-up. For two routes with 80
+and 50 distinct eligible people in the same period, 20 in both means
+80 + 50 − 20 = 110 potential readers. With no overlap data, the range
+is 80 to 130. Neither calculation establishes actual reading. Match
+people and definitions before combining counts. With more routes,
+pairwise overlaps alone can miss people counted in three or more lists.
+A fast pair of posts by a prominent author cannot isolate the effect
+of simultaneous publication.
 
 ## Check the longer path
 

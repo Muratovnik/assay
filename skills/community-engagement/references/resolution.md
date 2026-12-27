@@ -43,10 +43,12 @@ alternative. Avoid promising a fix date or review that nobody has taken on.
 ## Handle conduct separately
 
 Identify the specific rule and behavior. Preserve a safe, minimal record.
-Answer any valid technical issue separately from the conduct decision.
-Where intervention is authorized, choose a proportionate response, state
-the reason and identify any review path. Where it is not, recommend the
-appropriate route. Avoid redistributing abusive or identifying details.
+Keep a valid technical correction available within the permissions given.
+Permission to link an example does not allow copying it. The moderator
+can address conduct under the rules while an editor verifies the corrected
+work. If the requester's role is unknown, name those roles in the advice.
+Choose a proportionate response, state the reason and identify any review
+path. Avoid redistributing abusive or identifying details.
 
 For a proposed prompt to new participants, consider the capacity to respond
 and moderate before inviting more people. Check both the share and the

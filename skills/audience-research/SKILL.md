@@ -22,19 +22,24 @@ for decisions that remain open.
 
 ## Whose choice could change?
 
-For an open decision, work from the episode. Split audiences only
-when their barriers or the benefit you can offer differ.
+Trace the task from the person doing the work to the person using
+its result. Who bears the burden? Someone who lacks access may have
+no need for it. Attribute only needs the episode shows. Split
+audiences when their barriers or the benefit you can offer differ.
 
-- Start with the person doing the extra work. Trace the obstacle,
-  workaround and cost. Assign needs and authority only from evidence.
-  Someone who grants access may have no budget. A refusal can be
-  decisive even when its reason is unknown.
-- Check the simplest existing option under the conditions that matter.
-  Can people find and use it? Include a case where it suffices.
-  Compare the cost of switching with doing nothing.
-- State whose problem the proposal could solve and under what
-  conditions. Keep a proposed capability conditional until verified.
-  Name the smallest check that could change the decision.
+For an open choice, compare keeping the existing method, simplifying
+it and switching. Check access, effort and whether the change would
+remove the burden or shift it. A case where the current method
+suffices sets a limit on the claim.
+
+For an unresolved need, include a **way to test it without buying**
+or explain what prevents one. Respect a refusal without guessing
+its reasons. Permission to use something and authority to pay are
+distinct. Check any capability the choice depends on.
+
+If only some cases are resolved, check the rest before counting
+them as current unmet needs. Silence establishes neither persistence
+nor absence. Give the smallest check that could change the choice.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

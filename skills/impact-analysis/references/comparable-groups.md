@@ -14,12 +14,25 @@ people taking an action, posts with any such action and actions per
 impression. A platform change can split the period into two definitions.
 Keep platforms separate when they count different things.
 
-Include weak results and genuine zeros. Show unavailable or removed items
-and those still inside the window separately. If 12 of 20 known results
-are positive and ten more eligible results are unknown, the observed
-fraction is 12/20. For the 30, the possible fraction ranges from 12/30 to
-22/30 if the outcome is binary. The range does not include people outside
-the sample.
+For a binary outcome among known eligible units, bound the result
+using confirmed positives alone, then positives plus all missing.
+Keep genuine zeros. Show unavailable, removed or still unobserved
+cases separately. For example, two courses have 50 students each.
+
+| Measure | North | South |
+|---|---|---|
+| Positive replies | 16 | 21 |
+| Share among respondents | 16/20 (80%) | 21/30 (70%) |
+| Possible positives among all 50 | 16–46 | 21–41 |
+
+South has five more positive replies. North leads among respondents
+by ten percentage points. Either could lead across all students.
+
+For a new audience, compare within each relevant group first. For
+example, two editions differ by +2 points among subscribers and −4
+among visitors. If the target is three subscribers per visitor, the
+gap is (3 × 2 − 4) / 4 = +0.5 points. Weight each edition by that
+same mix. A missing group rate needs a bound or a stated assumption.
 
 ## Make the selection visible
 
@@ -30,9 +43,10 @@ the sample.
 - Rank each requested outcome independently. Equal likes remain tied even
   when saves differ. At a cutoff, include the whole tied group or state a
   neutral tie rule and how much the resulting list could change.
-- Show both counts and rates, with the denominator and uncertainty. A tiny
-  group at the top by rate may supply few useful examples. If the choice
-  is unstable, show the competing groups together.
+- When both matter, give counts and rates with their denominators
+  and uncertainty. A tiny group at the top by rate may supply few
+  useful examples. If the choice is unstable, show the competing groups
+  together.
 - To evaluate a shortlist, check the fraction of selected items that
   qualify and the fraction of all qualifying items the list captured.
   Without evidence on omitted items the second fraction is unknown.

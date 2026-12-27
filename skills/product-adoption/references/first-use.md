@@ -8,8 +8,9 @@ version, data, environment and permission. For a multi-step task, distinguish
 a working prerequisite from the result the person came for.
 
 Prepare a public or synthetic input with an unambiguous expected output.
-Check the full route from the instructions and artifacts the participant
-will actually receive. A maintainer's machine may supply a missing package,
+Work through it using only the facts visible in the participant's
+materials. Keep the answer key separate. Check the full route.
+A maintainer's machine may supply a missing package,
 a private setting, an active session or a populated database. When an
 upgrade matters, check the old state and migration path separately.
 
@@ -20,19 +21,24 @@ step and state how far the safe demonstration reaches.
 
 ## Decide whether to teach or observe
 
-A walkthrough may show the answer first. To observe an independent attempt,
-give the task before showing the solution. A recorded demonstration proves
-what happened on that recording. It cannot show that a newcomer could do it.
+A walkthrough may show the answer first. For unaided performance,
+compare people using the actual tools with neutral instructions.
+Even a tutorial with the answer removed can teach a strategy. Test it
+separately if learning is the question. A recording only establishes
+what happened in that demonstration.
 
 Record the participant's starting experience, elapsed time including setup,
 first obstacle, relevant errors and result before help. Offer appropriate
 help and record what changed. Do not withhold essential help to preserve
 a measurement. Preserve early exits and failures alongside successes.
 
-Use identical information in the usual alternative. A short note may be
-as useful as a new tool for a single task. Compare the cost of creating,
-updating and finding the note too. If the same person sees both paths,
-change inputs and account for order and learning.
+Keep task facts and scoring comparable. If one group receives training,
+preserve that difference and check both groups on a fresh task without
+help. Match starting experience. With repeat participants, change the
+answer as well as the example and vary which path comes first. If
+learning would spoil the second attempt, use separate groups.
+A short note may suffice for a single task. Include the cost of creating,
+updating and finding it.
 
 ## Check the evidence in view
 

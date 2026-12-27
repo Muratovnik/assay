@@ -22,11 +22,12 @@ Reopening a tab is compatible with every case and with doing nothing useful.
 
 ## Count the opportunity
 
-For a return after success, define the first qualifying success, what
-counts as a different task, the elapsed time and the next plausible occasion
-to use the product. A monthly process needs a different window from a daily
-one. Check the identity and linkage you have permission to use. A shared
-account may represent a team. Do not reconstruct personal identities.
+To identify a return, check for a qualifying success followed by a
+different task by the same participant. Use only permitted identity
+links. A shared account may represent a team. Do not reconstruct
+personal identities. For estimates of frequency or missing returns,
+also establish elapsed time and the next plausible opportunity. A
+monthly process needs a different window from a daily one.
 
 | Observation | Supported reading |
 |---|---|
@@ -35,12 +36,12 @@ account may represent a team. Do not reconstruct personal identities.
 | A correct report for March and a new correct report for April | Repeat use if the same participant performed both |
 | No second request before access ended | Opportunity and later behavior may be unknown |
 
-For a group starting in the same period, show the observation cutoff and
-who had enough time. Include those who did not return. Distinguish lack
-of need, refusal, loss of observation and an unsuccessful second attempt.
-When timing differs, compare equal follow-up windows or use an appropriate
-time-to-event analysis with its assumptions. If the opportunity itself
-depends on the intervention, report it as an outcome too.
+For group estimates use equal follow-up or an appropriate time-to-event
+analysis with explicit assumptions. Among units old enough to observe,
+keep those who never started in the overall comparison. Restrict the
+denominator to starters only for a question about starters. Report lost
+observation separately. Distinguish lack of need, refusal and failed
+attempts. If the intervention changes opportunity, report that too.
 
 Example. Of ten first successes, six people had a known second task, two
 had none and two could no longer be followed. Four completed the second
@@ -48,3 +49,5 @@ task. Report four observed repeats among ten first successes and four
 among six known opportunities. These are different questions. Neither
 rate describes everyone initially offered the product. To evaluate the
 offer, retain the original groups and outcomes before first success.
+If people chose the route, a difference between groups could reflect
+who selected it. Equal follow-up does not remove that difference.

@@ -55,12 +55,29 @@ with wide uncertainty may support several decisions.
 
 ## Decide whether to continue
 
-Use an uncertainty method appropriate to the unit, pairing, dependencies
-and sampling design. Report group sizes, absolute differences and plausible
-values. Distinguish exploratory cuts from planned outcomes. Account for
-repeated looks and multiple comparisons when material. Lack of a clear
-difference cannot establish equivalence without a defensible tolerance
-and adequate precision.
+Match uncertainty to the assignment unit, pairing, dependencies and
+sampling design. Give group sizes, absolute difference and plausible
+values for the measured period. Uncertainty about later periods is a
+separate question.
+
+For two independent groups with one binary outcome per unit and enough
+successes and failures in each (a common check is at least ten of each),
+a rough 95% interval uses the observed proportions p and q, group sizes
+m and n, and a normal approximation.
+
+    difference = p − q
+    margin = 1.96 × sqrt(p × (1 − p) / m + q × (1 − q) / n)
+
+Subtract and add the margin before converting to percentage points.
+Use an available calculator when permitted. Do not apply this shortcut
+to paired observations, clustered assignments or sparse outcomes.
+An interval from −1 to +5 points leaves harm, no gain and a gain
+above three points plausible. It falls short of a seven-point target.
+
+Distinguish exploratory cuts from planned outcomes. Account for repeated
+looks and multiple comparisons when material. Lack of a clear difference
+cannot establish equivalence without a defensible tolerance and adequate
+precision.
 
 Subtract what the usual route would cost over the same period. Include
 preparation, support, displaced work, corrections, cancellations and harm.
@@ -69,8 +86,14 @@ Six extra hours and three observed successes cost two hours per observed
 success. If only one was additional, that is six hours per additional
 success. With none, report the time and zero gain. Never divide by zero.
 
-When the value is unknown, give the break-even condition. For a public
-explanation the decision can turn on errors prevented, with no price
-attached. If the choice changes under plausible assumptions, name the
-smallest missing observation that could settle it. Avoid an experiment
-when existing evidence already settles the decision.
+Keep the calculation on one scale. For example, if 100 offers produce
+five extra successes, the value of five successes must cover the cost
+of 100 offers. At break-even, one success is worth the cost of 20
+offers. Check a proposed threshold by substituting it back into the
+original totals. A zero or negative gain cannot cover a positive cost
+through that outcome alone.
+
+Respect harm limits. A public explanation may be judged by errors
+prevented without assigning a price. If the choice changes across
+plausible values, identify the smallest missing observation that could
+settle it. Avoid an experiment when the evidence already decides.

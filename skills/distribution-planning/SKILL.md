@@ -24,8 +24,8 @@ Apply the rules separately to each action at each destination.
   Hold an uncertain action and say what would settle permission.
   Continue permitted work on facts and alternatives.
 - Complete requested, permitted preparation even when sending is off
-  limits. If editing requires missing text, ask for it and offer an
-  outline where useful. Keep required disclosures with the material.
+  limits. When the draft is missing, ask for it. Give the structure
+  you can prepare now if useful. Keep disclosures with the material.
 - Never send, publish, change listings or contact people without
   authority. Never repackage prohibited text, solicit votes or invent
   endorsements.
@@ -43,9 +43,16 @@ ranking, put the result beside each choice. Use a distinguishing fact
 if names are missing. Say when to use the fallback. A clear historical
 lead can support a choice even when the next result is uncertain.
 
-For release timing, directories, search visibility, reuse, coordination
-or follow-up, use [access and timing](references/access-and-timing.md).
-Allow for overlap, delays and corrections.
+For timing, directories, search, reuse, coordination or follow-up, use
+[access and timing](references/access-and-timing.md). When maximizing
+coverage, compare eligible sequences by total distinct reach. Count
+people once, using known overlap. A ranking of individual outlets
+answers a separate question.
+
+When timing matters, give one feasible sequence in time order. Pick
+a specific allowed time where a delay would matter. Show the start
+and end of each restriction. Check private deadlines separately from
+public appearances. Remove steps too late for the audience.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts
