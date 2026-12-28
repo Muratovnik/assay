@@ -44,15 +44,15 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-Write each requested message for its intended sender and audience.
-Use only facts that sender can share there. Keep private evidence,
-including the fact of a private confirmation, with the authorized
-recipient. Give that person the details needed to act.
+For a public reply and a handoff, write two separate pieces.
+Label each by audience. Include the evidence and request the person
+acting on it needs. Keep private details and confirmations with
+their authorized recipient, even when the outcome itself is public.
 
-Read the copy on its own. **What does it say has already happened?**
-Check each such claim against the record. Label wording meant for
-use after an action. Match the exact action to the role that can
-take it. If the writer's role is unknown, name the responsible role.
+Read each piece as its recipient would. Does it say someone acted,
+agreed or will follow up? Keep only supported commitments. Label
+copy intended for use after a step. Match the precise action to the
+role allowed to take it, naming the role if the writer's is unknown.
 
 When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow

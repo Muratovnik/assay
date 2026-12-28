@@ -28,10 +28,17 @@ workaround, a product defect, a misleading claim, a policy disagreement
 and a feature request. They may coexist. Explain a refusal and a viable
 alternative. Avoid promising a fix date or review that nobody has taken on.
 
-A volunteer can prepare a request for the editor to fix a broken
-map. The draft for readers can give the working directions now.
-“We've asked the editor” becomes accurate when the request goes out.
-“The map works” needs a check of the map readers can actually see.
+A volunteer can prepare a request to correct a community map.
+
+> **For visitors.** Thanks for spotting the missing entrance. Use
+> the side gate on Oak Street.
+>
+> **For the editor.** Three visitors reported the omission. I checked
+> the printed map and the side gate is missing. Please add it to the
+> next printing.
+
+“We've asked the editor” requires a sent request. “The map is fixed”
+requires checking the map visitors actually receive.
 
 ## Verify the return path
 

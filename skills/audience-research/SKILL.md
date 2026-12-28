@@ -15,10 +15,10 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If one mismatch settles the whole request, answer in one sentence
-and stop. “Decline the express courier because the delay occurs
-before dispatch.” A decision against buying can still leave a
-question about whose work needs to change.
+When one mismatch settles the request, use one sentence like
+“Decline the express courier because the delay occurs before
+dispatch.” Stop there. Save alternatives and further investigation
+for decisions that remain open.
 
 ## Whose choice could change?
 
@@ -33,14 +33,19 @@ when their barriers or the benefit you can offer differ.
   who needs the result get it at the source, with the permissions
   and time they have? Give a feasible shortcut or ask the specific
   question that would establish one. Never assume a feature exists.
-- Compare the purchase with the simplest workable route. Count only
-  the work it would still save, after switching costs. For a numerical
-  choice put the net benefit for each option in the same units beside
-  the decision. For a seller, evidence of a burden leaves willingness
-  to pay open.
+- Compare the purchase with the simplest workable route. Count
+  only the work it would still save after switching costs. For a
+  seller, a burden leaves willingness to pay open.
 
 Say whose problem the proposal could solve and under what conditions.
 Ask for further evidence only if it could change the answer.
+
+**Choosing by numbers?** Start the answer with one line per option
+in the desired unit, then choose from those results. For example,
+
+> Book clubs yield 3 paid readings × 80 less 40 travel = 200.
+> Schools yield 5 × 60 less 160 travel = 140.
+> Choose the clubs for higher net earnings.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

@@ -21,16 +21,17 @@ an earlier success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
-For a rollout, compare outcomes over equal follow-up. Keep recent
-entrants pending. Check that the parts add back to the original
-group. Where it matters, distinguish the share returning among
-starters from that in the full group.
+For a rollout, **start the answer with the qualifying results**.
+Keep recent entrants pending. Check that the parts add back to the
+original group. Compare routes over equal follow-up. Where it matters,
+distinguish the share returning among starters from that in the full
+group. Self-selection can explain a lead.
 
-Build the recommendation from the requested measure. Put each route's
-result beside its eligible group, then apply the target or compare
-the values, including a tie. Give the choice once, with the deciding
-difference. If choosing on a different measure, show why it governs.
-Check for self-selection before attributing a lead to the route.
+For a decision rule, show what passing requires in the same units as
+the observed result. Give the decision once, after the comparison.
+
+> Required renewals at 75% of 40 contracts = 30.
+> Confirmed renewals = 30. The minimum is met exactly. Continue.
 
 ## Locate a barrier
 
@@ -46,8 +47,9 @@ understand the change and still prefer the old route.
 
 ## Design a trial or demonstration
 
-Use [first use and transfer](references/first-use.md). What must
-the person do, and who can tell whether it worked?
+Use [first use and transfer](references/first-use.md). Specify what
+the participant must do and how to distinguish a correct result from
+a plausible mistake using only evidence available on that route.
 
 - **Can someone do it?** Give one realistic task on a route where
   the required result can occur. A simulation suffices if it
@@ -56,9 +58,10 @@ the person do, and who can tell whether it worked?
 - **Which route works better?** For independent first use, give the
   same task to separate groups. Assign at random within experience
   levels where feasible. Preserve the usual tools on the comparison
-  route. If everyone must try both, vary the order and use equivalent
-  cases with different answers. Where practice carries over,
-  the second attempt cannot show independent first use.
+  route. Keep blocked participants with their assigned group. If
+  everyone must try both, vary the order and use equivalent cases
+  with different answers. Where practice carries over, the second
+  attempt cannot show independent first use.
 
 Give a safe start, the expected result and recovery from a likely
 mistake. Verify each route exposes the clues needed to act. Keep

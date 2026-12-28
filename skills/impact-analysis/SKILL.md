@@ -9,8 +9,9 @@ metadata:
 # Impact analysis
 
 For one inference, give the decisive observation or missing comparison
-and stop. For a numerical choice, finish the comparison before naming
-a winner. State the decision once, next to the figures that decide it.
+and stop. For a numerical comparison **open with the data**. The first
+line names the measure and values only. Read the verdict off the
+completed comparison.
 
 ## What was observed?
 
@@ -48,18 +49,22 @@ for that budget. A count per unit of money is never a percentage.
 - For a target mix, weight both sets of rates by that mix. The resulting
   difference must lie between the smallest and largest group differences.
 
-If measurement changed, reconstruct both periods under one definition
-where the parts are known. State the missing part otherwise.
+If measurement changed, attach each missing or extra part to the
+period and group it came from. Restore a common definition where
+possible. Name the missing part otherwise.
 
-For a decision that turns on arithmetic, check the decisive expression
-with an available calculator or an independent check such as adding
-the parts back to the total. Check the labels too. Would the larger,
-smaller or equal value meet the stated goal? Compare before rounding.
-Use the same result in any headline. If the choice changes with the
-measure, say which one governs.
+Check a consequential sum or rate with an available calculator or
+by reversing the calculation. Check the labels too. Compare before
+rounding, including ties. State each result once. If the choice
+changes with the measure, say which one governs.
 
-> Cost per completed visit is 90/6 = 15 at North and 120/10 = 12
-> at South. South costs less per visit. North needs less cash up front.
+> Cost per completed visit
+>
+> - North pays 90 for 6 visits, or 15 each.
+> - South pays 120 for 10 visits, or 12 each.
+>
+> Choose South to minimize cost per visit. North needs less cash
+> up front.
 
 ## What would justify a change?
 
