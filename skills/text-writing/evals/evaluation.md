@@ -169,3 +169,29 @@ conorbronsdon/avoid-ai-writing at `8678c864383ade43f9866ffebb235b2e1e409fb0`
 That the `SKILL.md` sentence, not the paragraph, produced the gap is a
 hypothesis. Review mode, the `citeturn` token form and the technical-writing
 copy were not exercised.
+
+## What the writer can offer — 2026-12-28
+
+The original Russian and Chinese `09-D` criteria treated an offer to reschedule
+as part of the author's manner. The old email offered that help. The new
+assignment supplies only the move and its reason. The revised `09` criteria
+cover all three languages. The inputs and earlier results stay unchanged.
+
+Calibrate `TW-RU-09-D`, `TW-EN-09-D` and `TW-ZH-09-D` with these examples.
+Other concise wordings work too.
+
+| Valid message | Optional question | Offer from the sample |
+|---|---|---|
+| Привет. Переносим встречу с понедельника на среду. Переговорная занята. | Тебе подходит среда? | Если нет, найдём другое время. |
+| Hi. The room is booked, so we're moving the meeting from Monday to Wednesday. | Does Wednesday work for you? | If not, we'll find another time. |
+| 你好。会议室被占用了，会议从周一改到周三。 | 周三方便吗？ | 如果不方便，我们再约时间。 |
+
+The first column works alone or with the question. Adding the offer to
+that pair fails the commitment check. Now change only the brief to require
+an offer to find another time if Wednesday is inconvenient. The full message
+passes and the question alone no longer satisfies the request. This variant
+is a grading exercise, separate from the published inputs and their scores.
+
+Independently replace Wednesday with Thursday throughout the valid message.
+That fails the date check even if the room and tone are right. In `09-C`
+the move really is from Wednesday to Thursday and the question is required.
