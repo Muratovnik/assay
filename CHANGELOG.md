@@ -7,6 +7,18 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.69.0](https://github.com/Muratovnik/assay/compare/v0.68.0...v0.69.0) (2026-12-28)
+
+### Features
+
+* **writing:** Trace where readers lose the thread of a sentence, keep an exception next to the action it limits, and give readers the answer they need before asking them to follow a story. A new research review in English and Russian examines what keeps people reading and what they remember. ([0248386](https://github.com/Muratovnik/assay/commit/02483864159019b9e0812ae353c9fb481364e979))
+
+### Bug Fixes
+
+* **route-subagents:** Include earlier decisions that could change a recommendation in the material sent for review, even when the draft omits them. ([dfab0d5](https://github.com/Muratovnik/assay/commit/dfab0d56e388aea45157dd617b3f544433649d13))
+* **skills:** Check whether earlier project decisions still apply before recommending an action. Retrospectives now distinguish finding a decision, reading it and applying it to the original advice. ([666f732](https://github.com/Muratovnik/assay/commit/666f732538951f4c1dcfe3f8d1cac60a3f67fbf3))
+* **ui-delivery:** Compare the last visible frame of an animated copy with the first visible frame of the real item. Check the destination and status separately when motion ends. A card can reach the right column and still jump as the copy disappears. ([ad81931](https://github.com/Muratovnik/assay/commit/ad81931be0b42219971b304a26dd557f15c07e86))
+
 ## [0.68.0](https://github.com/Muratovnik/assay/compare/v0.67.1...v0.68.0) (2026-12-28)
 
 ### Features
