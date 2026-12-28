@@ -21,12 +21,17 @@ and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
+For a result due after a set period, separate everyone whose
+period has elapsed from those still waiting. Only the former
+belong in a comparison of completed periods. For a cumulative
+outcome, the confirmed share among all entrants is only a lower
+bound while results are pending.
+Check the remainder against the original group. Keep returns
+among starters separate from those in the full group.
+
 For multi-step comparisons use an available, permitted calculator
 to compute each eligible group, its result and the decision test
-together. Without one, open with the figures for each group. Match
-follow-up, leave recent entrants pending and check the remainder
-against the original group. Distinguish returns among starters from
-those in the full group.
+together. Without one, open with the figures for each group.
 
 For a rollout, start with the user's measure. If counts and rates
 can favor different routes, show both in a table with a separate

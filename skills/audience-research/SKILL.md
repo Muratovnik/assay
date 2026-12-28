@@ -15,8 +15,10 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If one mismatch settles the request, give that reason in one
-sentence and stop. Leave other options and new research out.
+When one mismatch settles the request, give one sentence like
+“Decline the express courier because the delay occurs before
+dispatch.” Stop there. Save alternatives and further investigation
+for decisions that remain open.
 
 ## What work would disappear?
 
@@ -24,9 +26,9 @@ For a purchase justified by extra work, **try leaving the step
 out**. Trace one real item from its source to whoever needs it.
 Could they get what they need directly, on time and with their
 current access? Give the simplest feasible route or the specific
-check that would establish one. Say what work would remain.
-A refusal to pay can settle the purchase while leaving this
-problem open.
+check that would establish one. Price only the work left after
+that change. A refusal to pay can settle the purchase while
+leaving the original problem open.
 
 Distinguish the person doing the work, the beneficiary and whoever
 can authorize a change or spend money. Attribute only supported

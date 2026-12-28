@@ -19,16 +19,18 @@ could change the decision.
 For a single eligibility question give the decision, the rule and
 the fact that settles it. Stop. Finding other outlets is a separate task.
 
-Identify the furthest permitted step for each destination.
+Start from the version and participants already approved. A venue
+can accept a different plan without giving this author permission
+to make that change. For each destination, give the furthest step
+the author can take under the current approval.
 
 - **Prepare.** Complete permitted drafting now, even when sending
   must wait. If asked to edit missing copy, ask the person to
   send it and supply a usable outline for the permitted venue.
   Keep required disclosures inside the material.
-- **Submit.** Check every prerequisite at submission. Approval for
-  one version, participant or outlet covers only that scope.
-  If eligibility requires a change, get that change authorized
-  before treating the revised plan as available.
+- **Submit.** Check every prerequisite at submission. Put the
+  necessary decision and its owner before any option that needs
+  it. Until that decision, keep the current plan in force.
 - **Publish.** Check release conditions separately. An action
   that is blocked now may still be possible by the target date.
 

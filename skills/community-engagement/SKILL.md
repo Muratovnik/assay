@@ -14,12 +14,6 @@ Check the latest facts and the destination's rules. Separate
 writing, editing and translation from sending, deciding and
 moderating. Hold only prohibited or unresolved acts.
 
-**Is permission conditional?** Build the reply around the condition.
-When help is allowed with disclosure, start the **copy itself**
-by stating the help received. Follow any prescribed wording and
-placement. A note to the sender will disappear on copying. Keep
-a relevant personal or commercial connection separate.
-
 For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while
 leaving the problem unsolved, say how to check the result.
@@ -51,17 +45,27 @@ invitations or sustained participation, use
 
 ## Give each recipient the message they need
 
-Write each requested message for its actual recipient. Include
-the specific answer, request or next step. Keep the relevant details
-where they are allowed. A restriction on one visible part can
-leave another open to a detailed answer.
+Choose the form of the requested reply by its permission.
+
+| Rule for writing help | What the recipient should get |
+|---|---|
+| Prohibited | Only the permitted help, such as a factual assessment. No replacement wording. |
+| Allowed with disclosure | A reply that itself says how it was prepared. For instance, “I used help to draft this reply. Here is what we found.” Follow any required wording and placement. |
+| Allowed without conditions | The requested reply. No automatic preamble. |
+| Unclear and consequential | Hold the disputed part and identify the missing permission. |
+
+Within each message give the specific answer or next step. Disclose
+a relevant personal or commercial connection separately. Apply a
+restriction to the part it covers. Keep the useful details in parts
+where they are allowed.
 
 Build a public reply from public evidence alone. Keep private
 reports, even a participant's confirmation of success, within
 the exact audience authorized to receive them. Supply the
 intended recipient with the useful evidence cleared for them.
 
-Read the words that will be copied as of the moment of sending.
+Read only the words inside the proposed reply. Would they satisfy
+its rule at the time of sending if the sender copied nothing else?
 Put prerequisites for the sender outside the copy, including
 required handoffs and attachments. A later reply may acknowledge
 a just-completed step. A draft alone changes nothing. Only the
