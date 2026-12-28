@@ -29,9 +29,9 @@ people the message fits.
   Leave out even the existence of a private confirmation unless
   authorized. Check each correction against the source. Keep counts
   of different things separate unless the records connect them.
-- **Private handoff.** Include what this recipient needs to act.
-  A request ready to send is still unsent. Tell readers what they
-  can do now without promising another person's reply.
+- **Private handoff.** Give the recipient what they need to act.
+  Reuse details already supplied. A request ready to send is still
+  unsent. Avoid promising another person's reply.
 
 ## Respond to the actual need
 
@@ -58,10 +58,12 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-Read the draft on its own. What confirms each claim that someone
-has acted? Match the exact act to the role allowed to perform it.
-Name the responsible role if the writer's authority is unknown.
-If the wording depends on a future step, say when to use it.
+**When can the sender use this wording?** Read the draft alone.
+For a message usable now, report only actions confirmed in the
+record. If it assumes a future action, label the draft with that
+prerequisite, for example “After the editor publishes the change”.
+Match each action to the role authorized to take it. Name the role
+if the sender's authority is unknown.
 
 When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow

@@ -23,24 +23,25 @@ interruption, handoff and return.
 
 ## Apply a decision rule
 
-For a cutoff or a choice between routes, make the first line the
-**score on the requested outcome**. Finish that line before giving
-advice. Use the goal as the label. For example,
+For competing routes or a cutoff across groups, **open with a
+small table**. Use the user's goal as the column heading. Give each
+route or group a row. Apply the rule to the eligible entries in that
+column and put the decision below it.
 
-> Repeat orders per week — store 36, website 50.
-> Keep the website for 14 more orders at the same weekly cost.
+| Group | Renewals within a year | Minimum of 75% |
+|---|---:|---:|
+| Full year observed | 30 of 40 | 30 |
+| Joined recently | Pending | Outside this decision |
 
-Use a rate to compare outcomes per opportunity. If “more” could
-mean total or rate and the two disagree, give the choice for each.
-Check for self-selection before attributing a lead to the route.
+The eligible group meets the minimum exactly. Continue the offer.
 
-For a threshold, compare the eligible result directly with the
-required minimum or maximum. Respect equality. Count cases stated
-to meet the full condition. Keep recent entrants pending when equal
-follow-up is required. Do not let pending cases hold up a decision
-about the eligible group. Check that the parts add back to the whole.
-Distinguish returns among starters from returns in the full group
-where it matters.
+Use counts for total outcomes on a fixed budget or schedule and
+rates for outcomes per opportunity. When “more” is ambiguous and the
+rankings differ, say which choice each supports. Respect strict and
+inclusive cutoffs. Accept a reported count of cases meeting the full
+definition. Match follow-up and check the remainder against the whole.
+Where it matters, distinguish returns among starters from those in the
+full group. Self-selection can explain a lead.
 
 ## Locate a barrier
 

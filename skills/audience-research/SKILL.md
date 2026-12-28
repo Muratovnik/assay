@@ -30,13 +30,14 @@ when their barriers or the benefit you can offer differ.
   or declines a purchase may have no budget. Attribute only the
   decisions each person actually made.
 - **Would the task still get done without the extra step?** When
-  that step is the case for buying, try removing it. Could the person
-  who needs the result get it at the source, with the permissions
-  and time they have? Give a feasible shortcut or ask the specific
-  question that would establish one. Never assume a feature exists.
+  extra work drives a purchase, try removing that step. Could the
+  recipient get the result at the source, with existing permissions
+  and time? Give a feasible shortcut or ask the specific question
+  that would establish one. Treat changes to anyone's duties or
+  access as proposals.
 - Compare the purchase with the simplest workable route. Count
-  only the work it would still save after switching costs. For a
-  seller, a burden leaves willingness to pay open.
+  only the work it would still save after switching costs. Verify
+  the claimed capability. A need leaves willingness to pay open.
 
 Say whose problem the proposal could solve and under what conditions.
 Ask for further evidence only if it could change the answer.
@@ -48,12 +49,13 @@ in the desired unit, then choose from those results. For example,
 > Schools yield 5 × 60 less 160 travel = 140.
 > Choose the clubs for higher net earnings.
 
-One incident can establish a need without showing how common it is.
-Count independent episodes separately from copies. For an unknown
-audience, give a testable hypothesis and a contrasting case. Never
-invent a persona, quote, market size or customer history.
-
 ## When the question reaches beyond the case
+
+For a claim about demand, count independent episodes separately
+from copies. One incident can establish a need without showing
+how common it is. For an unknown audience, give a testable hypothesis
+and a contrasting case. Never invent a persona, quote, market size
+or customer history.
 
 For a demand study, a choice among audiences or a search across
 communities, use [sampling and missing voices](references/demand.md).
