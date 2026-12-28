@@ -27,12 +27,11 @@ people the message fits.
 
 - **Public reply.** Build it from public or cleared facts alone.
   Leave out even the existence of a private confirmation unless
-  authorized. Use the source's terms for each count. Phrases like
-  “of those” require evidence linking the two groups.
+  authorized. Check each correction against the source. Keep counts
+  of different things separate unless the records connect them.
 - **Private handoff.** Include what this recipient needs to act.
-  If that is already available, ask the recipient to investigate
-  and leave the reporter with no further task. A prepared handoff
-  is unsent. Only promise a reply someone has agreed to give.
+  A request ready to send is still unsent. Tell readers what they
+  can do now without promising another person's reply.
 
 ## Respond to the actual need
 
@@ -59,11 +58,10 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-Read the draft on its own. Match each action to the role authorized
-to take it. Name the role if the sender's authority is unknown.
-**What can this person say now?** Use the confirmed state. For copy
-that depends on further action, label it with every prerequisite,
-for example “After the host confirms and the listing changes”.
+Read the draft on its own. What confirms each claim that someone
+has acted? Match the exact act to the role allowed to perform it.
+Name the responsible role if the writer's authority is unknown.
+If the wording depends on a future step, say when to use it.
 
 When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow

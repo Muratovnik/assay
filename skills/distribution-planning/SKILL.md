@@ -49,22 +49,22 @@ coverage, treat a combination as one option. Check all feasible
 subsets when the list is small. The largest outlets may reach many
 of the same people.
 
-When access changes with time, match each submission deadline to
-what the editor accepts then. A finished article may be available
-by publication but too late to submit. Rule out that placement,
-even if it would reach the most people.
+**For competing totals, open with a table like this.** When timing
+affects eligibility, give the submission check its own column. What
+does each editor require by the submission deadline? Later publication
+cannot make up for a missing requirement. Leave blocked routes unscored.
+Omit irrelevant columns.
 
-**For competing totals, open with a table like this.** Give the
-recommendation below it, using the best eligible row. Omit irrelevant
-columns. Count only new readers reached by the deadline. If overlap
-is unknown, check whether it could reverse the ranking.
-
-| Placement | Cost | Distinct readers |
-|---|---:|---:|
-| Morning | 25 | 500 |
-| Evening and weekend | 10 + 12 = 22 | 350 + 300 − 80 = 570 |
+| Placement | Ready to submit in time? | Cost | Distinct readers |
+|---|---|---:|---:|
+| Morning | Yes, takes a private preview | 25 | 500 |
+| Noon | No, needs final art before it exists | — | — |
+| Evening and weekend | Yes, both take the finished art | 10 + 12 = 22 | 350 + 300 − 80 = 570 |
 
 At a budget of 25, choose evening and weekend for 70 more readers.
+Count only new readers reached by the deadline. If overlap is
+unknown, check whether it could reverse the ranking. Give the
+recommendation below the table using the best eligible row.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent
