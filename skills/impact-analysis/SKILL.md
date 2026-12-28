@@ -10,9 +10,10 @@ metadata:
 
 When measurements changed, first **recover what the same measure
 would have shown**. Give a line for each period, including the
-adjustment in the calculation. Add a known omission back once
-if it belongs in the comparison. If a gap cannot be recovered,
-state the limit on comparison.
+adjustment in the calculation. Add an omitted component to the
+period that left it out, using a value established for that group
+alone. Never transfer it to a different group without evidence.
+If a gap cannot be recovered, state the limit on comparison.
 
 For a numerical change, put the requested difference in the
 calculation itself. For example,

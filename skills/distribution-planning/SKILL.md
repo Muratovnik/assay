@@ -26,8 +26,8 @@ the venue reads 14:00. Check the corresponding date.
 
 For a choice under constraints, **start with the alternatives
 and recommend once, at the end**. Cross out a route if any
-required action misses its own deadline. A link that goes live
-at noon is unavailable to a desk that checks it that morning.
+required action misses its own deadline. Check prerequisites
+at submission even when publication comes later.
 
 For fixed slots, write each finish plus required delay beside
 the next possible start. Drop every overlapping pair. Also try

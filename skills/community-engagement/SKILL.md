@@ -19,8 +19,9 @@ each arrival with the cutoff for the required action.
 When asked for wording, give **copyable text for each requested
 recipient**. Use only facts cleared for that person. Include
 the requested proposal, decision or question in the relevant
-message. A private confirmation can guide a public update without
-even mentioning the confirmation.
+message. Build public updates from the public facts alone. Keep
+private evidence, including the fact that someone confirmed an
+outcome, with its authorized recipients unless cleared for release.
 
 - **Inside the message.** If permission depends on disclosing
   writing help, include the required words within the text to be
