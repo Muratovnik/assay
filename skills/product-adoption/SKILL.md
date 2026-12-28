@@ -8,6 +8,26 @@ metadata:
 
 # Product adoption
 
+## When one person must act on another's work
+
+**Require both a correct record and correct use.** A right result
+from a wrong record fails this test. For a joint trial, give the
+observer a check for each part.
+
+1. Give the original to the sender alone. Save the sender's entry
+   and check it against that original.
+2. Have the recipient work from the delivered record alone. Ask
+   them to carry out the job it describes. Leave every target
+   value out of the spoken instructions.
+3. Match what reached them to the saved entry and what they
+   actually did to both that information and the original. Check
+   each item and version separately. If a change arrives during
+   work, capture the initial state before revealing the change.
+
+Score the attempt before help. For a reported failure, locate the
+first mismatch using [team use](references/teams-and-payments.md).
+A missing record can leave its cause unresolved.
+
 ## Which outcome counts?
 
 For a simple count or share, count each qualifying person or team
@@ -78,11 +98,6 @@ a plausible mistake using only evidence available on that route.
   the required result can occur. A simulation suffices if it
   reproduces everything the question tests. Stop at this check
   unless a comparison or later use matters.
-- **Does a handoff work?** Follow the same item through each step.
-  Have the recipient act from the record alone, with only permitted
-  help. Afterward, match the assignment, saved record, recipient's
-  view and actual work by item and version. Check the first mismatch
-  using [team use](references/teams-and-payments.md).
 - **Which route works better?** For independent first use, give the
   same task to separate groups. Assign at random within experience
   levels where feasible. Preserve the usual tools on the comparison
@@ -112,8 +127,9 @@ also report elapsed time, assistance and who could start.
   Keep event dates separate from observation cutoffs. A charge alone
   cannot establish use.
 
-For a recommendation, give the smallest worthwhile change, its evidence
-and what would reverse it. Distinguish proposals from observations.
+For a recommendation about adoption, give the smallest worthwhile
+change, its evidence and what would reverse it. Distinguish proposals
+from observations.
 Stop at a material privacy risk or a broken prerequisite.
 
 Use only authorized environments, data and actions. Planning a trial grants

@@ -8,15 +8,21 @@ metadata:
 
 # Impact analysis
 
-For one inference, give the decisive observation or missing comparison
-and stop. For a numerical comparison, **open with the data and put
-the requested difference in the calculation itself**. For example,
+When measurements changed, first **recover what the same measure
+would have shown**. Give a line for each period, including the
+adjustment in the calculation. Add a known omission back once
+if it belongs in the comparison. If a gap cannot be recovered,
+state the limit on comparison.
+
+For a numerical change, put the requested difference in the
+calculation itself. For example,
 
 > Earlier 7/50 = 14%. Later 9/50 = 18%. Change 18 − 14 = +4 points.
 
-State the implication once, using that difference. Check by applying
-it to the starting value. Use a permitted calculator for multi-step
-work. Round only the final result.
+State the implication once. Check by applying the difference to
+the starting value. Use a permitted calculator for multi-step work.
+Round only the final result. For one inference, give the decisive
+observation or missing comparison and stop.
 
 ## What was observed?
 
@@ -59,12 +65,10 @@ for that budget. A count per unit of money is never a percentage.
   size is known. The difference in rates must lie between the
   smallest and largest group differences.
 
-If measurement changed, reconstruct both periods under one definition.
-Show the adjustment in the affected period's units. Add a known fixed
-omission back to that observation. To recover people from repeated
-events, subtract only the events beyond each person's first. State
-the missing part only if it cannot be recovered. Report ties as ties.
-Where outcomes disagree, say which choice each supports.
+To recover people from repeated events, subtract only events
+beyond each person's first. A constant missing duration shifts
+a median by that same duration. Report ties as ties. Where
+outcomes disagree, say which choice each supports.
 
 ## What would justify a change?
 

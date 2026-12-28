@@ -24,10 +24,15 @@ Use one clock. Write the offset in the direction needed. A desk
 three hours behind a venue reads 14:00 − 3 hours = 11:00 when
 the venue reads 14:00. Check the corresponding date.
 
-For fixed slots, add every required delay to the finish to get
-the first free minute. Show that minute beside the next fixed start.
-Only combine slots that fit. Compare the resulting audience totals
-before naming the winner.
+For a choice under constraints, **start with the alternatives
+and recommend once, at the end**. Cross out a route if any
+required action misses its own deadline. A link that goes live
+at noon is unavailable to a desk that checks it that morning.
+
+For fixed slots, write each finish plus required delay beside
+the next possible start. Drop every overlapping pair. Also try
+skipping an early slot to keep a better sequence. Score only
+complete, feasible schedules.
 
 Apply the rules separately to each action at each destination.
 
@@ -57,25 +62,20 @@ lead can support a choice even when the next result is uncertain.
 For timing, directories, search, reuse, coordination or follow-up, use
 [access and timing](references/access-and-timing.md).
 
-**When several placements can be combined, start with the viable
-combinations.** Give each small bundle a row, with total costs
-including conditional fees. For time limits check what has to be
-available by submission, even when publication comes later.
-For example, with 40 to spend and two placements allowed,
+For a small list, compare singles and every allowed combination.
+Use one line per bundle. Include conditional fees. For example,
+with room for two placements and a budget of 40,
 
-| Bundle | Can we submit? | Cost | Distinct readers |
-|---|---|---:|---:|
-| Daily + Weekly | Yes | 20 + 20 = 40 | 500 + 400 − 300 = 600 |
-| Daily + Local | Yes | 20 + 10 = 30 | 500 + 250 − 50 = 700 |
-| Weekly + Local | Yes | 20 + 10 = 30 | 400 + 250 − 40 = 610 |
+- Daily + Weekly costs 25 + 20 = 45. Over budget.
+- Daily + Local costs 25 + 10 = 35 and reaches 500 + 250 − 50 = 700.
+- Weekly + Local costs 20 + 10 = 30 and reaches 400 + 250 − 40 = 610.
 
-Choose Daily and Local. They reach the most people despite the
-smaller second outlet. Check all feasible subsets for small lists,
-including singles. Leave blocked routes out of the ranking, for
-example if they need a live link before release. Count only new
-readers reached by the deadline. If overlap is unknown, check
-whether it could reverse the ranking. Use a permitted calculator
-for multi-step sums.
+Daily and Local have the largest eligible audience, 700 distinct
+readers. Choose that pair.
+
+Count only new readers reached by the deadline. If overlap is
+unknown, check whether it could reverse the ranking. Use a
+permitted calculator for multi-step sums.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent

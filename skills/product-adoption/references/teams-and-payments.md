@@ -7,16 +7,18 @@ approved access, performed the work, reviewed it and supported it? Separate
 an individual trial, a shared output, a mandated rollout and repeated
 use by the team. A seat count is an access measure.
 
-Keep the original assignment with the sender. Preserve what each
-person saw before help or correction. Compare adjacent steps and
-check the outcome against the assignment. Match each result to its
-own item, since a swap can preserve all the totals.
+For each job, the observer can use one line in a private log.
+Record the target, saved entry, delivered version and actual
+result side by side. Keep identifiers attached. A swap can
+preserve the totals. Where units change, write the expected
+value at each step. For example, an order for half a dozen
+should produce a pick list for six.
 
-For an edit during work, capture the initial state on both sides
-and the work already done. Repeat the checks after the edit, including
-what should stay unchanged. Translate exact values into the units
-shown at each step. An allowed refresh can test delivery on refresh.
-It leaves spontaneous discovery open.
+For an edit during work, preserve the first versions and
+the work already done. Repeat the checks after the edit,
+including what should stay unchanged. An allowed refresh
+can test delivery on refresh. It leaves spontaneous discovery
+open.
 
 For example, the order calls for blue fabric. A slip saying green
 followed by a green delivery points to the entry. A blue slip followed

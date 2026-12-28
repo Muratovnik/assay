@@ -8,13 +8,29 @@ metadata:
 
 # Community engagement
 
-## Decide what is permitted
+## What may leave the conversation?
 
-Read the request, relevant replies and latest correction. Before
-drafting, editing or translating, check the destination's rules and
-who may answer, decide or moderate. Apply a restriction only to the
-act it covers. Withhold prohibited or unresolved work and complete
-the other requests, such as a private assessment.
+Check the latest facts, who may do each requested act and the
+rules for that destination, including editing and translation.
+Complete the permitted parts. A ban on drafting an entry can
+still allow help with arrangements. When times matter, compare
+each arrival with the cutoff for the required action.
+
+When asked for wording, give **copyable text for each requested
+recipient**. Use only facts cleared for that person. Include
+the requested proposal, decision or question in the relevant
+message. A private confirmation can guide a public update without
+even mentioning the confirmation.
+
+- **Inside the message.** If permission depends on disclosing
+  writing help, include the required words within the text to be
+  copied, for example “I used help to draft this reply.” Disclose
+  a relevant personal or commercial connection separately.
+- **Above the message.** Give the sender any required action.
+  Name the permitted route and what to attach or record. Use
+  a condition for a future state, for example “Send only after
+  the refund clears.” Otherwise write what is true now. A draft
+  is unsent and a request is still awaiting a decision.
 
 For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while
@@ -44,26 +60,13 @@ For mixed feedback, support, corrections or moderation, use
 invitations or sustained participation, use
 [contributions](references/contributions.md).
 
-## Deliver the reply or decision
+## Follow through
 
-**Could the recipient copy the draft as written?** When permission
-depends on disclosing writing help, put an accurate disclosure in the
-reply itself, for example “I used help to draft this reply.” Follow
-any prescribed format. Separately disclose a relevant personal or
-commercial connection. Never invent identity, experience, agreement
-or social proof. Do not seek votes or coordinate artificial support.
+Keep the advice and each draft consistent. Never invent identity,
+experience, agreement or social proof. Do not seek votes or coordinate
+artificial support. Keep distinct counts separate unless the records
+link them. Use a permitted calculator for multi-step comparisons.
 
-Read each message as its recipient would see it now. Keep the
-advice and the draft consistent. Use only facts cleared for that
-audience. A private confirmation can guide a public correction
-without being mentioned in it. Keep distinct counts separate
-unless the records link them.
-
-For a handoff, tell the sender what to do outside the message too.
-Who must receive which material, by what permitted route? A prepared
-request is still unsent. Put any prerequisite above the draft,
-for example “After the moderator removes the comment”. Name who can
-act without promising their time.
 For a defect acknowledge the latest result. Ask only for missing
 details needed to reproduce it safely. Check the change, availability
 to the affected person and a fresh result before calling it fixed.

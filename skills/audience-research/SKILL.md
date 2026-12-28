@@ -15,19 +15,22 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If costs or yields decide the choice, **show each total before
-naming a winner**. Price the whole job under each option, including
-the part the offer leaves to the user. For example,
+For a cost or yield comparison, **give the figures first and
+recommend once, at the end**. Use one line per complete option.
+Keep supplied totals intact. Where calculation is needed, convert
+to one unit, add each component once and include the work left
+over. Use a permitted calculator for multi-step work.
 
-| Method | Cost for one batch | Saving from current cost |
-|---|---:|---:|
-| Current | 6 hours × 20 = 120 | — |
-| Existing tool | 4 hours × 20 = 80 | 40 |
-| Outsource part | 30 fee + 1 hour × 20 = 50 | 70 |
+For example, price the same batch in all three cases.
 
-Outsource this batch. The remaining hour is already included.
-Compare like results for the same workload. Use a permitted calculator
-for several operations. A simple choice can fit in a sentence.
+- Current work costs 6 hours × 20 = 120.
+- The existing tool costs (1 hour setup + 3 hours work) × 20 = 80.
+- Partial outsourcing costs 30 fee + 1 hour of work × 20 = 50.
+
+The least cost is 50. Outsource this batch and save 120 − 50 = 70.
+
+Use that final comparison to answer the actual question. If one
+number settles it, a sentence is enough.
 
 When one mismatch settles the request, use one sentence like
 “Decline the express courier because the delay occurs before
