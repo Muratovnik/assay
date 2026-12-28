@@ -8,45 +8,46 @@ metadata:
 
 # Audience research
 
-## Does the proposed answer fit?
+## What would solve the problem?
 
-Start with the actual question or incident. What did someone need,
-what did they try and what happened? With a feature request, find
-the task behind the proposed solution. For an essay or a book,
-curiosity, recognition or enjoyment can be the need.
+Find the specific obstacle behind a request. Who encountered it,
+doing what, and what did they try? Enjoyment or curiosity can be
+the need. Separate people only where the need, constraint or decision
+differs. Check whose account you have and who you could still reach.
 
-If a single mismatch settles the request, answer in one sentence
-and stop. “Decline faster hosting because the delay occurs before
-the upload starts.”
+**If one fact settles it, give the answer and reason in one sentence.**
+For example, “More inbox space won't recover unsent letters.”
 
-## Who would still have a problem?
+For a manual handoff, follow the work to its recipient. Include
+one concrete way to avoid the step, even when someone has declined
+to buy. Could the recipient get the current item at the source?
+If unknown, give the specific access or coverage check. Identify
+who still has work, who benefits and who could authorize payment.
+A manager's refusal need not settle access or the underlying need.
 
-For a handoff, **include the simplest way around it in the answer**.
-Work back from the recipient. Could they already obtain the right
-item at the source? If so, say what effort remains. If uncertain,
-name the specific check. For example, “The clerk still copies
-orders. Before buying, check whether dispatch can read the existing
-queue directly.” A buyer's refusal can settle today's purchase
-while leaving this question open.
+## Compare ways to do the same work
 
-Distinguish the person doing the work, the beneficiary and whoever
-can authorize a change or spend money. Attribute only supported
-decisions. Someone who grants access may have no budget.
-Split audiences only when their barriers or benefits differ.
-A proposed capability still needs verification.
+Can existing access, spare capacity, a different order or a change
+of timing remove the obstacle? Check the limiting condition before
+pricing. Recommend buying only if it solves a real shortfall
+the simpler route leaves open and the gain justifies the cost.
 
-For a cost comparison, work in quantities before money. For
-each route, show how it covers the same demand and how many
-**paid units remain**. Include zero for work replaced in full.
-Check for spare capacity, batching or a simpler existing route.
-For instance, a pass covering eight of ten uses leaves two
-singles to buy. A pass covering all ten leaves none.
+For a choice that depends on cost, **start with the quantities**.
+Complete each option separately before stating a saving.
 
-Use a permitted calculator for multi-step work when available.
-Price only the remaining units plus setup and purchase once. Compare
-with the original route if asked and with the best feasible one.
-Give the choice with its difference. If one fact could change
-the result, give the choice on either side.
+1. Work out one indivisible job. What exactly does an option replace?
+   Count only uncovered work. Combine jobs only where they can
+   share capacity. Then round up to units actually sold.
+2. Price the purchase, setup and remaining work once each.
+   Use an allowed calculator for multi-step sums when available.
+3. End with the difference and the decision. Include the current
+   arrangement if requested. If an unknown could reverse the
+   decision, say how.
+
+For example, two venues each need five lamps. A set of eight must
+stay at one venue. Renting individual lamps costs 10 × £3 = £30.
+Sets replace the individual rentals in full. Two sets cost
+2 × £16 = £32. Rent individually to save £2.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

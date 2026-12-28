@@ -8,15 +8,43 @@ metadata:
 
 # Community engagement
 
-## Who can do what?
+## Apply each rule to its own action
 
-Check the latest facts and the destination's rules. Separate
-writing, editing and translation from sending, deciding and
-moderating. Hold only prohibited or unresolved acts.
+For a routine request with clear permission, give the reply or
+simplest safe step and stop. Omit a product the person does not
+need. If apparent success could mislead, say how to check.
 
-For routine help give the simplest safe step and stop. Omit a product
-that the person does not need. If the step can appear to work while
-leaving the problem unsolved, say how to check the result.
+When authority matters, start with the latest facts. For each
+action identify who **must**, **may** or **cannot** do it, and
+the exact trigger. Recommend each required action when it is due.
+Hold only the disputed or prohibited step. For example, a steward
+must mark a disputed entry when a complaint arrives. Only a
+committee can decide the dispute later. Advise marking it now
+and referring the decision. Neither action establishes misconduct.
+
+Writing, editing, translation, submission and publication can have
+different permissions. Where authors must supply their own words
+or ideas, leave those to them. Use permitted help such as clarifying
+the question or asking about their experience.
+
+## Write for one recipient at a time
+
+Build each requested text from facts cleared for that audience.
+Keep restricted details, including the existence of a private
+confirmation, for the authorized recipient who needs them.
+When only certain topics are allowed, stop there. A restriction on
+a headline need not apply to the body.
+
+- Put every required disclosure **inside the copy**, naming who
+  helped and with what. For example, if a seller used AI to draft
+  a post and the forum requires both disclosures, name both the
+  sales role and the use of AI for drafting in the post. “With
+  help” alone omits the source. Follow any required wording and
+  placement. Disclosure cannot lift a ban.
+- Keep the sender's work outside the reply. If it reports a pending
+  action as complete, label it for use only after that action
+  or write a truthful current reply. Check the actor, deadline
+  and next step in each message as copied alone.
 
 ## Respond to the actual need
 
@@ -51,35 +79,6 @@ For a defect acknowledge the latest result. Ask only for missing
 details needed to reproduce it safely. Check the change, availability
 to the affected person and a fresh result before calling it fixed.
 Thanks, silence and thread closure cannot prove resolution.
-
-## Compose each requested reply
-
-Build each message from its own sources. When audiences differ,
-put the details in the **most informative permitted version**.
-Compose the public version separately from facts cleared for
-everyone. A restriction on a headline need not affect the body.
-
-For example, after a service repair and a private report, give
-the assigned responder the report and its outcome if authorized.
-The public update can describe the repair and how to resume.
-Even “the customer confirms it works” discloses the private report.
-
-If the rule says “only”, stop at the listed topics. A staff duty
-belongs to staff. Ask the reader to act only when that request
-belongs in their message.
-
-- When assistance requires disclosure, **write the disclosure
-  into the reply itself**, for example “I had help writing this
-  reply.” Use any required wording and location. A personal or
-  commercial connection needs its own disclosure where relevant.
-- With ordinary permission give the requested text directly.
-  Where assisted writing is banned, provide only permitted help,
-  such as a factual assessment. Hold a disputed part until its
-  permission is clear.
-
-Check each message as copied alone. Put the sender's prerequisites
-outside it. A draft cannot make an action true. Mark copy meant
-for use after a pending step. Only the authorized person can decide or act.
 
 Drafting grants no authority to post, contact people, collect personal
 data, moderate or change a project. When available use

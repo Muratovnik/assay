@@ -10,37 +10,36 @@ metadata:
 
 ## Which outcome counts?
 
-For a simple count or share, identify the qualifying units and
-give the result. Stop. Missing observation can leave other successes
-unknown. A login alone does not establish use. A one-time need may
-end without a return.
+For a single count or share, give the requested result on
+its stated base in one line. Skip tools for a simple fraction.
+A login alone does not establish use. A one-time need may end
+without a return.
 
-For a comparison, keep separate counts of events and of distinct
-units. A team may finish through different members. For return,
-link a success and a distinct later task to the same unit. Use
-[continuation and repeat use](references/continuation.md) for learning,
-interruption, handoff and return.
+For repeat use, link distinct qualifying tasks to the same person
+or team. Several members can contribute to one team outcome.
+Separate events from the number of units doing the work. For
+learning, interruption, handoff and return use
+[continuation and repeat use](references/continuation.md).
 
-For a result due after a set period, separate everyone whose
-period has elapsed from those still waiting. Only the former
-belong in a comparison of completed periods. For a cumulative
-outcome, the confirmed share among all entrants is only a lower
-bound while results are pending.
-Check the remainder against the original group. Keep returns
-among starters separate from those in the full group.
+When comparing completed periods, exclude units still waiting.
+For a cumulative target across everyone, count confirmed successes
+first. Add only those who could still succeed to find the maximum.
+Missing evidence can leave success unknown. Match the cutoff
+and include equality only when the rule allows it.
 
-For a rollout or renewal, write the comparison on the user's
-measure. Give the action there once. For example, “A retained
-8/20 (40%), B retained 9/30 (30%). For the higher retention
-rate, pilot A.” A leads by 10 percentage points. B kept one
-more person. A target of “at least” includes equality.
+For a rollout or renewal, start with a row for each option.
+Show the qualifying fraction on the requested base. If the base
+changes, use a separate column. Apply each forecast rate to the
+opportunities that option would get. Use a permitted calculator
+for multi-step forecasts when available. Choose once, from the
+requested column. Voluntary participation can explain a lead.
 
-For a forecast apply each rate to the opportunities that group
-will have. Use a permitted calculator for multi-step comparisons
-when available. Compute labelled results and the winning condition
-together. Without one show the qualifying counts and fractions
-first. Cross-check a gap by adding it to the smaller result.
-Voluntary participation can explain a lead.
+| Course | Returned among all invited | Among those who started |
+|---|---|---|
+| Morning | 8/20 = 40% | 8/16 = 50% |
+| Evening | 9/30 = 30% | 9/12 = 75% |
+
+For returns per invitation, try mornings. Evenings lead among starters.
 
 ## Locate a barrier
 
@@ -61,15 +60,16 @@ the person do, and who can tell whether it worked?
 
 - **Can one person act on another's record?** Use the
   [handoff check](references/teams-and-payments.md#score-the-handoff).
-  Keep the answer key out of view. The recipient gets only
-  the normal input and instructions. The sender can score the
-  work afterward. Capture one independent attempt before help.
-  Score **each transition**.
-  Check the saved entry against the assignment, any delivered
-  version against the actual entry, and the first action against
-  what the recipient actually saw, even if wrong. Apply the
-  required conversion at each step. Separately compare the
-  outcome with the assignment. Errors can cancel.
+  For a trial, name a specific case where
+  the default or a missed change would give the wrong result.
+  Keep the key and incidental clues away from the recipient.
+  Follow one item before help. Check what was saved against the
+  assignment. Check the delivered view against the saved record.
+  To locate an error, capture the recipient's own reading before
+  their first action, without supplying it. Compare the reading
+  with the view, the action with the reading, and the outcome with
+  the assignment. If a link is unobservable, leave its cause open.
+
 - **Can someone do it?** Give one realistic task on a route where
   the required result can occur. A simulation suffices if it
   reproduces everything the question tests. Stop at this check
@@ -81,14 +81,11 @@ the person do, and who can tell whether it worked?
   cases with different answers. Where practice carries over,
   the second attempt cannot show independent first use.
 
-For demonstrations explain the start, expected result and
-recovery from a likely mistake. For tests, give a safe start
-and verify the necessary clues are available. Keep the scoring
-key private. For unaided use give a neutral task first.
-For transfer, use a fresh task after
-training. Record the result before outside help, including spoken
-hints. Count blocked starts in the whole group. For comparisons,
-also report elapsed time, assistance and who could start.
+Demonstrations can teach the route and recovery. For unaided tests
+give a neutral task. Stop at that task when only its wording is
+requested. Otherwise record the result before help and any blocked
+starts. For transfer use a fresh task after training. Compare
+elapsed time, assistance and who could start when relevant.
 
 ## Decide whether to expand
 

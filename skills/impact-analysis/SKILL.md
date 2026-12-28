@@ -11,24 +11,36 @@ metadata:
 For a single inference or simple fraction, give the decisive fact
 or missing comparison and stop.
 
-## Make the calculation decide the claim
+## Build a decision from the evidence
 
-Turn the requested comparison into one claim with its consequence.
-Compute the quantity the decision actually uses. For an assigned
-offer, include **everyone assigned** when measuring the effect
-of the offer. Participation alone answers a different question.
+When a decision depends on several values, **open with the
+comparison itself**. Give each option its own labelled calculation
+or row. Keep the result beside its unit and population. Use
+an allowed calculator for multi-step work when available.
 
-For multi-step results use a permitted calculator if available.
-Combine the labelled counts, comparison and decision test. With
-no calculator, show the short arithmetic beside the result.
-Check that the test includes every required condition. Preserve
-precision until the decision. Verify the starting value plus the
-change equals the final value in the same units.
+1. Establish who qualifies. Test exclusions and thresholds before
+   ranking. “Above” excludes a tie. “At least” includes it.
+2. Compare survivors on the measure the decision uses. Apply a
+   tie-breaker only to equals. A different measure can have a
+   different winner. If nothing qualifies, say so.
+3. Put the recommendation only after the figures. Give it once.
+   For a requested one-line statement embed the relevant figures
+   directly in it. Omit superseded claims everywhere.
 
-Use the decisive line itself for the answer or published headline.
-For example, “The gain was 3 points, short of the required 4,
-so keep the current process.” Choose the action once. If a
-different measure favors a different option, name that measure.
+For example, an event requires fewer than five complaints. Of
+three formats, rank eligible ones by completed forms.
+
+| Format | Complaints | Completed forms | Eligible |
+|---|---:|---:|---|
+| Talk | 5 | 40 | No |
+| Clinic | 2 | 35 | Yes |
+| Panel | 4 | 33 | Yes |
+
+Choose the clinic. It has the most completions among eligible formats.
+
+When evidence is incomplete, try to refute the claim using the
+least favorable feasible case. If the confirmed count already
+meets a minimum, unknown cases cannot undo it.
 
 ## What was observed?
 
@@ -63,12 +75,14 @@ yield. Outcomes per unit of money are not percentages.
   component only to the group that omitted it. If the amount is
   identical for every observation in that group, its median
   shifts by exactly that amount. Leave unknown amounts open.
-- When counting people remove only events beyond each person's
-  first. For overlap, find the smallest and largest groups that
-  could actually be shared. More overlap means fewer distinct people.
+- Count distinct people by adding guaranteed newcomers to those
+  already counted. For the upper bound add only those who could
+  also be new. For overlap between lists, subtract the shared
+  part once. Check that each extreme fits all known constraints.
 - With a fixed group, count confirmed positives, then include all
-  possible positives. If the two feasible extremes lead to different
-  decisions, leave the choice open.
+  possible positives. If the extremes give different decisions,
+  leave the choice open.
+
 - For a target mix, weight both sets of group rates by those
   shares. The overall difference must lie between the smallest
   and largest group differences.
@@ -81,20 +95,18 @@ Name the action, affected group and realistic alternative. Check entry,
 assignment and observation. Distinguish a case, association, prediction
 and causal estimate. Selection can explain a stable difference.
 
-For a rollout decision, answer both questions.
+For a rollout, include everyone assigned when estimating the effect
+of an offer. Check who could participate and who actually did.
+Report a plausible range over the observed period. Use the interval
+in the reference for suitable independent proportions. Say whether
+no gain or harm fits the data, or why the design prevents a bound.
 
-1. **How large could the effect be?** Give the estimate and a
-   plausible range over the observed period. Use the interval in
-   the reference for suitable independent proportions. Say whether
-   no gain or harm fits the data, or why the design prevents a bound.
-2. **Is that enough?** Apply the stated decision rule. Convert a
-   change in percentage points to extra outcomes by dividing by 100
-   and multiplying by the number of units to which that rate applies.
-   State any assumption about future coverage. Use the same calculation
-   for both ends of a range. At break-even, the value of the extra
-   outcomes equals all added costs. If prices are missing, give
-   the threshold in matching units and say which side favors the
-   change.
+Compare value with all added costs. Convert percentage points to
+additional outcomes by dividing by 100 and multiplying by the
+applicable population. Check both ends of a range. State any
+assumption about future coverage. At break-even, added value equals
+added cost. If prices are missing, give the break-even threshold
+and the decision on either side.
 
 Test the strongest rival explanation. Vary a consequential definition,
 window, missing outcome or influential source. Say whether the decision

@@ -15,28 +15,39 @@ the effort to someone outside the measured group.
 
 ### Score the handoff
 
-The observer follows the same item and revision. Keep the answer,
-hints and incidental clues away from the recipient. Capture the first
-states before a correction. For each link, predict the output from
-the **actual input to that link**. Compare that prediction with what
-happened. Use every necessary field.
+Design the trial around the mistake you need to detect. Choose
+one real alternative to the familiar result. If a missing detail
+or reversal would leave the result unchanged, choose a case where
+it matters. Keep the key with the observer. Give the recipient
+only the normal materials and a neutral goal.
 
-| Input | Check |
+For example, test a courier instruction with a collection at a
+different branch from the usual one. Keep the request private.
+Follow the same parcel, address and revision throughout.
+
+| Preserve before help | Compare with |
 |---|---|
-| Original assignment | Did the sender save the required entry? |
-| Saved entry | If transformed or transmitted, did the view represent this entry under the delivery rule? |
-| View the recipient got | Was the first action correct for that view under the work rule? |
-| Original assignment | Did the finished work satisfy it? |
+| Dispatcher's saved address | Original request |
+| Visible label | Saved address under the label format |
+| Courier's first choice | What the label could establish |
+| First pickup attempt | Courier's stated or indicated choice |
+| Actual pickup | Original request |
 
-For example, a sender should enter 3 hours and enters 4. A display
-that converts the saved hours shows 180 minutes instead of 240.
-A recipient sets a timer for 180 minutes. Both recording and
-conversion failed. The recipient followed the display and the final
-duration is right.
+Record each distinct step the route really has. If there is a
+conversion, check its output from its actual input even when that
+input was wrong. If the recipient reads the very same record,
+there is no separate copy to test. Two mistakes can cancel.
+An intentional correction can also restore the right result.
 
-Check all links even after finding a fault. A documented correction
-can be intentional. If evidence is missing, say which explanations
-remain possible. Use existing observations before proposing a trial.
+Where interpretation matters, use an observable sign of the choice,
+such as a selected destination before dispatch. If appropriate
+ask “What did you get?” before action. Never name options or
+reveal the key. Asking can change performance. If a silent trial
+is essential, distinguish what is visible from what is unknown.
+Ambiguous input can support several readings. Check the actual
+clues available. Do not infer a guess, intent or misunderstanding
+from an outcome alone. If the evidence already answers the
+question, use it without another trial.
 
 For a comparison, retain teams that declined, stayed with the old process
 or stopped after a trial. Check who selected the teams and whether they
