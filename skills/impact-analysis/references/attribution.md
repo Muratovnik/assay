@@ -71,6 +71,9 @@ m and n, and a normal approximation.
 Subtract and add the margin before converting to percentage points.
 Use an available calculator when permitted. Do not apply this shortcut
 to paired observations, clustered assignments or sparse outcomes.
+An interval from −1 to +5 points leaves harm, no gain and a gain
+above three points plausible. It falls short of a seven-point target.
+
 Distinguish exploratory cuts from planned outcomes. Account for repeated
 looks and multiple comparisons when material. Lack of a clear difference
 cannot establish equivalence without a defensible tolerance and adequate
@@ -83,16 +86,12 @@ Six extra hours and three observed successes cost two hours per observed
 success. If only one was additional, that is six hours per additional
 success. With none, report the time and zero gain. Never divide by zero.
 
-Example. A mailing costs $600 per 1,000 readers. Each can order once.
-At $10 per order, break-even requires 60 extra orders, or six points.
-Random assignment gives 220 buyers among 1,000 with the mailing and
-200 among 1,000 without it. The gain is two points. The formula above
-gives a margin of 3.57 points. Even the top of the approximate 95%
-interval (−1.57 to +5.57 points) falls short of six. Decline the mailing.
-
-At unknown prices, the observed 20 extra orders would need to pay
-for 1,000 mailings. With no gain this outcome cannot cover any added
-cost. Check the threshold by substituting it into the original totals.
+Keep the calculation on one scale. For example, if 100 offers produce
+five extra successes, the value of five successes must cover the cost
+of 100 offers. At break-even, one success is worth the cost of 20
+offers. Check a proposed threshold by substituting it back into the
+original totals. A zero or negative gain cannot cover a positive cost
+through that outcome alone.
 
 Respect harm limits. A public explanation may be judged by errors
 prevented without assigning a price. If the choice changes across

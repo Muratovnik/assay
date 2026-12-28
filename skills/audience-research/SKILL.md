@@ -15,57 +15,38 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-For a cost or yield comparison, **give the figures first and
-recommend once, at the end**. Use one line per complete option.
-Keep supplied totals intact. Where calculation is needed, convert
-to one unit, add each component once and include the work left
-over. Use a permitted calculator for multi-step work.
+For a question settled by one fact, give that fact and its
+consequence. Stop there unless a practical need remains open.
 
-For example, price the same batch in all three cases.
+## What work would disappear?
 
-- Current work costs 6 hours × 20 = 120.
-- The existing tool costs (1 hour setup + 3 hours work) × 20 = 80.
-- Partial outsourcing costs 30 fee + 1 hour of work × 20 = 50.
+For a purchase justified by extra work, **try leaving the step
+out**. Trace one real item from its source to whoever needs it.
+Could they get what they need directly, on time and with their
+current access? Give the simplest feasible route or the specific
+check that would establish one. Say what work would remain.
+A refusal to pay can settle the purchase while leaving this
+problem open.
 
-The least cost is 50. Outsource this batch and save 120 − 50 = 70.
+Distinguish the person doing the work, the beneficiary and whoever
+can authorize a change or spend money. Attribute only supported
+decisions. Split audiences only when their barriers or the benefit
+differ. A proposed capability still needs verification.
 
-Use that final comparison to answer the actual question. If one
-number settles it, a sentence is enough.
+Compare the offer with the best existing route on the same job.
+For a multi-step decision, use an available, permitted calculator.
+Compute each full option, including setup and uncovered work, then
+the difference and whether it meets the buyer's rule. Keep the
+same units and count each cost once. Without a calculator, show
+the short calculation for each route. Recommend from those results
+once. If one fact is missing, give the choice on each side of it.
 
-When one mismatch settles the request, use one sentence like
-“Decline the express courier because the delay occurs before
-dispatch.” Stop there. Save alternatives and further investigation
-for decisions that remain open.
-
-## Whose choice could change?
-
-For an open decision, work from the episode. Split audiences only
-when their barriers or the benefit you can offer differ.
-
-- Follow the work. Who needs the result, who handles the obstacle
-  today and who can approve the change? Someone who grants access
-  or declines a purchase may have no budget. Attribute only the
-  decisions each person actually made.
-- **Would the task still get done without the extra step?** When
-  extra work drives a purchase, try removing that step. Could the
-  recipient get the result at the source, with existing permissions
-  and time? Give a feasible shortcut or ask the specific question
-  that would establish one. Treat changes to anyone's duties or
-  access as proposals.
-- Compare the purchase with the simplest workable route. Count
-  only the work it would still save after switching costs. Verify
-  the claimed capability. A need leaves willingness to pay open.
-
-Say whose problem the proposal could solve and under what conditions.
-Ask for further evidence only if it could change the answer.
+One incident can establish a need without showing how common it is.
+Count independent episodes separately from copies. For an unknown
+audience, give a testable hypothesis and a contrasting case. Never
+invent a persona, quote, market size or customer history.
 
 ## When the question reaches beyond the case
-
-For a claim about demand, count independent episodes separately
-from copies. One incident can establish a need without showing
-how common it is. For an unknown audience, give a testable hypothesis
-and a contrasting case. Never invent a persona, quote, market size
-or customer history.
 
 For a demand study, a choice among audiences or a search across
 communities, use [sampling and missing voices](references/demand.md).

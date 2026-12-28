@@ -26,26 +26,6 @@ workaround, a product defect, a misleading claim, a policy disagreement
 and a feature request. They may coexist. Explain a refusal and a viable
 alternative. Avoid promising a fix date or review that nobody has taken on.
 
-## Give the next person what they need
-
-A contest organizer discovers the leaderboard counts entries as
-people in a contest that allows multiple entries. The organizer
-can correct the announcement. Only the registrar may issue
-replacements and read individual receipts.
-One entrant asks for a replacement and authorizes private transfer
-of their receipt to the registrar.
-
-> Public correction
->
-> We listed the number of entries as the number of entrants.
-> One person can enter more than once. We withdraw the figure for
-> individual entrants.
-
-Tell the organizer to attach the original receipt to the private
-request to the registrar. The entrant can be told that a replacement
-was requested after dispatch. Approval and delivery need separate
-evidence.
-
 ## Verify the return path
 
 1. Preserve a safe reproduction and the important negative outcome. Route

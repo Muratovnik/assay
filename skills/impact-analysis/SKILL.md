@@ -8,22 +8,21 @@ metadata:
 
 # Impact analysis
 
-When measurements changed, first **recover what the same measure
-would have shown**. Give a line for each period, including the
-adjustment in the calculation. Add an omitted component to the
-period that left it out, using a value established for that group
-alone. Never transfer it to a different group without evidence.
-If a gap cannot be recovered, state the limit on comparison.
+For a single inference or simple fraction, give the decisive fact
+or missing comparison and stop.
 
-For a numerical change, put the requested difference in the
-calculation itself. For example,
+## Make the calculation decide the claim
 
-> Earlier 7/50 = 14%. Later 9/50 = 18%. Change 18 − 14 = +4 points.
+For a multi-step comparison use an available, permitted calculator
+**before writing the answer**. Label each group and calculate the
+requested difference, bounds or ranking and the decision test
+together. Keep full precision through the comparison. With no
+calculator, begin the answer with the labelled arithmetic.
 
-State the implication once. Check by applying the difference to
-the starting value. Use a permitted calculator for multi-step work.
-Round only the final result. For one inference, give the decisive
-observation or missing comparison and stop.
+Use the resulting comparison as the claim, including in a title
+or sentence for publication. Give the decision once. Check that
+the change takes the starting value to the ending value and that
+the conclusion respects the sign, unit, threshold and any tie.
 
 ## What was observed?
 
@@ -49,27 +48,20 @@ sampling, trends or growth. Match opportunities. Without a common
 basis, report the observations and what they leave open. Never invent
 a rate, missing outcome or return.
 
-For a simple rate comparison, give the two labelled fractions.
-Where measures can favor different choices, start with a small
-table. Use a row per relevant measure with its unit and a column
-per option. For “more” in unequal groups, compare counts and
-rates separately. At equal spend the counts already compare yield
-for that budget. A count per unit of money is never a percentage.
+For rates show labelled fractions. Compare counts and rates
+separately when they can disagree. A small table can show which
+option leads on each measure. At equal spend counts already compare
+yield. Outcomes per unit of money are not percentages.
 
-- With missing answers, separate respondents from the whole group.
-  For each group the fewest possible positives are the confirmed
-  positives. The most are the whole group less confirmed negatives.
-  Divide both by the whole group. If the order can reverse, show
-  it with the bounds and stop there.
-- For a target mix, weight both sets of rates by the new shares.
-  With shares alone, report rates. Use totals only if the population
-  size is known. The difference in rates must lie between the
-  smallest and largest group differences.
-
-To recover people from repeated events, subtract only events
-beyond each person's first. A constant missing duration shifts
-a median by that same duration. Report ties as ties. Where
-outcomes disagree, say which choice each supports.
+- Recover the same measure in both periods. Restore an omitted
+  component only where its value is known for that group. When
+  counting people remove only events beyond each person's first.
+- Bound missing outcomes using confirmed positives and the whole
+  group less confirmed negatives. Keep the denominator fixed. If
+  the decision can reverse within those bounds, leave it open.
+- For a target mix, weight both sets of group rates by those
+  shares. The overall difference must lie between the smallest
+  and largest group differences.
 
 ## What would justify a change?
 
@@ -82,10 +74,9 @@ and causal estimate. Selection can explain a stable difference.
 For a rollout decision, answer both questions.
 
 1. **How large could the effect be?** Give the estimate and a
-   plausible range over the observed period. For suitable independent
-   proportions, calculate the interval in the reference from the
-   supplied counts. Say whether no gain or harm fits the data, or
-   why the design prevents a bound.
+   plausible range over the observed period. Use the interval in
+   the reference for suitable independent proportions. Say whether
+   no gain or harm fits the data, or why the design prevents a bound.
 2. **Is that enough?** Apply the stated decision rule. Convert a
    change in percentage points to extra outcomes by dividing by 100
    and multiplying by the number of units to which that rate applies.
