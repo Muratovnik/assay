@@ -45,16 +45,16 @@ for that budget. A count per unit of money is never a percentage.
 
 - With missing answers, separate respondents from the whole group.
   Give a range for each group. Vary missing answers on both sides.
-  Leave the order open if it can reverse.
+  If the order can reverse, show it with the bounds and stop there.
 - For a target mix, weight both sets of rates by that mix. The resulting
   difference must lie between the smallest and largest group differences.
 
-If measurement changed, restore a common definition. Write each
-affected group's calculation with its own inputs and units. Check
-the sum with a permitted calculator or by reversing the arithmetic.
-State the missing part if reconstruction is impossible. Interpret each
-comparison once, including ties. Where outcomes disagree, say which
-choice each supports.
+If measurement changed, reconstruct both periods under one definition.
+Show the adjustment in the affected period's units. Add a known fixed
+omission back to that observation. Check the total with a permitted
+calculator or by reversing the arithmetic. State the missing part only
+if it cannot be recovered. Interpret each requested comparison once,
+including ties. Where outcomes disagree, say which choice each supports.
 
 ## What would justify a change?
 

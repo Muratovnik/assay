@@ -27,12 +27,12 @@ people the message fits.
 
 - **Public reply.** Build it from public or cleared facts alone.
   Leave out even the existence of a private confirmation unless
-  authorized. Check each correction against the source. Keep counts
-  of different things separate unless the records connect them.
-- **Private handoff.** Give the recipient what they need to act.
-  Reuse details already supplied. Avoid sending the reporter back
-  for another request. A prepared handoff is unsent. Only promise
-  a reply someone has agreed to give.
+  authorized. Use the source's terms for each count. Phrases like
+  “of those” require evidence linking the two groups.
+- **Private handoff.** Include what this recipient needs to act.
+  If that is already available, ask the recipient to investigate
+  and leave the reporter with no further task. A prepared handoff
+  is unsent. Only promise a reply someone has agreed to give.
 
 ## Respond to the actual need
 
