@@ -7,6 +7,20 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.68.0](https://github.com/Muratovnik/assay/compare/v0.67.1...v0.68.0) (2026-12-28)
+
+### Features
+
+* **text-writing:** Choose among the author's examples by audience and purpose. The same writer may open a post by describing how things used to work and start a reply with a direct answer. Keep quoted questions and automatic signatures separate from the writer's own style. ([03efcb6](https://github.com/Muratovnik/assay/commit/03efcb65e941fd047dae0081dd1f0fb1f1886ce3))
+
+### Bug Fixes
+
+* **text-writing:** The Russian and Chinese grading criteria no longer reward copying an offer to reschedule from a sample email. The exercises in all three languages now check both the original and new meeting days. ([ac3a385](https://github.com/Muratovnik/assay/commit/ac3a3858e90366ead8bf9524b37bda0fc9c7ceb0))
+
+### Documentation
+
+* **research:** A new review in English and Russian shows how to distinguish what readers praise, what they understand and what they can do independently. ([957cd78](https://github.com/Muratovnik/assay/commit/957cd78ed3ea411774a0b1681c68c0a90b999f6e))
+
 ## [0.67.1](https://github.com/Muratovnik/assay/compare/v0.67.0...v0.67.1) (2026-12-28)
 
 ### Bug Fixes
