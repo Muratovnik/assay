@@ -50,7 +50,9 @@ a routine edit into a study or a launch plan.
 For [articles and posts](references/articles-and-posts.md), distinguish what
 readers should take away from any separate invitation to try a product. Keep
 both when requested. A standalone explanation can end with its answer.
-Check the headline and opening on their own for a misleading inference.
+Check the headline and opening alone for a misleading inference. Can
+readers recognize the situation and tell whose results these are?
+Give an answer needed for action before asking readers to follow a story.
 For a question about likely reception, identify who might read which
 passage in what way and why. Separate your prediction from actual approval.
 For a correction, keep the changed claim and its consequence visible.
@@ -85,9 +87,11 @@ For drafting or a substantive rewrite:
    of a long argument. Repair actual gaps, then stop; do not regenerate on a
    schedule or attach the working outline unless requested.
 
-For a short task, do this directly. For a difficult opening, article structure
-or explanation, use [composition](references/composition.md). The process is a
-set of decisions, not five required model calls or a fixed document template.
+For a short task, do this directly. To improve engagement, check where
+the reader needs a reason to care, loses the thread or has the answer.
+For a difficult opening, structure, transition, tone or explanation, use
+[composition](references/composition.md). These decisions require neither
+five model calls nor a fixed document template.
 
 ## Edit with purpose
 

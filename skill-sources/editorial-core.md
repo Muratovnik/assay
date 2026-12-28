@@ -4,6 +4,15 @@ Use this reference when a wording or preservation decision is difficult. Writing
 quality includes content selection, explanation, structure and voice; it is not
 the absence of a blacklist of expressions.
 
+## Contents
+
+- [Meaning before style](#meaning-before-style)
+- [Trace a difficult sentence](#trace-a-difficult-sentence)
+- [Improve the reading](#improve-the-reading-not-the-resemblance-to-a-template)
+- [Choose the amount of editing](#choose-the-appropriate-amount-of-editing)
+- [Voice and function](#keep-the-authors-voice-and-the-documents-function)
+- [Report only what is useful](#report-only-what-is-useful)
+
 ## Meaning before style
 
 For retained or explicitly required material, preserve the facts and their
@@ -26,6 +35,29 @@ Within an authorized rewrite, omit material that does not serve the reader's
 task even when it came from an accurate source. Do not remove a caveat that changes
 the remaining claim. Under a local copyedit, report an out-of-scope factual
 correction rather than silently applying it.
+
+## Trace a difficult sentence
+
+When a reader could lose the thread, find the words they have to connect.
+Who does what to whom? Which action does the exception limit? Bring those
+words closer, name the actor again or move an interruption past the action.
+Split only if both parts still tell the reader when the rule applies.
+“Only members can book. They must be over 18” can sound like an age limit
+on membership. For a booking restriction, keep “Only members over 18 can
+book.” Do not silently include people aged 18.
+
+Check the result in the target language. In “Редактор встретил брата тренера,
+который переехал в Казань”, either man could have moved. “The editor met
+the brother of the coach who moved to Kazan” can also leave room for doubt.
+If the source confirms both the person and the sequence, write “The editor
+met the coach's brother after the coach moved to Kazan.” If only the person
+is known, name them without adding a sequence. If even that is unknown,
+do not choose one by word order.
+
+For rhythm, listen for a stumble or a misplaced emphasis. Parallel clauses
+can make the one changing term audible. Keep that pattern when it helps
+comparison. Vary or join beats that interrupt one thought. A word count
+cannot tell which repair the sentence needs.
 
 ## Improve the reading, not the resemblance to a template
 
@@ -73,6 +105,11 @@ Do not add fake first-person experience, forced candor, automatic enthusiasm,
 intentional errors or abrupt fragments to make prose appear human. Courtesy,
 humor and personal stance can stay when genuine to the source and suitable for
 the request. Style samples supply manner, not new facts or commitments.
+
+If a passage sounds pushy, check what the reader can actually choose.
+Replace pressure on an optional choice with the real benefit or cost.
+Keep a genuine obligation explicit. “You can submit a photo” would make a
+required attachment sound optional. A direct instruction can be courteous.
 
 Preserve required licence, attribution, generation and safety notices. Changes
 to addresses, link targets and identifiers require the relevant scope; they are

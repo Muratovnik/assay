@@ -51,6 +51,10 @@ by stating the limit beside the claim. Name an essential fact to
 verify before publication. For a portfolio, explain what loses priority,
 why and when to revisit.
 
+Read a proposed title or lead alone. Would it fit a story missing the
+decisive detail? Does the evidence cover everyone it implies? Fix the
+copy even if the brief is accurate.
+
 For approval, ask about the judgment at issue. “What, if anything,
 did this help you decide?” and “Would you recommend it?” can have
 different answers. Keep questions separate. Allow negative or mixed

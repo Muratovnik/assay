@@ -24,6 +24,29 @@ To locate a problem, link the version and relevant passage to a task.
 - If only a time series is available, mark where observation ended and
   avoid guessing the motive. Check impossible event times before using them.
 
+## Who could continue?
+
+Distinguish a chance to continue, a choice to open the next part, time
+with it and a result the reader can demonstrate. If people could skip
+ahead, opening part five need not imply reaching the end of part four.
+Ask about boredom or interest directly when it matters. Record when
+you asked. A question before reading can itself direct attention.
+Compare versions separately on material the question singled out and
+on the rest. To evaluate headings, keep the task and destination fixed.
+Adding a personal score before the choice changes more than the heading.
+
+For average opens across six available sections, count sections per
+person with zeros and sixes included when observed. Do not count six
+decisions as six independent people or missing events as refusals. Check whether
+a version changed which sections people chose even when the total
+barely moved.
+
+Selecting only people who opened some but not all sections can
+[reverse the comparison](attribution.md#work-through-a-reversal).
+A version that moves keen readers from five to six removes them from
+that subset. Show the original contrast alongside the narrower one
+when possible.
+
 ## Choose a direct check
 
 | Outcome | What to ask or observe | Keep separate |

@@ -27,6 +27,7 @@ documented subsets.
 - For reading, memory, sharing or corrections, use
   [reader evidence](references/reader-evidence.md). What could a reader
   see? What changed afterward? Visibility cannot show understanding.
+  If a version can affect who continues, compare the original groups too.
 
 ## Compare like with like
 

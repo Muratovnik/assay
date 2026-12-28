@@ -148,6 +148,8 @@ before choosing headings or polishing sentences:
 4. **Use examples for a decision or unfamiliar action.** When an example helps,
    give it supported inputs, outputs and explained placeholders. Preserve the
    difference between an example, a default and a measured or executed result.
+   When interpretations diverge, show a case where they predict different
+   results. Give the deciding condition before the dependent action.
    Check the answer against what the reader will actually see. If a necessary
    fact exists only in setup code, provide a safe way to find it or narrow the
    question. A working example alone does not establish independent use.

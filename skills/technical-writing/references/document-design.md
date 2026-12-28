@@ -164,6 +164,11 @@ For a how-to, keep the action path legible and link to explanations that are not
 needed mid-step. For an architectural explanation, show why a component exists
 before listing its internals. Repetition can be correct in a parameter reference.
 
+When readers jump to one answer, read neighboring headings without the body.
+Could someone looking for a completed job choose a section about receipt of
+a request instead? Name the event at each destination. Keep an exact option
+name that already distinguishes the entries.
+
 Describe the work in terms the audience uses. A taxonomy of internal components,
 validation stages or method responsibilities is not automatically an explanation
 of the product. Keep technical names when they identify an interface or a useful
@@ -243,6 +248,19 @@ a reference should not become that tutorial. Use the appropriate type, not all t
 Connect cause and consequence. "Requests are queued" names a component; explaining
 what the reader can observe while work is queued makes it useful. Do not infer
 speed, reliability or exactly-once behavior from the mere presence of a queue.
+
+Choose the order by what the reader can already predict. Suppose a service
+accepts a job now and checks permissions only when it runs. Both a successful
+job and a refused one can get a receipt. A receipt alone is a poor example
+of success. For someone learning the distinction, follow one job from its
+receipt through a permission change to the refusal. Point out when the
+check happens. For an operator deciding when to revoke access, give the
+check time and its consequence up front. Use this sequence only for a
+service with that contract.
+
+If a striking anecdote could make a reader infer a second cause, separate
+it from the steps or leave it out. Keep a surprising result in the path
+when it is the evidence that distinguishes the two explanations.
 
 For a trade-off, name the concrete competing need and supported consequence. Avoid
 invented alternatives simply to give every decision three options. State a real

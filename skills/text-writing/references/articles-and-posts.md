@@ -56,6 +56,17 @@ December rise” keeps both directions clear. For a story about December's
 workload, the first title may be right. Curiosity is fine when the gap is a
 real question the piece answers. Remove urgency the evidence cannot justify.
 
+If a faithful title still feels generic, ask which other story it could
+introduce. “How much paint to buy” could cover an entire house. “Does the
+coverage on the tin allow for a second coat?” fits a piece that explains
+how to read that figure. For a lookup, put the verified answer in the
+heading if it fits. No question is required.
+
+Watch the nouns when making a lead vivid. A question in one resident's
+letter supports “A resident asked …” but cannot establish “Neighbors are
+asking …”. A shorter wait **among completed repairs** says little about
+people still waiting. If their experience is the story, make that gap visible.
+
 ## Can the reader check the point?
 
 Place the decisive comparison, source and qualification where the reader

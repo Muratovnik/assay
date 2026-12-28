@@ -4,6 +4,17 @@ Read for a substantive draft or rewrite, not before every one-line correction.
 The examples below are invented teaching examples, not evaluated outputs or
 facts about a real author. They show choices, not sentences to imitate.
 
+## Contents
+
+- [Decide what belongs](#decide-what-belongs)
+- [Build the line of thought](#build-the-line-of-thought)
+- [Supply a bridge](#supply-a-bridge-not-decorative-detail)
+- [Find where interest drops](#find-where-interest-drops)
+- [Write an opening](#write-an-opening-that-does-work)
+- [Make a contribution visible](#make-a-contribution-visible)
+- [Revise the thought](#revise-the-thought-before-the-diction)
+- [Let the voice serve the piece](#let-the-voice-serve-the-piece)
+
 ## Decide what belongs
 
 A useful private summary is: reader, situation, point, evidence, desired result.
@@ -42,6 +53,28 @@ The connection makes the distinction usable. It does not claim that exports are
 faster, that saved searches never fail, or that a particular product implements it.
 A hypothetical scenario should remain recognizable as an illustration. Do not
 invent observations to make an explanation feel experienced.
+
+## Find where interest drops
+
+For a passage that drags, try reading up to the break. What can this reader
+already explain? What, if anything, do they still want to find out?
+
+- **They lack a reason to care.** Replace an empty promise with a situation
+  that exposes the puzzle. “On Monday the search and the export both show
+  40 orders. One more order qualifies on Tuesday. Which list still says 40?”
+  The export does. Explain why while the comparison is fresh. For someone
+  sending Monday's figures now, lead with which file to send.
+- **They cannot follow the change.** “Then the totals diverge” leaves the
+  work to the reader. Track the same order across both lists. A repeated
+  noun can do more than “moreover.” If the reason is unknown, describe
+  the sequence and leave the cause open.
+- **They have the answer.** End there or move to a real consequence such
+  as how to preserve next month's figures. A new mystery at every break
+  can withhold information the reader needs. In a serial, an unresolved
+  consequence can be the point of the ending.
+
+These are possible readings of a draft. A reader who left the page may
+have found the answer. Do not diagnose boredom from an exit.
 
 ## Write an opening that does work
 
@@ -83,3 +116,19 @@ Then read for natural phrasing. Use a mix of sentence lengths only as the though
 needs it, not to manufacture randomness. Preserve the author's stance and a
 worthwhile aside; do not impose a neutral corporate voice on a personal essay.
 A requested friendly tone allows courtesy, not fabricated feelings or history.
+
+## Let the voice serve the piece
+
+Keep the author's funny detail when it reveals how a scene felt or why
+someone made a mistake. In an explanation, try the next inference without
+the aside. If the aside invites the wrong explanation, move it out of the
+way or cut it within scope. In a comic essay, losing the laugh can mean
+losing the point. Keep any essential instruction clear on its own.
+
+If the voice clashes with the author's examples for this audience, look
+for their own way of describing a choice or observation. A writer's
+“I missed the second page” can explain where to look. It cannot tell us
+how often others miss it. If no experience is supplied, show the situation
+directly. If the problem is pressure,
+[check what the reader can choose](editorial-core.md#keep-the-authors-voice-and-the-documents-function).
+Avoid telling readers how amazed, worried or relieved they must feel.
