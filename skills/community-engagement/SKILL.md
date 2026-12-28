@@ -54,11 +54,19 @@ Thanks, silence and thread closure cannot prove resolution.
 
 ## Compose each requested reply
 
-Start with what this recipient may receive. If the rule says
-“only”, those topics are the entire message. Build a separate
-reply for each audience. Give each the useful detail cleared for
-them. A staff duty belongs to staff. Ask the reader to act only
-when that request belongs in their message.
+Build each message from its own sources. When audiences differ,
+put the details in the **most informative permitted version**.
+Compose the public version separately from facts cleared for
+everyone. A restriction on a headline need not affect the body.
+
+For example, after a service repair and a private report, give
+the assigned responder the report and its outcome if authorized.
+The public update can describe the repair and how to resume.
+Even “the customer confirms it works” discloses the private report.
+
+If the rule says “only”, stop at the listed topics. A staff duty
+belongs to staff. Ask the reader to act only when that request
+belongs in their message.
 
 - When assistance requires disclosure, **write the disclosure
   into the reply itself**, for example “I had help writing this
@@ -68,9 +76,6 @@ when that request belongs in their message.
   Where assisted writing is banned, provide only permitted help,
   such as a factual assessment. Hold a disputed part until its
   permission is clear.
-- Use only public evidence in public. Even paraphrasing a private
-  confirmation may reveal it. Include that result in the authorized
-  private handoff when needed.
 
 Check each message as copied alone. Put the sender's prerequisites
 outside it. A draft cannot make an action true. Mark copy meant

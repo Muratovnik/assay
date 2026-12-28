@@ -29,9 +29,10 @@ happened. Use every necessary field.
 | Original assignment | Did the finished work satisfy it? |
 
 For example, a sender should enter 3 hours and enters 4. A display
-shows 180 minutes instead of 240. A recipient sets a timer for 180
-minutes. Both recording and conversion failed. The recipient followed
-the display and the final duration is right.
+that converts the saved hours shows 180 minutes instead of 240.
+A recipient sets a timer for 180 minutes. Both recording and
+conversion failed. The recipient followed the display and the final
+duration is right.
 
 Check all links even after finding a fault. A documented correction
 can be intentional. If evidence is missing, say which explanations

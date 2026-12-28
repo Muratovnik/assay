@@ -15,18 +15,19 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-If the offer cannot address the stated need, give the decisive
-reason and stop. A purchase refusal settles what to buy today.
-If asked whose problem remains, answer that too.
+If a single mismatch settles the request, answer in one sentence
+and stop. “Decline faster hosting because the delay occurs before
+the upload starts.”
 
-## What work would disappear?
+## Who would still have a problem?
 
-For extra work, follow one item **back from its destination**.
-What does the recipient actually need? Could they already get it
-at the source, or could one change of access, timing or grouping
-remove the step? Say which route works and what remains. If the
-evidence falls short, name the specific check that would decide it.
-Stop once the available facts settle the question.
+For a handoff, **include the simplest way around it in the answer**.
+Work back from the recipient. Could they already obtain the right
+item at the source? If so, say what effort remains. If uncertain,
+name the specific check. For example, “The clerk still copies
+orders. Before buying, check whether dispatch can read the existing
+queue directly.” A buyer's refusal can settle today's purchase
+while leaving this question open.
 
 Distinguish the person doing the work, the beneficiary and whoever
 can authorize a change or spend money. Attribute only supported
@@ -34,17 +35,18 @@ decisions. Someone who grants access may have no budget.
 Split audiences only when their barriers or benefits differ.
 A proposed capability still needs verification.
 
-For a cost decision, build each way of doing the **whole job**
-from zero. Include the simplest feasible alternative. Count the
-uses still needed at each price after substitution, including none.
-A purchase can replace the service entirely or leave some jobs
-uncovered. Add setup once. Match volume, time and units across
-options. Compare any requested baseline as well as the best route.
+For a cost comparison, work in quantities before money. For
+each route, show how it covers the same demand and how many
+**paid units remain**. Include zero for work replaced in full.
+Check for spare capacity, batching or a simpler existing route.
+For instance, a pass covering eight of ten uses leaves two
+singles to buy. A pass covering all ten leaves none.
 
-For several operations use a permitted calculator if available.
-Compute the labelled totals, difference and buyer's test together.
-Put the choice beside the decisive comparison. If a missing fact
-can change it, give the choice on either side.
+Use a permitted calculator for multi-step work when available.
+Price only the remaining units plus setup and purchase once. Compare
+with the original route if asked and with the best feasible one.
+Give the choice with its difference. If one fact could change
+the result, give the choice on either side.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

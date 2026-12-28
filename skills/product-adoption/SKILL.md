@@ -15,9 +15,9 @@ give the result. Stop. Missing observation can leave other successes
 unknown. A login alone does not establish use. A one-time need may
 end without a return.
 
-For a comparison, fix the unit first. A team may finish through
-different members. For return after success, link an earlier success
-and a distinct later task to the same unit. Use
+For a comparison, keep separate counts of events and of distinct
+units. A team may finish through different members. For return,
+link a success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
@@ -29,18 +29,17 @@ bound while results are pending.
 Check the remainder against the original group. Keep returns
 among starters separate from those in the full group.
 
-For a rollout or renewal, put the action **in the comparison
-that decides it**. Give a single verdict. For example, “At equal
-cost, A yielded 35 completions to B’s 28, so expand A for total
-completions. B led on rate.” For a target use the actual cutoff
-word. “At least” includes a tie.
+For a rollout or renewal, write the comparison on the user's
+measure. Give the action there once. For example, “A retained
+8/20 (40%), B retained 9/30 (30%). For the higher retention
+rate, pilot A.” A leads by 10 percentage points. B kept one
+more person. A target of “at least” includes equality.
 
-Compare the named outcome over the requested period. For a
-forecast apply each group's rate to the opportunities it will
-have. Match people to people, teams to teams and attempts to
-attempts. For several operations use a permitted calculator if
-available. Compute labelled results and the winning condition
-together. Give the figures for each measure, including the gap.
+For a forecast apply each rate to the opportunities that group
+will have. Use a permitted calculator for multi-step comparisons
+when available. Compute labelled results and the winning condition
+together. Without one show the qualifying counts and fractions
+first. Cross-check a gap by adding it to the smaller result.
 Voluntary participation can explain a lead.
 
 ## Locate a barrier
@@ -62,9 +61,10 @@ the person do, and who can tell whether it worked?
 
 - **Can one person act on another's record?** Use the
   [handoff check](references/teams-and-payments.md#score-the-handoff).
-  Give the recipient only the normal incoming information. Keep
-  the target and scoring rules with the observer. Capture one
-  independent attempt before help. Score **each transition**.
+  Keep the answer key out of view. The recipient gets only
+  the normal input and instructions. The sender can score the
+  work afterward. Capture one independent attempt before help.
+  Score **each transition**.
   Check the saved entry against the assignment, any delivered
   version against the actual entry, and the first action against
   what the recipient actually saw, even if wrong. Apply the

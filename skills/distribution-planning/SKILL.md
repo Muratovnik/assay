@@ -24,10 +24,11 @@ and timing. A change the venue allows can still need the author's
 approval. Mark that decision and who can make it. Keep the current
 plan until they do.
 
-- **Prepare.** Do the permitted work now even if sending must wait.
-  If the source text is missing, request it and give a usable
-  outline for the permitted venue. Put required disclosures inside
-  the material, including any required credit for writing help.
+- **Prepare.** Complete the permitted work now. Put required
+  disclosures inside the material. For a missing draft, give a
+  usable structure and ask for the original. For instance, an
+  outline could put the required credit before the reader's
+  problem, an example and its checkable result.
 - **Submit.** Check the prerequisites at submission. Distinguish an
   eligible submission from permission to send it.
 - **Publish.** Check the conditions at release. A step blocked now
@@ -55,22 +56,22 @@ review from public release. Exclusive review rules out concurrent
 consideration even if the other party agrees. Mark the start and
 end of public restrictions and fit private steps around them.
 
-**For competing schedules or bundles, build a shortlist.**
-Use a permitted calculator where available to compute eligibility
-and totals together. Keep the action on the line that justifies it.
+**For competing schedules or bundles, start with the comparison.**
+Give one row per viable option. A short equation suffices for
+a single comparison. Use a permitted calculator if available to
+compute eligibility, scores and the best qualifying value together.
 
-1. For fixed times use one clock, retaining dates and offsets.
-   Compute the latest finish including any required delay. Compare
-   it directly with the next start or deadline. For example, “Ready
-   Thursday, past Wednesday’s cutoff, so exclude the digest.”
-   Accept equality only where allowed. Never move a fixed start.
-2. On a short list check singles and every allowed combination,
-   including those that omit the obvious leader. Apply the full
-   budget, capacity and timing limits to each plan.
-3. Rank feasible plans on the requested outcome. For reach count
-   each reader once. Check whether uncertain overlap changes the
-   winner. Select once from this ranking. Verify any fallback
-   under the conditions that would trigger it.
+1. For fixed times retain dates and offsets on a common clock.
+   Work back from the deadline. Subtract all remaining delays.
+   Compare each fixed start with the latest allowed one. Keep
+   equality only where permitted. Never move a fixed start.
+2. On a short list check singles and all allowed combinations.
+   Exclude any that fail a budget, capacity or timing constraint.
+3. Score survivors by the requested measure. For reach count each
+   reader once. Check whether uncertain overlap changes the order.
+   Choose the row matching the feasible maximum or minimum. If
+   none qualify or several tie, say so. Give the choice once,
+   after the figures. Check a fallback for when it would be needed.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts
