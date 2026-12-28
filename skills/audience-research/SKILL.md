@@ -15,26 +15,32 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-When one mismatch settles the request, use one sentence like
-“Decline the express courier because the delay occurs before
-dispatch.” Stop there. Save alternatives and further investigation
-for decisions that remain open.
+If one mismatch settles the whole request, answer in one sentence
+and stop. “Decline the express courier because the delay occurs
+before dispatch.” A decision against buying can still leave a
+question about whose work needs to change.
 
 ## Whose choice could change?
 
 For an open decision, work from the episode. Split audiences only
 when their barriers or the benefit you can offer differ.
 
-- Start with the person doing the extra work. Trace the obstacle,
-  workaround and cost. Assign needs and authority only from evidence.
-  Someone who grants access may have no budget. A refusal can be
-  decisive even when its reason is unknown.
-- Check the simplest existing option under the conditions that matter.
-  Can people find and use it? Include a case where it suffices.
-  Compare the cost of switching with doing nothing.
-- State whose problem the proposal could solve and under what
-  conditions. Keep a proposed capability conditional until verified.
-  Name the smallest check that could change the decision.
+- Follow the work. Who needs the result, who handles the obstacle
+  today and who can approve the change? Distinguish access from
+  spending authority. Respect a refusal even if the reason is unknown.
+- **Would the task still get done without the extra step?** When
+  that step is the case for buying, try removing it. Could the person
+  who needs the result get it at the source, with the permissions
+  and time they have? Give a feasible shortcut or ask the specific
+  question that would establish one. Never assume a feature exists.
+- Compare the purchase with the simplest workable route. Count only
+  the work it would still save, after switching costs. For a numerical
+  choice put the net benefit for each option in the same units beside
+  the decision. For a seller, evidence of a burden leaves willingness
+  to pay open.
+
+Say whose problem the proposal could solve and under what conditions.
+Ask for further evidence only if it could change the answer.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

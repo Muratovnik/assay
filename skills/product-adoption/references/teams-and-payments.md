@@ -7,8 +7,19 @@ approved access, performed the work, reviewed it and supported it? Separate
 an individual trial, a shared output, a mandated rollout and repeated
 use by the team. A seat count is an access measure.
 
-Follow one real item through both routes. Who can finish it when the
-demonstrator is away? Include handoffs, permissions, support, maintenance,
+Follow one item through the handoff. Let the sender work from the
+assignment. Save the record as handed over. Let the recipient act on
+it alone, without seeing the assignment or getting hints. The observer
+checks the record against the assignment and the work against what
+the recipient saw and what was required. If a system transforms the
+record, compare the sent and received copies too.
+
+For example, the order calls for blue fabric. A slip saying green
+followed by a green delivery points to the entry. A blue slip followed
+by green points past that step. A blue delivery from a green slip
+still leaves a faulty record. Without the slip, leave the cause open.
+
+When comparing routes, include permissions, support, maintenance,
 error recovery and work still done in parallel.
 A faster author may create extra work for reviewers. A new tool can move
 the effort to someone outside the measured group.

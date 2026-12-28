@@ -1,10 +1,15 @@
 # Who benefits from the difference?
 
-Use an alternative someone could actually choose, including a manual
-solution. Describe the starting state, effort to switch, permissions,
-learning cost, reversibility and the result that matters to this person.
-Compare on the same input and constraints. A full-featured product and
-a deliberately incomplete account of a simpler option make a poor test.
+Start from what someone would do without the offer. Include manual
+work, permission, discovery, learning, switching and reversal costs
+where they matter. Use the same input, deadline and required result.
+
+Suppose a print shop wants software to copy order numbers onto
+labels. Why type them twice? If the original order file can supply
+the numbers to the printer, price the software against that route.
+If the printer accepts only manual entry, check what the proposed
+software actually changes. An offer can save all the typing and still
+cost more than reusing the file.
 
 ## Put the claim where it belongs
 

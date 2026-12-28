@@ -44,8 +44,17 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-**Could the recipient copy the draft as written?** When permission
-depends on disclosing writing help, put an accurate disclosure in the
+Write each requested message for its intended sender and audience.
+Use only facts that sender can share there. Keep private evidence,
+including the fact of a private confirmation, with the authorized
+recipient. Give that person the details needed to act.
+
+Read the copy on its own. **What does it say has already happened?**
+Check each such claim against the record. Label wording meant for
+use after an action. Match the exact action to the role that can
+take it. If the writer's role is unknown, name the responsible role.
+
+When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow
 any prescribed format. Separately disclose a relevant personal or
 commercial connection. Never invent identity, experience, agreement

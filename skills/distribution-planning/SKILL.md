@@ -44,10 +44,12 @@ if names are missing. Say when to use the fallback. A clear historical
 lead can support a choice even when the next result is uncertain.
 
 For timing, directories, search, reuse, coordination or follow-up, use
-[access and timing](references/access-and-timing.md). When maximizing
-coverage, compare eligible sequences by total distinct reach. Count
-people once, using known overlap. A ranking of individual outlets
-answers a separate question.
+[access and timing](references/access-and-timing.md). To maximize
+reach, list feasible combinations with any costs. For each, add only
+the new readers each placement reaches by the deadline. If overlap
+is unknown, check whether it could reverse the ranking. Choose from
+those totals. Give the winning combination and its reach together.
+A ranking of individual outlets answers a separate question.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent

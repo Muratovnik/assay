@@ -9,8 +9,8 @@ metadata:
 # Impact analysis
 
 For one inference, give the decisive observation or missing comparison
-and stop. For a numerical comparison, **open with the data**. Reserve
-the verdict for after the figures.
+and stop. For a numerical choice, finish the comparison before naming
+a winner. State the decision once, next to the figures that decide it.
 
 ## What was observed?
 
@@ -49,9 +49,17 @@ for that budget. A count per unit of money is never a percentage.
   difference must lie between the smallest and largest group differences.
 
 If measurement changed, reconstruct both periods under one definition
-where the parts are known. State the missing part otherwise. Then
-interpret each requested comparison once, including ties. Where
-outcomes disagree, say which choice each supports.
+where the parts are known. State the missing part otherwise.
+
+For a decision that turns on arithmetic, check the decisive expression
+with an available calculator or an independent check such as adding
+the parts back to the total. Check the labels too. Would the larger,
+smaller or equal value meet the stated goal? Compare before rounding.
+Use the same result in any headline. If the choice changes with the
+measure, say which one governs.
+
+> Cost per completed visit is 90/6 = 15 at North and 120/10 = 12
+> at South. South costs less per visit. North needs less cash up front.
 
 ## What would justify a change?
 

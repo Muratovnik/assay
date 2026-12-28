@@ -21,16 +21,16 @@ an earlier success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
-For a rollout, start with the observed results for each route.
-Use the actual counts and eligible units with equal follow-up.
-Keep recent entrants pending. Where it matters, distinguish the
-share returning among starters from that in the full group.
-Reconcile any remainder with the original group.
+For a rollout, compare outcomes over equal follow-up. Keep recent
+entrants pending. Check that the parts add back to the original
+group. Where it matters, distinguish the share returning among
+starters from that in the full group.
 
-Show the difference on the requested measure before applying a
-target or tradeoff. Which route leads? Was participation voluntary?
-Separate a lead from evidence of cause. Give the observed advantage
-that could justify another choice, or qualify the decision.
+Build the recommendation from the requested measure. Put each route's
+result beside its eligible group, then apply the target or compare
+the values, including a tie. Give the choice once, with the deciding
+difference. If choosing on a different measure, show why it governs.
+Check for self-selection before attributing a lead to the route.
 
 ## Locate a barrier
 
@@ -72,8 +72,11 @@ also report elapsed time, assistance and who could start.
 
 - For shared work, use the team section of
   [teams and payments](references/teams-and-payments.md). Can the team
-  finish a real handoff without the demonstrator under its own permissions?
-  Compare effort, access, support and safety. Preserve a working fallback.
+  finish under its own permissions without the demonstrator? For a
+  handoff, have an observer check the **outgoing record** against the
+  assignment and the **recipient's actual work** against both. Keep
+  the answer hidden until the unaided attempt ends. Compare effort,
+  access, support and safety. Preserve a working fallback.
 - For purchase, conversion or renewal, use the paid offer section.
   Separate selection, payment and retained payment. Report conversion
   among eligible and exposed accounts where known. Count only outcomes
