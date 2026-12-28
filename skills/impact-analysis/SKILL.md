@@ -13,22 +13,22 @@ or missing comparison and stop.
 
 ## Make the calculation decide the claim
 
-Build the comparison for the exact question first. For an assigned
-offer, total the outcomes of **everyone assigned** to each arm,
-including those who declined. A comparison within an arm answers
-a different question.
+Turn the requested comparison into one claim with its consequence.
+Compute the quantity the decision actually uses. For an assigned
+offer, include **everyone assigned** when measuring the effect
+of the offer. Participation alone answers a different question.
 
 For multi-step results use a permitted calculator if available.
-Give it the original counts with group labels, the requested
-comparison and any decision test together. Keep full precision.
-If the calculation leaves out the decisive quantity, finish it
-before using the result. Without a calculator, start the answer
-with the labelled arithmetic.
+Combine the labelled counts, comparison and decision test. With
+no calculator, show the short arithmetic beside the result.
+Check that the test includes every required condition. Preserve
+precision until the decision. Verify the starting value plus the
+change equals the final value in the same units.
 
-Use the resulting comparison as the claim, including in a title
-or sentence for publication. Give the decision once. Check that
-the change takes the starting value to the ending value and that
-the conclusion respects the sign, unit, threshold and any tie.
+Use the decisive line itself for the answer or published headline.
+For example, “The gain was 3 points, short of the required 4,
+so keep the current process.” Choose the action once. If a
+different measure favors a different option, name that measure.
 
 ## What was observed?
 
@@ -63,10 +63,12 @@ yield. Outcomes per unit of money are not percentages.
   component only to the group that omitted it. If the amount is
   identical for every observation in that group, its median
   shifts by exactly that amount. Leave unknown amounts open.
-- When counting people remove only events beyond each person's first.
-- Bound missing outcomes using confirmed positives and the whole
-  group less confirmed negatives. Keep the denominator fixed. If
-  the decision can reverse within those bounds, leave it open.
+- When counting people remove only events beyond each person's
+  first. For overlap, find the smallest and largest groups that
+  could actually be shared. More overlap means fewer distinct people.
+- With a fixed group, count confirmed positives, then include all
+  possible positives. If the two feasible extremes lead to different
+  decisions, leave the choice open.
 - For a target mix, weight both sets of group rates by those
   shares. The overall difference must lie between the smallest
   and largest group differences.

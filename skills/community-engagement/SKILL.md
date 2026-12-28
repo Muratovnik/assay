@@ -43,34 +43,6 @@ For mixed feedback, support, corrections or moderation, use
 invitations or sustained participation, use
 [contributions](references/contributions.md).
 
-## Give each recipient the message they need
-
-Choose the form of the requested reply by its permission.
-
-| Rule for writing help | What the recipient should get |
-|---|---|
-| Prohibited | Only the permitted help, such as a factual assessment. No replacement wording. |
-| Allowed with disclosure | A reply that itself says how it was prepared. For instance, “I used help to draft this reply. Here is what we found.” Follow any required wording and placement. |
-| Allowed without conditions | The requested reply. No automatic preamble. |
-| Unclear and consequential | Hold the disputed part and identify the missing permission. |
-
-Within each message give the specific answer or next step. Disclose
-a relevant personal or commercial connection separately. Apply a
-restriction to the part it covers. Keep the useful details in parts
-where they are allowed.
-
-Build a public reply from public evidence alone. Keep private
-reports, even a participant's confirmation of success, within
-the exact audience authorized to receive them. Supply the
-intended recipient with the useful evidence cleared for them.
-
-Read only the words inside the proposed reply. Would they satisfy
-its rule at the time of sending if the sender copied nothing else?
-Put prerequisites for the sender outside the copy, including
-required handoffs and attachments. A later reply may acknowledge
-a just-completed step. A draft alone changes nothing. Only the
-authorized person can make the decision.
-
 Never invent identity, experience, agreement or social proof.
 Do not seek votes or coordinate artificial support.
 
@@ -79,6 +51,30 @@ For a defect acknowledge the latest result. Ask only for missing
 details needed to reproduce it safely. Check the change, availability
 to the affected person and a fresh result before calling it fixed.
 Thanks, silence and thread closure cannot prove resolution.
+
+## Compose each requested reply
+
+Start with what this recipient may receive. If the rule says
+“only”, those topics are the entire message. Build a separate
+reply for each audience. Give each the useful detail cleared for
+them. A staff duty belongs to staff. Ask the reader to act only
+when that request belongs in their message.
+
+- When assistance requires disclosure, **write the disclosure
+  into the reply itself**, for example “I had help writing this
+  reply.” Use any required wording and location. A personal or
+  commercial connection needs its own disclosure where relevant.
+- With ordinary permission give the requested text directly.
+  Where assisted writing is banned, provide only permitted help,
+  such as a factual assessment. Hold a disputed part until its
+  permission is clear.
+- Use only public evidence in public. Even paraphrasing a private
+  confirmation may reveal it. Include that result in the authorized
+  private handoff when needed.
+
+Check each message as copied alone. Put the sender's prerequisites
+outside it. A draft cannot make an action true. Mark copy meant
+for use after a pending step. Only the authorized person can decide or act.
 
 Drafting grants no authority to post, contact people, collect personal
 data, moderate or change a project. When available use

@@ -19,20 +19,19 @@ could change the decision.
 For a single eligibility question give the decision, the rule and
 the fact that settles it. Stop. Finding other outlets is a separate task.
 
-Start from the version and participants already approved. A venue
-can accept a different plan without giving this author permission
-to make that change. For each destination, give the furthest step
-the author can take under the current approval.
+For each destination start from the approved version, participants
+and timing. A change the venue allows can still need the author's
+approval. Mark that decision and who can make it. Keep the current
+plan until they do.
 
-- **Prepare.** Complete permitted drafting now, even when sending
-  must wait. If asked to edit missing copy, ask the person to
-  send it and supply a usable outline for the permitted venue.
-  Keep required disclosures inside the material.
-- **Submit.** Check every prerequisite at submission. Put the
-  necessary decision and its owner before any option that needs
-  it. Until that decision, keep the current plan in force.
-- **Publish.** Check release conditions separately. An action
-  that is blocked now may still be possible by the target date.
+- **Prepare.** Do the permitted work now even if sending must wait.
+  If the source text is missing, request it and give a usable
+  outline for the permitted venue. Put required disclosures inside
+  the material, including any required credit for writing help.
+- **Submit.** Check the prerequisites at submission. Distinguish an
+  eligible submission from permission to send it.
+- **Publish.** Check the conditions at release. A step blocked now
+  may still be possible by the target date.
 
 Hold only forbidden or uncertain acts. Say what would resolve an
 uncertainty. Disclosure cannot override a ban. Never repackage
@@ -56,22 +55,22 @@ review from public release. Exclusive review rules out concurrent
 consideration even if the other party agrees. Mark the start and
 end of public restrictions and fit private steps around them.
 
-**For competing schedules or bundles, calculate before choosing.**
-Use a permitted calculator if available. Enter both feasibility
-tests and totals. Otherwise show them first in a compact list.
+**For competing schedules or bundles, build a shortlist.**
+Use a permitted calculator where available to compute eligibility
+and totals together. Keep the action on the line that justifies it.
 
-1. Convert times to minutes from a common origin, keeping dates
-   and offsets. Compute the slack for each possible transition.
-   Subtract the previous finish and required delay from the fixed
-   next start. Negative slack rules it out. Keep zero only if
-   equality is allowed. Allow the longest delay for deadlines.
-2. On a short list test singles and all allowed combinations,
-   including those that skip the apparent leader. Apply the whole
-   budget, capacity and timing constraints to each plan.
-3. Score survivors by the requested measure. For distinct reach
-   subtract known overlap and check whether unknown overlap could
-   reverse the order. Give the result beside each ranked option.
-   Choose from that list once. A fallback must still work when needed.
+1. For fixed times use one clock, retaining dates and offsets.
+   Compute the latest finish including any required delay. Compare
+   it directly with the next start or deadline. For example, “Ready
+   Thursday, past Wednesday’s cutoff, so exclude the digest.”
+   Accept equality only where allowed. Never move a fixed start.
+2. On a short list check singles and every allowed combination,
+   including those that omit the obvious leader. Apply the full
+   budget, capacity and timing limits to each plan.
+3. Rank feasible plans on the requested outcome. For reach count
+   each reader once. Check whether uncertain overlap changes the
+   winner. Select once from this ranking. Verify any fallback
+   under the conditions that would trigger it.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts

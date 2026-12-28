@@ -55,7 +55,9 @@ Compare additional readers or useful replies over equal time, including
 preparation, duplicate questions and follow-up. For two routes with 80
 and 50 distinct eligible people in the same period, 20 in both means
 80 + 50 − 20 = 110 potential readers. With no overlap data, the range
-is 80 to 130. Neither calculation establishes actual reading. Match
+is 80 to 130. If at least 20 appear in both, between 20 and 50
+can overlap, so the range narrows to 80–110. This limits possible
+reach. None of these counts proves reading. Match
 people and definitions before combining counts. With more routes,
 pairwise overlaps alone can miss people counted in three or more lists.
 A fast pair of posts by a prominent author cannot isolate the effect

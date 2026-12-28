@@ -15,20 +15,18 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-When one mismatch settles the request, give one sentence like
-“Decline the express courier because the delay occurs before
-dispatch.” Stop there. Save alternatives and further investigation
-for decisions that remain open.
+If the offer cannot address the stated need, give the decisive
+reason and stop. A purchase refusal settles what to buy today.
+If asked whose problem remains, answer that too.
 
 ## What work would disappear?
 
-For a purchase justified by extra work, **try leaving the step
-out**. Trace one real item from its source to whoever needs it.
-Could they get what they need directly, on time and with their
-current access? Give the simplest feasible route or the specific
-check that would establish one. Price only the work left after
-that change. A refusal to pay can settle the purchase while
-leaving the original problem open.
+For extra work, follow one item **back from its destination**.
+What does the recipient actually need? Could they already get it
+at the source, or could one change of access, timing or grouping
+remove the step? Say which route works and what remains. If the
+evidence falls short, name the specific check that would decide it.
+Stop once the available facts settle the question.
 
 Distinguish the person doing the work, the beneficiary and whoever
 can authorize a change or spend money. Attribute only supported
@@ -36,13 +34,17 @@ decisions. Someone who grants access may have no budget.
 Split audiences only when their barriers or benefits differ.
 A proposed capability still needs verification.
 
-Compare the offer with the best existing route on the same job.
-For a multi-step decision, use an available, permitted calculator.
-Compute each full option, including setup and uncovered work, then
-the difference and whether it meets the buyer's rule. Keep the
-same units and count each cost once. Without a calculator, show
-the short calculation for each route. Recommend from those results
-once. If one fact is missing, give the choice on each side of it.
+For a cost decision, build each way of doing the **whole job**
+from zero. Include the simplest feasible alternative. Count the
+uses still needed at each price after substitution, including none.
+A purchase can replace the service entirely or leave some jobs
+uncovered. Add setup once. Match volume, time and units across
+options. Compare any requested baseline as well as the best route.
+
+For several operations use a permitted calculator if available.
+Compute the labelled totals, difference and buyer's test together.
+Put the choice beside the decisive comparison. If a missing fact
+can change it, give the choice on either side.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown

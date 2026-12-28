@@ -29,14 +29,18 @@ bound while results are pending.
 Check the remainder against the original group. Keep returns
 among starters separate from those in the full group.
 
-For multi-step comparisons use an available, permitted calculator
-to compute each eligible group, its result and the decision test
-together. Without one, open with the figures for each group.
+For a rollout or renewal, put the action **in the comparison
+that decides it**. Give a single verdict. For example, “At equal
+cost, A yielded 35 completions to B’s 28, so expand A for total
+completions. B led on rate.” For a target use the actual cutoff
+word. “At least” includes a tie.
 
-For a rollout, start with the user's measure. If counts and rates
-can favor different routes, show both in a table with a separate
-winner for each measure. Use that comparison for the decision.
-Give the advantage and apply any target, including the boundary.
+Compare the named outcome over the requested period. For a
+forecast apply each group's rate to the opportunities it will
+have. Match people to people, teams to teams and attempts to
+attempts. For several operations use a permitted calculator if
+available. Compute labelled results and the winning condition
+together. Give the figures for each measure, including the gap.
 Voluntary participation can explain a lead.
 
 ## Locate a barrier
@@ -46,7 +50,7 @@ input, permissions and help. A later report may describe earlier use.
 Distinguish a fresh installation, upgrade and preloaded demo. Where
 did progress stop between availability, discovery, access, setup,
 attempt, correct result and independent use? Give the last confirmed
-step and first observed obstacle. Keep reports, verified outcomes
+step and observed obstacles. Keep reports, verified outcomes
 and unknowns distinct. Check whether the usual route already works.
 Consider access, safety, support and effort to switch. Someone may
 understand the change and still prefer the old route.
@@ -56,14 +60,16 @@ understand the change and still prefer the old route.
 Use [first use and transfer](references/first-use.md). What must
 the person do, and who can tell whether it worked?
 
-- **Can another person use the record?** Give the observer
-  two independent checks. First, compare the sender's saved entry
-  with the original task. Keep the entry even if a different
-  version reaches the recipient. Then let the recipient work
-  from what arrived, with a neutral instruction and no hints.
-  Compare their actual result with the original, item by item.
-  Score both checks even on success. A lucky correction can hide
-  a faulty entry.
+- **Can one person act on another's record?** Use the
+  [handoff check](references/teams-and-payments.md#score-the-handoff).
+  Give the recipient only the normal incoming information. Keep
+  the target and scoring rules with the observer. Capture one
+  independent attempt before help. Score **each transition**.
+  Check the saved entry against the assignment, any delivered
+  version against the actual entry, and the first action against
+  what the recipient actually saw, even if wrong. Apply the
+  required conversion at each step. Separately compare the
+  outcome with the assignment. Errors can cancel.
 - **Can someone do it?** Give one realistic task on a route where
   the required result can occur. A simulation suffices if it
   reproduces everything the question tests. Stop at this check
@@ -75,10 +81,11 @@ the person do, and who can tell whether it worked?
   cases with different answers. Where practice carries over,
   the second attempt cannot show independent first use.
 
-Give a safe start, the expected result and recovery from a likely
-mistake. Verify each route exposes the clues needed to act. Keep
-the scoring key private. To test unaided use before instruction,
-present a neutral task first. For transfer, use a fresh task after
+For demonstrations explain the start, expected result and
+recovery from a likely mistake. For tests, give a safe start
+and verify the necessary clues are available. Keep the scoring
+key private. For unaided use give a neutral task first.
+For transfer, use a fresh task after
 training. Record the result before outside help, including spoken
 hints. Count blocked starts in the whole group. For comparisons,
 also report elapsed time, assistance and who could start.

@@ -28,6 +28,12 @@ cases separately. For example, two courses have 50 students each.
 South has five more positive replies. North leads among respondents
 by ten percentage points. Either could lead across all students.
 
+For counts with partial overlap, construct both extremes. Suppose
+40 people came to a reading and 25 to a workshop. At least 10
+attended both. All 25 from the workshop could have come to the
+reading, leaving 40 distinct people. If only 10 did, there were
+55. Claiming 55 as a minimum reverses the bound.
+
 For a new audience, compare within each relevant group first. For
 example, two editions differ by +2 points among subscribers and −4
 among visitors. If the target is three subscribers per visitor, the

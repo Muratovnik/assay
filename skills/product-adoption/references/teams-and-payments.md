@@ -13,17 +13,29 @@ error recovery and work still done in parallel.
 A faster author may create extra work for reviewers. A new tool can move
 the effort to someone outside the measured group.
 
-For a handoff, keep one line per item and revision in the
-observer's notes. Put the intended result, saved entry, delivered
-version and actual result side by side. Allow for intentional
-conversions. Preserve the first state before a correction or hint.
-Choose a case where guessing the usual answer would fail.
+### Score the handoff
 
-Find the first mismatch. A faithful reading of a faulty entry
-points upstream. A correct entry that changes en route calls for
-a check of delivery. If the right record arrived, inspect what
-the recipient saw and did. Missing evidence can leave the cause
-open. Use observations already available before asking for a test.
+The observer follows the same item and revision. Keep the answer,
+hints and incidental clues away from the recipient. Capture the first
+states before a correction. For each link, predict the output from
+the **actual input to that link**. Compare that prediction with what
+happened. Use every necessary field.
+
+| Input | Check |
+|---|---|
+| Original assignment | Did the sender save the required entry? |
+| Saved entry | If transformed or transmitted, did the view represent this entry under the delivery rule? |
+| View the recipient got | Was the first action correct for that view under the work rule? |
+| Original assignment | Did the finished work satisfy it? |
+
+For example, a sender should enter 3 hours and enters 4. A display
+shows 180 minutes instead of 240. A recipient sets a timer for 180
+minutes. Both recording and conversion failed. The recipient followed
+the display and the final duration is right.
+
+Check all links even after finding a fault. A documented correction
+can be intentional. If evidence is missing, say which explanations
+remain possible. Use existing observations before proposing a trial.
 
 For a comparison, retain teams that declined, stayed with the old process
 or stopped after a trial. Check who selected the teams and whether they
