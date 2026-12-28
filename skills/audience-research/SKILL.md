@@ -15,8 +15,8 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
-For a question settled by one fact, give that fact and its
-consequence. Stop there unless a practical need remains open.
+If one mismatch settles the request, give that reason in one
+sentence and stop. Leave other options and new research out.
 
 ## What work would disappear?
 
@@ -30,8 +30,9 @@ problem open.
 
 Distinguish the person doing the work, the beneficiary and whoever
 can authorize a change or spend money. Attribute only supported
-decisions. Split audiences only when their barriers or the benefit
-differ. A proposed capability still needs verification.
+decisions. Someone who grants access may have no budget.
+Split audiences only when their barriers or benefits differ.
+A proposed capability still needs verification.
 
 Compare the offer with the best existing route on the same job.
 For a multi-step decision, use an available, permitted calculator.

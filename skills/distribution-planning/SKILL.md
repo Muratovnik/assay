@@ -10,10 +10,11 @@ metadata:
 
 ## Decide eligibility before preparing material
 
-Check the current first-party rules for the author, their connection
-to the work, destination, section, format and action. Include community
-rules and restrictions on editing or translation. Keep the condition,
-source and date where known.
+Use current first-party rules for this author, their connection
+to the work, destination, section, format and action. Include
+editing and translation. Keep the source and date where known.
+Apply stated permissions directly. Ask only about a gap that
+could change the decision.
 
 For a single eligibility question give the decision, the rule and
 the fact that settles it. Stop. Finding other outlets is a separate task.
@@ -21,11 +22,13 @@ the fact that settles it. Stop. Finding other outlets is a separate task.
 Identify the furthest permitted step for each destination.
 
 - **Prepare.** Complete permitted drafting now, even when sending
-  must wait. If the text is missing, ask for it and give a useful
-  outline. Keep required disclosures inside the material.
+  must wait. If asked to edit missing copy, ask the person to
+  send it and supply a usable outline for the permitted venue.
+  Keep required disclosures inside the material.
 - **Submit.** Check every prerequisite at submission. Approval for
   one version, participant or outlet covers only that scope.
-  Changing the proposal to qualify requires its own authority.
+  If eligibility requires a change, get that change authorized
+  before treating the revised plan as available.
 - **Publish.** Check release conditions separately. An action
   that is blocked now may still be possible by the target date.
 
@@ -51,13 +54,15 @@ review from public release. Exclusive review rules out concurrent
 consideration even if the other party agrees. Mark the start and
 end of public restrictions and fit private steps around them.
 
-**Rank complete, eligible plans.** For a multi-step choice, use
-an available, permitted calculator to test feasibility and compare
-scores together. Otherwise start the answer with those checks.
+**For competing schedules or bundles, calculate before choosing.**
+Use a permitted calculator if available. Enter both feasibility
+tests and totals. Otherwise show them first in a compact list.
 
-1. For timing, use one clock and date. Compare each finish plus
-   required delay with the next fixed start. Work back from each
-   deadline using the longest delay. Check whether equality counts.
+1. Convert times to minutes from a common origin, keeping dates
+   and offsets. Compute the slack for each possible transition.
+   Subtract the previous finish and required delay from the fixed
+   next start. Negative slack rules it out. Keep zero only if
+   equality is allowed. Allow the longest delay for deadlines.
 2. On a short list test singles and all allowed combinations,
    including those that skip the apparent leader. Apply the whole
    budget, capacity and timing constraints to each plan.

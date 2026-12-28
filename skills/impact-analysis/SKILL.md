@@ -13,11 +13,17 @@ or missing comparison and stop.
 
 ## Make the calculation decide the claim
 
-For a multi-step comparison use an available, permitted calculator
-**before writing the answer**. Label each group and calculate the
-requested difference, bounds or ranking and the decision test
-together. Keep full precision through the comparison. With no
-calculator, begin the answer with the labelled arithmetic.
+Build the comparison for the exact question first. For an assigned
+offer, total the outcomes of **everyone assigned** to each arm,
+including those who declined. A comparison within an arm answers
+a different question.
+
+For multi-step results use a permitted calculator if available.
+Give it the original counts with group labels, the requested
+comparison and any decision test together. Keep full precision.
+If the calculation leaves out the decisive quantity, finish it
+before using the result. Without a calculator, start the answer
+with the labelled arithmetic.
 
 Use the resulting comparison as the claim, including in a title
 or sentence for publication. Give the decision once. Check that
@@ -53,9 +59,11 @@ separately when they can disagree. A small table can show which
 option leads on each measure. At equal spend counts already compare
 yield. Outcomes per unit of money are not percentages.
 
-- Recover the same measure in both periods. Restore an omitted
-  component only where its value is known for that group. When
-  counting people remove only events beyond each person's first.
+- Recover the same measure in both periods. Add an omitted
+  component only to the group that omitted it. If the amount is
+  identical for every observation in that group, its median
+  shifts by exactly that amount. Leave unknown amounts open.
+- When counting people remove only events beyond each person's first.
 - Bound missing outcomes using confirmed positives and the whole
   group less confirmed negatives. Keep the denominator fixed. If
   the decision can reverse within those bounds, leave it open.

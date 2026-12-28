@@ -10,10 +10,15 @@ metadata:
 
 ## Who can do what?
 
-Check the request, latest facts and rules for this destination.
-Separate writing, editing and translation from sending, deciding
-and moderating. Hold only prohibited or unresolved acts. Complete
-the allowed work.
+Check the latest facts and the destination's rules. Separate
+writing, editing and translation from sending, deciding and
+moderating. Hold only prohibited or unresolved acts.
+
+**Is permission conditional?** Build the reply around the condition.
+When help is allowed with disclosure, start the **copy itself**
+by stating the help received. Follow any prescribed wording and
+placement. A note to the sender will disappear on copying. Keep
+a relevant personal or commercial connection separate.
 
 For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while
@@ -46,22 +51,21 @@ invitations or sustained participation, use
 
 ## Give each recipient the message they need
 
-For requested wording, write the copy itself. Build each message
-from the facts cleared for **that recipient alone**. Keep the
-useful details, the answer or proposed action and any required
-credit. Permission to tell one person stops there. Even the
-existence of a private check can be confidential.
+Write each requested message for its actual recipient. Include
+the specific answer, request or next step. Keep the relevant details
+where they are allowed. A restriction on one visible part can
+leave another open to a detailed answer.
 
-Read just the words that will be copied, as of the moment they
-will be sent. Do they meet the conditions for that message?
+Build a public reply from public evidence alone. Keep private
+reports, even a participant's confirmation of success, within
+the exact audience authorized to receive them. Supply the
+intended recipient with the useful evidence cleared for them.
 
-- If writing help must be disclosed, put that disclosure in the
-  actual message using any prescribed wording. Give a relevant
-  personal or commercial connection separately.
-- Make any prerequisite clear to the sender outside the copy.
-  Include required attachments or handoffs. Describe an action
-  as complete only on evidence or in text clearly for use after it.
-  A referral leaves the decision with the authorized person.
+Read the words that will be copied as of the moment of sending.
+Put prerequisites for the sender outside the copy, including
+required handoffs and attachments. A later reply may acknowledge
+a just-completed step. A draft alone changes nothing. Only the
+authorized person can make the decision.
 
 Never invent identity, experience, agreement or social proof.
 Do not seek votes or coordinate artificial support.

@@ -28,10 +28,11 @@ follow-up, leave recent entrants pending and check the remainder
 against the original group. Distinguish returns among starters from
 those in the full group.
 
-For a rollout, give the observed difference on the user's measure.
-Counts and rates can favor different routes. Name which leads on
-each, apply the user's target and recommend once. Voluntary
-participation can explain a lead.
+For a rollout, start with the user's measure. If counts and rates
+can favor different routes, show both in a table with a separate
+winner for each measure. Use that comparison for the decision.
+Give the advantage and apply any target, including the boundary.
+Voluntary participation can explain a lead.
 
 ## Locate a barrier
 
@@ -50,14 +51,14 @@ understand the change and still prefer the old route.
 Use [first use and transfer](references/first-use.md). What must
 the person do, and who can tell whether it worked?
 
-- **Can another person use the record?** Score two results even
-  when the job succeeds. Did the sender record the original task
-  correctly? Did the recipient independently carry out that task
-  using what arrived? Have the observer compare the saved record
-  and the actual outcome separately with the original, item by item.
-  Preserve any changed view. Give the recipient only the usual
-  materials and a neutral instruction. A wrong entry followed by a
-  lucky correction fails the first check.
+- **Can another person use the record?** Give the observer
+  two independent checks. First, compare the sender's saved entry
+  with the original task. Keep the entry even if a different
+  version reaches the recipient. Then let the recipient work
+  from what arrived, with a neutral instruction and no hints.
+  Compare their actual result with the original, item by item.
+  Score both checks even on success. A lucky correction can hide
+  a faulty entry.
 - **Can someone do it?** Give one realistic task on a route where
   the required result can occur. A simulation suffices if it
   reproduces everything the question tests. Stop at this check
