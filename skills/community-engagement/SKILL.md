@@ -12,32 +12,20 @@ metadata:
 
 Read the request, relevant replies and latest correction. Before
 drafting, editing or translating, check the destination's rules and
-who may answer, decide or moderate. Withhold prohibited or unresolved
-work. Continue permitted parts such as a private assessment.
+who may answer, decide or moderate. Apply a restriction only to the
+act it covers. Withhold prohibited or unresolved work and complete
+the other requests, such as a private assessment.
 
 For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while
 leaving the problem unsolved, say how to check the result.
 
-## Who can read each part?
-
-If several people need a response, give each a separately labelled
-message. Split groups when their consent differs. Address only the
-people the message fits.
-
-- **Public reply.** Build it from public or cleared facts alone.
-  Leave out even the existence of a private confirmation unless
-  authorized. Check each correction against the source. Keep counts
-  of different things separate unless the records connect them.
-- **Private handoff.** Include what this recipient needs to act.
-  A request ready to send is still unsent. Tell readers what they
-  can do now without promising another person's reply.
-
 ## Respond to the actual need
 
-- **Question.** Say what happened, what was tried and which uncertainty
-  someone else can resolve. Welcome a contrary case. Avoid asking for
-  information already available.
+- **Question.** Answer the actual choice. When a recommendation is
+  requested, offer a way forward. If a person can resolve a remaining
+  uncertainty, explain what happened and ask for the missing fact.
+  Welcome a contrary case.
 - **Contribution.** Thank the contributor and review what is ready
   **as submitted**. Defer unrelated decisions. Leave new proposals
   voluntary. Before asking for a revision, name the concrete blocker
@@ -58,18 +46,24 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-Read the draft on its own. What confirms each claim that someone
-has acted? Match the exact act to the role allowed to perform it.
-Name the responsible role if the writer's authority is unknown.
-If the wording depends on a future step, say when to use it.
-
-When permission requires disclosure of writing help, put it in the
+**Could the recipient copy the draft as written?** When permission
+depends on disclosing writing help, put an accurate disclosure in the
 reply itself, for example “I used help to draft this reply.” Follow
 any prescribed format. Separately disclose a relevant personal or
 commercial connection. Never invent identity, experience, agreement
 or social proof. Do not seek votes or coordinate artificial support.
 
-For unresolved work, name who can act without promising their time.
+Read each message as its recipient would see it now. Keep the
+advice and the draft consistent. Use only facts cleared for that
+audience. A private confirmation can guide a public correction
+without being mentioned in it. Keep distinct counts separate
+unless the records link them.
+
+For a handoff, tell the sender what to do outside the message too.
+Who must receive which material, by what permitted route? A prepared
+request is still unsent. Put any prerequisite above the draft,
+for example “After the moderator removes the comment”. Name who can
+act without promising their time.
 For a defect acknowledge the latest result. Ask only for missing
 details needed to reproduce it safely. Check the change, availability
 to the affected person and a fresh result before calling it fixed.

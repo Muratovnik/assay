@@ -26,18 +26,25 @@ workaround, a product defect, a misleading claim, a policy disagreement
 and a feature request. They may coexist. Explain a refusal and a viable
 alternative. Avoid promising a fix date or review that nobody has taken on.
 
-A volunteer can prepare two messages about a community map. Three
-visitors privately reported a missing gate. The volunteer checked
-the map and may share the reports with the editor.
+## Give the next person what they need
 
-> **For visitors.** The printed map omits the side gate. Use the
-> entrance on Oak Street.
+A contest organizer discovers the leaderboard counts entries as
+people in a contest that allows multiple entries. The organizer
+can correct the announcement. Only the registrar may issue
+replacements and read individual receipts.
+One entrant asks for a replacement and authorizes private transfer
+of their receipt to the registrar.
+
+> Public correction
 >
-> **For the editor.** Three visitors reported the omission. I checked
-> the printed map. Please add the side gate to the next printing.
+> We listed the number of entries as the number of entrants.
+> One person can enter more than once. We withdraw the figure for
+> individual entrants.
 
-“We've asked the editor” requires a sent request. “The map is fixed”
-requires checking the map visitors actually receive.
+Tell the organizer to attach the original receipt to the private
+request to the registrar. The entrant can be told that a replacement
+was requested after dispatch. Approval and delivery need separate
+evidence.
 
 ## Verify the return path
 

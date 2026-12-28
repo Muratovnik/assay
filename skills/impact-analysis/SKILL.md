@@ -9,8 +9,14 @@ metadata:
 # Impact analysis
 
 For one inference, give the decisive observation or missing comparison
-and stop. For a numerical comparison, **open with the data**. Reserve
-the verdict for after the figures.
+and stop. For a numerical comparison, **open with the data and put
+the requested difference in the calculation itself**. For example,
+
+> Earlier 7/50 = 14%. Later 9/50 = 18%. Change 18 − 14 = +4 points.
+
+State the implication once, using that difference. Check by applying
+it to the starting value. Use a permitted calculator for multi-step
+work. Round only the final result.
 
 ## What was observed?
 
@@ -44,17 +50,21 @@ rates separately. At equal spend the counts already compare yield
 for that budget. A count per unit of money is never a percentage.
 
 - With missing answers, separate respondents from the whole group.
-  Give a range for each group. Vary missing answers on both sides.
-  If the order can reverse, show it with the bounds and stop there.
-- For a target mix, weight both sets of rates by that mix. The resulting
-  difference must lie between the smallest and largest group differences.
+  For each group the fewest possible positives are the confirmed
+  positives. The most are the whole group less confirmed negatives.
+  Divide both by the whole group. If the order can reverse, show
+  it with the bounds and stop there.
+- For a target mix, weight both sets of rates by the new shares.
+  With shares alone, report rates. Use totals only if the population
+  size is known. The difference in rates must lie between the
+  smallest and largest group differences.
 
 If measurement changed, reconstruct both periods under one definition.
 Show the adjustment in the affected period's units. Add a known fixed
-omission back to that observation. Check the total with a permitted
-calculator or by reversing the arithmetic. State the missing part only
-if it cannot be recovered. Interpret each requested comparison once,
-including ties. Where outcomes disagree, say which choice each supports.
+omission back to that observation. To recover people from repeated
+events, subtract only the events beyond each person's first. State
+the missing part only if it cannot be recovered. Report ties as ties.
+Where outcomes disagree, say which choice each supports.
 
 ## What would justify a change?
 

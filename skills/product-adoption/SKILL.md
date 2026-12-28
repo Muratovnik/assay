@@ -10,10 +10,17 @@ metadata:
 
 ## Which outcome counts?
 
-For a count, give the qualifying cases and decisive evidence.
-Say how many **demonstrated** the outcome. Without complete
-observation, others may have succeeded too. A login alone does not
-establish use. A one-time need may end without a return.
+For a simple count or share, count each qualifying person or team
+once and stop. Check that their actions account for the reported
+events. Eight people acting twice account for sixteen events.
+Only a real gap in observation calls for a bound.
+
+For two lists of distinct users in a fixed group, the minimum
+present in both is their combined count less the group size,
+with a floor of zero. The maximum is the smaller list. Exact
+identities can remain unknown even with a guaranteed overlap.
+A login alone cannot establish use. A one-time need may end
+without a return.
 
 For a comparison, fix the unit first. A team can complete a task even
 when different members do the work. For a return after success, link
@@ -37,8 +44,11 @@ The eligible group meets the minimum exactly. Continue the offer.
 
 Use counts for total outcomes on a fixed budget or schedule and
 rates for outcomes per opportunity. Keep each route's own expected
-volume unless equal exposure is specified. When “more” is ambiguous
-and the rankings differ, say which choice each supports.
+volume unless equal exposure is specified. When forecasting for a
+different mix, give the count for each segment first, then add
+those counts. Check that they fit the available population. Use
+a permitted calculator for multi-step work. When “more” is
+ambiguous and the rankings differ, say which choice each supports.
 
 Respect strict and inclusive cutoffs. Accept a reported count of
 cases meeting the full definition. Match follow-up and check the
@@ -68,6 +78,11 @@ a plausible mistake using only evidence available on that route.
   the required result can occur. A simulation suffices if it
   reproduces everything the question tests. Stop at this check
   unless a comparison or later use matters.
+- **Does a handoff work?** Follow the same item through each step.
+  Have the recipient act from the record alone, with only permitted
+  help. Afterward, match the assignment, saved record, recipient's
+  view and actual work by item and version. Check the first mismatch
+  using [team use](references/teams-and-payments.md).
 - **Which route works better?** For independent first use, give the
   same task to separate groups. Assign at random within experience
   levels where feasible. Preserve the usual tools on the comparison
@@ -86,14 +101,11 @@ also report elapsed time, assistance and who could start.
 
 ## Decide whether to expand
 
-- For shared work, use the team section of
-  [teams and payments](references/teams-and-payments.md). Can the team
-  finish under its own permissions without the demonstrator? For a
-  handoff, have an observer check the **outgoing record** against the
-  assignment and the **recipient's actual work** against both. Keep
-  the answer hidden until the unaided attempt ends. Compare effort,
-  access, support and safety. Preserve a working fallback.
-- For purchase, conversion or renewal, use the paid offer section.
+- Can the team finish under its own permissions without the
+  demonstrator? Compare effort, access, support and safety.
+  Preserve a working fallback.
+- For purchase, conversion or renewal, use the paid offer section
+  in the reference on team use.
   Separate selection, payment and retained payment. Report conversion
   among eligible and exposed accounts where known. Count only outcomes
   in each group. Missing assignment leaves the assigned rate unknown.

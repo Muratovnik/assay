@@ -7,12 +7,16 @@ approved access, performed the work, reviewed it and supported it? Separate
 an individual trial, a shared output, a mandated rollout and repeated
 use by the team. A seat count is an access measure.
 
-Follow one item through the handoff. Let the sender work from the
-assignment. Save the record as handed over. Let the recipient act on
-it alone, without seeing the assignment or getting hints. The observer
-checks the record against the assignment and the work against what
-the recipient saw and what was required. If a system transforms the
-record, compare the sent and received copies too.
+Keep the original assignment with the sender. Preserve what each
+person saw before help or correction. Compare adjacent steps and
+check the outcome against the assignment. Match each result to its
+own item, since a swap can preserve all the totals.
+
+For an edit during work, capture the initial state on both sides
+and the work already done. Repeat the checks after the edit, including
+what should stay unchanged. Translate exact values into the units
+shown at each step. An allowed refresh can test delivery on refresh.
+It leaves spontaneous discovery open.
 
 For example, the order calls for blue fabric. A slip saying green
 followed by a green delivery points to the entry. A blue slip followed

@@ -15,6 +15,20 @@ what did they try and what happened? With a feature request, find
 the task behind the proposed solution. For an essay or a book,
 curiosity, recognition or enjoyment can be the need.
 
+If costs or yields decide the choice, **show each total before
+naming a winner**. Price the whole job under each option, including
+the part the offer leaves to the user. For example,
+
+| Method | Cost for one batch | Saving from current cost |
+|---|---:|---:|
+| Current | 6 hours × 20 = 120 | — |
+| Existing tool | 4 hours × 20 = 80 | 40 |
+| Outsource part | 30 fee + 1 hour × 20 = 50 | 70 |
+
+Outsource this batch. The remaining hour is already included.
+Compare like results for the same workload. Use a permitted calculator
+for several operations. A simple choice can fit in a sentence.
+
 When one mismatch settles the request, use one sentence like
 “Decline the express courier because the delay occurs before
 dispatch.” Stop there. Save alternatives and further investigation
@@ -41,13 +55,6 @@ when their barriers or the benefit you can offer differ.
 
 Say whose problem the proposal could solve and under what conditions.
 Ask for further evidence only if it could change the answer.
-
-**Choosing by numbers?** Start the answer with one line per option
-in the desired unit, then choose from those results. For example,
-
-> Book clubs yield 3 paid readings × 80 less 40 travel = 200.
-> Schools yield 5 × 60 less 160 travel = 140.
-> Choose the clubs for higher net earnings.
 
 ## When the question reaches beyond the case
 

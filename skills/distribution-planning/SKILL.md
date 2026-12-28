@@ -16,7 +16,18 @@ rules and restrictions on editing or translation. Keep the condition,
 source and date where known.
 
 For a single eligibility question give the decision, the rule and
-the fact that settles it. Stop. Finding other outlets is a separate task.
+the fact that settles it. Stop. Access to an account establishes
+no authority to act in it. Finding other outlets is a separate task.
+
+**When a clock decides the answer, start with the time calculation.**
+Use one clock. Write the offset in the direction needed. A desk
+three hours behind a venue reads 14:00 − 3 hours = 11:00 when
+the venue reads 14:00. Check the corresponding date.
+
+For fixed slots, add every required delay to the finish to get
+the first free minute. Show that minute beside the next fixed start.
+Only combine slots that fit. Compare the resulting audience totals
+before naming the winner.
 
 Apply the rules separately to each action at each destination.
 
@@ -44,27 +55,27 @@ if names are missing. Say when to use the fallback. A clear historical
 lead can support a choice even when the next result is uncertain.
 
 For timing, directories, search, reuse, coordination or follow-up, use
-[access and timing](references/access-and-timing.md). To maximize
-coverage, treat a combination as one option. Check all feasible
-subsets when the list is small. The largest outlets may reach many
-of the same people.
+[access and timing](references/access-and-timing.md).
 
-**For competing totals, open with a table like this.** When timing
-affects eligibility, give the submission check its own column. What
-does each editor require by the submission deadline? Later publication
-cannot make up for a missing requirement. Leave blocked routes unscored.
-Omit irrelevant columns.
+**When several placements can be combined, start with the viable
+combinations.** Give each small bundle a row, with total costs
+including conditional fees. For time limits check what has to be
+available by submission, even when publication comes later.
+For example, with 40 to spend and two placements allowed,
 
-| Placement | Ready to submit in time? | Cost | Distinct readers |
+| Bundle | Can we submit? | Cost | Distinct readers |
 |---|---|---:|---:|
-| Morning | Yes, takes a private preview | 25 | 500 |
-| Noon | No, needs final art before it exists | — | — |
-| Evening and weekend | Yes, both take the finished art | 10 + 12 = 22 | 350 + 300 − 80 = 570 |
+| Daily + Weekly | Yes | 20 + 20 = 40 | 500 + 400 − 300 = 600 |
+| Daily + Local | Yes | 20 + 10 = 30 | 500 + 250 − 50 = 700 |
+| Weekly + Local | Yes | 20 + 10 = 30 | 400 + 250 − 40 = 610 |
 
-At a budget of 25, choose evening and weekend for 70 more readers.
-Count only new readers reached by the deadline. If overlap is
-unknown, check whether it could reverse the ranking. Give the
-recommendation below the table using the best eligible row.
+Choose Daily and Local. They reach the most people despite the
+smaller second outlet. Check all feasible subsets for small lists,
+including singles. Leave blocked routes out of the ranking, for
+example if they need a live link before release. Count only new
+readers reached by the deadline. If overlap is unknown, check
+whether it could reverse the ranking. Use a permitted calculator
+for multi-step sums.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent
