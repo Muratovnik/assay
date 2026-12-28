@@ -30,8 +30,9 @@ people the message fits.
   authorized. Check each correction against the source. Keep counts
   of different things separate unless the records connect them.
 - **Private handoff.** Give the recipient what they need to act.
-  Reuse details already supplied. A request ready to send is still
-  unsent. Avoid promising another person's reply.
+  Reuse details already supplied. Avoid sending the reporter back
+  for another request. A prepared handoff is unsent. Only promise
+  a reply someone has agreed to give.
 
 ## Respond to the actual need
 
@@ -58,12 +59,11 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-**When can the sender use this wording?** Read the draft alone.
-For a message usable now, report only actions confirmed in the
-record. If it assumes a future action, label the draft with that
-prerequisite, for example “After the editor publishes the change”.
-Match each action to the role authorized to take it. Name the role
-if the sender's authority is unknown.
+Read the draft on its own. Match each action to the role authorized
+to take it. Name the role if the sender's authority is unknown.
+**What can this person say now?** Use the confirmed state. For copy
+that depends on further action, label it with every prerequisite,
+for example “After the host confirms and the listing changes”.
 
 When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow

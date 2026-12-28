@@ -49,19 +49,21 @@ coverage, treat a combination as one option. Check all feasible
 subsets when the list is small. The largest outlets may reach many
 of the same people.
 
-**Separate exclusions from the ranking.** State the blocking rule or
-missed deadline for any tempting option that cannot run. Leave it
-out of the totals. For competing totals, open the comparison with a
-table of eligible routes like this. Omit irrelevant columns. Count
-only new readers reached by the deadline. If overlap is unknown,
-check whether it could reverse the ranking.
+**What can each editor accept by the submission deadline?** When
+access changes with time, show what must be available then, even
+for a single placement. A later publication time cannot rescue a
+missed submission. For competing totals, open the comparison with
+a table. Leave blocked routes unscored. Omit irrelevant columns.
 
-| Placement | Cost | Distinct readers |
-|---|---:|---:|
-| Morning | 25 | 500 |
-| Evening and weekend | 10 + 12 = 22 | 350 + 300 − 80 = 570 |
+| Placement | Can submit? | Cost | Distinct readers |
+|---|---|---:|---:|
+| Morning | Yes, takes a private preview | 25 | 500 |
+| Noon | No, needs final art before it exists | — | — |
+| Evening and weekend | Yes, both accept the finished art | 22 | 350 + 300 − 80 = 570 |
 
 At a budget of 25, choose evening and weekend for 70 more readers.
+Count only new readers reached by the deadline. If overlap is
+unknown, check whether it could reverse the ranking.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent

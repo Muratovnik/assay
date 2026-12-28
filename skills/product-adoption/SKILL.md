@@ -36,12 +36,15 @@ column and put the decision below it.
 The eligible group meets the minimum exactly. Continue the offer.
 
 Use counts for total outcomes on a fixed budget or schedule and
-rates for outcomes per opportunity. When “more” is ambiguous and the
-rankings differ, say which choice each supports. Respect strict and
-inclusive cutoffs. Accept a reported count of cases meeting the full
-definition. Match follow-up and check the remainder against the whole.
-Where it matters, distinguish returns among starters from those in the
-full group. Self-selection can explain a lead.
+rates for outcomes per opportunity. Keep each route's own expected
+volume unless equal exposure is specified. When “more” is ambiguous
+and the rankings differ, say which choice each supports.
+
+Respect strict and inclusive cutoffs. Accept a reported count of
+cases meeting the full definition. Match follow-up and check the
+remainder against the whole. Where it matters, distinguish returns
+among starters from those in the full group. Self-selection can
+explain a lead.
 
 ## Locate a barrier
 
