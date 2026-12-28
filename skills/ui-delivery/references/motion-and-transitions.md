@@ -5,6 +5,13 @@ views, and for the frames between the endpoints of a state change. Motion should
 make feedback, state or spatial relationships understandable while keeping the
 task responsive. A static surface need not gain animation.
 
+## Contents
+
+- [Choose the mechanism for the transition](#choose-the-mechanism-for-the-transition)
+- [Inspect motion between its endpoints](#inspect-motion-between-its-endpoints)
+- [Establish an ordered transition before drawing it](#establish-an-ordered-transition-before-drawing-it)
+- [Method references](#method-references)
+
 ## Choose the mechanism for the transition
 
 Inspect existing motion tokens, primitives and supported runtime first. Identify
@@ -41,6 +48,23 @@ and geometry so the visible parts preserve their intended relationship.
   normal motion. Inspect wrapping, clipping, child/parent alignment and final
   placement. Check opening and closing plus supported reversal/repeated input
   where affected. Inspect late-arriving content if it changes the transition.
+
+If the interface animates a copy while moving the original to its destination,
+track both elements. The hidden original may already be in its final position.
+If a selector matches both, identify each separately so the visible copy
+stays in the measurement.
+
+For example, a card can shrink in flight, then stop at the edge of a padded
+container. Compare the last visible frame of the stopped copy with the first
+visible frame of the actual card in the same viewport. A jump to the inset
+card breaks continuity even if it ends in the right column. Allow intended
+changes of size and ongoing motion across the switch.
+
+Record what is visible during the move. Once the transition ends, check the
+item, destination and status. A hidden original just after a return click
+can be normal while the copy is visible. Exercise the return itself in each
+mode you report. If sampling missed the switch, leave continuity unverified
+even when the outcome is known.
 
 For an interruption, capture the state when the next input arrives and the
 first visible response in the same run. A click that waited for motion to

@@ -104,6 +104,12 @@ abort and writes on a press with a sufficient compact copy, placement line and
 splitter edge. They were written from repaired product defects and stay
 supplied-fact decisions; no model comparison has been run on them.
 
+C123/C124 separate continuity at a card's replacement from the result after
+the move. C125/C126 separate a correct alert from whether a rounded rate
+and excess explain it. These are regression cases. The corresponding
+[browser checks](browser/README.md) test the observations on synthetic pages.
+Recognizing the issue in supplied facts does not establish independent discovery.
+
 T17 adds consumer-facing design-system organization as a positive library task;
 T18 keeps a non-UI software component registry outside this skill despite
 "component" and "library" vocabulary. T19 leaves reconstruction of existing

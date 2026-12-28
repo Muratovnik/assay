@@ -131,6 +131,83 @@ for (const variant of ['good', 'bad']) {
     await page.locator('#toggle').click(); assert.equal(await page.locator('#name').inputValue(), 'Retained draft');
   }));
 }
+for (const variant of ['good', 'container']) {
+  test(`C123/C124: visible position at replacement and completed transfer: ${variant}`, () =>
+    withPage('transfer', variant, async (page) => {
+      const story = page.locator('#story'), copy = page.locator('#copy');
+      const status = page.getByRole('status');
+      for (const reducedMotion of ['no-preference', 'reduce']) {
+        await page.emulateMedia({ reducedMotion });
+        for (const [action, destination, pending, result] of [
+          ['Send', 'review', 'Draft', 'In review'], ['Return', 'draft', 'In review', 'Draft'],
+        ]) {
+          const button = page.getByRole('button', { name: action });
+          await button.click();
+          let landing;
+          if (reducedMotion === 'no-preference') {
+            await page.waitForFunction(() => window.releaseCopy !== undefined);
+            assert.equal(await button.isDisabled(), true);
+            assert.equal(await status.innerText(), pending);
+            assert.equal(await copy.isVisible(), true);
+            assert.equal(await story.isVisible(), false);
+            const samples = await observeUiSequence(page, {
+              context: { ...context, scenario: action, state: 'landed' },
+              targets: { copy: '#copy', original: '#story' },
+            }, 2);
+            landing = samples[1].targets;
+            assert.deepEqual(samples[0].targets.copy.rect, landing.copy.rect);
+            await page.evaluate(() => window.releaseCopy());
+          }
+          const final = await observe(page, { story: '#story', button: '#move' });
+          assert.equal(final.targets.button.disabled, false);
+          assert.equal(await copy.count(), 0);
+          assert.equal(await story.isVisible(), true);
+          assert.equal(await story.evaluate(node => node.parentElement.id), destination);
+          assert.equal(await status.innerText(), result);
+          if (landing) {
+            const end = final.targets.story.rect;
+            // Tracking the hidden original alone would pass in both variants.
+            assert.deepEqual(landing.original.rect, end);
+            const shift = [end.x - landing.copy.rect.x, end.y - landing.copy.rect.y];
+            const continuous = () => assert.deepEqual(shift, [0, 0], 'card jumped on replacement');
+            if (variant === 'container') {
+              assert.deepEqual(shift, [6, 6]);
+              assert.throws(continuous, { code: 'ERR_ASSERTION' });
+            } else continuous();
+          }
+        }
+      }
+    }));
+}
+
+for (const variant of ['good', 'rounded']) {
+  test(`C125/C126: alert and visible evidence at a strict threshold: ${variant}`, () =>
+    withPage('error-rate', variant, async (page) => {
+      for (const [hour, errors, rate] of [['13:00', 199, 1.99], ['15:00', 200, 2], ['14:00', 201, 2.01]]) {
+        await page.getByRole('combobox').selectOption({ label: hour });
+        assert.equal(await page.locator('#count').innerText(), `${errors} errors in 10,000 requests`);
+        const status = await page.getByRole('status').innerText();
+        const shown = await page.locator('#rate').innerText();
+        assert.match(shown, /^\d+(\.\d+)?%$/);
+        const displayed = parseFloat(shown);
+        assert.equal(status.startsWith('Investigate'), errors > 200);
+        if (errors <= 200) {
+          assert.equal(status, 'Within target');
+          assert.equal(displayed, variant === 'rounded' ? 2 : rate);
+          continue;
+        }
+        const match = status.match(/^Investigate: \+(\d+\.\d+) percentage points$/);
+        assert.ok(match, 'missing excess');
+        const excess = Number(match[1]);
+        const explainsAlert = () => assert.deepEqual([displayed, excess], [rate, 0.01]);
+        if (variant === 'rounded') {
+          assert.deepEqual([displayed, excess], [2, 0]);
+          assert.throws(explainsAlert, { code: 'ERR_ASSERTION' });
+        } else explainsAlert();
+      }
+    }));
+}
+
 test('Observation is non-mutating; missing and ambiguous targets fail explicitly', () => withPage('cancel', 'good', async (page) => {
   await page.locator('#add').click(); await page.locator('#name').fill('secret draft');
   const a = await observe(page, { editor: '#name' }); const b = await observe(page, { editor: '#name' });

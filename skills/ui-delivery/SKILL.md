@@ -109,6 +109,9 @@ Keep prompted reproduction separate from independent discovery.
 
 For an action, predict the target, scope and what must stay unchanged. Compare
 the visible result and actual data during the change, at completion and on return.
+When a moving copy gives way to the real item, [compare their visible positions
+at the switch](references/motion-and-transitions.md#inspect-motion-between-its-endpoints).
+Verify the settled result separately for each direction and mode you report.
 Try a relevant interruption or recovery on safe data. Where the product
 rule allows it, [vary one condition](references/scenario-testing.md#choose-distinguishing-checks)
 such as a late reply. Compare equivalent exits

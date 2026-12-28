@@ -14,6 +14,10 @@
   #fields input { width: 240px; }
   #neighbor { width: 460px; flex-shrink: 0; }
   #overlay { position: fixed; inset: 0; background: white; }
+  #board { display: flex; gap: 20px; }
+  #board section { width: 140px; height: 80px; padding: 6px; }
+  #story, #copy { width: 120px; padding: 10px; background: aliceblue; }
+  #copy { position: fixed; pointer-events: none; }
   @container (max-width: 400px) {
     body:not(.bad-container) #fields { flex-direction: column; }
     body:not(.bad-container) #fields input { max-width: 100%; }
@@ -66,6 +70,58 @@
     main.innerHTML = '<button id="toggle">Toggle detail</button><div id="workspace"><div id="form-space"><form id="fields"><label>Name <input id="name"></label><button id="save">Save document</button></form></div><aside id="neighbor" hidden>Details</aside></div>';
     $('toggle').onclick = () => { $('neighbor').hidden = !$('neighbor').hidden; };
     $('fields').onsubmit = (event) => { event.preventDefault(); window.writes++; };
+  } else if (scenario === 'transfer') {
+    main.innerHTML = `<div id="board">
+      <section id="draft"><article id="story">Report</article></section>
+      <section id="review"></section>
+    </div><button id="move">Send</button><output id="state">Draft</output>`;
+    const story = $('story'), move = $('move');
+    move.onclick = async () => {
+      const sending = story.parentElement === $('draft');
+      const destination = sending ? $('review') : $('draft');
+      const start = story.getBoundingClientRect();
+      move.disabled = true;
+      destination.append(story);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const copy = story.cloneNode(true);
+        copy.id = 'copy';
+        copy.setAttribute('aria-hidden', 'true');
+        const end = (variant === 'container' ? destination : story).getBoundingClientRect();
+        copy.style.left = end.x + 'px';
+        copy.style.top = end.y + 'px';
+        document.body.append(copy);
+        story.style.visibility = 'hidden';
+        const dx = start.x - end.x, dy = start.y - end.y;
+        await copy.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)' },
+          { transform: 'translate(' + dx / 2 + 'px,' + dy / 2 + 'px) scale(.86)' },
+          { transform: 'none' },
+        ], 180).finished;
+        // Hold the landing until the test has sampled the stationary copy.
+        await new Promise(resolve => { window.releaseCopy = resolve; });
+        delete window.releaseCopy;
+        copy.remove();
+        story.style.visibility = 'visible';
+      }
+      $('state').textContent = sending ? 'In review' : 'Draft';
+      move.textContent = sending ? 'Return' : 'Send';
+      move.disabled = false;
+    };
+  } else if (scenario === 'error-rate') {
+    main.innerHTML = `<label>Hour <select id="hour">
+      <option value="199">13:00</option><option value="201">14:00</option><option value="200">15:00</option>
+    </select></label><p>Investigate above 2%</p><p id="count"></p>
+    <span id="rate"></span> <output id="state"></output>`;
+    const format = value => value.toFixed(variant === 'rounded' ? 1 : 2);
+    $('hour').onchange = () => {
+      const rate = Number($('hour').value) / 10000 * 100;
+      $('count').textContent = $('hour').value + ' errors in 10,000 requests';
+      $('rate').textContent = format(rate) + '%';
+      $('state').textContent = rate > 2
+        ? 'Investigate: +' + format(rate - 2) + ' percentage points'
+        : 'Within target';
+    };
+    $('hour').onchange();
   } else if (scenario === 'accessibility') {
     main.innerHTML = '<button id="open">Open editor</button><section id="editor" hidden><h1>Editor</h1><button id="icon">+</button></section>';
     $('open').onclick = () => { $('editor').hidden = false; };
