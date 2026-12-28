@@ -9,6 +9,9 @@ question. This note connects published findings to editorial decisions in
 in [impact analysis](../../skills/impact-analysis/SKILL.md). The studies
 examined people and publications. They did not evaluate Assay.
 
+For the underlying comparisons, worked examples and limits on what
+public counts can tell us, see [What readers value, share and use](foundations/audience-and-adoption.md).
+
 ## Which headlines do readers choose and what do they remember?
 
 In [Shulman, Markowitz and Rogers, studies 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC11152133/pdf/),
@@ -125,9 +128,9 @@ experience of professionals. For [product adoption](../../skills/product-adoptio
 check success on a different task with the intended level of help.
 
 The denominator can even reverse an observed difference.
-[Wikimedia's Add a Link report](https://analytics.wikimedia.org/published/reports/growth/add_a_link_enwiki_ab_test_report.html) gives counts for constructive
-activation and retention by platform. Pooling the reported counts for
-the access and comparison groups gives the following descriptive check.
+[Wikimedia's Add a Link report](https://analytics.wikimedia.org/published/reports/growth/add_a_link_enwiki_ab_test_report.html) groups newcomers by the platform
+they used to register. The figures below use only the mobile registration
+rows, across the enrollment periods. Edits could come from any device.
 
 | Outcome | Access | Comparison |
 |---|---:|---:|

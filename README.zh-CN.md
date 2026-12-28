@@ -58,7 +58,7 @@
 
 </details>
 
-我们依据[软件工程和人工智能研究](docs/research/README.md)设计技能，并[在同一任务上比较技能的不同版本](https://github.com/Muratovnik/assay/releases/tag/v0.51.1)，观察修改如何影响智能体的决策。
+我们依据[有关软件工程、人工智能和受众反应的研究](docs/research/README.md)设计技能，并[在同一任务上比较技能的不同版本](https://github.com/Muratovnik/assay/releases/tag/v0.51.1)，观察修改如何影响智能体的决策。
 
 ## 安装
 

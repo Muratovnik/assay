@@ -58,7 +58,7 @@ A customer clicks **Pay** twice and gets two orders. Give your agent one part of
 
 </details>
 
-We draw on [software engineering and AI research](docs/research/README.md) and [compare versions of a skill on the same task](https://github.com/Muratovnik/assay/releases/tag/v0.51.1) to see how a change affects the agent’s decisions.
+We use [research into software engineering, AI and audience response](docs/research/README.md) and [compare versions of a skill on the same task](https://github.com/Muratovnik/assay/releases/tag/v0.51.1) to see how a change affects the agent’s decisions.
 
 ## Install
 

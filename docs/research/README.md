@@ -2,7 +2,7 @@
 
 **English** · [Русский](../ru/research/README.md)
 
-These studies examine the quality of research, software engineering, and the control of language-model behavior. They informed work on Assay, but can also be read and used independently of its skills.
+These studies examine research quality, software engineering, language-model behavior and how people respond to published work. Each can be read independently of Assay.
 
 ## Read the studies
 
@@ -11,12 +11,15 @@ These studies examine the quality of research, software engineering, and the con
 | Research quality | What makes an investigation well-founded; how to evaluate evidence, alternatives, uncertainty, synthesis, and reporting | [English](foundations/research-quality.md) · [Русский](../ru/research/foundations/research-quality.md) |
 | Software engineering | How system properties, engineering decisions, maintenance costs, tests, dependencies, and organizational conditions relate | [English](foundations/software-engineering.md) · [Русский](../ru/research/foundations/software-engineering.md) |
 | LLM reasoning and behavior control | How instructions, examples, context, tools, feedback, training, and external enforcement affect observable behavior; how to test their limits | [English](foundations/llm-reasoning-control.md) · [Русский](../ru/research/foundations/llm-reasoning-control.md) |
+| What readers value, share and use | How to tell what readers learned, what survived a retelling and whether anyone used the result. Includes worked comparisons of technical articles, discussions and product trials. | [English](foundations/audience-and-adoption.md) · [Русский](../ru/research/foundations/audience-and-adoption.md) |
 
-Each language has a complete document, including the tables, examples, qualifications, unresolved claims, and bibliography. The Russian documents preserve the supplied source text apart from the added language navigation and status notice. The English documents are translations of that same text, not abbreviated adaptations.
+Both languages include the full studies, with tables, examples, qualifications, open questions and sources. For the first three studies the Russian editions preserve the supplied originals with added navigation and a status notice. The English editions translate those originals.
 
 ## Evidence status and use
 
-The supplied editions incorporate reviews dated October 5, 2026. The research-quality and LLM-control documents also describe targeted source checks during preparation on October 6, 2026. The software-engineering document explicitly says that its consolidation did not include a new external verification. Consult each study's own source-status and limitation sections: opening an abstract, checking a passage, recalling a work from memory, and reproducing an experiment are different levels of evidence.
+The first three studies incorporate reviews dated October 5, 2026. The research-quality and LLM-control documents also describe targeted source checks on October 6, 2026. Consolidating the software-engineering study involved no new external verification.
+
+The audience study draws on December 2026 snapshots and analyses, published experiments and public datasets. It distinguishes counts from selected archives, calculations readers can repeat with public files and decisions that still require evidence from their own audience.
 
 Publication and translation here do not constitute a new literature review, independent replication, or validation of the studies as complete models. The documents distinguish empirical findings, methodological reasoning, practitioners' experience, recommendations, and unsupported claims. Preserve those distinctions when quoting, translating, or applying them. The LLM study's conclusions are bounded by the model generations, tasks, configurations, and evidence dates it discusses; a publication date does not establish applicability to every current model.
 
@@ -24,13 +27,14 @@ These are research documents, not normative Assay policy, runtime instructions, 
 
 ## Connections to Assay methods
 
-The following map identifies related decision owners in the examined Assay revision, `08e8b7b989da36ad33acfa02c697f6527053f575`. It is navigation, not a claim that each skill derives entirely from one study, implements every conclusion, or has been behaviorally validated by that study.
+The first three rows describe Assay at `08e8b7b989da36ad33acfa02c697f6527053f575`. The audience row describes `v0.67.1`. The links help locate related decisions. A study alone cannot establish that a skill covers every finding or improves outcomes.
 
 | Foundation | Related method owners | Examples of relevant decisions |
 | --- | --- | --- |
 | Research quality | [Evidence research](../../skills/evidence-research/SKILL.md), [independent audit](../../skills/independent-audit/SKILL.md), [skill evaluation](../../skills/skill-evaluation/SKILL.md) | Match evidence to a claim; preserve uncertainty and source independence; distinguish a checked outcome from a completion label |
 | Software engineering | [Code change](../../skills/code-change/SKILL.md), [software architecture](../../skills/software-architecture/SKILL.md), [implementation planning](../../skills/implementation-planning/SKILL.md), [test writing](../../skills/test-writing/SKILL.md), [test audit](../../skills/test-audit/SKILL.md), [independent audit](../../skills/independent-audit/SKILL.md) | Compare reuse and maintenance costs; justify boundaries; choose meaningful checks rather than treating a green signal as the entire goal |
 | LLM reasoning and behavior control | [Skill evaluation](../../skills/skill-evaluation/SKILL.md), [subagent routing](../../skills/route-subagents/SKILL.md), [authoring contract](../../AGENTS.md), [hook boundaries](../how-to/hooks.md) | Distinguish discovery, loading, execution, observation, and enforcement; bound transfer from literature to a local method |
+| Audience response and adoption | [Audience research](../../skills/audience-research/SKILL.md), [content strategy](../../skills/content-strategy/SKILL.md), [text writing](../../skills/text-writing/SKILL.md), [distribution planning](../../skills/distribution-planning/SKILL.md), [community engagement](../../skills/community-engagement/SKILL.md), [product adoption](../../skills/product-adoption/SKILL.md), [impact analysis](../../skills/impact-analysis/SKILL.md) | Identify a reader's task, choose a format and an eligible venue, interpret replies and test for independent use |
 
 Publication preserves the studies without importing their entire contents as instructions. Representative themes already have owners: evidence-to-claim fidelity in evidence research, boundary and reuse decisions in software architecture, and research transfer and behavioral evidence in skill evaluation. This placement check is not an exhaustive finding-by-finding transfer audit and does not establish that no method gaps remain.
 
