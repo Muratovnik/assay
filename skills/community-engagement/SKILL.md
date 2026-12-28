@@ -10,9 +10,19 @@ metadata:
 
 ## Apply each rule to its own action
 
-For a routine request with clear permission, give the reply or
-simplest safe step and stop. Omit a product the person does not
-need. If apparent success could mislead, say how to check.
+Before drafting, check the permission for these words.
+**“Allowed with disclosure” requires disclosure in the text
+you give the user.** This draft itself counts as help. Use
+the required wording and placement. If the rules require both
+an interest and help to be declared, include both. For example,
+
+> I sell these kits. I used AI to draft this reply.
+> The replacement chart is free at the service desk.
+
+Without such a condition, omit unnecessary notices. For a routine
+request, give the permitted reply or simplest safe step and stop.
+Omit a product the person does not need. If apparent success could
+mislead, say how to check.
 
 When authority matters, start with the latest facts. For each
 action identify who **must**, **may** or **cannot** do it, and
@@ -23,28 +33,23 @@ committee can decide the dispute later. Advise marking it now
 and referring the decision. Neither action establishes misconduct.
 
 Writing, editing, translation, submission and publication can have
-different permissions. Where authors must supply their own words
-or ideas, leave those to them. Use permitted help such as clarifying
-the question or asking about their experience.
+different permissions. Disclosure cannot lift a ban.
+Where authors must supply their own words or ideas, leave those
+to them. Use permitted help such as clarifying the question or
+asking about their experience.
 
 ## Write for one recipient at a time
 
-Build each requested text from facts cleared for that audience.
-Keep restricted details, including the existence of a private
-confirmation, for the authorized recipient who needs them.
-When only certain topics are allowed, stop there. A restriction on
-a headline need not apply to the body.
+When separate messages are needed, write the private one first.
+Give authorized recipients the evidence they need to act.
+Then write public copy using public facts alone. A private
+confirmation stays private even when paraphrased. Observe
+restrictions on a heading and its body separately.
 
-- Put every required disclosure **inside the copy**, naming who
-  helped and with what. For example, if a seller used AI to draft
-  a post and the forum requires both disclosures, name both the
-  sales role and the use of AI for drafting in the post. “With
-  help” alone omits the source. Follow any required wording and
-  placement. Disclosure cannot lift a ban.
-- Keep the sender's work outside the reply. If it reports a pending
-  action as complete, label it for use only after that action
-  or write a truthful current reply. Check the actor, deadline
-  and next step in each message as copied alone.
+Keep the sender's work outside the reply. If it reports a pending
+action as complete, label it for use only after that action
+or write a truthful current reply. Check the actor, deadline
+and next step in each message as copied alone.
 
 ## Respond to the actual need
 

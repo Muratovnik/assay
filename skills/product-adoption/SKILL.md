@@ -10,8 +10,8 @@ metadata:
 
 ## Which outcome counts?
 
-For a single count or share, give the requested result on
-its stated base in one line. Skip tools for a simple fraction.
+**One simple share?** Answer directly without tools. For example,
+“6 of the 20 invited teams returned (30%).” Stop there.
 A login alone does not establish use. A one-time need may end
 without a return.
 
@@ -60,15 +60,18 @@ the person do, and who can tell whether it worked?
 
 - **Can one person act on another's record?** Use the
   [handoff check](references/teams-and-payments.md#score-the-handoff).
-  For a trial, name a specific case where
-  the default or a missed change would give the wrong result.
-  Keep the key and incidental clues away from the recipient.
-  Follow one item before help. Check what was saved against the
-  assignment. Check the delivered view against the saved record.
-  To locate an error, capture the recipient's own reading before
-  their first action, without supplying it. Compare the reading
-  with the view, the action with the reading, and the outcome with
-  the assignment. If a link is unobservable, leave its cause open.
+  For an independent trial, separate the participants. The
+  recipient gets only the normal record and a neutral goal.
+  Keep the key, clues and any help away until the first result.
+  Choose a case where **following habit would fail**. State
+  the difference for the observer alone.
+
+  Follow one item. Compare the saved entry with the assignment,
+  then the received view with the saved entry. To locate a loss,
+  capture the recipient's own reading before action without
+  naming a clue. Match it to the visible evidence and the action
+  to that reading. Compare the actual result with the assignment.
+  Leave unobservable links open.
 
 - **Can someone do it?** Give one realistic task on a route where
   the required result can occur. A simulation suffices if it

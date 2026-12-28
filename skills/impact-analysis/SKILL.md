@@ -13,30 +13,25 @@ or missing comparison and stop.
 
 ## Build a decision from the evidence
 
-When a decision depends on several values, **open with the
-comparison itself**. Give each option its own labelled calculation
-or row. Keep the result beside its unit and population. Use
-an allowed calculator for multi-step work when available.
+For a choice with several criteria, let the figures show
+the decision. Use an allowed calculator for multi-step work
+when available. Keep each result with its unit and population.
 
-1. Establish who qualifies. Test exclusions and thresholds before
-   ranking. “Above” excludes a tie. “At least” includes it.
-2. Compare survivors on the measure the decision uses. Apply a
-   tie-breaker only to equals. A different measure can have a
-   different winner. If nothing qualifies, say so.
-3. Put the recommendation only after the figures. Give it once.
-   For a requested one-line statement embed the relevant figures
-   directly in it. Omit superseded claims everywhere.
+1. Exclude failures first. Test each threshold, including ties.
+   “Above” excludes equality. “At least” allows it.
+2. Write the comparison **only for eligible options**, best
+   first. Use the next criterion only to break ties. Include
+   the direction of the comparison. If none qualify, stop there.
+3. Give the choice once, in the winning comparison. For a
+   one-line answer include the deciding figures in that line.
+   A different criterion can give a different winner.
 
-For example, an event requires fewer than five complaints. Of
-three formats, rank eligible ones by completed forms.
+For example, choose the most completed forms with fewer than
+five complaints, preferring less staff time on a tie.
 
-| Format | Complaints | Completed forms | Eligible |
-|---|---:|---:|---|
-| Talk | 5 | 40 | No |
-| Clinic | 2 | 35 | Yes |
-| Panel | 4 | 33 | Yes |
-
-Choose the clinic. It has the most completions among eligible formats.
+- The talk drew five complaints. Exclude it.
+- Both workshops got 35 forms. Choose the clinic over the lab
+  because 2 hours < 3 hours.
 
 When evidence is incomplete, try to refute the claim using the
 least favorable feasible case. If the confirmed count already
@@ -75,14 +70,16 @@ yield. Outcomes per unit of money are not percentages.
   component only to the group that omitted it. If the amount is
   identical for every observation in that group, its median
   shifts by exactly that amount. Leave unknown amounts open.
-- Count distinct people by adding guaranteed newcomers to those
-  already counted. For the upper bound add only those who could
-  also be new. For overlap between lists, subtract the shared
-  part once. Check that each extreme fits all known constraints.
+- For distinct people across two groups, split the second
+  into known repeats, known newcomers and unknowns. Keep
+  confirmed repeats out of both additions. For the minimum,
+  add the fewest possible newcomers to the first group. Allow
+  for everyone known to be new and anyone who cannot fit in
+  the first group. For the maximum, add everyone who could be
+  new. Verify both cases are possible. Test the claim at each end.
 - With a fixed group, count confirmed positives, then include all
   possible positives. If the extremes give different decisions,
   leave the choice open.
-
 - For a target mix, weight both sets of group rates by those
   shares. The overall difference must lie between the smallest
   and largest group differences.

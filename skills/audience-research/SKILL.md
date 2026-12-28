@@ -32,22 +32,23 @@ of timing remove the obstacle? Check the limiting condition before
 pricing. Recommend buying only if it solves a real shortfall
 the simpler route leaves open and the gain justifies the cost.
 
-For a choice that depends on cost, **start with the quantities**.
-Complete each option separately before stating a saving.
+For a choice that depends on cost, give the feasible options
+as calculations. Leave anything that cannot work out of the
+budget. Say why. Use an allowed calculator for multi-step sums
+when available.
 
-1. Work out one indivisible job. What exactly does an option replace?
-   Count only uncovered work. Combine jobs only where they can
-   share capacity. Then round up to units actually sold.
-2. Price the purchase, setup and remaining work once each.
-   Use an allowed calculator for multi-step sums when available.
-3. End with the difference and the decision. Include the current
-   arrangement if requested. If an unknown could reverse the
-   decision, say how.
+- Count what each job needs. Respect any limit on sharing.
+  Remove only work that the option actually replaces.
+- Price **all units paid for**, including unused capacity.
+  Add setup and any work still due. Compare the totals on
+  the same basis. Give the saving and choice together.
 
-For example, two venues each need five lamps. A set of eight must
-stay at one venue. Renting individual lamps costs 10 × £3 = £30.
-Sets replace the individual rentals in full. Two sets cost
-2 × £16 = £32. Rent individually to save £2.
+For example, two venues each need five lamps. A set of eight
+must stay at one venue. Single lamps cost 10 × £3 = £30.
+Sets require paying for 16 lamps at £2 each, including six unused.
+That's £32. Rent singles to save £2.
+
+Name any missing fact that could reverse a decision.
 
 One incident can establish a need without showing how common it is.
 Count independent episodes separately from copies. For an unknown
