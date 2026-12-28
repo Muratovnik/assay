@@ -10,25 +10,34 @@ metadata:
 
 ## Decide eligibility before preparing material
 
-Check the current first-party rules for the author, their connection
-to the work, destination, section, format and action. Include community
-rules and restrictions on editing or translation. Keep the condition,
-source and date where known.
+Use current first-party rules for this author, their connection
+to the work, destination, section, format and action. Include
+editing and translation. Keep the source and date where known.
+Apply stated permissions directly. Ask only about a gap that
+could change the decision.
 
 For a single eligibility question give the decision, the rule and
 the fact that settles it. Stop. Finding other outlets is a separate task.
 
-Apply the rules separately to each action at each destination.
+For each destination start from the approved version, participants
+and timing. A change the venue allows can still need the author's
+approval. Mark that decision and who can make it. Keep the current
+plan until they do.
 
-- Exclude forbidden work. Disclosure cannot override a prohibition.
-  Hold an uncertain action and say what would settle permission.
-  Continue permitted work on facts and alternatives.
-- Complete requested, permitted preparation even when sending is off
-  limits. When the draft is missing, ask for it. Give the structure
-  you can prepare now if useful. Keep disclosures with the material.
-- Never send, publish, change listings or contact people without
-  authority. Never repackage prohibited text, solicit votes or invent
-  endorsements.
+- **Prepare.** Complete the permitted work now. Put required
+  disclosures inside the material. For a missing draft, give a
+  usable structure and ask for the original. For instance, an
+  outline could put the required credit before the reader's
+  problem, an example and its checkable result.
+- **Submit.** Check the prerequisites at submission. Distinguish an
+  eligible submission from permission to send it.
+- **Publish.** Check the conditions at release. A step blocked now
+  may still be possible by the target date.
+
+Hold only forbidden or uncertain acts. Say what would resolve an
+uncertainty. Disclosure cannot override a ban. Never repackage
+prohibited work, solicit votes or invent endorsements. Planning
+authorizes no contact, submission, listing change or publication.
 
 ## Choose a place and time
 
@@ -36,25 +45,33 @@ Identify who has the problem, where they look and the result that
 matters. Discovery, trust, a successful trial and substantive replies
 call for different evidence.
 
-For venue discovery, community fit, eligibility checks and submissions,
-use [publication channels](references/publication-channels.md). Compare
-like outcomes, quiet examples, effort and capacity to respond. For a
-ranking, put the result beside each choice. Use a distinguishing fact
-if names are missing. Say when to use the fallback. A clear historical
-lead can support a choice even when the next result is uncertain.
+For venue discovery, fit and submissions use
+[publication channels](references/publication-channels.md). Compare
+similar outcomes, quiet examples, effort and reply capacity. A
+historical lead can inform a decision without predicting the result.
 
-For timing, directories, search, reuse, coordination or follow-up, use
-[access and timing](references/access-and-timing.md). When maximizing
-coverage, compare eligible sequences by total distinct reach. Count
-people once, using known overlap. A ranking of individual outlets
-answers a separate question.
+For schedules, directories, search, reuse and follow-up use
+[access and timing](references/access-and-timing.md). Separate private
+review from public release. Exclusive review rules out concurrent
+consideration even if the other party agrees. Mark the start and
+end of public restrictions and fit private steps around them.
 
-For a schedule, show the feasible sequence. Keep private submission
-and public release separate. **Exclusive review rules out concurrent
-consideration** even if the other outlet permits it. For a public
-restriction, mark its start and end. Fit permitted private steps
-around it. Work backward from a deadline, allowing for the longest
-delay. Keep a fallback only if still open when needed.
+**For competing schedules or bundles, start with the comparison.**
+Give one row per viable option. A short equation suffices for
+a single comparison. Use a permitted calculator if available to
+compute eligibility, scores and the best qualifying value together.
+
+1. For fixed times retain dates and offsets on a common clock.
+   Work back from the deadline. Subtract all remaining delays.
+   Compare each fixed start with the latest allowed one. Keep
+   equality only where permitted. Never move a fixed start.
+2. On a short list check singles and all allowed combinations.
+   Exclude any that fail a budget, capacity or timing constraint.
+3. Score survivors by the requested measure. For reach count each
+   reader once. Check whether uncertain overlap changes the order.
+   Choose the row matching the feasible maximum or minimum. If
+   none qualify or several tie, say so. Give the choice once,
+   after the figures. Check a fallback for when it would be needed.
 
 - Preserve an article's own answer. For an event identify what changed,
   when and for whom. Keep relative times relative unless the facts
