@@ -7,6 +7,17 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.67.1](https://github.com/Muratovnik/assay/compare/v0.67.0...v0.67.1) (2026-12-28)
+
+### Bug Fixes
+
+* **audience-research:** Check whether the recipient can get the information directly before recommending a purchase. When comparing costs, distinguish the quantity needed for each job from the quantity the buyer must pay for. ([81feb9f](https://github.com/Muratovnik/assay/commit/81feb9fad24e5d750cc9360fccb7e624ca684b63))
+* **community-engagement:** Keep required disclosures inside the message people will copy. Separate public and private replies, and distinguish what a moderator must do now from decisions reserved for someone else. ([81feb9f](https://github.com/Muratovnik/assay/commit/81feb9fad24e5d750cc9360fccb7e624ca684b63))
+* **content-strategy:** For a single editorial priority, give the action and the reason. When correcting a material error, include a way to check copies already in use. ([bfa2f65](https://github.com/Muratovnik/assay/commit/bfa2f65a53aa7fbe15e839918753e07c067bb039))
+* **distribution-planning:** Check permission to prepare, submit and publish separately. Compare feasible schedules against the actual deadlines, budget and audience overlap. ([30feb23](https://github.com/Muratovnik/assay/commit/30feb23a5bd99bbde13450cf0a9ab39ab07c6339))
+* **impact-analysis:** Apply eligibility limits before rounding or ranking. Account for known groups when estimating a range, and check that the recommendation agrees with the figures throughout the answer. ([81feb9f](https://github.com/Muratovnik/assay/commit/81feb9fad24e5d750cc9360fccb7e624ca684b63))
+* **product-adoption:** Trace a handoff from the original assignment through the saved record, what the recipient saw and their first unaided action. A correct result can hide two errors that cancel out. ([81feb9f](https://github.com/Muratovnik/assay/commit/81feb9fad24e5d750cc9360fccb7e624ca684b63))
+
 ## [0.67.0](https://github.com/Muratovnik/assay/compare/v0.66.0...v0.67.0) (2026-12-27)
 
 ### Features
