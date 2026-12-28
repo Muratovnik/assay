@@ -3,7 +3,7 @@ name: evidence-research
 description: Investigate questions, compare options and check current facts, existing solutions or the evidence behind a claim. Use sources or supplied evidence to assess consequential claims, including how a product, tool or service behaves. Skip settled facts, simple summaries and routine implementation.
 license: MIT
 metadata:
-  assay-optional-skills: "audience-research code-change distribution-planning impact-analysis implementation-planning"
+  assay-optional-skills: "audience-research code-change critical-discussion distribution-planning impact-analysis implementation-planning"
 ---
 
 # Evidence research
@@ -94,6 +94,11 @@ calling sources contradictory. Preserve a material unresolved disagreement.
 Evidence absent from the examined scope is not proof that it does not exist.
 
 ## Deliver and bound the conclusion
+
+Before recommending an action, check which project decisions apply to it,
+including any choice you introduce. Use the
+[history check](../critical-discussion/SKILL.md#establish-the-discussion)
+when available. Reuse earlier checks that cover the same choice.
 
 Return to the original decision and its updates. Finish any answerable part
 that a narrower search left out. Check the user's constraints. Does the

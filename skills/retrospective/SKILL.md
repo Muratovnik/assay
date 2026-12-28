@@ -80,6 +80,13 @@ proposal.
 A paraphrase of an existing rule does not fix an execution failure. Without a
 trace of what was loaded and applied, the layer stays `unknown`.
 
+Check each material recommendation as first given, before any correction,
+against the decisions available at that point. Distinguish finding a record,
+reading it and applying it. Account for changed conditions or new evidence.
+If a decision still applied and should have changed the advice, count a miss
+even if the answer cited it. On direct instructions, check for needless
+searches too.
+
 ## Propose and let the user decide
 
 Write proposals by [proposals and tracking](references/proposals-and-tracking.md):

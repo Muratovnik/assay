@@ -20,14 +20,20 @@ project, documentation and available tools before asking: a question whose
 answer is in the workspace wastes the user's time. Scale the reading to the
 cost of the decision and say briefly when a broad examination is under way.
 
-Before forming a view on a choice, look for an earlier decision on it, also
+Before forming a view on a choice, look for an earlier decision on it, even
 when the question comes in passing, with no task behind it. Search where the
 project keeps decisions: decision records, the tracker with its closed items,
 memory, commit history. Search by the name of each option and of what it would
-change; the problem you suspect behind the question misses a decision filed
-under the option. When you find one, open with it: who decided, when, on what
-conditions, and what has changed since. It settles only the choice it covered
-and holds while its conditions do. When you find none, say where you looked.
+change. A search by symptom alone can miss a decision filed under the option.
+When a match could change the advice, read the decision and any later
+revisions. Open with who decided what, when, under which conditions and
+what has changed since. A decision settles only the choice it covered and
+holds while its conditions do. When you find none, say where you looked.
+
+If you introduce a new choice, check its history before recommending it.
+For example, comparing tools may lead you to propose a trial. The project
+may already have decided how to evaluate tools. Reuse what you have read,
+follow relevant leads from the first search and look up only what is missing.
 
 This is a discussion, not an assignment. It authorizes reading only;
 [implementation planning](../implementation-planning/SKILL.md) states the same
@@ -101,6 +107,11 @@ holds, do it"), finish the discussion first and then do only what was asked.
 Read only what the discussion needs. These are tools, not a checklist to run.
 
 ## Answer
+
+Check each material recommendation against the decisions that apply to it.
+If the advice conflicts with a standing decision, revise it or explain what
+new evidence warrants reopening the choice. If a decisive record is
+unavailable, qualify the advice that depends on it.
 
 A useful default shape is: **understood the need as / what was examined /
 main points, most consequential first / alternatives including doing nothing
