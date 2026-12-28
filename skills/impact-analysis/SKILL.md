@@ -74,20 +74,21 @@ Name the action, affected group and realistic alternative. Check entry,
 assignment and observation. Distinguish a case, association, prediction
 and causal estimate. Selection can explain a stable difference.
 
-For a rollout decision, answer both questions.
+For a rollout based on a trial, carry the comparison through to
+the decision. A table of observed results still leaves two questions.
 
-1. **How large could the effect be?** Give the estimate and a
-   plausible range over the observed period. Use the interval in
-   the reference for suitable independent proportions. Say whether
-   no gain or harm fits the data, or why the design prevents a bound.
-2. **Is that enough?** Apply the stated decision rule. Convert a
-   change in percentage points to extra outcomes by dividing by 100
-   and multiplying by the number of units to which that rate applies.
-   State any assumption about future coverage. Use the same calculation
-   for both ends of a range. At break-even, the value of the extra
-   outcomes equals all added costs. If prices are missing, give
-   the threshold in matching units and say which side favors the
-   change.
+1. **What range does the evidence support?** Give the estimated
+   difference and a plausible interval. Use the calculation in the
+   reference for suitable independent proportions. Say whether no
+   gain or harm fits the data, or why the design prevents a bound.
+2. **Where does the decision change?** Put the interval and the
+   required gain side by side. At break-even, the value of the
+   extra outcomes equals all added costs. Convert percentage points
+   to extra outcomes by dividing by 100 and multiplying by the
+   applicable volume. State any assumption about future coverage.
+   Use the same calculation at both ends. If prices are missing,
+   give the threshold in matching units and say which side favors
+   the change. Apply the actual decision rule.
 
 Test the strongest rival explanation. Vary a consequential definition,
 window, missing outcome or influential source. Say whether the decision

@@ -46,13 +46,15 @@ lead can support a choice even when the next result is uncertain.
 For timing, directories, search, reuse, coordination or follow-up, use
 [access and timing](references/access-and-timing.md). To maximize
 coverage, treat a combination as one option. Check all feasible
-subsets when the list is small. A costly single outlet can lose
-to two cheaper ones, and the two largest can share most readers.
+subsets when the list is small. The largest outlets may reach many
+of the same people.
 
-**For competing totals, open with a table like this.** Give the
-recommendation below it, using the best eligible row. Omit irrelevant
-columns. Count only new readers reached by the deadline. If overlap
-is unknown, check whether it could reverse the ranking.
+**Separate exclusions from the ranking.** State the blocking rule or
+missed deadline for any tempting option that cannot run. Leave it
+out of the totals. For competing totals, open the comparison with a
+table of eligible routes like this. Omit irrelevant columns. Count
+only new readers reached by the deadline. If overlap is unknown,
+check whether it could reverse the ranking.
 
 | Placement | Cost | Distinct readers |
 |---|---:|---:|
