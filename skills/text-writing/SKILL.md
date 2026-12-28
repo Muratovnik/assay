@@ -30,6 +30,10 @@ A short message needs no written plan or new file.
 
 Infer the mode. Requested shortening or translation retains material conditions.
 Examples of an author's writing supply style, not facts for a new subject.
+Use only samples the author chose. Look at how the author builds the kind of
+text requested, setting aside other people's words and automatic footers
+when inferring style. For a supplied profile or a choice among examples,
+see [author profile](references/author-profile.md).
 
 For a particular venue, check who may prepare what **before** drafting,
 editing or translating. If assistance is prohibited or a decisive condition
@@ -133,8 +137,7 @@ leaves delivery unknown.
 
 Read a reference only for the decision that needs it:
 [editorial core](references/editorial-core.md), [Russian](references/ru.md),
-[English](references/en.md), [Simplified Chinese](references/zh-cn.md),
-or a supplied [author profile](references/author-profile.md).
+[English](references/en.md) or [Simplified Chinese](references/zh-cn.md).
 Preserve identifiers, commands, addresses and link targets in every language
 unless the requested change covers them. Check destinations after editing labels.
 

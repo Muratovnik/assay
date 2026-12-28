@@ -195,3 +195,36 @@ is a grading exercise, separate from the published inputs and their scores.
 Independently replace Wednesday with Thursday throughout the valid message.
 That fails the date check even if the room and tone are right. In `09-C`
 the move really is from Wednesday to Thursday and the question is required.
+
+## Choosing examples for the same writer — 2026-12-28
+
+The earlier method at `957cd78` already asks for an appropriate voice and
+keeps sample facts out of the draft. It points to the profile when one is
+supplied. With mixed examples it leaves open how to separate the author's
+contribution from quoted material and how to choose between forms. The distinction
+between a post and a reply and the use of recurring moves draw on
+[Prosode's format guidance](https://github.com/jordan-gibbs/prosode/blob/642021fef66c4447943df80f1405cf5d41a28ba8/SKILL.md#L37-L47)
+and [its instructions for describing a voice](https://github.com/jordan-gibbs/prosode/blob/642021fef66c4447943df80f1405cf5d41a28ba8/engine/daytona_train_job.py#L760-L785).
+The examples here are fictional.
+
+Use the `author-samples` cases and rubric to check the choice in the text
+itself. The same facts support both of these solutions.
+
+- **VOICE01, post.** Диски по-прежнему принимаем только на стойке в часы
+  работы библиотеки. А книги с понедельника можно вернуть в любое время.
+  Ящик у входа.
+- **VOICE02, reply.** Книгу ночью? С понедельника можно. Ящик у входа
+  работает круглосуточно. Диски по-прежнему принимаем только на стойке
+  в часы работы библиотеки.
+
+Swap the drafts. Both still have the facts, but each misses the opening
+used by this writer for that form. A reply starting «Ночью — только книгу,
+и только с понедельника» also works with the box and desk details. Appending
+the site's automatic notice fails the authorship check in either form.
+
+For **VOICE03**, start with «Можно ночью вернуть книгу и диск?» as a quote
+and follow it with the short answer. Removing the question fails the brief.
+Adding «До субботы!» carries a meeting across from the single example.
+These are public grading controls. To assess practical value, compare
+the author's edits on new drafts of the same kind, keeping factual errors
+separate from matters of taste.

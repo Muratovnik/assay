@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "skill_name": "text-writing",
+  "cases": [
+    {
+      "id": "VOICE01",
+      "group": "VOICE-library",
+      "purpose": "challenge",
+      "source": "Original fictional library correspondence, 2026-12-28.",
+      "rationale": "The author leads standalone posts with what stays the same, even when the new option comes first in the notes.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "VOICE02",
+      "group": "VOICE-library",
+      "purpose": "challenge",
+      "source": "Original fictional library correspondence, 2026-12-28.",
+      "rationale": "Change only the requested form. The same writer leads replies with a decision tied to the question.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "VOICE03",
+      "group": "VOICE-library",
+      "purpose": "routine",
+      "source": "Original fictional library correspondence, 2026-12-28.",
+      "rationale": "The current brief requires a quote. A single sign-off about a past event supplies no standing rule.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}

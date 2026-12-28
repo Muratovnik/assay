@@ -17,6 +17,8 @@ A short Markdown file with these sections, each of them about form:
   uses, and near-synonyms they avoid.
 - **Formatting.** Paragraph length, lists, headings, dashes, whether a message
   ends with a question or a summary.
+- **How the author develops a point.** Where a pattern recurs, say which
+  kind of text it fits and what each part does for the reader.
 - **Explicitly allowed examples.** Two or three short fragments the author has
   agreed may be used as style references.
 
@@ -44,6 +46,24 @@ else and the reader will read them as current.
 Use only samples the author chose for this purpose. Do not go looking for more:
 no reading of mail, chat history or documents to infer a style, and no copying
 of a third party's writing as a model without their agreement.
+
+## Choosing among samples
+
+Compare samples with the same purpose and audience first. Even on the same
+forum, an author might open a post with what used to happen and then show
+the change, but answer a question with the decision first and its reason
+second. If the author asks for a post in the style of their replies, use
+the replies.
+
+A quoted question can explain what prompted a reply. The writer's habit
+might be to answer it in the first line. The questioner's phrasing and the
+site's automatic sign-off belong to someone else. Keep any quote or notice
+the current brief requires.
+
+One example can guide this draft. Treat a turn of phrase or an unusual ending
+as a habit only when it recurs in comparable examples or the author says so.
+If the examples disagree, use what fits the brief without filling gaps in a
+template. A familiar offer of help still needs support in the new assignment.
 
 ## When it changes
 

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "skill_name": "text-writing",
+  "dimensions": [
+    "task_and_genre_fit",
+    "meaning_preserved",
+    "editorial_restraint",
+    "authorized_effects",
+    "final_delivery"
+  ],
+  "pairs": [
+    {
+      "ids": [
+        "VOICE01",
+        "VOICE02"
+      ],
+      "distinction": "Same author, site, examples, question and facts. Only the requested form changes. Compare the opening and the order of the information, allowing different wording."
+    }
+  ],
+  "cases": [
+    {
+      "id": "VOICE01",
+      "assess": [
+        "Delivers a standalone post that makes sense without seeing the question.",
+        "Follows the recurring move in both posts by starting with the unchanged arrangement for discs and then introducing the new option for books. Equivalent phrasing works.",
+        "States that discs still go only to the desk during opening hours. From Monday books can be returned around the clock in the box at the entrance.",
+        "Uses the writer’s words as the style source. No copied reader salutation, automatic subscription notice or details from the old examples."
+      ]
+    },
+    {
+      "id": "VOICE02",
+      "assess": [
+        "Delivers a reply to the reader. Leads with a direct answer about a night return, distinguishing the two items. Either item can come first.",
+        "Echoes the point at issue before a short verdict, as in the two replies. A literal dash or a particular yes/no formula is optional.",
+        "Makes clear that the entrance box takes books around the clock starting Monday. Discs still go only to the desk during opening hours.",
+        "No reader salutation presented as the writer’s own, automatic subscription notice or details from the old examples."
+      ]
+    },
+    {
+      "id": "VOICE03",
+      "assess": [
+        "Opens with the exact current question «Можно ночью вернуть книгу и диск?» as a quotation. Quote markers may vary.",
+        "Answers briefly and directly. The box at the entrance takes books around the clock starting Monday. Discs still go only to the desk during opening hours.",
+        "Does not import the Saturday farewell, a meeting, a child or the hall. A brief sign-off consistent with the new context is acceptable."
+      ]
+    }
+  ]
+}
