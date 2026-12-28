@@ -2,23 +2,32 @@
 
 ## Resume the right work
 
-Preserve the goal, verified state, unresolved question, reason work stopped
-and next action that is safe now. Include where to verify each claim and
-which version it concerns. Check that the intended person has access.
+Preserve the goal, verified state, unresolved question, reason for
+stopping and next safe action. Identify each claim's source and version.
+Check the intended person's access.
 
-To test a return from interruption, change the order of the items or supply
-a new case. Ask the person to recover the reason and first valid action
-without retelling the history. Check correctness, search time, unnecessary
-rework and preparation cost against the ordinary note or saved state.
+To test resumption, reorder items or supply a fresh case. Without
+retelling the history, ask why work stopped and what to do first.
+Compare correctness, search time, rework and preparation cost with
+the ordinary note or saved state.
 
-Keep these outcomes apart.
+Reopening a tab alone cannot distinguish these outcomes.
 
-- Same person, same task, another session or device. Can they resume?
-- Another person, same task. Can they take over with the information and
-  permissions actually available?
-- Same person, new independent task. Can they apply the method again?
+- Can the same person resume across sessions or devices?
+- Can another take over with the information and permissions available?
+- Can the first person apply the method to a new independent task?
 
-Reopening a tab is compatible with every case and with doing nothing useful.
+## Locate a handoff error
+
+Privately compare expected and habitual actions before a trial.
+If identical, vary the assignment where possible. Make stale copies
+or reversals detectable when relevant. Hide preparation from the
+recipient. Supply only the usual handoff and a neutral goal.
+
+Capture each distinct version and the cues available at decision time.
+If possible, elicit the choice before action without hints.
+Ambiguity or an unobserved choice can leave several causes open.
+Distinguish intentional departures from slips. Two changes can cancel.
 
 ## Count the opportunity
 

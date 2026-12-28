@@ -10,84 +10,84 @@ metadata:
 
 ## Which outcome counts?
 
-For a count, give the qualifying cases and decisive evidence.
-Say how many **demonstrated** the outcome. Without complete
-observation, others may have succeeded too. A login alone does not
-establish use. A one-time need may end without a return.
+Count demonstrated successes, naming qualifying cases and evidence.
+For a simple share from supplied counts, give the requested fraction
+and percentage without a calculator. Incomplete observation can miss
+successes. Login alone cannot establish use. A one-time need may end
+without a return.
 
-For a comparison, fix the unit first. A team can complete a task even
-when different members do the work. For a return after success, link
-an earlier success and a distinct later task to the same unit. Use
-[continuation and repeat use](references/continuation.md) for learning,
-interruption, handoff and return.
+Fix the unit. Team members may share a task. For return after success,
+link distinct tasks to the same unit. For learning, interruption,
+handoff and return use
+[continuation and repeat use](references/continuation.md).
 
-For a rollout, start with the observed results for each route.
-Use the actual counts and eligible units with equal follow-up.
-Keep recent entrants pending. Where it matters, distinguish the
-share returning among starters from that in the full group.
-Reconcile any remainder with the original group.
+For rollout, start with observed counts per eligible group and route
+at equal follow-up. Keep recent entrants pending. Where relevant,
+distinguish return among starters from overall return. Reconcile
+remainders with the original group.
 
-Show the difference on the requested measure before applying a
-target or tradeoff. Which route leads? Was participation voluntary?
-Separate a lead from evidence of cause. Give the observed advantage
-that could justify another choice, or qualify the decision.
+Show the difference on the requested measure before applying a target
+or tradeoff. Pair any recommendation with the result supporting it.
+A different choice needs its own observed advantage or qualification.
+Check for self-selection. A lead alone cannot establish cause.
 
 ## Locate a barrier
 
-Trace who tried what and when, with which version, environment,
-input, permissions and help. A later report may describe earlier use.
-Distinguish a fresh installation, upgrade and preloaded demo. Where
-did progress stop between availability, discovery, access, setup,
-attempt, correct result and independent use? Give the last confirmed
-step and first observed obstacle. Keep reports, verified outcomes
-and unknowns distinct. Check whether the usual route already works.
-Consider access, safety, support and effort to switch. Someone may
-understand the change and still prefer the old route.
+Trace who tried what and when, including version, environment, input,
+permissions and help. A later report may describe earlier use.
+Distinguish fresh installs, upgrades and preloaded demos. Locate the
+last confirmed step and first observed obstacle from availability
+through discovery, access, setup, attempt, correct result and
+independent use. Separate reports, verified outcomes and unknowns.
+Check whether the usual route works. Access, safety, support or
+switching effort may justify keeping it even after learning the change.
 
 ## Design a trial or demonstration
 
-Use [first use and transfer](references/first-use.md). What must
-the person do, and who can tell whether it worked?
+Use [first use and transfer](references/first-use.md). Who can judge success?
 
-- **Can someone do it?** Give one realistic task on a route where
-  the required result can occur. A simulation suffices if it
-  reproduces everything the question tests. Stop at this check
-  unless a comparison or later use matters.
-- **Which route works better?** For independent first use, give the
-  same task to separate groups. Assign at random within experience
-  levels where feasible. Preserve the usual tools on the comparison
-  route. If everyone must try both, vary the order and use equivalent
-  cases with different answers. Where practice carries over,
-  the second attempt cannot show independent first use.
+- **Can someone do it?** Give one realistic, feasible task. Simulations
+  must reproduce what is tested. Stop unless comparing routes,
+  tracing a handoff or testing later use.
+- **Where did a handoff fail?** Compare each distinct step with its
+  input. Follow the assignment → saved record → received version
+  → unaided reading → first action. Check the outcome against the
+  assignment too. In a trial make habitual action the wrong choice.
+- **Which route works better?** For independent first use assign
+  separate groups the same task, randomizing within experience
+  levels where feasible. Preserve usual comparison tools. For
+  repeated participants vary order and use equivalent cases with
+  different answers. Practice effects preclude independent first use
+  on the second attempt.
 
-Give a safe start, the expected result and recovery from a likely
-mistake. Verify each route exposes the clues needed to act. Keep
-the scoring key private. To test unaided use before instruction,
-present a neutral task first. For transfer, use a fresh task after
-training. Record the result before outside help, including spoken
-hints. Count blocked starts in the whole group. For comparisons,
-also report elapsed time, assistance and who could start.
+Give a safe start, expected result and recovery from a likely mistake.
+Verify each route supplies necessary clues. Keep the key private.
+For unaided first use give a neutral task before instruction. For
+transfer give a fresh task after training. Record results before
+help, including spoken hints. Count blocked starts in the whole
+group. For comparisons report time, assistance and who could start.
 
 ## Decide whether to expand
 
-- For shared work, use the team section of
+- For shared work use the team section of
   [teams and payments](references/teams-and-payments.md). Can the team
   finish a real handoff without the demonstrator under its own permissions?
   Compare effort, access, support and safety. Preserve a working fallback.
-- For purchase, conversion or renewal, use the paid offer section.
-  Separate selection, payment and retained payment. Report conversion
-  among eligible and exposed accounts where known. Count only outcomes
-  in each group. Missing assignment leaves the assigned rate unknown.
-  Keep event dates separate from observation cutoffs. A charge alone
-  cannot establish use.
+- For purchase, conversion or renewal use the paid offer section.
+  Distinguish selection, payment and retained payment. Give conversion
+  within eligible and exposed groups using only each group's own
+  outcomes where known. Missing assignment leaves the assigned rate
+  unknown. Separate event dates from observation cutoffs. A charge
+  alone cannot establish use.
 
-For a recommendation, give the smallest worthwhile change, its evidence
+For recommendations, give the smallest worthwhile change, evidence
 and what would reverse it. Distinguish proposals from observations.
-Stop at a material privacy risk or a broken prerequisite.
+Stop for material privacy risks or broken prerequisites.
 
-Use only authorized environments, data and actions. Planning a trial grants
-no right to install software, change live state, track people, invite them
-or incur charges. Use a safe example or stop at the last verifiable step.
+Use only authorized environments, data and actions. Planning grants
+no right to install software, change live state, track people,
+invite them or incur charges. Use a safe example or stop at the last
+verifiable step.
 
 Use [technical writing](../technical-writing/SKILL.md) when the deliverable
 is a guide and [impact analysis](../impact-analysis/SKILL.md) for estimates

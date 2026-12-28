@@ -11,31 +11,36 @@ metadata:
 ## Decide what is permitted
 
 Read the request, relevant replies and latest correction. Before
-drafting, editing or translating, check the destination's rules and
-who may answer, decide or moderate. Withhold prohibited or unresolved
-work. Continue permitted parts such as a private assessment.
+drafting, editing or translating, check venue rules by action. Who
+may answer, decide or moderate? Withhold forbidden or unclear parts.
+Continue permitted work such as private assessment. Say who must
+act now and why. Reserve later decisions for the authorized person.
 
-For routine help give the simplest safe step and stop. Omit a product
-that the person does not need. If the step can appear to work while
-leaving the problem unsolved, say how to check the result.
+Write each permitted draft separately. This counts as writing help.
+If that help requires disclosure, **start the message itself with
+who helped and how** unless placement is prescribed. Follow required
+formats. Separately disclose relevant personal or commercial ties.
+Keep sender instructions outside.
+
+For routine help omit unneeded products. Give the simplest safe step,
+include a check if success can mislead, then stop.
 
 ## Respond to the actual need
 
-- **Question.** Say what happened, what was tried and which uncertainty
-  someone else can resolve. Welcome a contrary case. Avoid asking for
-  information already available.
-- **Contribution.** Thank the contributor and review what is ready
-  **as submitted**. Defer unrelated decisions. Leave new proposals
-  voluntary. Before asking for a revision, name the concrete blocker
-  and why the reviewer cannot resolve it. Without both, omit the
-  request, even an optional one. Acceptance and release come later.
+- **Question.** Say what happened, what was tried and what others
+  can clarify. Welcome contrary cases. Skip questions already answered.
+- **Contribution.** Thank contributors and review ready work
+  **as submitted**. Defer unrelated decisions. Keep new proposals voluntary.
+  Before requesting even optional revisions, name the concrete
+  blocker and why the reviewer cannot resolve it. Without both,
+  omit the request. Acceptance and release come later.
 - **Criticism.** Distinguish praise, reported action, failure and
   disputed inference. Accept supported corrections. Preserve contrary
-  evidence and changed positions. A referral, documented disagreement
-  or no reply may be appropriate.
+  evidence and changed positions. Consider referral, documented
+  disagreement or silence.
 - **Conduct.** Protect private details. Avoid public pile-ons and
-  requests for unsafe evidence. Report through a permitted route to
-  someone who can act. Criticism alone establishes no violation.
+  unsafe evidence requests. Report to someone authorized through a
+  permitted route. Criticism alone establishes no violation.
 
 For mixed feedback, support, corrections or moderation, use
 [replies and resolution](references/resolution.md). For contributors,
@@ -44,18 +49,17 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-**Could the recipient copy the draft as written?** When permission
-depends on disclosing writing help, put an accurate disclosure in the
-reply itself, for example “I used help to draft this reply.” Follow
-any prescribed format. Separately disclose a relevant personal or
-commercial connection. Never invent identity, experience, agreement
-or social proof. Do not seek votes or coordinate artificial support.
+Read each draft alone. Check disclosures, exact deadlines, conditions
+and next steps. Keep private facts out of public copy, even in
+paraphrase. Never report pending work as done or invent identity,
+experience, agreement or social proof. Never seek votes or coordinate
+artificial support.
 
 For unresolved work, name who can act without promising their time.
-For a defect acknowledge the latest result. Ask only for missing
-details needed to reproduce it safely. Check the change, availability
-to the affected person and a fresh result before calling it fixed.
-Thanks, silence and thread closure cannot prove resolution.
+For defects acknowledge the latest result. Ask only for missing
+details needed for safe reproduction. Before claiming resolution
+verify the change, availability to the affected person and a fresh
+result. Thanks, silence and closure cannot establish resolution.
 
 Drafting grants no authority to post, contact people, collect personal
 data, moderate or change a project. When available use
