@@ -26,8 +26,9 @@ For an open decision, work from the episode. Split audiences only
 when their barriers or the benefit you can offer differ.
 
 - Follow the work. Who needs the result, who handles the obstacle
-  today and who can approve the change? Distinguish access from
-  spending authority. Respect a refusal even if the reason is unknown.
+  today and who can approve the change? Someone who grants access
+  or declines a purchase may have no budget. Attribute only the
+  decisions each person actually made.
 - **Would the task still get done without the extra step?** When
   that step is the case for buying, try removing it. Could the person
   who needs the result get it at the source, with the permissions

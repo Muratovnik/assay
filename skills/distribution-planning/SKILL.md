@@ -44,15 +44,22 @@ if names are missing. Say when to use the fallback. A clear historical
 lead can support a choice even when the next result is uncertain.
 
 For timing, directories, search, reuse, coordination or follow-up, use
-[access and timing](references/access-and-timing.md). When maximizing
-coverage, **start the answer with the feasible combinations**. Show
-the cost if relevant and a sum for each, adding only new readers
-reached by the deadline. If overlap is unknown, check whether it
-could reverse the ranking. Give the choice once, below the sums.
+[access and timing](references/access-and-timing.md). To maximize
+coverage, treat a combination as one option. Check all feasible
+subsets when the list is small. A costly single outlet can lose
+to two cheaper ones, and the two largest can share most readers.
 
-> Morning alone reaches 500.
-> Evening plus weekend reaches 350 + (300 − 80 shared) = 570.
-> Choose evening plus weekend for 70 more readers.
+**For competing totals, open with a table like this.** Give the
+recommendation below it, using the best eligible row. Omit irrelevant
+columns. Count only new readers reached by the deadline. If overlap
+is unknown, check whether it could reverse the ranking.
+
+| Placement | Cost | Distinct readers |
+|---|---:|---:|
+| Morning | 25 | 500 |
+| Evening and weekend | 10 + 12 = 22 | 350 + 300 − 80 = 570 |
+
+At a budget of 25, choose evening and weekend for 70 more readers.
 
 For a schedule, show the feasible sequence. Keep private submission
 and public release separate. **Exclusive review rules out concurrent

@@ -19,6 +19,20 @@ For routine help give the simplest safe step and stop. Omit a product
 that the person does not need. If the step can appear to work while
 leaving the problem unsolved, say how to check the result.
 
+## Who can read each part?
+
+If several people need a response, give each a separately labelled
+message. Split groups when their consent differs. Address only the
+people the message fits.
+
+- **Public reply.** Build it from public or cleared facts alone.
+  Leave out even the existence of a private confirmation unless
+  authorized. Check each correction against the source. Keep counts
+  of different things separate unless the records connect them.
+- **Private handoff.** Include what this recipient needs to act.
+  A request ready to send is still unsent. Tell readers what they
+  can do now without promising another person's reply.
+
 ## Respond to the actual need
 
 - **Question.** Say what happened, what was tried and which uncertainty
@@ -44,15 +58,10 @@ invitations or sustained participation, use
 
 ## Deliver the reply or decision
 
-For a public reply and a handoff, write two separate pieces.
-Label each by audience. Include the evidence and request the person
-acting on it needs. Keep private details and confirmations with
-their authorized recipient, even when the outcome itself is public.
-
-Read each piece as its recipient would. Does it say someone acted,
-agreed or will follow up? Keep only supported commitments. Label
-copy intended for use after a step. Match the precise action to the
-role allowed to take it, naming the role if the writer's is unknown.
+Read the draft on its own. What confirms each claim that someone
+has acted? Match the exact act to the role allowed to perform it.
+Name the responsible role if the writer's authority is unknown.
+If the wording depends on a future step, say when to use it.
 
 When permission requires disclosure of writing help, put it in the
 reply itself, for example “I used help to draft this reply.” Follow

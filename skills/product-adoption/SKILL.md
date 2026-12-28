@@ -21,17 +21,26 @@ an earlier success and a distinct later task to the same unit. Use
 [continuation and repeat use](references/continuation.md) for learning,
 interruption, handoff and return.
 
-For a rollout, **start the answer with the qualifying results**.
-Keep recent entrants pending. Check that the parts add back to the
-original group. Compare routes over equal follow-up. Where it matters,
-distinguish the share returning among starters from that in the full
-group. Self-selection can explain a lead.
+## Apply a decision rule
 
-For a decision rule, show what passing requires in the same units as
-the observed result. Give the decision once, after the comparison.
+For a cutoff or a choice between routes, make the first line the
+**score on the requested outcome**. Finish that line before giving
+advice. Use the goal as the label. For example,
 
-> Required renewals at 75% of 40 contracts = 30.
-> Confirmed renewals = 30. The minimum is met exactly. Continue.
+> Repeat orders per week — store 36, website 50.
+> Keep the website for 14 more orders at the same weekly cost.
+
+Use a rate to compare outcomes per opportunity. If “more” could
+mean total or rate and the two disagree, give the choice for each.
+Check for self-selection before attributing a lead to the route.
+
+For a threshold, compare the eligible result directly with the
+required minimum or maximum. Respect equality. Count cases stated
+to meet the full condition. Keep recent entrants pending when equal
+follow-up is required. Do not let pending cases hold up a decision
+about the eligible group. Check that the parts add back to the whole.
+Distinguish returns among starters from returns in the full group
+where it matters.
 
 ## Locate a barrier
 

@@ -7,8 +7,6 @@ version, changes of position and any reply that already solved it. Separate
 the participant's words from your reading. When ambiguity would change
 the response, ask a narrow, safe question or carry both interpretations.
 Do not infer tone, intent or a person's experience from a reaction icon.
-Keep the units in a correction. For example, a count of visits and a
-count of tickets sold cannot identify how many buyers stayed home.
 
 Consider this fictional response to a scheduling guide.
 
@@ -28,14 +26,15 @@ workaround, a product defect, a misleading claim, a policy disagreement
 and a feature request. They may coexist. Explain a refusal and a viable
 alternative. Avoid promising a fix date or review that nobody has taken on.
 
-A volunteer can prepare a request to correct a community map.
+A volunteer can prepare two messages about a community map. Three
+visitors privately reported a missing gate. The volunteer checked
+the map and may share the reports with the editor.
 
-> **For visitors.** Thanks for spotting the missing entrance. Use
-> the side gate on Oak Street.
+> **For visitors.** The printed map omits the side gate. Use the
+> entrance on Oak Street.
 >
 > **For the editor.** Three visitors reported the omission. I checked
-> the printed map and the side gate is missing. Please add it to the
-> next printing.
+> the printed map. Please add the side gate to the next printing.
 
 “We've asked the editor” requires a sent request. “The map is fixed”
 requires checking the map visitors actually receive.
