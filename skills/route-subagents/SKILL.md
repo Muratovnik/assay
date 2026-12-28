@@ -86,9 +86,11 @@ fallback in this skill does not override that requirement.
 Read owner instructions and target state first. Give the outcome, sourced
 premises, revision, minimum read scope, write ownership, dependencies and
 exclusions. Preserve each distinct outcome's check through handoff.
-Put the decision that cannot wait in the packet, with its source. For long
-reads check the actual returned sections and recover only gaps. If a gap
-persists, change the slice or delivery method before continuing.
+Put the decision that cannot wait in the packet, with its source. For a review
+of advice, include prior decisions that could change the recommendation, even
+those the draft omits. For long reads check the actual returned sections and
+recover only gaps. If a gap persists, change the slice or delivery method
+before continuing.
 Ask for source locations for independent observations, including limits on
 successful results. A worker returns anything outside its ownership to the primary.
 Name the skills the work needs, and for one outside Assay the absolute path of

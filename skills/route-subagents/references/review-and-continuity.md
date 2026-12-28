@@ -43,12 +43,11 @@ These are subject verdicts, separate from whether the review assignment complete
 
 ## Preflight the review assignment
 
-For a review of advice, include prior decisions that could change the
-recommendation, even those the draft omits. Give the reviewer the source,
-scope, conditions and any later revision. Include the relevant passages
-when the reviewer cannot open the records. Ask the reviewer to check
-whether the recommendation follows under those conditions and to flag
-missing evidence. A search result alone cannot establish what was decided.
+For each prior decision that could change the advice, give the reviewer
+its source, scope, conditions and any later revision. Include the relevant
+passages when the reviewer cannot open the records. Ask the reviewer to
+check whether the recommendation follows under those conditions and to
+flag missing evidence. A search result alone cannot establish what was decided.
 
 For `evidence-reviewer`, put the review inputs in the packet before launching it,
 in either client. Check the content before sending it. The reviewer reads
