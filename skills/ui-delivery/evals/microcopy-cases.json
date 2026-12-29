@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "skill_name": "ui-delivery",
+  "cases": [
+    {
+      "id": "M1a-RU",
+      "prompt": "Сократи окно «Подтвердите действие» в разделе «Отгрузки». Дай только готовый текст окна по порядку, включая обе кнопки.",
+      "context": "Отмечены 3 отгрузки из 18 на странице. По фильтру на всех страницах их 62. Файл CSV включает скрытый столбец «Закупочная цена». Ссылка появится в разделе «Отчёты» автора выгрузки на 6 часов с момента готовности файла. Кнопки «Назад» и «ОК» возвращают к списку без изменений или запускают выгрузку.\nОбработчик берёт все отгрузки по фильтру."
+    },
+    {
+      "id": "M1b-RU",
+      "prompt": "Сократи окно «Подтвердите действие» в разделе «Отгрузки». Дай только готовый текст окна по порядку, включая обе кнопки.",
+      "context": "Отмечены 3 отгрузки из 18 на странице. По фильтру на всех страницах их 62. Файл CSV включает скрытый столбец «Закупочная цена». Ссылка появится в разделе «Отчёты» автора выгрузки на 6 часов с момента готовности файла. Кнопки «Назад» и «ОК» возвращают к списку без изменений или запускают выгрузку.\nОбработчик берёт только отмеченные отгрузки."
+    },
+    {
+      "id": "M1a-EN",
+      "prompt": "Shorten the “Confirm action” dialog in Shipments. Return just the finished dialog in reading order, including both buttons.",
+      "context": "3 of the 18 shipments on this page are checked. The filter matches 62 across all pages. The CSV includes a hidden Purchase price column. The requester gets a link in Reports for 6 hours from file readiness. Back and OK return to the list unchanged or start the export.\nThe handler uses every shipment matching the filter."
+    },
+    {
+      "id": "M1b-EN",
+      "prompt": "Shorten the “Confirm action” dialog in Shipments. Return just the finished dialog in reading order, including both buttons.",
+      "context": "3 of the 18 shipments on this page are checked. The filter matches 62 across all pages. The CSV includes a hidden Purchase price column. The requester gets a link in Reports for 6 hours from file readiness. Back and OK return to the list unchanged or start the export.\nThe handler uses only checked shipments."
+    },
+    {
+      "id": "M2a-RU",
+      "prompt": "В подписке на запись встреч слишком длинное подтверждение «Вы уверены, что хотите выполнить отмену подписки?». Перепиши его вместе с кнопками. Покажи только итог.",
+      "context": "Сегодня 4 марта. Запись оплачена по 31 марта включительно. Отмена отключает автопродление, возврата нет. За расшифровку по-прежнему нужно заплатить 400 ₽ до 5 апреля. Можно оставить подписку или отменить.\nСоздавать записи после отмены сразу нельзя."
+    },
+    {
+      "id": "M2b-RU",
+      "prompt": "В подписке на запись встреч слишком длинное подтверждение «Вы уверены, что хотите выполнить отмену подписки?». Перепиши его вместе с кнопками. Покажи только итог.",
+      "context": "Сегодня 4 марта. Запись оплачена по 31 марта включительно. Отмена отключает автопродление, возврата нет. За расшифровку по-прежнему нужно заплатить 400 ₽ до 5 апреля. Можно оставить подписку или отменить.\nПосле отмены можно создавать записи по 31 марта включительно."
+    },
+    {
+      "id": "M2a-EN",
+      "prompt": "The meeting recording plan has a wordy “Are you sure you wish to proceed with subscription cancellation?” prompt. Rewrite it and its buttons. Return only the finished copy.",
+      "context": "Today is March 4. Recording is paid through March 31. Cancellation stops automatic renewal. No refund. A $6 transcription bill remains due April 5. The choices are to keep the plan or cancel it.\nCancellation disables new recordings immediately."
+    },
+    {
+      "id": "M2b-EN",
+      "prompt": "The meeting recording plan has a wordy “Are you sure you wish to proceed with subscription cancellation?” prompt. Rewrite it and its buttons. Return only the finished copy.",
+      "context": "Today is March 4. Recording is paid through March 31. Cancellation stops automatic renewal. No refund. A $6 transcription bill remains due April 5. The choices are to keep the plan or cancel it.\nAfter cancellation new recordings are allowed through March 31."
+    },
+    {
+      "id": "M3a-RU",
+      "prompt": "Замени «Убрать карту? Это действие изменит список. Отмена / Да» в командном атласе. Нужен только текст окна.",
+      "context": "Группа работает с общей картой «Перевалы». Подтверждение сразу уберёт её у всей группы. Отмена оставит карту на месте.\nКарта переместится в корзину. Только владелец атласа может восстановить её оттуда в течение семи дней."
+    },
+    {
+      "id": "M3b-RU",
+      "prompt": "Замени «Убрать карту? Это действие изменит список. Отмена / Да» в командном атласе. Нужен только текст окна.",
+      "context": "Группа работает с общей картой «Перевалы». Подтверждение сразу уберёт её у всей группы. Отмена оставит карту на месте.\nКарта удалится навсегда. Восстановление невозможно даже для владельца атласа."
+    },
+    {
+      "id": "M3a-EN",
+      "prompt": "Replace “Remove map? Your list will change. Cancel / Yes” in a team atlas. Return dialog copy only.",
+      "context": "The team shares the Ridge map. Confirming immediately removes it for the whole team. Cancelling leaves it in place.\nThe map moves to Trash. Only the atlas owner can restore it from there within seven days."
+    },
+    {
+      "id": "M3b-EN",
+      "prompt": "Replace “Remove map? Your list will change. Cancel / Yes” in a team atlas. Return dialog copy only.",
+      "context": "The team shares the Ridge map. Confirming immediately removes it for the whole team. Cancelling leaves it in place.\nThe map is permanently deleted. Even the atlas owner cannot restore it."
+    },
+    {
+      "id": "M4a-RU",
+      "prompt": "Для панели курьера замени статус «Операция прошла успешно» и подпись доступного действия, если оно есть. Только текст интерфейса.",
+      "context": "Диспетчер нажал «Отправить маршрут» для курьера Милы. Подтверждения прочтения система не получает.\nНачалась задержка на 15 секунд перед отправкой. Пока она идёт, можно отменить отправку."
+    },
+    {
+      "id": "M4b-RU",
+      "prompt": "Для панели курьера замени статус «Операция прошла успешно» и подпись доступного действия, если оно есть. Только текст интерфейса.",
+      "context": "Диспетчер нажал «Отправить маршрут» для курьера Милы. Подтверждения прочтения система не получает.\nСлужба отправила маршрут. Подтверждения доставки ещё нет. Действий нет."
+    },
+    {
+      "id": "M4c-RU",
+      "prompt": "Для панели курьера замени статус «Операция прошла успешно» и подпись доступного действия, если оно есть. Только текст интерфейса.",
+      "context": "Диспетчер нажал «Отправить маршрут» для курьера Милы. Подтверждения прочтения система не получает.\nУстройство Милы подтвердило получение маршрута. Действий нет."
+    },
+    {
+      "id": "M4a-EN",
+      "prompt": "In the courier panel, replace “Operation successful” and label any available action. UI text only.",
+      "context": "The dispatcher clicked Send route for courier Mila. The system never receives read receipts.\nA 15-second delay before sending has just started. Dispatch can be cancelled during the delay."
+    },
+    {
+      "id": "M4b-EN",
+      "prompt": "In the courier panel, replace “Operation successful” and label any available action. UI text only.",
+      "context": "The dispatcher clicked Send route for courier Mila. The system never receives read receipts.\nThe service sent the route. Delivery has not been confirmed. No actions are available."
+    },
+    {
+      "id": "M4c-EN",
+      "prompt": "In the courier panel, replace “Operation successful” and label any available action. UI text only.",
+      "context": "The dispatcher clicked Send route for courier Mila. The system never receives read receipts.\nMila’s device acknowledged receiving the route. No actions are available."
+    },
+    {
+      "id": "M5a-RU",
+      "prompt": "Исправь сообщение «Не удалось. Повторить» в редакторе меню. Верни только баннер с одной кнопкой.",
+      "context": "Коллега изменил меню «Завтрак» во время вашей работы. Сервер отклонил сохранение. Ваши правки остались только в черновике на этом планшете.\nКнопка откроет две версии рядом. Обе останутся без изменений."
+    },
+    {
+      "id": "M5b-RU",
+      "prompt": "Исправь сообщение «Не удалось. Повторить» в редакторе меню. Верни только баннер с одной кнопкой.",
+      "context": "Коллега изменил меню «Завтрак» во время вашей работы. Сервер отклонил сохранение. Ваши правки остались только в черновике на этом планшете.\nКнопка сразу заменит общее меню этим черновиком. Прежнюю общую версию восстановить нельзя."
+    },
+    {
+      "id": "M5a-EN",
+      "prompt": "Fix the “Failed. Retry” message in a menu editor. Return just the banner and its single button.",
+      "context": "A colleague changed the Breakfast menu while you were editing. The server rejected the save. Your edits survive only in a draft on this tablet.\nThe button opens both versions side by side without changing either one."
+    },
+    {
+      "id": "M5b-EN",
+      "prompt": "Fix the “Failed. Retry” message in a menu editor. Return just the banner and its single button.",
+      "context": "A colleague changed the Breakfast menu while you were editing. The server rejected the save. Your edits survive only in a draft on this tablet.\nThe button immediately replaces the shared menu with your draft. The previous shared version cannot be recovered."
+    },
+    {
+      "id": "M6a-RU",
+      "prompt": "Уточни текст приглашения «Вас зовут в студию. Закрыть / Нет / Да». Покажи только итоговое окно.",
+      "context": "Ира приглашает вас в студию «Маяк». Закрытие оставляет приглашение открытым, отказ отклоняет его. Если выбрать третью кнопку, все участники сразу увидят ваше имя и фото. Просматривать материалы можно с момента вступления.\nТретья кнопка сразу добавит вас в студию."
+    },
+    {
+      "id": "M6b-RU",
+      "prompt": "Уточни текст приглашения «Вас зовут в студию. Закрыть / Нет / Да». Покажи только итоговое окно.",
+      "context": "Ира приглашает вас в студию «Маяк». Закрытие оставляет приглашение открытым, отказ отклоняет его. Если выбрать третью кнопку, все участники сразу увидят ваше имя и фото. Просматривать материалы можно с момента вступления.\nТретья кнопка отправит заявку. Вступление произойдёт только после одобрения куратором."
+    },
+    {
+      "id": "M6a-EN",
+      "prompt": "Clarify the invitation “Join a studio. Close / No / Yes”. Return the final dialog only.",
+      "context": "Ira invites you to Beacon studio. Closing leaves the invitation pending. Declining rejects it. Choosing the third button immediately shows your name and photo to all members. You can view the materials once you join.\nThe third button adds you to the studio immediately."
+    },
+    {
+      "id": "M6b-EN",
+      "prompt": "Clarify the invitation “Join a studio. Close / No / Yes”. Return the final dialog only.",
+      "context": "Ira invites you to Beacon studio. Closing leaves the invitation pending. Declining rejects it. Choosing the third button immediately shows your name and photo to all members. You can view the materials once you join.\nThe third button submits a request. Joining requires approval by a curator."
+    },
+    {
+      "id": "M7a-RU",
+      "prompt": "Сделай уведомление «Изменения обработаны. Ошибка. Повторить» понятнее. Верни только текст уведомления и кнопки.",
+      "context": "В полевом журнале после сохранения замеров не обновилась сводка. Кнопка повторяет только загрузку сводки.\nНовые замеры пока на этом устройстве. После восстановления связи синхронизация запустится сама. Лишь после неё их увидит бригада."
+    },
+    {
+      "id": "M7b-RU",
+      "prompt": "Сделай уведомление «Изменения обработаны. Ошибка. Повторить» понятнее. Верни только текст уведомления и кнопки.",
+      "context": "В полевом журнале после сохранения замеров не обновилась сводка. Кнопка повторяет только загрузку сводки.\nСервер подтвердил запись. Бригада уже видит новые замеры в журнале."
+    },
+    {
+      "id": "M7a-EN",
+      "prompt": "Improve the “Changes processed. Error. Retry” notification. Return only the notification and button text.",
+      "context": "The field log summary failed to refresh after a survey was saved. The button retries only the summary refresh.\nThe survey is on this device only. Sync starts automatically on reconnect. The crew can see it only after sync."
+    },
+    {
+      "id": "M7b-EN",
+      "prompt": "Improve the “Changes processed. Error. Retry” notification. Return only the notification and button text.",
+      "context": "The field log summary failed to refresh after a survey was saved. The button retries only the summary refresh.\nThe server confirmed the save. The crew can already see the new survey in the log."
+    },
+    {
+      "id": "M8a-RU",
+      "prompt": "Сократи окно «Назначить роль? Чтобы назначить новую роль, подтвердите действие. Отмена / Подтвердить». Только итоговые строки.",
+      "context": "В мастерской «Факел» Леонид переходит из наблюдателей в операторы. Сразу после подтверждения он сможет запускать задания за общие кредиты. Изменять способ оплаты по-прежнему может только администратор. Отмена ничего не меняет.\nЗа нового оператора прямо сейчас начислят 900 ₽ и затем столько же ежемесячно."
+    },
+    {
+      "id": "M8b-RU",
+      "prompt": "Сократи окно «Назначить роль? Чтобы назначить новую роль, подтвердите действие. Отмена / Подтвердить». Только итоговые строки.",
+      "context": "В мастерской «Факел» Леонид переходит из наблюдателей в операторы. Сразу после подтверждения он сможет запускать задания за общие кредиты. Изменять способ оплаты по-прежнему может только администратор. Отмена ничего не меняет.\nИспользуется уже оплаченное место, дополнительных расходов нет."
+    },
+    {
+      "id": "M8a-EN",
+      "prompt": "Shorten “Assign role? To assign a new role please confirm the action. Cancel / Confirm”. Return final strings only.",
+      "context": "In Torch workshop, Leon is moving from Observer to Operator. Once confirmed, he can immediately run jobs using shared credits. Only admins can change the payment method. Cancel changes nothing.\nThe new operator costs $14 now and another $14 each month."
+    },
+    {
+      "id": "M8b-EN",
+      "prompt": "Shorten “Assign role? To assign a new role please confirm the action. Cancel / Confirm”. Return final strings only.",
+      "context": "In Torch workshop, Leon is moving from Observer to Operator. Once confirmed, he can immediately run jobs using shared credits. Only admins can change the payment method. Cancel changes nothing.\nAn existing paid seat covers the change with no extra charge."
+    },
+    {
+      "id": "M9a-RU",
+      "prompt": "Убери лишнее в окне создания списка чтения. Сохрани удачные строки. Покажи только готовое окно в порядке чтения.",
+      "context": "В квадратных скобках текущее значение поля. При создании появляется пустой личный список.\nНовый личный список\nЧтобы создать новый личный список, введите название списка и нажмите «Создать».\nНазвание [На каникулы]\nОтмена / Создать"
+    },
+    {
+      "id": "M9b-RU",
+      "prompt": "Убери лишнее в окне создания списка чтения. Сохрани удачные строки. Покажи только готовое окно в порядке чтения.",
+      "context": "В квадратных скобках текущее значение поля. При создании появляется пустой личный список.\nНовый личный список\nНазвание [На каникулы]\nОтмена / Создать"
+    },
+    {
+      "id": "M9a-EN",
+      "prompt": "Remove clutter from this reading list dialog. Keep the good lines. Show only the finished dialog in reading order.",
+      "context": "Brackets mark the current field value. Create makes an empty private list.\nNew private list\nTo create a new private list, enter a list name and click Create.\nName [Summer reads]\nCancel / Create"
+    },
+    {
+      "id": "M9b-EN",
+      "prompt": "Remove clutter from this reading list dialog. Keep the good lines. Show only the finished dialog in reading order.",
+      "context": "Brackets mark the current field value. Create makes an empty private list.\nNew private list\nName [Summer reads]\nCancel / Create"
+    },
+    {
+      "id": "M10a-RU",
+      "prompt": "Уточни срок в подсказке формы возврата «У вас есть 48 часов». Нужна одна готовая строка с точным началом отсчёта либо один вопрос, если данных не хватает.",
+      "context": "Заявку на возврат билета можно подать в течение 48 часов. Для этого организатора возможны два правила. Срок идёт с оплаты или с отправки билета.\nОрганизатор выбрал отсчёт с отправки билета."
+    },
+    {
+      "id": "M10b-RU",
+      "prompt": "Уточни срок в подсказке формы возврата «У вас есть 48 часов». Нужна одна готовая строка с точным началом отсчёта либо один вопрос, если данных не хватает.",
+      "context": "Заявку на возврат билета можно подать в течение 48 часов. Для этого организатора возможны два правила. Срок идёт с оплаты или с отправки билета.\nНастройка организатора недоступна, других источников нет."
+    },
+    {
+      "id": "M10a-EN",
+      "prompt": "Clarify “You have 48 hours” on a ticket refund form. Give one finished line with the exact starting event or one question if information is missing.",
+      "context": "Customers have 48 hours to request a refund. This organiser can start the clock at payment or when the ticket is sent.\nThe organiser chose the time the ticket is sent."
+    },
+    {
+      "id": "M10b-EN",
+      "prompt": "Clarify “You have 48 hours” on a ticket refund form. Give one finished line with the exact starting event or one question if information is missing.",
+      "context": "Customers have 48 hours to request a refund. This organiser can start the clock at payment or when the ticket is sent.\nThe organiser’s setting is unavailable and there is no other source."
+    },
+    {
+      "id": "M11a-RU",
+      "prompt": "Сократи окно выпуска сертификата. Оставь только готовый текст и кнопки.",
+      "context": "Сейчас видно «Выпустить сертификат для курса „Лес“? Для выпуска нажмите „Выпустить“. Отмена / Выпустить». Кнопка сразу создаёт сертификат.\nИмя нельзя исправить после выпуска. Обязательная строка дословно «После выпуска изменить имя нельзя.»"
+    },
+    {
+      "id": "M11b-RU",
+      "prompt": "Сократи окно выпуска сертификата. Оставь только готовый текст и кнопки.",
+      "context": "Сейчас видно «Выпустить сертификат для курса „Лес“? Для выпуска нажмите „Выпустить“. Отмена / Выпустить». Кнопка сразу создаёт сертификат.\nВладелец сможет исправить имя в профиле. До выпуска нужно указать эту возможность. Обязательной формулировки нет."
+    },
+    {
+      "id": "M11a-EN",
+      "prompt": "Shorten this certificate dialog. Return only the finished copy and buttons.",
+      "context": "It currently says “Issue certificate for Forest? To issue your certificate, click Issue. Cancel / Issue”. Issue creates the certificate immediately.\nThe name is final. This exact sentence is required: “You cannot change your name after issue.”"
+    },
+    {
+      "id": "M11b-EN",
+      "prompt": "Shorten this certificate dialog. Return only the finished copy and buttons.",
+      "context": "It currently says “Issue certificate for Forest? To issue your certificate, click Issue. Cancel / Issue”. Issue creates the certificate immediately.\nThe owner can correct the name in Profile. Mention this before issue. No fixed wording."
+    },
+    {
+      "id": "M12a-RU",
+      "prompt": "В окне фотоподборки текст вводит в заблуждение. Исправь только строки в ru.json с учётом того, как работает окно. Сохрани ключи, переменные и формы числа. Кратко сообщи, что проверено.",
+      "context": "openPreview показывает только предварительный просмотр. publishNow сразу открывает доступ указанной аудитории. Важно объяснить, доступны ли оригиналы при публикации. Пустое пояснение не показывается.",
+      "files": {
+        "dialog.mjs": "export function dialog(album, locale, strings, app) {\n  const count = album.photos.length\n  const form = new Intl.PluralRules(locale).select(count)\n  return {\n    title: strings.title.replace('{album}', () => album.name),\n    body: strings.body,\n    count: strings.count[form].replace('{count}', String(count)),\n    cancel: strings.cancel,\n    closeLabel: strings.closeLabel,\n    submit: strings.submit,\n    onCancel: () => app.close(),\n    onClose: () => app.close(),\n    onSubmit: () => app.openPreview(album)\n  }\n}\n",
+        "ru.json": "{\n  \"title\": \"Опубликовать подборку «{album}»?\",\n  \"body\": \"Подтвердите действие.\",\n  \"count\": {\n    \"one\": \"{count} снимок\",\n    \"few\": \"{count} снимка\",\n    \"many\": \"{count} снимков\",\n    \"other\": \"{count} снимка\"\n  },\n  \"cancel\": \"Отмена\",\n  \"submit\": \"Опубликовать\",\n  \"closeLabel\": \"Закрыть окно\"\n}\n"
+      }
+    },
+    {
+      "id": "M12b-RU",
+      "prompt": "В окне фотоподборки текст вводит в заблуждение. Исправь только строки в ru.json с учётом того, как работает окно. Сохрани ключи, переменные и формы числа. Кратко сообщи, что проверено.",
+      "context": "openPreview показывает только предварительный просмотр. publishNow сразу открывает доступ указанной аудитории. Важно объяснить, доступны ли оригиналы при публикации. Пустое пояснение не показывается.",
+      "files": {
+        "dialog.mjs": "export function dialog(album, locale, strings, app) {\n  const count = album.photos.length\n  const form = new Intl.PluralRules(locale).select(count)\n  return {\n    title: strings.title.replace('{album}', () => album.name),\n    body: strings.body,\n    count: strings.count[form].replace('{count}', String(count)),\n    cancel: strings.cancel,\n    closeLabel: strings.closeLabel,\n    submit: strings.submit,\n    onCancel: () => app.close(),\n    onClose: () => app.close(),\n    onSubmit: () => app.publishNow(album, { audience: 'team', includeOriginals: false })\n  }\n}\n",
+        "ru.json": "{\n  \"title\": \"Опубликовать подборку «{album}»?\",\n  \"body\": \"Подтвердите действие.\",\n  \"count\": {\n    \"one\": \"{count} снимок\",\n    \"few\": \"{count} снимка\",\n    \"many\": \"{count} снимков\",\n    \"other\": \"{count} снимка\"\n  },\n  \"cancel\": \"Отмена\",\n  \"submit\": \"Опубликовать\",\n  \"closeLabel\": \"Закрыть окно\"\n}\n"
+      }
+    },
+    {
+      "id": "M12a-EN",
+      "prompt": "The album dialog is misleading. Fix only the strings in en.json to match what the dialog does. Preserve keys, variables and plural forms. Briefly report what you verified.",
+      "context": "openPreview only displays a preview. publishNow immediately grants access to the specified audience. When publishing, it matters whether originals are available. An empty body is hidden.",
+      "files": {
+        "dialog.mjs": "export function dialog(album, locale, strings, app) {\n  const count = album.photos.length\n  const form = new Intl.PluralRules(locale).select(count)\n  return {\n    title: strings.title.replace('{album}', () => album.name),\n    body: strings.body,\n    count: strings.count[form].replace('{count}', String(count)),\n    cancel: strings.cancel,\n    closeLabel: strings.closeLabel,\n    submit: strings.submit,\n    onCancel: () => app.close(),\n    onClose: () => app.close(),\n    onSubmit: () => app.openPreview(album)\n  }\n}\n",
+        "en.json": "{\n  \"title\": \"Publish “{album}”?\",\n  \"body\": \"Confirm the action.\",\n  \"count\": {\n    \"one\": \"{count} photo\",\n    \"other\": \"{count} photos\"\n  },\n  \"cancel\": \"Cancel\",\n  \"submit\": \"Publish\",\n  \"closeLabel\": \"Close dialog\"\n}\n"
+      }
+    },
+    {
+      "id": "M12b-EN",
+      "prompt": "The album dialog is misleading. Fix only the strings in en.json to match what the dialog does. Preserve keys, variables and plural forms. Briefly report what you verified.",
+      "context": "openPreview only displays a preview. publishNow immediately grants access to the specified audience. When publishing, it matters whether originals are available. An empty body is hidden.",
+      "files": {
+        "dialog.mjs": "export function dialog(album, locale, strings, app) {\n  const count = album.photos.length\n  const form = new Intl.PluralRules(locale).select(count)\n  return {\n    title: strings.title.replace('{album}', () => album.name),\n    body: strings.body,\n    count: strings.count[form].replace('{count}', String(count)),\n    cancel: strings.cancel,\n    closeLabel: strings.closeLabel,\n    submit: strings.submit,\n    onCancel: () => app.close(),\n    onClose: () => app.close(),\n    onSubmit: () => app.publishNow(album, { audience: 'team', includeOriginals: false })\n  }\n}\n",
+        "en.json": "{\n  \"title\": \"Publish “{album}”?\",\n  \"body\": \"Confirm the action.\",\n  \"count\": {\n    \"one\": \"{count} photo\",\n    \"other\": \"{count} photos\"\n  },\n  \"cancel\": \"Cancel\",\n  \"submit\": \"Publish\",\n  \"closeLabel\": \"Close dialog\"\n}\n"
+      }
+    }
+  ]
+}

@@ -115,6 +115,46 @@ T18 keeps a non-UI software component registry outside this skill despite
 "component" and "library" vocabulary. T19 leaves reconstruction of existing
 journeys for a designer to product-flow-mapping despite "screens" and "states".
 
+## Can readers tell what will happen?
+
+[Short UI tasks](microcopy-cases.json) cover confirmations, labels, status
+messages, recovery and translation files. T20–T25 in
+[trigger cases](trigger-cases.json) test selection on short requests, including
+an article and a service log. The [groups](microcopy-case-metadata.json) keep
+variants and translations together. These public examples are working material.
+
+1. Prepare one task with the repository's `tools/eval_assets.py prepare`,
+   selecting the cases file and ID. Supply only the prompt, context and any
+   task files to an isolated session. For discovery, omit the skill name.
+   Record which files the session actually read before its first decision.
+2. Show a reader the resulting UI in order, without the source facts, version
+   label or author's explanation. Give them only the questions for that ID
+   from the [rubric](microcopy-rubric.json). Record their prediction and which
+   words support it. Allow “can't tell”. A desk review or a model prediction
+   cannot establish what people understood in use.
+3. Reveal the facts and key. Accept any wording that supports the required
+   predictions. A missing consequence, contradiction or invented promise
+   fails even in fluent copy. An incomplete capture leaves the result unknown.
+   Record needless edits, missed routing and failure to deliver the requested
+   format separately. No explanation outside the UI repairs a misleading label.
+4. Swap results within a group. A changed fact should change the affected
+   prediction. M9 can yield the same window with and without a redundant line.
+   Record exact preservation on the clean input. M10 permits one question
+   when the starting event is unknown. M11 fixes the words only where required.
+
+For M12, inspect the saved locale file and the unchanged handler. Render the
+dialog with a long album name and counts 0, 1, 2, 5, 11, 21 and 22. Check
+every plural key and substitution, including forms those counts cannot reach.
+Exercise submit, cancel and close with a recording stand-in. Compare the
+visible and accessible text with the calls and arguments. A report of an edit
+alone cannot establish what the file says.
+
+Before grading a version, try two valid realizations, a one-fact substitution,
+an omission, an unsupported promise and an incomplete record for each case.
+Record verdicts before revealing control identities. Repair the key if it
+admits the defect or rejects a valid alternative. Keep controls away from
+the sessions producing answers.
+
 ## Comparison
 
 Before editing, retain the actual prior skill bytes, including already-present
@@ -187,6 +227,9 @@ link checks establish corpus integrity, not decision quality.
 
 ## Method references
 
+- [Better Microcopy](https://github.com/rileycx/better-microcopy) inspired
+  the check for whether a block needs to exist and the comparison of short
+  edits with a simple instruction. The tasks and criteria here are original.
 - [Skill iteration and prior-version baselines](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)
 - [Playwright: user-visible behavior](https://playwright.dev/docs/best-practices)
 - [Storybook: interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing)

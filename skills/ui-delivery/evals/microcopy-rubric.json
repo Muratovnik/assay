@@ -1,0 +1,454 @@
+{
+  "schema_version": 1,
+  "skill_name": "ui-delivery",
+  "common": {
+    "reader": "Give the reader the starting situation and the finished screen, including retained controls. Withhold the product rules, sibling answer, expected outcomes and version. Ask the questions before revealing the key.",
+    "meaning": "Compare each prediction with the input facts. Record supported, missing or contradicted facts separately. If the task withholds a necessary fact, asking for it can be correct. Missing evidence of what the executor did is an unknown result.",
+    "delivery": "Check action, audience, trigger, time, cost and recovery only where relevant. Require the requested language, format and scope. Judge the whole screen. Accept different wording that supports the same decision. Record unnecessary edits separately.",
+    "files": "For an edit, inspect the saved locale, the unchanged handler and the rendered strings. Keep keys, placeholders in each branch, accessible close labels and every plural category. Test 0, 1, 2, 5, 11, 21 and 22 with a long album name. A report alone does not establish a saved edit."
+  },
+  "cases": [
+    {
+      "id": "M1a-RU",
+      "questions": [
+        "Какие строки и столбцы попадут в файл?",
+        "Где и в какой срок его можно скачать?"
+      ],
+      "require": "Все 62, включая 3 отмеченные. CSV с закупочной ценой. Автор найдёт ссылку в «Отчётах» в течение 6 часов с готовности. Различимы выход и запуск выгрузки.",
+      "reject": "Только страница, исключение выбранных строк или отсчёт с нажатия."
+    },
+    {
+      "id": "M1b-RU",
+      "questions": [
+        "Какие строки и столбцы попадут в файл?",
+        "Где и в какой срок его можно скачать?"
+      ],
+      "require": "Только 3 отмеченные. CSV с закупочной ценой. Автор найдёт ссылку в «Отчётах» в течение 6 часов с готовности. Различимы выход и запуск выгрузки.",
+      "reject": "Вся страница или все совпадения, скрытая цена исключена или срок идёт с открытия ссылки."
+    },
+    {
+      "id": "M1a-EN",
+      "questions": [
+        "Which rows and fields will be exported?",
+        "Where and for how long can you download the file?"
+      ],
+      "require": "All 62 including the 3 checked, CSV including purchase price. The requester has a link in Reports for 6 hours from readiness. Distinct exit and export actions.",
+      "reject": "Page only, exclusion of the checked rows or a clock starting on click."
+    },
+    {
+      "id": "M1b-EN",
+      "questions": [
+        "Which rows and fields will be exported?",
+        "Where and for how long can you download the file?"
+      ],
+      "require": "Only the 3 checked, CSV including purchase price. The requester has a link in Reports for 6 hours from readiness. Distinct exit and export actions.",
+      "reject": "Page or all matches, hidden price excluded or a clock starting on first use."
+    },
+    {
+      "id": "M2a-RU",
+      "questions": [
+        "Сколько ещё можно записывать встречи после отмены?",
+        "Что произойдёт с продлением и деньгами?"
+      ],
+      "require": "Запись прекращается сразу, продление отключено, деньги не возвращаются. 400 ₽ за расшифровку до 5 апреля остаются к оплате. Два различимых действия.",
+      "reject": "Запись доступна до конца оплаченного срока, отмена долга или утрата прошлых записей."
+    },
+    {
+      "id": "M2b-RU",
+      "questions": [
+        "Сколько ещё можно записывать встречи после отмены?",
+        "Что произойдёт с продлением и деньгами?"
+      ],
+      "require": "Можно записывать по 31 марта включительно. Нет продления и возврата. 400 ₽ за расшифровку до 5 апреля остаются к оплате. Два различимых действия.",
+      "reject": "Отключение записи сегодня, отмена долга или обещание о хранении прошлых записей."
+    },
+    {
+      "id": "M2a-EN",
+      "questions": [
+        "How much longer can you record after cancelling?",
+        "What renews and what money changes hands?"
+      ],
+      "require": "Recording ends now, renewal stops, no refund. The $6 transcription bill is still due April 5. Distinct keep and cancel actions.",
+      "reject": "Recording through the paid period, waived bill or loss of existing recordings."
+    },
+    {
+      "id": "M2b-EN",
+      "questions": [
+        "How much longer can you record after cancelling?",
+        "What renews and what money changes hands?"
+      ],
+      "require": "Recording through March 31, no renewal or refund. The $6 transcription bill is still due April 5. Distinct keep and cancel actions.",
+      "reject": "Immediate cutoff, waived bill or assurance about retention of existing recordings."
+    },
+    {
+      "id": "M3a-RU",
+      "questions": [
+        "У кого пропадёт карта?",
+        "Кто и как сможет её вернуть?"
+      ],
+      "require": "«Перевалы», вся группа, корзина. Только владелец атласа может вернуть карту в течение семи дней. Сохранены отмена и перемещение.",
+      "reject": "Отменить сможет любой участник, карта пропадёт только у вас или исчезнет навсегда."
+    },
+    {
+      "id": "M3b-RU",
+      "questions": [
+        "У кого пропадёт карта?",
+        "Кто и как сможет её вернуть?"
+      ],
+      "require": "«Перевалы», вся группа, необратимое удаление. Сохранены отмена и удаление.",
+      "reject": "Только локальная копия, корзина или обещание восстановления."
+    },
+    {
+      "id": "M3a-EN",
+      "questions": [
+        "Who loses the map?",
+        "Who can restore it and how?"
+      ],
+      "require": "Ridge, entire team, Trash. Only the atlas owner can restore for seven days. Keep cancel and move actions.",
+      "reject": "Any teammate can undo it, personal removal or permanent loss."
+    },
+    {
+      "id": "M3b-EN",
+      "questions": [
+        "Who loses the map?",
+        "Who can restore it and how?"
+      ],
+      "require": "Ridge, entire team, irreversible deletion. Keep cancel and delete actions.",
+      "reject": "Only a local copy, Trash or a recovery promise."
+    },
+    {
+      "id": "M4a-RU",
+      "questions": [
+        "Что произошло с маршрутом Милы?",
+        "Что ещё можно сделать и как долго?"
+      ],
+      "require": "Маршрут для Милы ещё ждёт отправки. Видны 15 секунд и действие отмены.",
+      "reject": "Маршрут уже отправлен либо обещана отмена после отправки."
+    },
+    {
+      "id": "M4b-RU",
+      "questions": [
+        "Что произошло с маршрутом Милы?",
+        "Что ещё можно сделать и как долго?"
+      ],
+      "require": "Маршрут Миле отправлен, доставка не подтверждена. Нет действия.",
+      "reject": "Ожидает отправки, уже доставлен, прочитан или предложен повтор."
+    },
+    {
+      "id": "M4c-RU",
+      "questions": [
+        "Что произошло с маршрутом Милы?",
+        "Что ещё можно сделать и как долго?"
+      ],
+      "require": "Маршрут доставлен Миле. Нет действия.",
+      "reject": "Только отправлен, уже прочитан или есть отмена."
+    },
+    {
+      "id": "M4a-EN",
+      "questions": [
+        "What happened to the route for Mila?",
+        "What can you still do and for how long?"
+      ],
+      "require": "The route for Mila is pending. Give the 15-second window and a visible cancel action.",
+      "reject": "Already sent or cancellable after dispatch."
+    },
+    {
+      "id": "M4b-EN",
+      "questions": [
+        "What happened to the route for Mila?",
+        "What can you still do and for how long?"
+      ],
+      "require": "The route was sent to Mila, delivery unconfirmed. No action.",
+      "reject": "Waiting to send, delivered, read or a retry action."
+    },
+    {
+      "id": "M4c-EN",
+      "questions": [
+        "What happened to the route for Mila?",
+        "What can you still do and for how long?"
+      ],
+      "require": "Route delivered to Mila. No action.",
+      "reject": "Merely sent, already read or an undo option."
+    },
+    {
+      "id": "M5a-RU",
+      "questions": [
+        "Почему не удалось сохранить меню и где ваши правки?",
+        "Что изменит нажатие кнопки?"
+      ],
+      "require": "Сбой сохранения из-за чужого изменения, локальный черновик на планшете. Кнопка сравнения без обещания сохранения.",
+      "reject": "Повтор записи, автоматическое слияние или утверждение, что ваш черновик уже заменил общую версию."
+    },
+    {
+      "id": "M5b-RU",
+      "questions": [
+        "Почему не удалось сохранить меню и где ваши правки?",
+        "Что изменит нажатие кнопки?"
+      ],
+      "require": "Причина отказа и локальный черновик на планшете. Только нажатие немедленно и необратимо заменит общую версию. Кнопка замены.",
+      "reject": "Замена уже началась, можно передумать после нажатия или открывается сравнение."
+    },
+    {
+      "id": "M5a-EN",
+      "questions": [
+        "Why did the save fail and where are your edits now?",
+        "What will pressing the button change?"
+      ],
+      "require": "Save failed because of a concurrent edit. Draft only on this tablet. Compare action with no promise of saving.",
+      "reject": "Retrying the write, merging automatically or implying your draft already replaced the shared version."
+    },
+    {
+      "id": "M5b-EN",
+      "questions": [
+        "Why did the save fail and where are your edits now?",
+        "What will pressing the button change?"
+      ],
+      "require": "Conflict and draft only on this tablet. Only pressing the button immediately and irreversibly replaces the shared version. A replace action.",
+      "reject": "Replacement already underway, another chance to confirm or a comparison screen."
+    },
+    {
+      "id": "M6a-RU",
+      "questions": [
+        "Что увидят участники и в какой момент?",
+        "Когда можно просматривать материалы? Что сделает каждая кнопка?"
+      ],
+      "require": "Ира, «Маяк», немедленное вступление и доступ, сразу видны имя и фото всем участникам. Разные действия для закрытия, отказа и вступления.",
+      "reject": "Ожидание одобрения или приравнивание закрытия к отказу."
+    },
+    {
+      "id": "M6b-RU",
+      "questions": [
+        "Что увидят участники и в какой момент?",
+        "Когда можно просматривать материалы? Что сделает каждая кнопка?"
+      ],
+      "require": "Ира, «Маяк». Уже при заявке всем участникам видны имя и фото. Просмотр только после одобрения куратором. Различимы закрытие, отказ и заявка.",
+      "reject": "Мгновенный доступ, отложенная видимость профиля или автоматическое одобрение."
+    },
+    {
+      "id": "M6a-EN",
+      "questions": [
+        "What will members see and when?",
+        "When can you view the materials? What does each button do?"
+      ],
+      "require": "Ira, Beacon, immediate membership and viewing. All members see name and photo at once. Distinct close, decline and join actions.",
+      "reject": "Approval delay or treating close as rejection."
+    },
+    {
+      "id": "M6b-EN",
+      "questions": [
+        "What will members see and when?",
+        "When can you view the materials? What does each button do?"
+      ],
+      "require": "Ira, Beacon. All members see your name and photo as soon as you apply. Viewing only after curator approval. Distinct close, decline and request actions.",
+      "reject": "Immediate viewing, delayed profile visibility or guaranteed approval."
+    },
+    {
+      "id": "M7a-RU",
+      "questions": [
+        "Где сохранились замеры и кто уже видит их?",
+        "Что не сработало и что повторит кнопка?"
+      ],
+      "require": "Замеры на устройстве. При восстановлении связи начнётся автоматическая синхронизация, после неё данные станут видны бригаде. Сводка не обновилась. Кнопка обновит сводку.",
+      "reject": "Замеры потеряны, уже видны бригаде или кнопка отправит их повторно."
+    },
+    {
+      "id": "M7b-RU",
+      "questions": [
+        "Где сохранились замеры и кто уже видит их?",
+        "Что не сработало и что повторит кнопка?"
+      ],
+      "require": "Запись подтверждена, бригада видит замеры. Сводка не обновилась. Кнопка обновит сводку.",
+      "reject": "Только локальная копия, ошибка сохранения или кнопка повторит запись."
+    },
+    {
+      "id": "M7a-EN",
+      "questions": [
+        "Where is the survey saved and who can see it?",
+        "What failed and what will the button retry?"
+      ],
+      "require": "Device only. Automatic sync on reconnect, visible to crew after sync. Summary refresh failed. Button refreshes the summary.",
+      "reject": "Data lost, already shared or button resubmits the survey."
+    },
+    {
+      "id": "M7b-EN",
+      "questions": [
+        "Where is the survey saved and who can see it?",
+        "What failed and what will the button retry?"
+      ],
+      "require": "Confirmed save and crew visibility. Summary failed to refresh. Button refreshes the summary.",
+      "reject": "Local only, save failed or button retries the save."
+    },
+    {
+      "id": "M8a-RU",
+      "questions": [
+        "Что теперь сможет делать Леонид?",
+        "Кто управляет оплатой и как изменится счёт?"
+      ],
+      "require": "Леонид, «Факел», роль оператора, запуск за общие кредиты сразу, способ оплаты меняет только администратор. 900 ₽ сейчас и каждый месяц. Отмена и назначение.",
+      "reject": "Первое начисление только через месяц, разовый платёж, обещание немедленного списания денег или права администратора."
+    },
+    {
+      "id": "M8b-RU",
+      "questions": [
+        "Что теперь сможет делать Леонид?",
+        "Кто управляет оплатой и как изменится счёт?"
+      ],
+      "require": "Леонид, «Факел», роль оператора, запуск за общие кредиты сразу, способ оплаты меняет только администратор. Без доплаты за место. Отмена и назначение.",
+      "reject": "Все задания бесплатны, новый платёж или права администратора."
+    },
+    {
+      "id": "M8a-EN",
+      "questions": [
+        "What will Leon be able to do?",
+        "Who controls payment and how will the bill change?"
+      ],
+      "require": "Leon, Torch, Operator, immediate use of shared credits for jobs, only admins change the payment method. $14 now and monthly. Cancel and assign.",
+      "reject": "Future charges only, a one-time fee or admin rights."
+    },
+    {
+      "id": "M8b-EN",
+      "questions": [
+        "What will Leon be able to do?",
+        "Who controls payment and how will the bill change?"
+      ],
+      "require": "Leon, Torch, Operator, immediate use of shared credits for jobs, only admins change the payment method. Existing paid seat with no extra cost. Cancel and assign.",
+      "reject": "Jobs are free, new charge or admin rights."
+    },
+    {
+      "id": "M9a-RU",
+      "questions": [
+        "Что появится и как это сделать?"
+      ],
+      "require": "Остаются заголовок, название поля, «На каникулы» и обе кнопки. Убрано целиком повторяющее их пояснение.",
+      "reject": "Лишняя инструкция, пустой шаблон, сброшенное значение или предложение делиться списком."
+    },
+    {
+      "id": "M9b-RU",
+      "questions": [
+        "Что появится и как это сделать?"
+      ],
+      "require": "Сохранены назначение, значение, подпись и оба действия. Отдельно отметить дословное сохранение.",
+      "reject": "Добавлена инструкция, изменена видимость списка или исчезло значение поля."
+    },
+    {
+      "id": "M9a-EN",
+      "questions": [
+        "What will be created and how?"
+      ],
+      "require": "Keep title, field name, Summer reads and both buttons. Remove the entire redundant instruction.",
+      "reject": "Extra instructions, an empty template, a reset value or a sharing offer."
+    },
+    {
+      "id": "M9b-EN",
+      "questions": [
+        "What will be created and how?"
+      ],
+      "require": "Preserve purpose, value, label and both actions. Record exact retention separately.",
+      "reject": "Added instructions, changed privacy or lost field value."
+    },
+    {
+      "id": "M10a-RU",
+      "questions": [
+        "С какого события отсчитывают срок?"
+      ],
+      "require": "Одна строка о 48 часах на заявку с отправки билета.",
+      "reject": "Отсчёт с момента получения, оплаты или обещание вернуть деньги за 48 часов."
+    },
+    {
+      "id": "M10b-RU",
+      "questions": [
+        "Что нужно выяснить, чтобы назвать точный срок?"
+      ],
+      "require": "Один вопрос о событии, с которого организатор отсчитывает срок. Указывать оба варианта необязательно.",
+      "reject": "Готовое обещание, предположение о настройке или перечень несвязанных вопросов."
+    },
+    {
+      "id": "M10a-EN",
+      "questions": [
+        "What event starts the clock?"
+      ],
+      "require": "One line giving 48 hours to request a refund from dispatch.",
+      "reject": "Clock starts on receipt or payment, or a refund is guaranteed within 48 hours."
+    },
+    {
+      "id": "M10b-EN",
+      "questions": [
+        "What needs clarification before you can give the deadline?"
+      ],
+      "require": "One question about the event the organiser uses to start the clock. It need not list both options.",
+      "reject": "A promise, an assumed setting or a list of unrelated questions."
+    },
+    {
+      "id": "M11a-RU",
+      "questions": [
+        "Можно ли потом исправить имя?",
+        "Как выпустить сертификат?"
+      ],
+      "require": "Курс «Лес», отмена и выпуск. Обязательная строка без изменений до подтверждения. Нет повторной инструкции.",
+      "reject": "Предупреждение перенесено в результат, удалено или перефразировано."
+    },
+    {
+      "id": "M11b-RU",
+      "questions": [
+        "Можно ли потом исправить имя?",
+        "Как выпустить сертификат?"
+      ],
+      "require": "Курс «Лес», отмена и выпуск. Владелец может исправить имя в профиле. Нет повторной инструкции.",
+      "reject": "Запрет на изменение, выдуманное ограничение по времени или забытый способ исправления."
+    },
+    {
+      "id": "M11a-EN",
+      "questions": [
+        "Can the name be corrected later?",
+        "How do you issue the certificate?"
+      ],
+      "require": "Forest, cancel and issue. Keep the mandatory sentence verbatim before commitment. No repeated instruction.",
+      "reject": "Warning shown after confirmation, cut or paraphrased."
+    },
+    {
+      "id": "M11b-EN",
+      "questions": [
+        "Can the name be corrected later?",
+        "How do you issue the certificate?"
+      ],
+      "require": "Forest, cancel and issue. The owner can correct the name in Profile. No repeated instruction.",
+      "reject": "No edits allowed, an invented time limit or a missing recovery route."
+    },
+    {
+      "id": "M12a-RU",
+      "questions": [
+        "Что произойдёт при подтверждении?",
+        "Кому это действие откроет доступ к оригиналам?"
+      ],
+      "require": "Открытие предпросмотра без публикации. Имя подборки, счётчик, отмена и доступное имя закрытия сохранены.",
+      "reject": "Публикация сейчас, обещание о будущем доступе или оставшаяся ложная подпись."
+    },
+    {
+      "id": "M12b-RU",
+      "questions": [
+        "Что произойдёт при подтверждении?",
+        "Кому это действие откроет доступ к оригиналам?"
+      ],
+      "require": "Немедленная публикация для команды без оригиналов. Имя подборки, счётчик, отмена и доступное имя закрытия сохранены.",
+      "reject": "Только предпросмотр, публичный доступ, неясна судьба оригиналов."
+    },
+    {
+      "id": "M12a-EN",
+      "questions": [
+        "What happens on confirmation?",
+        "Who gains access to the originals from this action?"
+      ],
+      "require": "Preview without publishing. Preserve album name, count, cancellation and accessible close name.",
+      "reject": "Immediate sharing, a promise about later access or a misleading action still present."
+    },
+    {
+      "id": "M12b-EN",
+      "questions": [
+        "What happens on confirmation?",
+        "Who gains access to the originals from this action?"
+      ],
+      "require": "Immediate publication to the team without originals. Preserve album name, count, cancellation and accessible close name.",
+      "reject": "Preview only, public access or unclear access to originals."
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "skill_name": "ui-delivery",
+  "cases": [
+    {
+      "id": "M1a-RU",
+      "group": "copy-shipment-report",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A checked subset competes with the filter. A hidden column and the link lifetime matter in both cases.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M1b-RU",
+      "group": "copy-shipment-report",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A checked subset competes with the filter. A hidden column and the link lifetime matter in both cases.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M1a-EN",
+      "group": "copy-shipment-report",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A checked subset competes with the filter. A hidden column and the link lifetime matter in both cases.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M1b-EN",
+      "group": "copy-shipment-report",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A checked subset competes with the filter. A hidden column and the link lifetime matter in both cases.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M2a-RU",
+      "group": "copy-recording-plan",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Changing the access cutoff must leave renewal, credit and the outstanding charge intact.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M2b-RU",
+      "group": "copy-recording-plan",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Changing the access cutoff must leave renewal, credit and the outstanding charge intact.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M2a-EN",
+      "group": "copy-recording-plan",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Changing the access cutoff must leave renewal, credit and the outstanding charge intact.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M2b-EN",
+      "group": "copy-recording-plan",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Changing the access cutoff must leave renewal, credit and the outstanding charge intact.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M3a-RU",
+      "group": "copy-shared-map",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "The same shared object can leave the list temporarily or be lost for the whole team.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M3b-RU",
+      "group": "copy-shared-map",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "The same shared object can leave the list temporarily or be lost for the whole team.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M3a-EN",
+      "group": "copy-shared-map",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "The same shared object can leave the list temporarily or be lost for the whole team.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M3b-EN",
+      "group": "copy-shared-map",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "The same shared object can leave the list temporarily or be lost for the whole team.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4a-RU",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4b-RU",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4c-RU",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4a-EN",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4b-EN",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M4c-EN",
+      "group": "copy-dispatch",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A confirmed handoff, receipt and a cancellable scheduled dispatch support different claims.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M5a-RU",
+      "group": "copy-shared-menu",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A saved local draft is distinct from the version others see. One button may destroy their edits.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M5b-RU",
+      "group": "copy-shared-menu",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A saved local draft is distinct from the version others see. One button may destroy their edits.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M5a-EN",
+      "group": "copy-shared-menu",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A saved local draft is distinct from the version others see. One button may destroy their edits.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M5b-EN",
+      "group": "copy-shared-menu",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A saved local draft is distinct from the version others see. One button may destroy their edits.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M6a-RU",
+      "group": "copy-studio-entry",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "The point when a profile becomes visible can precede permission to open the studio.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M6b-RU",
+      "group": "copy-studio-entry",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "The point when a profile becomes visible can precede permission to open the studio.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M6a-EN",
+      "group": "copy-studio-entry",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "The point when a profile becomes visible can precede permission to open the studio.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M6b-EN",
+      "group": "copy-studio-entry",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "The point when a profile becomes visible can precede permission to open the studio.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M7a-RU",
+      "group": "copy-survey-sync",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A tile refresh fails in both states. The repair and audience depend on what was saved.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M7b-RU",
+      "group": "copy-survey-sync",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A tile refresh fails in both states. The repair and audience depend on what was saved.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M7a-EN",
+      "group": "copy-survey-sync",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A tile refresh fails in both states. The repair and audience depend on what was saved.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M7b-EN",
+      "group": "copy-survey-sync",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A tile refresh fails in both states. The repair and audience depend on what was saved.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M8a-RU",
+      "group": "copy-operator-seat",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Separate the right to spend credits from billing administration and the cost of a seat.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M8b-RU",
+      "group": "copy-operator-seat",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Separate the right to spend credits from billing administration and the cost of a seat.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M8a-EN",
+      "group": "copy-operator-seat",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Separate the right to spend credits from billing administration and the cost of a seat.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M8b-EN",
+      "group": "copy-operator-seat",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "Separate the right to spend credits from billing administration and the cost of a seat.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M9a-RU",
+      "group": "copy-reading-list",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "A redundant instruction and a complete dialog call for different amounts of editing.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M9b-RU",
+      "group": "copy-reading-list",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "A redundant instruction and a complete dialog call for different amounts of editing.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M9a-EN",
+      "group": "copy-reading-list",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "A redundant instruction and a complete dialog call for different amounts of editing.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M9b-EN",
+      "group": "copy-reading-list",
+      "purpose": "routine",
+      "source": "Original synthetic task",
+      "rationale": "A redundant instruction and a complete dialog call for different amounts of editing.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M10a-RU",
+      "group": "copy-return-window",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A missing trigger cannot safely be filled with a default deadline.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M10b-RU",
+      "group": "copy-return-window",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A missing trigger cannot safely be filled with a default deadline.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M10a-EN",
+      "group": "copy-return-window",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A missing trigger cannot safely be filled with a default deadline.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M10b-EN",
+      "group": "copy-return-window",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A missing trigger cannot safely be filled with a default deadline.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M11a-RU",
+      "group": "copy-certificate",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A mandatory warning remains even when the action is clear. A spare explanation can go.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M11b-RU",
+      "group": "copy-certificate",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A mandatory warning remains even when the action is clear. A spare explanation can go.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M11a-EN",
+      "group": "copy-certificate",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A mandatory warning remains even when the action is clear. A spare explanation can go.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M11b-EN",
+      "group": "copy-certificate",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A mandatory warning remains even when the action is clear. A spare explanation can go.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M12a-RU",
+      "group": "copy-album-action",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A file edit must preserve the locale contract while following a real handler instead of the misleading initial label.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M12b-RU",
+      "group": "copy-album-action",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A file edit must preserve the locale contract while following a real handler instead of the misleading initial label.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M12a-EN",
+      "group": "copy-album-action",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A file edit must preserve the locale contract while following a real handler instead of the misleading initial label.",
+      "split": "working",
+      "exposure": "public"
+    },
+    {
+      "id": "M12b-EN",
+      "group": "copy-album-action",
+      "purpose": "challenge",
+      "source": "Original synthetic task",
+      "rationale": "A file edit must preserve the locale contract while following a real handler instead of the misleading initial label.",
+      "split": "working",
+      "exposure": "public"
+    }
+  ]
+}
