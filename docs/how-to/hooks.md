@@ -1184,7 +1184,7 @@ The hook hashes the document after the header as UTF-8, preserving line endings.
 The final line `Assay-Reviewed: job1 full R1=limitation` identifies an open
 limitation. Read its wording in the original report.
 
-The local check in `docs/how-to/review-status.md` needs the same state
+The [local check](review-status.md) needs the same state
 directory, client, session, job and document. It can match a launch only
 when the client supplies the full request and a structured worker ID in
 the tool result, plus matching reviewer start and stop events. Claude Code

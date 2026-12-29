@@ -459,15 +459,22 @@ def observe(event, client, environment, *, clock=None):
 
 def process(event, client, environment, *, root=ROOT, clock=None):
     result, error = _process(event, client, environment, root=root, clock=clock)
+    if result.get("hookSpecificOutput", {}).get("permissionDecision") == "deny":
+        return result, error
     try:
-        # A refused launch never ran, so it leaves no observation.
-        if result.get("hookSpecificOutput", {}).get("permissionDecision") != "deny":
-            observe(event, client, environment, clock=clock)
+        observe(event, client, environment, clock=clock)
     except ConfigurationProblem as exc:
         error = "\n".join(part for part in (error, "Assay: " + str(exc)) if part)
     except Exception:
         diagnostic = "Assay: host observations unavailable; hook decision retained. Check the routing binding."
         error = "\n".join(part for part in (error, diagnostic) if part)
+    if environment.get("ASSAY_REVIEW_EVENTS") == "1":
+        try:
+            from runtime import review_events
+            review_events.observe(event, client, options(environment)["state_dir"],
+                                  **({"clock": clock} if clock else {}))
+        except Exception:
+            error = "\n".join(part for part in (error, "Assay: review observations unavailable.") if part)
     return result, error
 
 
@@ -508,9 +515,10 @@ def doctor(client, environment, *, root=ROOT, settings_path=None):
 def command_parser():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", nargs="?", choices=("event", "doctor", "replay", "route-preflight"), default="event")
+    parser.add_argument("command", nargs="?", choices=("event", "doctor", "replay", "route-preflight",
+                                                       "review-status"), default="event")
     parser.add_argument("--client", choices=("claude", "codex"), required=True)
-    parser.add_argument("--input", type=Path, help="JSONL events for replay; JSON effective inputs for route-preflight")
+    parser.add_argument("--input", type=Path, help="JSONL events for replay or JSON inputs for a read-only check")
     parser.add_argument("--settings", type=Path, help="read-only check of an explicitly supplied client settings file")
     return parser
 
@@ -538,6 +546,17 @@ def main(argv=None, *, stdin=None):
         if args.command == "doctor":
             print(json.dumps(doctor(args.client, os.environ, settings_path=args.settings)))
             return 0
+        if args.command == "review-status":
+            if not args.input:
+                parser.error("review-status requires --input")
+            try:
+                from runtime.review_status import inspect_plans
+                directory = options(os.environ)["state_dir"] if os.environ.get("ASSAY_REVIEW_EVENTS") == "1" else None
+                report = inspect_plans(read_json(args.input), args.client, directory)
+            except Exception:
+                report = {"status": "unknown", "reason": "receiver inputs or review check unavailable"}
+            print(json.dumps(report))
+            return 0 if report["status"] in ("observed", "not_applicable") else 2
         if args.command == "route-preflight":
             if args.client != "codex" or not args.input:
                 parser.error("route-preflight requires --client codex and --input")
