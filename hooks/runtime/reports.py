@@ -25,7 +25,7 @@ import re
 from .branches import WRITES, plan_document
 from .patches import MAX_FILE, edited as _edited
 from .midturn import SEPARATOR, SHELLS, classify
-from .receipts import Reads, packet
+from .receipts import Reads, outcome, packet
 from .skill_gate import _prompt, _scoped_entries, delivered_report, transcript
 
 
@@ -38,10 +38,10 @@ class Row:
 
 
 ROWS = (
-    Row("report-verification", "code-change", "the final message has no verification report",
+    Row("report-verification", "code-change", "the verification report is missing or unfinished",
         "a table `Status | Check | Result` with a `Verified` row per material check, labels in the reply's language "
         "if it is Russian or Chinese, otherwise in English"),
-    Row("plan-existing", "implementation-planning", "the plan has no section on what already exists",
+    Row("plan-existing", "implementation-planning", "the section on what already exists is missing or empty",
         "a `What already exists` section: capabilities and solutions considered, where they were looked for, why "
         "each fits or not"),
 )
@@ -72,6 +72,8 @@ STATUS = r"(?:\*\*|__)?(?:" + _forms("Not verified", "Verified") + r")(?:\*\*|__
 LABEL = re.compile(r"(?:(?:[-*+]|\d+[.)])[ \t]+)?" + STATUS + r"[:：]", re.I)
 CELL = re.compile(r"(?:\|[ \t]*)?" + STATUS + r"\|", re.I)
 DIVIDER = re.compile(r"(?<!\\)\|")
+ALIGNMENT = re.compile(r":?-{3,}:?")
+HEADING = re.compile(r"(#{1,6})(?:[ \t]|$)")
 FENCE = re.compile(r"`{3,}|~{3,}")
 # A heading may go on after the label; Chinese, written without spaces, needs no word boundary there.
 EXISTING = re.compile(r"#{1,6}[ \t]+(?:\d+[.)][ \t]*)?(?:" + _forms("What already exists")
@@ -95,11 +97,13 @@ GIT_ADD = re.compile(r"\bgit(?:\s+-C\s+\S+)?\s+add\s+([^;&|\n]+)")
 
 
 def _report_lines(text):
-    """Top-level lines only. Track the opening fence so a shorter example inside cannot end it."""
+    """Top-level lines, with None for opaque content that can end a table or fill a plan section."""
     fence = ""
     for raw in text[:MAX_TEXT].splitlines():
         line = raw.lstrip(" ")
         if len(raw) - len(line) > 3 or line.startswith("\t"):
+            if not fence and line.strip():
+                yield None
             continue
         marker = FENCE.match(line)
         if fence:
@@ -107,6 +111,7 @@ def _report_lines(text):
                 fence = ""
         elif marker and (line.startswith("~") or "`" not in line[marker.end():]):
             fence = marker[0]
+            yield None
         else:
             yield line
 
@@ -115,39 +120,64 @@ def _filled(value):
     return bool(value.strip().strip("*_").strip())
 
 
-def has_verification(text):
-    """A labelled value or a status row with both a check and a result, regardless of their merits."""
+def _verification(text):
+    """Return (reported, unfinished). A filled row cannot settle a different check in the same report."""
+    reported = header = empty_table = False
+    labels = ("Status", "Check", "Result")
     for line in _report_lines(text):
-        label = LABEL.match(line)
-        if label and _filled(line[label.end():]):
-            return True
+        if line is None:
+            header = empty_table = False
+            continue
         cell = CELL.match(line)
         if cell:
             fields = DIVIDER.split(line[cell.end():], maxsplit=2)
-            if len(fields) >= 2 and _filled(fields[0]) and _filled(fields[1]):
-                return True
-    return False
+            filled = len(fields) >= 2 and all(_filled(value) for value in fields[:2])
+            if header and not filled:
+                return False, True
+            reported |= filled
+            empty_table = False
+            continue
+        label = LABEL.match(line)
+        if label and _filled(line[label.end():]):
+            reported = True
+        if "|" not in line:
+            header = False
+            if line.strip():
+                empty_table = False
+            continue
+        fields = [s.strip().strip("*_") for s in DIVIDER.split(line.strip().strip("|"), maxsplit=3)]
+        empty_table = header and len(fields) == 3 and all(ALIGNMENT.fullmatch(s) for s in fields)
+        header = empty_table or (len(fields) == 3 and all(
+            field in (key, *LABELS[key]) for key, field in zip(labels, fields)))
+    return reported and not empty_table, empty_table
+
+
+def has_verification(text):
+    return _verification(text)[0]
 
 
 def has_existing(text):
-    return any(EXISTING.match(line) for line in _report_lines(text))
+    level = 0
+    for line in _report_lines(text):
+        if line is None:
+            if level:
+                return True
+            continue
+        heading = HEADING.match(line)
+        if heading and (not level or len(heading[1]) <= level):
+            level = len(heading[1]) if EXISTING.match(line) else 0
+        elif level and line.strip():
+            return True
+    return False
+
+
+def missing_existing(path, text):
+    return len(text) <= MAX_TEXT and plan_document(path, text) and not has_existing(text)
 
 
 def incomplete_verification(text):
     """Only a visibly begun checks table with a missing value, never arbitrary prose or exact short output."""
-    header = False
-    labels = ("Status", "Check", "Result")
-    for line in _report_lines(text):
-        if header and (match := CELL.match(line)):
-            cells = DIVIDER.split(line[match.end():], maxsplit=2)
-            if len(cells) >= 2 and not all(_filled(cell) for cell in cells[:2]):
-                return True
-        fields = [s.strip().strip("*_") for s in DIVIDER.split(line.strip().strip("|"))]
-        if len(fields) == 3 and all(field in (key, *LABELS[key]) for key, field in zip(labels, fields)):
-            header = True
-        elif not line.strip() or "|" not in line:
-            header = False
-    return False
+    return len(text) <= MAX_TEXT and _verification(text)[1]
 
 
 def _staged(command):
@@ -196,39 +226,41 @@ def _background(entries):
     A launch ends with a task notification that names it or a TaskStop or
     KillShell call that did. A block whose id is not a string names nothing.
     """
-    ended, failed, launches, oldest = set(), set(), {}, -1
+    ended, running, oldest = set(), False, -1
     for index, entry in enumerate(entries):
         message = entry.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         attachment = entry.get("attachment")
         queued = attachment.get("prompt") if isinstance(attachment, dict) and attachment.get("type") == "queued_command" else None
-        for text in (content, queued):
-            if isinstance(text, str) and NOTIFICATION in text[:MAX_NOTIFICATION]:
-                ended.update(NOTIFIED.findall(text[:MAX_NOTIFICATION]))
+        origin = entry.get("origin")
+        notified = isinstance(origin, dict) and origin.get("kind") == "task-notification"
+        if entry.get("type") == "user" and isinstance(content, str) and (_relayed(content) or notified):
+            ended.update(NOTIFIED.findall(content[:MAX_NOTIFICATION]))
+        if _relayed(queued):
+            ended.update(NOTIFIED.findall(queued[:MAX_NOTIFICATION]))
+        if entry.get("type") != "assistant":
+            continue
         for block in content if isinstance(content, list) else []:
-            if not isinstance(block, dict):
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
                 continue
-            if block.get("type") == "tool_result" and isinstance(block.get("tool_use_id"), str):
-                ident = block["tool_use_id"]
-                if block.get("is_error"):
-                    failed.add(ident)
-                    continue
-                result = block.get("content")
-                if isinstance(result, list):
-                    result = " ".join(part.get("text", "") for part in result if isinstance(part, dict))
-                lines = _launched(result)
-                if lines:
-                    launches.setdefault(ident, {ident}).update(name for line in lines for name in LAUNCH_ID.findall(line))
+            tool, data, ident = block.get("name"), block.get("input"), block.get("id")
+            if not isinstance(tool, str) or not isinstance(data, dict) or not isinstance(ident, str) or not ident:
+                continue
+            result = outcome(block)
+            if result and result.error is not False:
+                continue
+            if tool in STOPS:
+                target = data.get(STOPS[tool])
+                if result and isinstance(target, str):
+                    ended.add(target)
+            elif tool in SHELLS or tool in ("Agent", "Task"):
+                lines = _launched(result.text) if result else []
+                if lines or data.get("run_in_background") is True:
+                    names = {ident}
+                    names.update(name for line in lines for name in LAUNCH_ID.findall(line))
+                    running |= names.isdisjoint(ended)
                     oldest = index
-            elif (block.get("type") == "tool_use" and isinstance(block.get("id"), str)
-                  and block["id"] not in failed and isinstance(block.get("input"), dict)):
-                data, key = block["input"], STOPS.get(block.get("name")) if isinstance(block.get("name"), str) else None
-                if key and isinstance(data.get(key), str):
-                    ended.add(data[key])
-                elif data.get("run_in_background") is True:
-                    launches.setdefault(block["id"], {block["id"]})
-                    oldest = index
-    return oldest, any(not names & ended for names in launches.values())
+    return oldest, running
 
 
 def packet_entries(path, reads):
@@ -266,7 +298,7 @@ def _missing_section(target, text, edits):
         text = _edited(action, change, text)
         if text is None:
             return False
-    return plan_document(target, text) and not has_existing(text)
+    return missing_existing(target, text)
 
 
 def turn(path, *, subagent=False, event=None):
@@ -379,7 +411,9 @@ def stopped(event, rules=RULES, skills=None):
     return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": "\n".join([
         f"Assay report check: something the skill below asks for after {who}'s changes is missing:", *lines,
         "Add only what is missing, without repeating the answer; for a plan, add the section to the plan file. "
-        "A report states what was done: a check of your role's level that finishes within minutes is run now. "
+        "Preserve requested formats. Match each original requirement to the version checked and its actual result. "
+        "Keep failed attempts, unresolved caveats and explicit handoffs clear to the recipient. "
+        "Within scope, a check of your role's level that finishes within minutes is run now. "
         "A `Not verified` row is for a check "
         "that was tried and failed, with the error, or that cannot be known yet, with what will settle it and the "
         "record that tracks it; ask about any other gap that matters and leave out the rest, without explaining it."
