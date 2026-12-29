@@ -228,6 +228,25 @@ class RouteTableTests(unittest.TestCase):
         self.assertNotIn('admitted as class', self.context(
             self.claude(description='code: fix', model='sonnet', effort='high'), self.environment(), 'claude'))
 
+    def test_first_use_check_reaches_the_launcher_even_without_a_checked_route(self):
+        for client, table, launch, resumed in (
+            ('claude', CLAUDE_TABLE, self.claude(description='code: fix', model='sonnet', effort='high'),
+             self.claude(resume='worker')),
+            ('codex', CODEX_TABLE, self.codex(task_name='gather_logs', model='gpt-6-luna',
+                                            reasoning_effort='medium', fork_turns='none'),
+             self.codex(agent_type='explorer')),
+        ):
+            routed = self.environment(client, table, {'mode': 'evidence-only', 'unrouted_agents': ['explorer']})
+            for event, env in ((launch, routed), (resumed, routed), (launch, {})):
+                with self.subTest(client=client, launch=event['tool_input'], routed=bool(env)):
+                    note = self.context(event, env, client)
+                    self.assertEqual(1, note.count('Before the first dependent action'))
+                    for term in ('original packet', 'actual version', 'updates', 'caveats',
+                                 'provisional', 'pending', 'correction'):
+                        self.assertIn(term, note)
+            for name in ('Read', 'other_spawn_agent'):
+                self.assertNotIn('first dependent action', self.context({**launch, 'tool_name': name}, routed, client))
+
     def test_a_launch_the_table_does_not_check_is_pointed_at_the_table(self):
         # With a table, the generic launch reminder's wording would contradict it.
         table = {'ASSAY_ROUTING_CONFIG': str(self.config(routes=CLAUDE_TABLE, name='claude.json'))}

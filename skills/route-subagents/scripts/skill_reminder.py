@@ -8,10 +8,9 @@ import sys
 
 FAILURE_REMINDER = (
     " If routing is rejected or unavailable, read route-subagents/references/"
-    "routing-failure.md before any child launch. A refusal supplies no advice: "
-    "do not launch with unresolved model or effort, or inherit maximum settings "
-    "as a fallback. Respect the rejected operation; keep unaffected work local "
-    "unless a deliberate supported selection passes the local launch preflight."
+    "routing-failure.md first. Respect refusals. They give no advice. "
+    "Keep unaffected work local unless a supported pair passes launch preflight. "
+    "Never inherit maximum settings as fallback and do not launch with unresolved model or effort."
 )
 SESSION_REMINDER = (
     "Assay is installed. Apply matching installed skills: read their SKILL.md "
@@ -46,15 +45,17 @@ ROUTING_SESSION_REMINDER = (
 ROUTING_PROBLEM = (
     " The routing configuration is refused and every launch it covers is blocked until it is fixed: "
 )
+FIRST_USE = (
+    " Treat early messages as provisional. Before the first dependent action, match the actual version "
+    "you will use to the original packet, updates and caveats. Defer uses that need pending checks. "
+    "Revisit affected actions on correction."
+)
 DELEGATION_REMINDER = (
-    "Assay routing checkpoint: route-subagents is required for every authorized "
-    "child launch, including replacements and reviewers. Apply its workflow to "
-    "this packet: deliberate model and supported effort, bounded ownership and "
-    "return contract, minimal context, cost and quality evidence. Inheriting the "
-    "parent model or full history is a choice requiring justification. Reuse "
-    "valid plan evidence. Preserve user choices and delegation limits. "
-    "Reading the skill alone is not routing."
-) + FAILURE_REMINDER
+    "Assay routing checkpoint: apply route-subagents to each authorized launch, "
+    "including replacements and reviews. Respect user choices and limits. "
+    "Use plan evidence to choose model and effort, scope, return contract, "
+    "minimal context and cost/quality checks. Justify inheriting model or full history."
+) + FAILURE_REMINDER + FIRST_USE
 MAX_INPUT_BYTES = 1024 * 1024
 
 

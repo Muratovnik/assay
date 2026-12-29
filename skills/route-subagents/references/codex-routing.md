@@ -123,6 +123,11 @@ packet, and take "no such tool" as an answer only with the lookup shown.
 
 ## Workers and waits
 
+Apply the [first-use check](../SKILL.md#verify-and-finish) to a message from
+a running worker even if no hook speaks when it arrives. A launch reminder
+cannot establish what the parent received or used. If a correction arrives
+after a decision, report that use and its repair separately.
+
 A spawned worker shares the filesystem unless an isolated checkout has been
 prepared. Set its actual root and owned scope; a prompt saying "isolated" does
 not create a worktree or isolate services.

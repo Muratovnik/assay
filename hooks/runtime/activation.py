@@ -357,7 +357,8 @@ def report_form(rules):
     return ("Assay report form for this subagent: report to the launcher in English even under another reply language "
             "unless the packet sets the report language itself. A file or comment language does not set it. "
             "Other deliverables keep their readers' language. Stay within about 1,500 tokens unless the packet sets "
-            "another budget. Match the original packet and updates to results. Lead with the version and caveats, "
+            "another budget. Mark early messages provisional. Name the superseded version in corrections. "
+            "Match the original packet and updates to results. Lead with the version and caveats, "
             "keep every finding, evidence pointer, check and unresolved issue. Link extra detail only in an assigned "
             "file. When the packet fixes an exact output format, follow it instead.")
 
@@ -395,12 +396,12 @@ def wait_form(rules, *, client=None):
     return f"Assay wait form for this subagent: {line} A packet that says how to wait wins." if line else ""
 
 
-RELAY_CHECK = ("Assay skill check: this is a relayed report or notification, not a new request. If it changes "
-               "the task, decide again which Assay skills apply; the skill list is in the last full check.")
+FIRST_USE_CHECK = " Before first use, match version and caveats to the request. Recheck affected uses on correction."
+RELAY_CHECK = ("Assay skill check: relayed report or notification, not a new request. "
+               "If the task changes, revisit the last full skill check." + FIRST_USE_CHECK)
 # A message can carry a task, so the line says so; the list itself stays in the last full check.
-MESSAGE_CHECK = ("Assay skill check: this is a message from another session or agent, not the owner's request. If it "
-                 "brings a task or changes this one, decide again which Assay skills apply; the skill list is in the "
-                 "last full check.")
+MESSAGE_CHECK = ("Assay skill check: message from another session or agent, not the owner's request. "
+                 "For a new or changed task, revisit the last full skill check." + FIRST_USE_CHECK)
 # How a transcript opens a message another session or agent sends this one; the hook's prompt lacks this line.
 PEER = "Another Claude session sent a message"
 PEER_TAGS = ("<cross-session-message", "<agent-message")
