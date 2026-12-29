@@ -134,6 +134,10 @@ for its interface or user.
 
 ## References and delivery
 
+For English prose you draft, edit or review, run the
+[Slop Sans check](references/english-style.md) when available. Read each
+flagged passage in context. Keep useful wording and never infer authorship.
+
 For a message, match the addressee and purpose to the brief. Drafting stops
 with the text. Only for a separately authorized send, verify the destination
 and report what the available receipt establishes. A queued message alone

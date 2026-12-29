@@ -202,6 +202,11 @@ A reference is read to resolve a decision, not to prove effort.
 
 ## Deliver and check the artifact
 
+For English prose you draft, edit or review, run the
+[Slop Sans check](references/english-style.md) when available and authorized.
+Read flagged passages in context. Preserve exact technical terms and
+never infer authorship.
+
 When a table supports a decision, check units and denominators in the delivered
 file. Trace a row where inclusion or rounding could change the answer back to
 the inputs. A correct calculation elsewhere cannot establish what was exported.
