@@ -76,17 +76,23 @@ def held(event, feedback, directory, *, clock=time.time):
                 "With the same stored request key, Assay allows the retry.")}}
 
 
-def handed_back(event):
-    """Whether this packet records a completed hand-back, regardless of parent timing."""
+def delivered(event):
+    """Yield the reports with a matching successful result in this worker's packet."""
     path = event.get("agent_transcript_path")
     if event.get("hook_event_name") != "SubagentStop" or not isinstance(path, str) or not path or len(path) > 4_096:
-        return False
+        return
     reads = Reads((), event=event)
+    for entry, content in packet_entries(path, reads):
+        completed = reads.observe(entry)
+        if completed:
+            for block in content:
+                if message := delivered_report(block, completed):
+                    yield message
+
+
+def handed_back(event):
+    """Whether this packet records a completed hand-back, regardless of parent timing."""
     try:
-        for entry, content in packet_entries(path, reads):
-            completed = reads.observe(entry)
-            if completed and any(delivered_report(block, completed) for block in content):
-                return True
+        return next(delivered(event), None) is not None
     except (OSError, ValueError):
         return False
-    return False

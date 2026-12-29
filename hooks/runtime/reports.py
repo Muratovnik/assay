@@ -154,6 +154,11 @@ def _verification(text):
     return reported and not empty_table, empty_table
 
 
+def outstanding(notices, *, resolved_ids):
+    """Subtract only dispositions independently verified by the receiver for this review."""
+    return [notice for notice in notices if notice["id"] not in resolved_ids]
+
+
 def has_verification(text):
     return _verification(text)[0]
 

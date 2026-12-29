@@ -83,6 +83,20 @@ boundary. The reviewer returns a receipt; the primary updates checklists and
 memory. The published reading projections inspect receipts rather than running
 the oracle themselves.
 
+For optional local tracking, use a fresh reviewer for one document. Give the
+reviewer the job ID assigned by the receiver and request a numbered index of
+questions, mismatches and limitations. Put all instructions and sources first.
+End the packet with a line such as `Assay-Review: job1` followed immediately
+on the next line by the document exactly as supplied, including its final
+newline if present. Change the job ID on a new assignment.
+
+Before relying on the result, compare the numbered points with the original
+report. Ask the receiver which points have independent evidence of resolution.
+Check the revised claim against its source even when the author says the
+caption was fixed. Keep missing or ambiguous observations open. The local
+index alone cannot establish that the reviewer read everything or the author
+addressed a limitation.
+
 Use independent-audit for its investigation method when relevant; its
 [bounded-role integration](../../independent-audit/references/bounded-review.md)
 preserves this profile's permissions and vocabulary. Unavailable optional

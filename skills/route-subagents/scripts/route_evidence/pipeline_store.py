@@ -5,7 +5,7 @@ import json
 import os
 import sqlite3
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Callable
 
@@ -23,13 +23,30 @@ class PipelineStore:
         self.path = self.directory / "routing-v2.sqlite3"
         self.clock = clock
 
+    def _check_paths(self):
+        plain_path(self.path)
+        for suffix in ("-journal", "-wal", "-shm"):
+            plain_path(Path(str(self.path) + suffix))
+
+    def snapshot(self, kind):
+        """Read live records without creating a store, migrating it or refreshing leases."""
+        self._check_paths()
+        if not self.path.is_file():
+            return []
+        try:
+            with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
+                if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA:
+                    raise EvidenceError("pipeline_store_version_mismatch")
+                return [json.loads(row[0]) for row in db.execute(
+                    "SELECT payload FROM records WHERE kind=? AND expires > ?", (kind, self.clock()))]
+        except sqlite3.Error as exc:
+            raise EvidenceError("pipeline_store_unavailable") from exc
+
     @contextmanager
     def transaction(self):
         plain_path(self.directory)
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        plain_path(self.path)
-        for suffix in ("-journal", "-wal", "-shm"):
-            plain_path(Path(str(self.path) + suffix))
+        self._check_paths()
         db = sqlite3.connect(self.path, timeout=2, isolation_level=None)
         try:
             if os.name != "nt":
