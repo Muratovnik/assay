@@ -7,6 +7,12 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.70.0](https://github.com/Muratovnik/assay/compare/v0.69.0...v0.70.0) (2026-12-29)
+
+### Features
+
+* **content-strategy:** When choosing topics for a collection, look for readers' questions before grouping sources or reviewing proposed titles. If you already have a fixed list, stick to it. When you merge topics, keep track of each decision the reader needs to make. Check where the finished collection answers each question and flag what it leaves open. ([c8fc107](https://github.com/Muratovnik/assay/commit/c8fc10726f07999930aaa82c993d00b4334c1aca))
+
 ## [0.69.0](https://github.com/Muratovnik/assay/compare/v0.68.0...v0.69.0) (2026-12-28)
 
 ### Features
