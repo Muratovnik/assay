@@ -62,7 +62,8 @@ class ReviewStatus(unittest.TestCase):
                                  capture_output=True, env=env, check=False)
             self.assertEqual(code, run.returncode, run.stderr)
             return json.loads(run.stdout)
-        with patch.dict(os.environ, env, clear=True), redirect_stdout(StringIO()) as out:
+        # Clearing the process environment loses empty Git values on Windows.
+        with patch.object(os, "environ", env), redirect_stdout(StringIO()) as out:
             self.assertEqual(code, cli.main(args), out.getvalue())
             return json.loads(out.getvalue())
 
