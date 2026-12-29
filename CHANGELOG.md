@@ -7,6 +7,20 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.71.0](https://github.com/Muratovnik/assay/compare/v0.70.0...v0.71.0) (2026-12-29)
+
+### Features
+
+* **writing:** Check English drafts locally with Slop Sans in `text-writing` and `technical-writing`. The optional checker locates phrases to review and flags passages in longer drafts. It needs the matching font and HarfBuzz binding. The text stays on your machine. ([7db37a1](https://github.com/Muratovnik/assay/commit/7db37a1e663a2b01e3bd6a93d13179e974c49c35))
+* **codex:** When a web tool call and its result are both visible, Assay can flag a search listing or gaps in a page's numbered lines. The reminder helps you see which parts of a source still need checking. ([5e05ed1](https://github.com/Muratovnik/assay/commit/5e05ed1a478786b3d86e67858f7fcd8ba72c4120))
+
+### Bug Fixes
+
+* **codex:** Check optional agent profiles against the selected plugin revision during upgrades. Differences produce warnings by default. Use `--strict-profiles` to fail the check if an installed profile differs or cannot be verified. ([1c76e44](https://github.com/Muratovnik/assay/commit/1c76e4410ed07d7346454666d150d9b0a26cb897))
+* **hooks:** Keep separate reminders for different kinds of edits in one Codex patch. A direct `git mv` also prompts a check that the moved file still receives the intended checks. ([d30257b](https://github.com/Muratovnik/assay/commit/d30257b5a7b07f72b4fb8a30a554e074b7e1954c))
+* **reports:** Detect empty sections and unfinished verification tables in Claude Code and in the optional Codex report review. In Claude Code, wait for a successful result before treating a background stop request as complete. ([f12f31c](https://github.com/Muratovnik/assay/commit/f12f31cb610a11aa7c20b94815d121fb69ecd749))
+* **route-subagents:** Treat early replies as provisional. Check the evidence before the first action that depends on a reply and revisit affected decisions when a correction arrives. ([8f8c281](https://github.com/Muratovnik/assay/commit/8f8c2814c7fac4522695974f4e844bcda9b5e87d))
+
 ## [0.70.0](https://github.com/Muratovnik/assay/compare/v0.69.0...v0.70.0) (2026-12-29)
 
 ### Features
