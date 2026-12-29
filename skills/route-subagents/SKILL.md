@@ -50,7 +50,9 @@ Within already-authorized delegation:
    view, settle the [shared outcome](references/packet-contracts.md#packets-for-interface-work).
    Before splitting, match the role's tools, file access, browser, language,
    limits and independence to the task. For images or audio check actual
-   receipt on this route and client. A model setting alone cannot show it.
+   receipt on this route and client. Give a restricted reader the authorized
+   text with its source and scope. Credit only what it received. If independent
+   access to the original is required, verify that separately within the role.
    If unknown, start with the smallest useful part of the authorized work
    and confirm access before assigning the rest. On failure keep that part
    on a capable authorized path or mark it blocked. Never silently switch
@@ -186,9 +188,9 @@ The [benchmark evidence service](references/benchmark-routing.md) keeps
 ### Record the outcome
 
 Record the class and its pair with the launch, and the task-based reason for the
-class. A requested setting is not an observed runtime receipt: the hooks record
-what the host ran an alias and an effort as, and that observation, not the
-request, says what ran. If the client cannot express the pair, use a supported
+class. Distinguish the requested pair, admission and what ran. Match runtime
+evidence to this worker's first turn. Leave unobserved settings unknown even
+when another launch resolved the same alias. If the client cannot express the pair, use a supported
 route or keep the work local and disclose the limitation. Setup failure is not
 automatic model escalation. Include coordination, verification and retries in
 completed-task cost. Keep the primary's model and global client configuration
@@ -234,11 +236,19 @@ full delivery review is implied. References add only the relevant guarantees.
 
 ## Verify and finish
 
-Check before the **first dependent action**, even on an early return.
-Match the actual version, caveats, failures and permissions to that use.
-An early revision may allow inspection while acceptance still needs a
-passing record. Pass these limits to the next recipient and verify how
-they used the result. Revisit affected uses when a correction arrives.
+Before the **first dependent action**, compare the original requirement and
+updates, the worker's reply with its caveats, and the actual version the
+recipient will use. Check permissions and evidence for that action. Treat
+early messages as provisional. Inspect a draft while checks run, but defer
+any decision that needs their result. For a finite job obtain completion,
+failure or explicit handoff to a named owner. For a service verify readiness.
+
+Pass these limits along with the result. Check which version the recipient
+used and what they did next. On correction identify the superseded version,
+notify affected recipients and recheck dependent decisions already taken.
+After cancellation, resumption or a change of client,
+[recover the exact work](references/review-and-continuity.md#resume-the-exact-work)
+before relying on earlier results.
 
 Before shortening returns or sending a repair, the primary
 [matches inputs to decisions](../implementation-planning/references/reconcile-inputs.md).
