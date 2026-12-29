@@ -19,13 +19,13 @@ MAX_CUE = 80
 DELEGATION_SKILL = "skill/route-subagents"
 SKILL_CHECK = "skill-check"
 SKILL_GATE = "skill-gate"
-# Claude source checks: the notes after a fetch and a search and the stop check of full-read claims.
+# Source notes in both clients and Claude's stop check of full-read claims.
 FETCH_NOTE = "fetch-note"
 SEARCH_NOTE = "search-note"
-# The note on a WebFetch result that covers only part of a long page.
+# An explicit WebFetch limit or missing numbered lines in a web result.
 TRUNCATION_NOTE = "truncation-note"
 READ_CLAIMS = "read-claims"
-# The Claude note on an edit that changes an existing test; repeated from changed_tests.RULE, kept equal by a test.
+# Both clients use the same test edit note. A test keeps the ID equal to changed_tests.RULE.
 TEST_CHANGE_NOTE = "test-change-note"
 # Refuse a turn's first question to the owner, naming the sources its claims need.
 QUESTION_SOURCES = "question-sources"
@@ -48,6 +48,11 @@ HANDBACK_HOLD = "handback-hold"
 REPORT_FORM = "report-form"
 # Client-specific guidance on work still running at handoff.
 WAIT_FORM = "wait-form"
+ACTIVE_RULES = frozenset({
+    SKILL_CHECK, SKILL_GATE, FETCH_NOTE, SEARCH_NOTE, READ_CLAIMS, QUESTION_SOURCES, TRUNCATION_NOTE,
+    HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW, TEST_CHANGE_NOTE,
+    *BRANCH_RULES, *MIDTURN_RULES, *RERUN_RULES, *REPORT_RULES,
+})
 # Phrase rules retired in favor of the skill check, and the report check's former
 # reuse row. Old settings that disable them stay valid and do nothing, instead of
 # breaking the hooks.
@@ -102,11 +107,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
     if set(document) != {"schema", "skills"} or document["schema"] != 2 or not isinstance(document["skills"], list):
         raise ValueError("invalid skill map document")
     assets = {asset["id"]: asset for asset in catalog["assets"] if asset["kind"] == "skill"}
-    known = {SKILL_CHECK, SKILL_GATE, FETCH_NOTE, SEARCH_NOTE, READ_CLAIMS, QUESTION_SOURCES, TRUNCATION_NOTE,
-             HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW, TEST_CHANGE_NOTE,
-             *BRANCH_RULES,
-             *MIDTURN_RULES, *RERUN_RULES, *REPORT_RULES}
-    if set(disabled_rules) - RETIRED_RULES - known or set(disabled_skills) - set(assets):
+    if set(disabled_rules) - RETIRED_RULES - ACTIVE_RULES or set(disabled_skills) - set(assets):
         raise ValueError("unknown disabled rule/skill")
     rules, seen, content = [], [], []
     for item in document["skills"]:
@@ -144,7 +145,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
         raise ValueError("skill check exceeds its context bound")
     version = root / "VERSION"
     revision = version.read_text(encoding="utf-8").strip() if version.is_file() else None
-    scope = [revision, rules, content, sorted(known.intersection(disabled_rules))]
+    scope = [revision, rules, content, sorted(ACTIVE_RULES.intersection(disabled_rules))]
     fingerprint = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     return result, fingerprint
 
