@@ -19,15 +19,10 @@ Reopening a tab alone cannot distinguish these outcomes.
 
 ## Locate a handoff error
 
-Privately compare expected and habitual actions before a trial.
-If identical, vary the assignment where possible. Make stale copies
-or reversals detectable when relevant. Hide preparation from the
-recipient. Supply only the usual handoff and a neutral goal.
-
-Capture each distinct version and the cues available at decision time.
-If possible, elicit the choice before action without hints.
-Ambiguity or an unobserved choice can leave several causes open.
-Distinguish intentional departures from slips. Two changes can cancel.
+Use the [handoff check](teams-and-payments.md#score-the-handoff)
+to trace each version and the clues available at decision time.
+Make stale copies or reversals detectable when relevant.
+Distinguish intentional departures from slips when the evidence allows.
 
 ## Count the opportunity
 

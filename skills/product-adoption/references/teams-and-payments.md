@@ -13,6 +13,42 @@ error recovery and work still done in parallel.
 A faster author may create extra work for reviewers. A new tool can move
 the effort to someone outside the measured group.
 
+### Score the handoff
+
+Design the trial around the mistake you need to detect. Choose
+one real alternative to the familiar result. If a missing detail
+or reversal would leave the result unchanged, choose a case where
+it matters. Keep the key with the observer. Give the recipient
+only the normal materials and a neutral goal.
+
+For example, test a courier instruction with a collection at a
+different branch from the usual one. Keep the request private.
+Follow the same parcel, address and revision throughout.
+
+| Preserve before help | Compare with |
+|---|---|
+| Dispatcher's saved address | Original request |
+| Visible label | Saved address under the label format |
+| Courier's first choice | What the label could establish |
+| First pickup attempt | Courier's stated or indicated choice |
+| Actual pickup | Original request |
+
+Record each distinct step the route really has. If there is a
+conversion, check its output from its actual input even when that
+input was wrong. If the recipient reads the very same record,
+there is no separate copy to test. Two mistakes can cancel.
+An intentional correction can also restore the right result.
+
+Where interpretation matters, use an observable sign of the choice,
+such as a selected destination before dispatch. If appropriate
+ask “What did you get?” before action. Never name options or
+reveal the key. Asking can change performance. If a silent trial
+is essential, distinguish what is visible from what is unknown.
+Ambiguous input can support several readings. Check the actual
+clues available. Do not infer a guess, intent or misunderstanding
+from an outcome alone. If the evidence already answers the
+question, use it without another trial.
+
 For a comparison, retain teams that declined, stayed with the old process
 or stopped after a trial. Check who selected the teams and whether they
 shared training, managers or outputs. A change assigned to five teams

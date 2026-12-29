@@ -65,7 +65,8 @@ the guide, a new input without help and an independent later task. Match
 practice opportunities and account for participants lost before the later
 check. If both groups saw the answer, report recognition or assisted use.
 
-Return the failure closest to the decision. For example, if the data file
-is missing, repair the distribution path before declaring the interface
-confusing. If the output is present but misunderstood, revise the cue or
-example and check with a fresh case.
+In individual troubleshooting, resolve a missing prerequisite first.
+For example, repair a missing data file before judging an interface
+confusing. If the output is present but misunderstood, revise the cue
+or example and check with a fresh case. A shared task can have several
+failures. Score the observed handoff before proposing a correction.

@@ -8,17 +8,44 @@ metadata:
 
 # Impact analysis
 
-For one inference give the decisive observation or missing comparison
-and stop. Give simple fractions directly. Show figures before verdicts.
+For a single inference or simple fraction, give the decisive fact
+or missing comparison and stop.
+
+## Build a decision from the evidence
+
+For a choice with several criteria, let the figures show
+the decision. Use an allowed calculator for multi-step work
+when available. Keep each result with its unit and population.
+
+1. Exclude failures first. Test each threshold before rounding.
+   “Above” excludes equality. “At least” allows it.
+2. Write the comparison **only for eligible options**, best
+   first. Use the next criterion only to break ties. Include
+   the direction of the comparison. If none qualify, stop there.
+3. Give the choice once, in the winning comparison. For a
+   one-line answer include the deciding figures in that line.
+   A different criterion can give a different winner.
+   Carry the same result into the headline, tables and advice.
+
+For example, choose the most completed forms with fewer than
+five complaints, preferring less staff time on a tie.
+
+- The talk drew five complaints. Exclude it.
+- Both workshops got 35 forms. Choose the clinic over the lab
+  because 2 hours < 3 hours.
+
+When evidence is incomplete, try to refute the claim using the
+least favorable feasible case. If the confirmed count already
+meets a minimum, unknown cases cannot undo it.
 
 ## What was observed?
 
-Identify outcome, unit, period and opportunity. Check definitions,
-versions and capture gaps. Distinguish offers, exposure, attempts
-and results. Keep missing, removed, incomplete and zero separate.
-Where sources cannot be linked, give each source its own line with
-its unit and result. Explain the limit on inference. Subtract only
-documented subsets.
+Identify the outcome, unit, period and opportunity. Check definitions,
+versions and gaps in capture. Keep offers, exposure, attempts and
+results distinct. Missing, removed, incomplete and observed zero are
+different. When sources cannot be linked, write a separate line per
+source with its own unit and result. End with the limit on inference
+in words. Only a documented subset can be subtracted from a total.
 
 - For reviews, reactions, approval or usage, identify the object of
   each judgment with [audience response](references/audience-response.md).
@@ -31,58 +58,61 @@ documented subsets.
 
 ## Compare like with like
 
-For rankings, sampling, trends or growth use
-[comparable groups](references/comparable-groups.md). Match opportunities.
-Without a common basis give observations and limits. Never invent
-rates, missing outcomes or returns.
+Use [comparable groups](references/comparable-groups.md) for rankings,
+sampling, trends or growth. Match opportunities. Without a common
+basis, report the observations and what they leave open. Never invent
+a rate, missing outcome or return.
 
-- For rates show labelled fractions. Compare counts and rates
-  separately for “more” in unequal groups. At equal spend counts
-  compare yield directly. Counts per unit of money are not percentages.
-- Separate respondents from everyone eligible. For missing answers
-  or uncertain overlap, construct feasible bounds for the whole
-  group using every known subgroup. Report what holds throughout
-  that range. Leave the order open if it can reverse.
-- For a target mix, weight both sets of rates by it. The difference
-  must fall within the range of group differences.
-- If measurement changed, reconstruct both periods under one
-  definition or identify the missing part.
+For rates show labelled fractions. Compare counts and rates
+separately when they can disagree. A small table can show which
+option leads on each measure. At equal spend counts already compare
+yield. Outcomes per unit of money are not percentages.
 
-When measures compete, start with a small table, one column per
-option and one row per measure with units. For constrained choices,
-show which options pass each limit before rounding. Equality fails
-a strict limit. Rank only eligible options. If none qualify, say so.
-Use the stated tie rule only on a tie.
-
-Conclude each comparison once, including ties. Pair each choice with
-the deciding values. “At equal reach, 6 h < 9 h, so the first workshop
-saves time.” Distinguish choices by goal. Correct discrepancies
-throughout, including headlines and tables.
+- Recover the same measure in both periods. Add an omitted
+  component only to the group that omitted it. If the amount is
+  identical for every observation in that group, its median
+  shifts by exactly that amount. Leave unknown amounts open.
+- For distinct people across two groups, split the second
+  into known repeats, known newcomers and unknowns. Keep
+  confirmed repeats out of both additions. For the minimum,
+  add the fewest possible newcomers to the first group. Allow
+  for everyone known to be new and anyone who cannot fit in
+  the first group. For the maximum, add everyone who could be
+  new. Verify both cases are possible. Test the claim at each end.
+- Separate respondents from everyone eligible. For a fixed group,
+  count confirmed positives, then include all possible positives.
+  Respect the known totals for each subgroup. If the extremes
+  give different decisions, leave the choice open.
+- For a target mix, weight both sets of group rates by those
+  shares. The overall difference must lie between the smallest
+  and largest group differences.
 
 ## What would justify a change?
 
-For effects or costs use [attribution and decisions](references/attribution.md).
-Name the action, affected group and realistic alternative. Check
-entry, assignment and observation. Distinguish cases, associations,
-predictions and causal estimates. Selection can explain stable gaps.
+For effects or costs, use
+[attribution and decisions](references/attribution.md).
+Name the action, affected group and realistic alternative. Check entry,
+assignment and observation. Distinguish a case, association, prediction
+and causal estimate. Selection can explain a stable difference.
 
-For rollout decisions answer both questions.
+For a rollout, include everyone assigned when estimating the effect
+of an offer. Check who could participate and who actually did.
+Report a plausible range over the observed period. Use the interval
+in the reference for suitable independent proportions. Say whether
+no gain or harm fits the data, or why the design prevents a bound.
 
-1. **How large could the effect be?** Give an estimate and plausible
-   range over the observed period. Use the interval in the reference
-   for suitable independent proportions. Say whether no gain or harm
-   fits, or why the design prevents a bound.
-2. **Is that enough?** Apply the stated decision rule. Divide the
-   change in percentage points by 100 and multiply by the number
-   of units the rate applies to. Repeat for both endpoints to get
-   the range of extra outcomes. State future coverage assumptions.
-   At break-even extra value equals all added costs. Without prices
-   give the threshold in matching units and which side favors change.
+Compare value with all added costs. Convert percentage points to
+additional outcomes by dividing by 100 and multiplying by the
+applicable population. Check both ends of a range. State any
+assumption about future coverage. At break-even, added value equals
+added cost. If prices are missing, give the break-even threshold
+and the decision on either side.
 
 Test the strongest rival explanation. Vary a consequential definition,
 window, missing outcome or influential source. Say whether the decision
-changes. Show checkable calculations. Label measures chosen after seeing
-results. Suggest further work only if it could change the answer.
+changes. Show enough calculation to check it. Label measures chosen
+after seeing results. Suggest further work only if it could change
+the answer.
 
 For additional sources use [evidence research](../evidence-research/SKILL.md)
 when available. For a test of a skill itself use
