@@ -95,6 +95,18 @@ or commit and lists each changed, missing or extra path. Git runs only in the
 checkout, never in the plugin cache. The comparison leaves out the cache's own
 Git metadata.
 
+With `--revision` the check also reports each optional profile under
+`$CODEX_HOME/agents` (by default `~/.codex/agents`). A plugin update can
+leave these separate files behind. A historical copy matches an earlier
+version of that path in local Git history. Follow the
+[linked upgrade procedure](upgrade-linked-install.md) for that profile.
+Keep an unknown copy for comparison, especially with a shallow checkout.
+The check never replaces a file or confirms which profile a running session loaded.
+
+Profile differences are warnings by default. Add `--strict-profiles` with
+`--revision` to return 1 for a mismatch or 2 if the check cannot inspect
+the profiles. An absent optional profile is fine in either mode.
+
 | Exit | What the client reported | Next step |
 |---|---|---|
 | 0 | All expected hooks match, are enabled and have status `trusted`. | Use a real occurrence of the relevant event to verify execution. |
@@ -337,13 +349,14 @@ so without this rule every wait was checked like a final answer, and the same
 line was quoted again at each wait: three workers in one day got a note at every
 wait for their own gate run.
 
-- A launch is a call with `run_in_background`, or a command Claude Code moved to
+- A launch is a shell, `Agent` or `Task` call with `run_in_background`, or a command Claude Code moved to
   the background. The client reports a moved command as `Command was moved to the
   background (ID: …) after running for …` or `Command did not complete within its
   …s timeout and was moved to the background (ID: …)`, at the start of the result
   or after the output the command printed. A launch the client refused never ran.
 - A launch ends with the task notification that names its task or its call, or
-  with a `TaskStop` or `KillShell` call that names its task and was not refused.
+  with a `TaskStop` or `KillShell` call that names its task and has a matching
+  successful result. A stop request alone leaves the task outstanding.
 - The current packet starts with the subagent's prompt, or with the latest message
   the coordinator sent it while it worked. A launch from an earlier packet that
   never reported does not keep later stops unchecked.
@@ -384,6 +397,12 @@ one continuation. A message sent directly to the parent can arrive before
 this check. Reconcile what the parent actually received with the original
 request, changes and caveats, including later corrections.
 `disabled_rules: ["skill-check"]` turns off the subagent check as well.
+
+At launch the parent gets a reminder to treat early replies as provisional.
+Before the first dependent action, match the version you will use and its
+caveats to the original request and updates. If a correction arrives later,
+revisit affected decisions. A launch reminder cannot confirm that a recipient
+used the latest reply.
 
 At the same start, in Claude Code and Codex, the hook states the report's form:
 the subagent writes its report to the agent that launched it in English, even
@@ -851,8 +870,9 @@ says so when it loads, the report is written much later, and reports, most often
 subagents, left the line out.
 
 Claude Code gets the `test-change-note` reminder with the first successful
-edit that changes an existing test file. Name the affected tests and explain
-why you changed or removed them. Assay never reads the reply to check this
+edit that changes an existing test file. In both clients check that the old
+failure still shows and a valid alternative passes. Report lost coverage.
+Name the affected tests and explain why you changed or removed them. Assay never reads the reply to check this
 line. A skill note or refusal can still appear before the edit.
 
 At `PreToolUse`, the hook predicts the result of `Edit` or `Write`. It checks
@@ -897,12 +917,14 @@ at a compaction. The turn continues once with one note listing each missing line
 | Rule | Skill | Sign in the turn | Missing |
 | --- | --- | --- | --- |
 | `report-verification` | `code-change` | an edit or write of a source, test or interface file, or a `git add` of one | a table row or a line labelled `Verified` or `Not verified` in the final message |
-| `plan-existing` | `implementation-planning` | a `Write` of a plan file, as the branch check recognises one, by an agent that has loaded `implementation-planning` | a `What already exists` heading in that plan, written then or by a later edit |
+| `plan-existing` | `implementation-planning` | a `Write` of a plan file, as the branch check recognises one, by an agent that has loaded `implementation-planning` | a populated `What already exists` section in that plan, written then or by a later edit |
 
 The branch and report checks look for a matching successful result in the
 recipient's transcript before counting an operation. A failed edit cannot
 supply a missing section. A missing result leaves the change unconfirmed.
-The checks cannot verify the final file on disk.
+The checks cannot verify the final file on disk. In both clients a heading
+alone leaves the section empty. Plans longer than 65,536 characters are
+skipped because the required section might fall outside the visible text.
 
 A plan needs both a delivery of `implementation-planning` since compaction
 and a document sign. A Markdown file in a `plan` or `plans` directory or
@@ -920,6 +942,7 @@ check reports no decision; `report-reuse`, the ID of the removed row, is still
 accepted in `disabled_rules` and does nothing.
 
 A verification row needs a status followed by a nonempty check and result.
+In a recognized checks table, a complete row cannot fill a gap in another.
 The outer pipes are optional, so `Verified | unit suite | passed` counts.
 A labelled line such as `- **Verified:** unit suite passed` also counts. The
 value must follow the colon on the same line. A full-width colon `：` works too.
@@ -966,7 +989,7 @@ above.
 
 ## Codex turn notes
 
-Codex supplies events for local commands and `apply_patch`, including some
+Codex supplies events for local commands, MCP tools and `apply_patch`, including some
 calls inside wrappers. [Tool coverage](https://developers.openai.com/codex/hooks/#tool-coverage)
 does not extend to hosted web search or direct actions in an app. A note
 returned at `PreToolUse` can enter the model's next request after the tool
@@ -976,14 +999,27 @@ has run. It cannot establish that the agent saw it before making a choice.
 | --- | --- | --- |
 | Proposed patch | A missing reference for a UI test, Vue structure, quality checks or another matching branch. Use the more general skill note when there is no specific one. | A patch contains only its hunks. An unchanged label or a plain addition can leave the underlying design unknown. |
 | External download command | Compare the actual source with the claim. Distinguish excerpts, summaries and search results. | The command cannot establish the quality or completeness of the source. |
+| A command starting with `git mv` | Check that the moved file still receives the intended checks. | A quoted example or a move buried in a script can be invisible. |
+| Matched Codex Apps web result | Label any search snippets used. Check the passage that supports the claim or narrow the claim. | The inner result can be longer than the output that reaches the agent. |
 | Fifth matching command | Check why it needs repeating and whether an input changed. | Plain output signals an attempt. A failed program can print the same text as a successful one. |
 | Matched, successful patch | Report checks for code and tests. Explain changes or removals of existing test lines. Check existing options in a new plan. | Assay cannot tell whether an assertion still protects the same behavior or whether a reported result is true. |
 
 One patch can raise several distinct branch notes. A configuration change
-and a UI test in the same patch keep both references. Repeated files do
-not repeat the same reference. A successful download with a separate
+and a UI test in the same patch keep both references. A specific note replaces
+only the matching skill's general reminder. Other skills in that patch keep
+their own reminders. Each reference is tracked separately. A successful download with a separate
 status can quiet the general source prompt for the turn. Plain output can
 only quiet a repeat with the same input. A known failure allows a retry.
+
+For `mcp__codex_apps__search_service_web_run`, the result must have a
+nonempty text block and no reported failure. Search queries, page requests
+(`open`, `click`, `find`) and gaps in a page's numbered lines can each add a
+note once per turn and recipient. One call can combine them. A page may
+contain a summary, a challenge or an error. Neither a request nor an unbroken
+sequence of lines proves that the agent read the source. Inspect the part
+that matters if it is missing. A visible passage that settles the question
+needs no second download. These notes never trigger a continuation or
+consume the separate command reminder.
 
 Assay pairs the proposed operation with its tool ID, original input and
 result for the same recipient and turn. A pending result supplies no
@@ -1012,7 +1048,7 @@ turns. A new prompt can replace it. A matching stop without a continuation
 allows a new turn to start with a tool. If the client omits both the stop
 and the next prompt, an unrelated tool ID cannot safely make that switch.
 
-The corresponding `branch-` and `midturn-` rules and the `fetch-note`,
+The corresponding `branch-` and `midturn-` rules and the `fetch-note`, `search-note`, `truncation-note`,
 `rerun-diagnostic-reproducer`, `test-change-note`, `plan-existing` and
 `report-verification` switches control these notes. A missing skill
 disables its rows. The Claude option `skill_note_form` cannot turn these
@@ -1021,8 +1057,9 @@ Codex notes into refusals.
 **Optional report review.** Set `"codex_report_review": true` in the
 [hook configuration](#optional-state-and-privacy) to try it. The default is
 `false`. With `report-verification` enabled, a confirmed code edit and
-an unfinished row in a started verification table can prompt one
-continuation at `Stop` or `SubagentStop`. This uses
+an unfinished verification table can prompt one continuation at `Stop`
+or `SubagentStop`. This includes a final header and Markdown divider
+with no rows, or a status row missing the check or result. This uses
 [the Codex continuation decision](https://developers.openai.com/codex/hooks/#subagentstop)
 with a reason. The hook skips an active continuation, an uncertain
 recipient, outstanding calls it tracks and a short answer without a
@@ -1078,8 +1115,8 @@ An optional `state_dir` must be absolute. Skill IDs use the catalogue's
 explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
-`"fetch-note"` the fetch note in both clients, `"truncation-note"`,
-`"search-note"` and `"read-claims"` the other Claude source checks,
+`"fetch-note"`, `"truncation-note"` and `"search-note"` the respective source
+notes in both clients, `"read-claims"` the Claude check on claims of reading,
 `"test-change-note"` the note on an edit that changes an existing
 test, `"question-sources"` the question check in both clients,
 `"ui-rendered-review"` the UI notes, `"handback-hold"`

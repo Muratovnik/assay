@@ -1,4 +1,4 @@
-"""Claude report check: a turn that changed code or wrote a plan carries the lines its skills ask for; no model runs."""
+"""Report checks after code or plan changes, using local events without model runs."""
 from __future__ import annotations
 
 import json
@@ -58,6 +58,26 @@ def said(text):
 
 
 class LineTests(unittest.TestCase):
+    def test_intermediate_status_and_short_dividers_keep_the_checks_table_open(self):
+        for divider in ("--- | --- | ---", "- | - | -"):
+            for other in ("", "Pending | build | running\n"):
+                with self.subTest(divider=divider, other=other):
+                    start = "Status | Check | Result\n" + divider + "\nVerified | unit | passed\n" + other
+                    missing = start + "Verified | smoke | |"
+                    self.assertTrue(reports.incomplete_verification(missing))
+                    self.assertFalse(reports.has_verification(missing))
+                    self.assertTrue(reports.has_verification(start + "Verified | smoke | passed"))
+                    self.assertFalse(reports.incomplete_verification(start + "\nVerified | smoke | |"))
+
+    def test_optional_review_needs_a_visibly_unfinished_table(self):
+        table = "| Статус | Проверка | Итог |\n| :--- | --- | ---: |"
+        for tail in ("", "\nПроверено | тесты", "\n| Проверено | unit | ok |\n| Проверено | smoke | |"):
+            self.assertTrue(reports.incomplete_verification(table + tail))
+        for text in ("OK", "Verified | unit", "Status | Check | Result", "~~~\n" + table + "\n~~~",
+                     table + "\n| Не проверено | CI | ошибка |", table + "\n| Передано | CI | релиз |",
+                     table + "\n| Проверено | unit | ok |\n\nVerified | example"):
+            self.assertFalse(reports.incomplete_verification(text))
+
     def test_labels_count_at_a_line_start_in_either_language_and_form(self):
         for text in ("Verified: unit suite — local venv — after the parser fix", "- Not verified: Linux — no runner",
                      "**Проверено:** тесты — локально — после правки", "* **Не проверено**: CI", "  __Verified__: x"):
@@ -222,6 +242,26 @@ class StopTests(unittest.TestCase):
         plan = example + "\n## 已有什么\n- x"
         self.assertEqual("", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=plan))))
 
+    def test_one_complete_row_does_not_cover_an_unfinished_check(self):
+        table = "Status | Check | Result\n--- | --- | ---\nVerified | unit | passed\n"
+        for row in ("Verified | smoke", "| Verified | smoke | |", "Verified | | passed"):
+            with self.subTest(row=row):
+                text = table + row
+                self.assertIn("parser.py", self.note(self.stop(prompt(), edit(APP), said(text), last=text)))
+        for row in ("Not verified | smoke | failed to connect", "Not verified | smoke | handed to release"):
+            self.assertEqual("", self.note(self.stop(prompt(), edit(APP), last=table + row)))
+
+    def test_an_existing_options_heading_needs_a_body_in_the_same_section(self):
+        for heading in ("## What already exists", "## Что уже есть", "## 已有什么"):
+            with self.subTest(heading=heading):
+                plan = "# Plan\n" + heading + "\n\n## Steps\n- Import"
+                self.assertFalse(reports.has_existing(plan.replace("## Steps", "### Library\n## Steps")))
+                self.assertIn("2026-10-ingest.md", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=plan))))
+                revised = plan.replace("## Steps", "### Library\nBuilt in\n## Steps")
+                self.assertEqual("", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=revised))))
+        long_plan = "# Plan\n" + "x" * reports.MAX_TEXT + "\n## What already exists\n- Library"
+        self.assertEqual("", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=long_plan))))
+
     def test_only_this_turn_counts(self):
         self.assertEqual("", self.note(self.stop(prompt(), edit(APP), prompt("Thanks, now explain"))))
         compacted = [{"type": "system", "subtype": "compact_boundary"},
@@ -288,6 +328,19 @@ class StopTests(unittest.TestCase):
         other = {"type": "user", "message": {"role": "user", "content": "<task-notification><task-id>old</task-id>"}}
         done = {"type": "user", "message": {"role": "user", "content": "<task-notification><task-id>task1</task-id>"}}
         self.assertEqual("", self.note(self.stop(prompt(), edit(APP), other, command, done)))
+
+    def test_only_a_later_confirmed_stop_ends_a_background_wait(self):
+        launched = [tool("Bash", {"run_in_background": True, "command": "build"}, "b1"),
+                    returned("b1", "Command running in background with ID: task1.")]
+        stop = tool("TaskStop", {"task_id": "task1"}, "s1")
+        for entries in ([*launched, stop], [*launched, stop, returned("wrong")],
+                        [stop, returned("s1"), *launched], [*launched, said("<task-notification><task-id>task1</task-id>")]):
+            with self.subTest(entries=entries):
+                self.assertEqual("", self.note(self.stop(prompt(), edit(APP), entries)))
+        self.assertIn("parser.py", self.note(self.stop(prompt(), edit(APP), launched, stop, returned("s1"))))
+        example = [tool("Read", {"file_path": "manual.md"}, "r1"),
+                   returned("r1", "Command running in background with ID: example.")]
+        self.assertIn("parser.py", self.note(self.stop(prompt(), edit(APP), example)))
 
     def test_an_edit_already_reported_in_the_turn_is_not_asked_for_again(self):
         def said(text):
@@ -413,6 +466,36 @@ class StopTests(unittest.TestCase):
         self.assertEqual("", self.note({**sub, "agent_id": None}))
         # The root agent does not count a worker's edits that appear in its own file as sidechain entries.
         self.assertEqual("", self.note(self.stop(prompt(), *worker)))
+
+    def test_codex_review_waits_for_a_tracked_call_and_ignores_a_rejected_edit(self):
+        config = self.directory / "hooks.json"
+        config.write_text(json.dumps({"codex_report_review": True}), encoding="utf-8")
+        env = {"ASSAY_HOOK_CONFIG": str(config), "PLUGIN_DATA": str(self.directory)}
+
+        def send(name, **fields):
+            event = dict(session_id="test", turn_id="first", cwd=str(Path(ROOT.anchor) / "sample"),
+                         transcript_path="unused", hook_event_name=name, **fields)
+            reply, error = process(event, "codex", env)
+            self.assertIsNone(error)
+            return reply
+
+        stop = dict(stop_hook_active=False, last_assistant_message="Status | Check | Result\n--- | --- | ---")
+        patch = dict(tool_name="apply_patch", tool_input={
+            "command": "*** Begin Patch\n*** Add File: src/a.py\n+x = 1\n*** End Patch"})
+        send("PreToolUse", tool_use_id="failed", **patch)
+        send("PostToolUse", tool_use_id="failed", tool_response="Error: rejected", **patch)
+        self.assertEqual({}, send("Stop", **stop))
+        send("PreToolUse", tool_use_id="saved", **patch)
+        send("PostToolUse", tool_use_id="saved", tool_response="Success. Updated the following files:\nA src/a.py\n",
+             **patch)
+        check = dict(tool_name="Bash", tool_use_id="suite", tool_input={"command": "python -m pytest tests/test_a.py"})
+        send("PreToolUse", **check)
+        send("PostToolUse", tool_response={"running": True, "session_id": 45}, **check)
+        self.assertEqual({}, send("Stop", **stop))
+        send("PostToolUse", tool_response={"exit_code": 1}, **check)
+        self.assertEqual({}, send("Stop", stop_hook_active=False, last_assistant_message="Not verified: pytest failed"))
+        self.assertEqual("block", send("Stop", **stop)["decision"])
+        self.assertEqual({}, send("Stop", **stop))
 
     def test_the_runtime_returns_the_note_and_the_rule_turns_it_off(self):
         data = self.directory / "data"

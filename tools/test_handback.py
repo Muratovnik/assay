@@ -92,6 +92,24 @@ class HoldTests(unittest.TestCase):
         self.assertIsNone(error)
         return result
 
+    def test_early_messages_carry_limits_before_any_stop_or_hand_back(self):
+        for client in ('claude', 'codex'):
+            event = {'hook_event_name': 'SubagentStart', 'agent_id': 'a1', 'agent_type': 'worker'}
+            note = self.run_hook(event, client)['hookSpecificOutput']['additionalContext']
+            self.assertIn('early messages provisional', note)
+            self.assertIn('version and caveats', note)
+            self.assertIn('corrections', note)
+
+    def test_relay_requires_a_check_before_use_even_when_the_report_says_done(self):
+        for message in ('Ready.', '[Subagent hand-back] Ready.', 'Correction: only tested the old build.'):
+            event = {'hook_event_name': 'UserPromptSubmit', 'session_id': 's1',
+                     'prompt': f'<agent-message from="a1">\n{message}\n</agent-message>'}
+            note = self.run_hook(event)['hookSpecificOutput']['additionalContext']
+            self.assertIn('Before first use', note)
+            self.assertIn('version', note)
+            self.assertIn('caveats', note)
+            self.assertLess(len(note), 250)
+
     def test_the_first_hand_back_the_stop_checks_object_to_is_refused_and_the_retry_passes(self):
         self.worker(packet(), *edited())
         result = self.run_hook(self.handing_back())["hookSpecificOutput"]

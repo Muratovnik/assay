@@ -1,8 +1,9 @@
-"""Compare Codex's reported Assay hook configuration with this checkout."""
+"""Check Codex's Assay hooks and, with --revision, the package and optional profiles."""
 
 import argparse
 import asyncio
 import json
+import os
 import re
 from contextlib import suppress
 from pathlib import Path
@@ -10,7 +11,7 @@ import shutil
 import sys
 
 from install_json import unique_object
-from manifest_copy import UnusableInput, tree_differences
+from manifest_copy import UnusableInput, blob_id, git, installed_file, linked, revision_manifest, tree_differences
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,6 +99,41 @@ def inspect_hooks(result, cwd, expected):
     return issues, next(iter(paths)) if len(paths) == 1 else None
 
 
+def profile_issues(commit):
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    if os.path.lexists(home) and (linked(home) or not home.is_dir()):
+        raise UnusableInput("invalid Codex home")
+    commit, entries = revision_manifest(ROOT, commit)
+    profiles = {path: expected for path, (mode, expected) in entries.items()
+                if mode != "120000" and re.fullmatch(r"adapters/codex/agents/[a-z][a-z0-9._-]*\.toml", path)}
+    if not profiles:
+        raise UnusableInput("no Codex adapters")
+    issues = []
+    for path, expected in profiles.items():
+        name = Path(path).name
+        found = installed_file(home, f"agents/{name}")
+        if found is None:
+            print(f"Profile {name}: absent (optional)", file=sys.stderr)
+            continue
+        content = found[1]
+        if isinstance(content, bytes):
+            actual = blob_id(content, len(expected))
+            if actual == expected:
+                print(f"Profile {name}: current", file=sys.stderr)
+                continue
+            history = git(ROOT, "rev-list", "--objects", commit, "--", path)
+            if f"{actual} {path}".encode() in history.splitlines():
+                issues.append(f"Profile {name}: historical copy. See docs/how-to/upgrade-linked-install.md "
+                              "to uninstall from the matching revision and reinstall from the target.")
+                continue
+        issues.append(f"Profile {name}: foreign or unknown in local history. Preserve local changes and "
+                      "review the file before deciding whether to update.")
+    if issues:
+        issues.append("Preview from the target checkout: python -B tools/assay.py plan --client codex "
+                      "--kind profile (default Codex home only).")
+    return issues
+
+
 def package_issues(manifest, revision):
     """Compare the reported package with a revision of this checkout, without running Git in the package."""
     if manifest is None:
@@ -105,11 +141,11 @@ def package_issues(manifest, revision):
     commit, differences = tree_differences(ROOT, revision, manifest.parents[1])
     if not differences:
         print(f"Installed files match {commit[:12]}. The cached Git metadata was not compared.", file=sys.stderr)
-        return []
+        return commit, []
     shown = differences[:20]
     if len(differences) > len(shown):
         shown.append(f"and {len(differences) - len(shown)} more")
-    return [f"Installed files differ from {commit[:12]}:", *shown]
+    return commit, [f"Installed files differ from {commit[:12]}:", *shown]
 
 
 def skill_path(manifest, name):
@@ -231,7 +267,11 @@ def main(argv=None):
                         help="print only the installed SKILL.md path after verifying the hook inventory")
     parser.add_argument("--revision", metavar="COMMIT",
                         help="also compare the installed files with this tag or commit of the checkout")
+    parser.add_argument("--strict-profiles", action="store_true",
+                        help="fail if an installed optional profile differs or cannot be checked with --revision")
     args = parser.parse_args(argv)
+    if args.strict_profiles and args.revision is None:
+        parser.error("--strict-profiles requires --revision")
     try:
         cwd = args.cwd.resolve(strict=True)
         expected = expected_hooks()
@@ -250,10 +290,25 @@ def main(argv=None):
         return 2
     if args.revision is not None:
         try:
-            issues += package_issues(manifest, args.revision)
+            commit, differences = package_issues(manifest, args.revision)
+            issues += differences
         except (UnusableInput, OSError, ValueError) as error:
             print(*issues, f"Cannot compare the installed files: {error}", sep="\n", file=sys.stderr)
             return 2
+        try:
+            warnings = profile_issues(commit)
+        except (UnusableInput, OSError, ValueError, RuntimeError):
+            print("Cannot verify optional Codex profiles. Check CODEX_HOME, agents and local Git history.",
+                  file=sys.stderr)
+            if args.strict_profiles:
+                if issues:
+                    print(*issues, sep="\n", file=sys.stderr)
+                return 2
+        else:
+            if args.strict_profiles:
+                issues += warnings
+            elif warnings:
+                print("Warning: optional Codex profiles differ.", *warnings, sep="\n", file=sys.stderr)
     if issues:
         print(*issues, sep="\n", file=sys.stderr)
         return 1

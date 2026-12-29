@@ -16,6 +16,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+from skill_reminder import FIRST_USE
 from .core import ConfigurationProblem, EvidenceError, identity
 from .pipeline_config import EFFORT_ORDER, exempt_launch, invalid_key, unknown_keys
 
@@ -38,7 +39,7 @@ REASON = "State in one line, with the launch, why the work fits its class."
 # continuation, an owner-exempt agent type or a switched-off check.
 OUTSIDE = ("Assay routing: this launch is outside the owner's route table check and keeps the settings it "
            "names or inherits. For a new child, take a class from routing_status and pass its model and effort "
-           "in the call. " + CHOOSING)
+           "in the call. " + CHOOSING + FIRST_USE)
 
 # Native spawn calls this check reads. A client absent here has no launch check.
 SPAWN = {
@@ -213,8 +214,7 @@ def admission(client: str, tool_name: Any, supplied: Any, table: dict, *, unrout
     if entry is None:
         return None
     note = (f"Assay: launch admitted as class `{name}` ({entry['model']}/{entry['effort']}). {REASON} "
-            "Choose by task. If two classes fit, take the less demanding one. Before accepting, compare the actual "
-            "version with the original packet and updates, including caveats. Recheck later corrections.")
+            "Choose by task. If two classes fit, take the less demanding one." + FIRST_USE)
     if client == "codex":
         note += (" If the path already exists, check prior assignments. Retry distinct work with a new task_name "
                  "and the same class and pair.")

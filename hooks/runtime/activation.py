@@ -19,13 +19,13 @@ MAX_CUE = 80
 DELEGATION_SKILL = "skill/route-subagents"
 SKILL_CHECK = "skill-check"
 SKILL_GATE = "skill-gate"
-# Claude source checks: the notes after a fetch and a search and the stop check of full-read claims.
+# Source notes in both clients and Claude's stop check of full-read claims.
 FETCH_NOTE = "fetch-note"
 SEARCH_NOTE = "search-note"
-# The note on a WebFetch result that covers only part of a long page.
+# An explicit WebFetch limit or missing numbered lines in a web result.
 TRUNCATION_NOTE = "truncation-note"
 READ_CLAIMS = "read-claims"
-# The Claude note on an edit that changes an existing test; repeated from changed_tests.RULE, kept equal by a test.
+# Both clients use the same test edit note. A test keeps the ID equal to changed_tests.RULE.
 TEST_CHANGE_NOTE = "test-change-note"
 # Refuse a turn's first question to the owner, naming the sources its claims need.
 QUESTION_SOURCES = "question-sources"
@@ -48,6 +48,11 @@ HANDBACK_HOLD = "handback-hold"
 REPORT_FORM = "report-form"
 # Client-specific guidance on work still running at handoff.
 WAIT_FORM = "wait-form"
+ACTIVE_RULES = frozenset({
+    SKILL_CHECK, SKILL_GATE, FETCH_NOTE, SEARCH_NOTE, READ_CLAIMS, QUESTION_SOURCES, TRUNCATION_NOTE,
+    HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW, TEST_CHANGE_NOTE,
+    *BRANCH_RULES, *MIDTURN_RULES, *RERUN_RULES, *REPORT_RULES,
+})
 # Phrase rules retired in favor of the skill check, and the report check's former
 # reuse row. Old settings that disable them stay valid and do nothing, instead of
 # breaking the hooks.
@@ -97,16 +102,13 @@ class RuleSet(list):
 
 
 def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
+    root = root.resolve()
     catalog = tomllib.loads((root / "catalog.toml").read_text(encoding="utf-8"))
     document = tomllib.loads((root / "hooks/activation-rules.toml").read_text(encoding="utf-8"))
     if set(document) != {"schema", "skills"} or document["schema"] != 2 or not isinstance(document["skills"], list):
         raise ValueError("invalid skill map document")
     assets = {asset["id"]: asset for asset in catalog["assets"] if asset["kind"] == "skill"}
-    known = {SKILL_CHECK, SKILL_GATE, FETCH_NOTE, SEARCH_NOTE, READ_CLAIMS, QUESTION_SOURCES, TRUNCATION_NOTE,
-             HANDBACK_HOLD, REPORT_FORM, WAIT_FORM, UI_REVIEW, TEST_CHANGE_NOTE,
-             *BRANCH_RULES,
-             *MIDTURN_RULES, *RERUN_RULES, *REPORT_RULES}
-    if set(disabled_rules) - RETIRED_RULES - known or set(disabled_skills) - set(assets):
+    if set(disabled_rules) - RETIRED_RULES - ACTIVE_RULES or set(disabled_skills) - set(assets):
         raise ValueError("unknown disabled rule/skill")
     rules, seen, content = [], [], []
     for item in document["skills"]:
@@ -118,7 +120,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
             raise ValueError("skill map cue must be short printable ASCII")
         seen.append(item["skill"])
         path = (root / assets[item["skill"]]["path"] / "SKILL.md").resolve()
-        if not path.is_relative_to(root.resolve()):
+        if not path.is_relative_to(root):
             raise ValueError("skill escapes installed plugin")
         if not path.is_file() or item["skill"] in disabled_skills:
             continue
@@ -126,7 +128,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
         rules.append({"id": "explicit:" + item["skill"], "skill": item["skill"], "cue": cue})
     if sorted(seen) != sorted(set(seen)) or set(seen) != set(assets):
         raise ValueError("skill map must name every catalog skill exactly once")
-    skills_root = str(root.resolve() / "skills")
+    skills_root = str(root / "skills")
     result = RuleSet(rules, SKILL_CHECK not in disabled_rules, SKILL_GATE not in disabled_rules, skills_root,
                      FETCH_NOTE not in disabled_rules, READ_CLAIMS not in disabled_rules,
                      [rule for rule in BRANCH_RULES if rule not in disabled_rules],
@@ -144,7 +146,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
         raise ValueError("skill check exceeds its context bound")
     version = root / "VERSION"
     revision = version.read_text(encoding="utf-8").strip() if version.is_file() else None
-    scope = [revision, rules, content, sorted(known.intersection(disabled_rules))]
+    scope = [revision, rules, content, sorted(ACTIVE_RULES.intersection(disabled_rules))]
     fingerprint = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
     return result, fingerprint
 
@@ -357,7 +359,8 @@ def report_form(rules):
     return ("Assay report form for this subagent: report to the launcher in English even under another reply language "
             "unless the packet sets the report language itself. A file or comment language does not set it. "
             "Other deliverables keep their readers' language. Stay within about 1,500 tokens unless the packet sets "
-            "another budget. Match the original packet and updates to results. Lead with the version and caveats, "
+            "another budget. Mark early messages provisional. Name the superseded version in corrections. "
+            "Match the original packet and updates to results. Lead with the version and caveats, "
             "keep every finding, evidence pointer, check and unresolved issue. Link extra detail only in an assigned "
             "file. When the packet fixes an exact output format, follow it instead.")
 
@@ -395,12 +398,12 @@ def wait_form(rules, *, client=None):
     return f"Assay wait form for this subagent: {line} A packet that says how to wait wins." if line else ""
 
 
-RELAY_CHECK = ("Assay skill check: this is a relayed report or notification, not a new request. If it changes "
-               "the task, decide again which Assay skills apply; the skill list is in the last full check.")
+FIRST_USE_CHECK = " Before first use, match version and caveats to the request. Recheck affected uses on correction."
+RELAY_CHECK = ("Assay skill check: relayed report or notification, not a new request. "
+               "If the task changes, revisit the last full skill check." + FIRST_USE_CHECK)
 # A message can carry a task, so the line says so; the list itself stays in the last full check.
-MESSAGE_CHECK = ("Assay skill check: this is a message from another session or agent, not the owner's request. If it "
-                 "brings a task or changes this one, decide again which Assay skills apply; the skill list is in the "
-                 "last full check.")
+MESSAGE_CHECK = ("Assay skill check: message from another session or agent, not the owner's request. "
+                 "For a new or changed task, revisit the last full skill check." + FIRST_USE_CHECK)
 # How a transcript opens a message another session or agent sends this one; the hook's prompt lacks this line.
 PEER = "Another Claude session sent a message"
 PEER_TAGS = ("<cross-session-message", "<agent-message")

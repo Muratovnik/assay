@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -195,6 +196,87 @@ class HookCommandTests(unittest.TestCase):
     def setUpClass(cls):
         from runtime import cli
         cls.cli = cli
+
+    def test_each_active_rule_has_a_client_scope(self):
+        # A new rule needs a decision about both clients and a behavior case.
+        # Shared intent does not imply the same controls or delivery deadline.
+        shared = {
+            "skill-check", "question-sources", "ui-rendered-review", "test-change-note",
+            "report-form", "wait-form", "rerun-diagnostic-reproducer",
+        }
+        different_evidence = {
+            "fetch-note", "search-note", "truncation-note", "report-verification", "plan-existing",
+            "branch-vue-structure", "branch-quality-checks", "branch-implementation-units",
+            "branch-ui-acceptance", "branch-test-boundary", "branch-languages",
+            "midturn-evidence-research", "midturn-code-change", "midturn-test-writing",
+            "midturn-ui-delivery", "midturn-technical-writing", "midturn-skill-evaluation",
+        }
+        claude_only = {
+            "skill-gate", "read-claims", "handback-hold", "coverage-claims",
+            "branch-bounded-review", "midturn-critical-discussion",
+        }
+        self.assertCountEqual([*shared, *different_evidence, *claude_only], activation.ACTIVE_RULES)
+
+    def test_registered_tools_reach_the_same_decision_for_the_intended_recipient(self):
+        for client, filename in (("codex", "codex.json"), ("claude", "hooks.json")):
+            hooks = json.loads((ROOT / "hooks" / filename).read_text())["hooks"]
+            with self.subTest(client=client), tempfile.TemporaryDirectory() as temporary:
+                env = {"PLUGIN_DATA": temporary}
+                base = dict(session_id="s", cwd=temporary, transcript_path=str(Path(temporary) / "parent"),
+                            turn_id="turn", prompt_id="turn")
+                sequence = 0
+
+                def send(tool, data, *, result=None, worker=None):
+                    nonlocal sequence
+                    sequence += 1
+                    event = dict(base, tool_name=tool, tool_input=data, tool_use_id=str(sequence))
+                    if worker:
+                        event["agent_id"] = worker
+                    for phase in ("PreToolUse", "PostToolUse") if result is not None else ("PreToolUse",):
+                        matches = [h for row in hooks[phase] if re.search(row.get("matcher", ""), tool)
+                                   for h in row["hooks"]]
+                        self.assertEqual(1, len(matches), (client, phase, tool))
+                        event["hook_event_name"] = phase
+                        if phase == "PostToolUse":
+                            event["tool_response"] = result
+                        reply, error = self.cli.process(event, client, env)
+                        self.assertIsNone(error)
+                    return reply.get("hookSpecificOutput", {})
+
+                planning = "mcp__planning__apply_work_item_changes"
+                peer = {"addressees": ["session"], "prompt": "Continue?"}
+                mixed = {"questions": [peer, {"prompt": "Which option?"}]}
+                self.assertEqual({}, send(planning, {"questions": [peer]}))
+                denied = send(planning, mixed)
+                self.assertEqual("deny", denied["permissionDecision"])
+                self.assertIn("assumption", denied["permissionDecisionReason"])
+                self.assertEqual({}, send(planning, mixed))
+                self.assertEqual("deny", send(planning, mixed, worker="other")["permissionDecision"])
+
+                capture = "mcp__browser__browser_snapshot"
+                self.assertIn("first choice", send(capture, {})["additionalContext"])
+                self.assertEqual({}, send(capture, {}))
+                self.assertIn("first choice", send(capture, {}, worker="other")["additionalContext"])
+
+                if client == "codex":
+                    search = "mcp__codex_apps__search_service_web_run"
+                    query = {"system2_search_query": [{"q": "document"}]}
+                    response = {"content": [{"type": "text", "text": "a listing"}]}
+                else:
+                    search, query, response = "WebSearch", {"query": "document"}, {"results": ["a listing"]}
+                first = send(search, query, result=response)
+                self.assertIn("Assay source check", first["additionalContext"])
+                self.assertNotIn("permissionDecision", first)
+                self.assertEqual({}, send(search, query, result=response))
+                config = Path(temporary) / "settings.json"
+                config.write_text(json.dumps({"disabled_rules": [
+                    "search-note", "question-sources", "ui-rendered-review",
+                ]}), encoding="utf-8")
+                env["ASSAY_HOOK_CONFIG"] = str(config)
+                base.update(turn_id="next", prompt_id="next", session_id="next")
+                self.assertEqual({}, send(planning, mixed))
+                self.assertEqual({}, send(capture, {}))
+                self.assertEqual({}, send(search, query, result=response))
 
     def run_command(self, command, raw):
         with tempfile.TemporaryDirectory() as temporary:

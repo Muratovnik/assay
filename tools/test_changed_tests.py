@@ -187,6 +187,8 @@ class NoteTests(unittest.TestCase):
         self.assertIn(MARK + ": this call changes or removes existing lines of a test file (test_app.py).", text)
         self.assertIn("`Tests changed: <tests> — <why>`", text)
         self.assertIn("`Изменённые тесты:`", text)
+        self.assertIn("original failure still shows", text)
+        self.assertIn("valid alternative passes", text)
         self.assertNotIn(str(self.work), text)
         self.assertLessEqual(len(text[text.index(MARK):]), 360)
         # The next changing edit of the same agent, whatever its tool, gets nothing.

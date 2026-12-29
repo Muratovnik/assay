@@ -168,6 +168,22 @@ class ActivationTests(unittest.TestCase):
         self.assertIn(SUGGESTS + 'code-change.', output['hookSpecificOutput']['additionalContext'])
         self.assertIn('read-only', output['hookSpecificOutput']['additionalContext'])
 
+    def test_resolving_the_root_once_still_checks_every_skill_destination(self):
+        resolve = Path.resolve
+        requests = []
+        escaped = ROOT / "skills" / "code-change" / "SKILL.md"
+
+        def redirected(path, *args, **kwargs):
+            requests.append(path)
+            if path == escaped:
+                return ROOT.parent / "other" / "SKILL.md"
+            return resolve(path, *args, **kwargs)
+
+        with patch.object(Path, "resolve", redirected):
+            with self.assertRaisesRegex(ValueError, "skill escapes installed plugin"):
+                activation.load_rules(ROOT)
+        self.assertEqual(1, requests.count(ROOT))
+
     def test_disabled_missing_and_modified_skills(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

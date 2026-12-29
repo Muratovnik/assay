@@ -37,7 +37,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(apply_patch|Bash|exec_command)$",
+        "matcher": "^(apply_patch|Bash|exec_command|mcp__codex_apps__search_service_web_run)$",
         "hooks": [
           {
             "type": "command",

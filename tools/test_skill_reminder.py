@@ -149,6 +149,10 @@ class ReminderTests(unittest.TestCase):
                 if client == "claude":
                     self.assertEqual(unified, commands("PostToolUse", tool))
             self.assertEqual(unified, commands("PreToolUse", "SubagentHandback"))
+            web = "mcp__codex_apps__search_service_web_run"
+            self.assertEqual(unified if client == "codex" else [], commands("PostToolUse", web))
+            for other in (web + "_extra", "mcp__other__search_service_web_run", "webSearch"):
+                self.assertEqual([], commands("PostToolUse", other))
             for event in ("SubagentStart", "SubagentStop"):
                 for agent_type in ("assay:evidence-reviewer", "Explore", "general-purpose", ""):
                     self.assertEqual(unified, commands(event, agent_type))

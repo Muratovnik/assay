@@ -233,6 +233,12 @@ contract, location and cause while retaining decisive evidence.
 ## Resume the exact work
 
 Use identities returned by the client, not titles, guessed IDs or "last task".
+After cancellation, check which jobs actually stopped and which effects
+remain. A late reply cannot restart cancelled work. On resume or transfer
+between clients, recover the original scope, latest correction and outstanding
+jobs from the owning task. Check the recipient's access and compare the
+version in use with the one the evidence covers. Keep any decision that
+needs missing evidence open. Continue independent work.
 If a worker disappears, check actual writes and other effects before replay or
 replacement. Resume at the first safe open action, keeping uncertain effects
 out of retries. Send the correction and unchanged scope to that worker.
