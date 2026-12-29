@@ -7,6 +7,20 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.72.0](https://github.com/Muratovnik/assay/compare/v0.71.0...v0.72.0) (2026-12-29)
+
+### Features
+
+* **reviews:** Use `review-status` to find changed plans with missing reviews or unresolved questions. Set `ASSAY_REVIEW_EVENTS=1` to record local handoffs in Codex or Claude Code. The check matches the exact document sent for review. It cannot certify the review or block a chat response. ([81b985e](https://github.com/Muratovnik/assay/commit/81b985e662e84bf0cc6b3544a7110ddd725c035d))
+* **reviews:** Projects that check conclusions before reuse can now flag decisions that depend on changed or unavailable sources and track corrections to earlier deliveries. ([88ef8e9](https://github.com/Muratovnik/assay/commit/88ef8e9a32371b16032e86bdc27c5aad16f895a1))
+* **distribution-planning:** Compare a calendar with the requested placements using two CSV files. The checker reports missing or duplicate placements, changed dates and posts out of order within a feed. ([7267174](https://github.com/Muratovnik/assay/commit/72671745a6b14735fc180a16c839500c6e1bd6c4))
+* **integration:** Maintainers can run checks from an accepted revision against a candidate commit. The runner detects changes to required checks before launch and compares native link sources and destinations with the accepted inventory. ([09386ba](https://github.com/Muratovnik/assay/commit/09386ba7b8bc0cb252df0e02d3ec6cb0a7a9ff99))
+
+### Bug Fixes
+
+* **integration:** Include the activation rule validator when checking for unapproved changes. Resolve the checkout path before comparing links so different spellings of the same directory agree. ([d22f536](https://github.com/Muratovnik/assay/commit/d22f536ef63da24867863aa03c056505cc723d33))
+* **checks:** Preserve empty Git environment values when testing local reviews on Windows. Include the review setting when deciding whether to reuse release checks. ([9acee56](https://github.com/Muratovnik/assay/commit/9acee56b03b8b526ed863eee532de1e79f4034af))
+
 ## [0.71.0](https://github.com/Muratovnik/assay/compare/v0.70.0...v0.71.0) (2026-12-29)
 
 ### Features
