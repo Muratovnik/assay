@@ -256,8 +256,7 @@ class RefusalPreflightTests(unittest.TestCase):
 
     def test_cli_is_local_and_separates_refuted_from_unverified(self):
         import os
-        (ROOT / "tmp").mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="refusal-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="refusal-") as temporary:
             cwd = Path(temporary)
             env = {**os.environ, "ASSAY_ROUTING_CONFIG": str(cwd / "missing.json"),
                    "ASSAY_ROUTING_CACHE_DIR": str(cwd / "cache")}
