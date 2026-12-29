@@ -86,9 +86,9 @@ def _key(*parts):
 
 def text(name):
     return (f"Assay test note: this call changes or removes existing lines of a test file ({name[:MAX_EVIDENCE]}). "
-            f"The assay:{SKILL} report names each existing test the work modified or removed, and why, under its "
-            "checks table: `Tests changed: <tests> — <why>`, in Russian `Изменённые тесты:`. "
-            "One reminder per agent while the session record lasts.")
+            "Check the original failure still shows and a valid alternative passes. Flag lost coverage. "
+            "Under checks list each edit or removal. "
+            "`Tests changed: <tests> — <why>`, in Russian `Изменённые тесты:`.")
 
 
 def checked(event, names, directory, *, clock=time.time):

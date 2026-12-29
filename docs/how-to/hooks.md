@@ -863,8 +863,9 @@ says so when it loads, the report is written much later, and reports, most often
 subagents, left the line out.
 
 Claude Code gets the `test-change-note` reminder with the first successful
-edit that changes an existing test file. Name the affected tests and explain
-why you changed or removed them. Assay never reads the reply to check this
+edit that changes an existing test file. In both clients check that the old
+failure still shows and a valid alternative passes. Report lost coverage.
+Name the affected tests and explain why you changed or removed them. Assay never reads the reply to check this
 line. A skill note or refusal can still appear before the edit.
 
 At `PreToolUse`, the hook predicts the result of `Edit` or `Write`. It checks
@@ -988,13 +989,15 @@ has run. It cannot establish that the agent saw it before making a choice.
 | --- | --- | --- |
 | Proposed patch | A missing reference for a UI test, Vue structure, quality checks or another matching branch. Use the more general skill note when there is no specific one. | A patch contains only its hunks. An unchanged label or a plain addition can leave the underlying design unknown. |
 | External download command | Compare the actual source with the claim. Distinguish excerpts, summaries and search results. | The command cannot establish the quality or completeness of the source. |
+| A command starting with `git mv` | Check that the moved file still receives the intended checks. | A quoted example or a move buried in a script can be invisible. |
 | Matched Codex Apps web result | Label any search snippets used. Check the passage that supports the claim or narrow the claim. | The inner result can be longer than the output that reaches the agent. |
 | Fifth matching command | Check why it needs repeating and whether an input changed. | Plain output signals an attempt. A failed program can print the same text as a successful one. |
 | Matched, successful patch | Report checks for code and tests. Explain changes or removals of existing test lines. Check existing options in a new plan. | Assay cannot tell whether an assertion still protects the same behavior or whether a reported result is true. |
 
 One patch can raise several distinct branch notes. A configuration change
-and a UI test in the same patch keep both references. Repeated files do
-not repeat the same reference. A successful download with a separate
+and a UI test in the same patch keep both references. A specific note replaces
+only the matching skill's general reminder. Other skills in that patch keep
+their own reminders. Each reference is tracked separately. A successful download with a separate
 status can quiet the general source prompt for the turn. Plain output can
 only quiet a repeat with the same input. A known failure allows a retry.
 

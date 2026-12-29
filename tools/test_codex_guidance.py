@@ -87,6 +87,8 @@ class CodexGuidance(unittest.TestCase):
         before, after = self.edit(data, saved())
         self.assertIn("boundary-choices.md", before)
         self.assertIn("Tests changed:", after)
+        self.assertIn("original failure still shows", after)
+        self.assertIn("valid alternative passes", after)
         self.assertNotIn("weaken", after)
         again = self.edit(data, saved())
         self.assertNotIn("Tests changed:", again[1])
@@ -427,6 +429,43 @@ class CodexGuidance(unittest.TestCase):
                 self.assertIn("Assay report check", after)
                 self.assertEqual("", self.edit(data, result, turn_id=turn)[0])
 
+    def test_a_branch_does_not_hide_unrelated_skills_in_the_same_patch(self):
+        edits = [(TEST, EDIT), ("src/core.py", "@@\n-return 1\n+return 2"),
+                 ("src/other.py", "@@\n-old()\n+new()"), ("docs/guide.md", "@@\n-one\n+two")]
+        for i, changes in enumerate((edits, list(reversed(edits)))):
+            body = "".join(f"*** Update File: {path}\n{content}\n" for path, content in changes)
+            data = {"command": "*** Begin Patch\n" + body + "*** End Patch"}
+            result = saved(changes[0][0]) + "".join(f"M {path}\n" for path, _ in changes[1:])
+            turn = f"mixed-{i}"
+            failed, after = self.edit(data, "Error: no match", turn_id=turn)
+            self.assertEqual("", after)
+            note, _ = self.edit(data, result, turn_id=turn)
+            self.assertEqual(failed, note)
+            for name in ("boundary-choices.md", "technical-writing/SKILL.md", "code-change/SKILL.md"):
+                self.assertEqual(1, note.count(name))
+            self.assertNotIn("test-writing/SKILL.md", note)
+            self.assertEqual("", self.edit(data, result, turn_id=turn)[0])
+        self.options(disabled_skills=["skill/code-change"])
+        self.shell("cat skills/technical-writing/SKILL.md", output=receipts.source("technical-writing"))
+        note = self.edit(data, result)[0]
+        self.assertIn("boundary-choices", note)
+        self.assertNotIn("Assay skill note", note)
+
+    def test_one_missing_ui_reference_does_not_quiet_a_second_after_its_revision_changes(self):
+        ref = "scenario-testing.md"
+        body = receipts.source("ui-delivery", ref)
+        path = "web/Queue.vue"
+        data = delta(path, "@@\n-<button>Open</button>\n+<button>Show</button>")
+        self.shell("cat skills/ui-delivery/references/" + ref, output=body)
+        first, _ = self.edit(data, saved(path))
+        self.assertIn("visual-judgment.md", first)
+        self.assertNotIn(ref, first)
+        with patch.object(receipts, "source", return_value=body + " updated"):
+            second, _ = self.edit(data, saved(path))
+            self.assertIn(ref, second)
+            self.assertNotIn("visual-judgment.md", second)
+            self.assertEqual("", self.edit(data, saved(path))[0])
+
     def test_joint_edits_filter_individual_references_and_disabled_rules(self):
         self.options(disabled_rules=["branch-quality-checks"])
         ref = "scenario-testing.md"
@@ -447,6 +486,20 @@ class CodexGuidance(unittest.TestCase):
         path = "web/Queue.vue"
         body = "@@\n <Panel>\n-<button>Open</button>\n+<button>Show</button>\n </Panel>"
         self.assertNotIn("vue-structure.md", self.edit(delta(path, body), saved(path))[0])
+
+    def test_direct_move_checks_coverage_again_after_failure_but_quoted_example_does_not(self):
+        move = "git mv src/file.py lib/file.py"
+        ref = "effective-quality-checks.md"
+        self.assertEqual(("", ""), self.shell("echo '" + move + "'"))
+        self.assertIn(ref, self.shell(move, status=1)[0])
+        self.assertIn(ref, self.call("exec_command", {"cmd": move}, "unconfirmed")[0])
+        self.assertIn(ref, self.shell(move)[0])
+        self.assertEqual(("", ""), self.shell(move))
+        self.send("PostCompact")
+        self.shell("cat skills/code-change/references/" + ref, output=receipts.source("code-change", ref))
+        self.assertEqual(("", ""), self.shell(move))
+        self.options(disabled_rules=["branch-quality-checks"])
+        self.assertEqual(("", ""), self.shell(move))
 
     def test_deleted_check_configuration_uses_path_evidence_only(self):
         for path in ("pytest.ini", ".github/workflows/test.yml", "pyproject.toml", "tmp/pytest.ini"):

@@ -65,27 +65,32 @@ def _paths(change, cwd):
 def _guidance(record, candidates, rules, enabled):
     shown = record.get("shown", [])
     matches = {rule for tool, data in candidates for rule, _ in branches.signs(tool, data)}
-    specific = {}
+    covered = set()
+    notes, keys = [], []
     for row in branches.BRANCHES:
         if (row.rule not in matches or row.rule not in rules.branch_rules
                 or row.skill not in enabled or row.rule in shown):
             continue
-        missing = [ref for ref in row.references if not _matched(record, row.skill, ref)]
+        missing = [ref for ref in row.references
+                   if _key(row.rule, ref) not in shown and not _matched(record, row.skill, ref)]
         if missing:
             refs = ", ".join(f"{row.skill}/references/{ref}" for ref in missing)
             advice = row.advice or f"Check whether this involves {row.condition}."
-            specific[row.rule] = f"Assay branch note: {advice} If needed, see {refs}."
-    # A specific reference on any file takes priority over a generic reminder.
-    if specific:
-        return specific
-    general = {row.rule: row for row in midturn.ROWS}
-    for tool, data in candidates:
-        for rule, _ in midturn.signs(tool, data):
-            row = general[rule]
-            if (rule in rules.midturn_rules and row.skill in enabled and rule not in shown
-                    and not _matched(record, row.skill)):
-                return {rule: f"Assay skill note: this call {row.action}. Check {row.decision} with {row.skill}/SKILL.md if needed."}
-    return {}
+            notes.append(f"Assay branch note: {advice} If needed, see {refs}.")
+            keys.extend(_key(row.rule, ref) for ref in missing)
+            covered.add(row.skill)
+    # A specific note replaces only its own skill's generic reminder. Another
+    # file in the patch can call for a different skill, in either order.
+    general = {rule for tool, data in candidates for rule, _ in midturn.signs(tool, data)}
+    for row in midturn.ROWS:
+        if row.skill in covered:
+            keys.append(row.rule)
+        elif (row.rule in general and row.rule in rules.midturn_rules and row.skill in enabled
+              and row.rule not in shown and not _matched(record, row.skill)):
+            notes.append(f"Assay skill note: this call {row.action}. Check {row.decision} "
+                         f"with {row.skill}/SKILL.md if needed.")
+            keys.append(row.rule)
+    return keys, notes
 
 
 def _scenario(event, command, rules, enabled):
@@ -178,16 +183,17 @@ def _tool(record, event, rules, enabled, decision):
     patch = tool == "apply_patch"
     command = data.get("cmd" if tool == "exec_command" else "command")
     scenario = None
-    research = reading = False
+    research = reading = moving = False
     if tool in SHELL:
         if not isinstance(command, str) or not command or len(command) > MAX_COMMAND:
             return False
         scenario = _scenario(event, command, rules, enabled)
         research = external(command)
+        moving = bool(branches.MOVE.match(command.lstrip()))
         reading = "SKILL.md" in command or "/references/" in command.replace("\\", "/")
     elif not web and not (patch and isinstance(command, str) and command):
         return False
-    if not (patch or web or scenario or research or reading):
+    if not (patch or web or scenario or research or reading or moving):
         return False
     key, digest = _key(ident), _key(tool, data)
     pending = record.setdefault("pending", {})
@@ -208,14 +214,14 @@ def _tool(record, event, rules, enabled, decision):
                     and not _matched(record, reruns.SKILL, reruns.REFERENCE)):
                 _add(decision, reruns.text(scenario.label, run["count"] + 1, uncertain=run.get("uncertain")))
                 call["rerun"] = True
-        if patch or research:
+        if patch or research or moving:
             candidates = ([_paths(c, event["cwd"]) for c in patches.requested(data)
                            if c.kind != "Delete" or branches.QUALITY.search(os.path.join(event["cwd"], c.path))]
                           if patch else [("Bash", {"command": command})])
-            hints = _guidance(record, candidates, rules, enabled)
+            hints, notes = _guidance(record, candidates, rules, enabled)
             if hints:
-                call["hints"] = list(hints)
-                _add(decision, "\n\n".join(hints.values()))
+                call["hints"] = hints
+                _add(decision, "\n\n".join(notes))
             if (research and rules.fetch_note and not record.get("source")
                     and digest not in record.get("source_attempts", [])):
                 _add(decision, "Assay source check: distinguish the actual retrieved passage from a search result, "
@@ -253,7 +259,7 @@ def _tool(record, event, rules, enabled, decision):
             _run(record, scenario, result)
             if call.get("rerun") and scenario.key in record.get("runs", {}):
                 record["runs"][scenario.key]["warned"] = True
-        if result.status:
+        if result.status or (moving and result.status is None):
             return True
         if reading:
             for pair, revision in shell_results.material(command, result, _wanted(rules, enabled)).items():
