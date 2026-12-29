@@ -21,6 +21,18 @@ prompt, visible correction through the authorized editor. Include a way
 to check copies already in use. Never delay a correction for an experiment
 or a new release.
 
+## Find gaps in a collection
+
+When asked to find topics across a body of work or check for omissions,
+use [questions across a collection](references/editorial-decisions.md#questions-across-a-collection).
+For an open search, recover readers' questions from the available
+history before grouping sources or consulting proposed titles.
+Compare them with ideas from the work itself. For a fixed list,
+stay with the assigned questions.
+
+Keep each important question through selection and handoff. At delivery,
+point to the passage that answers it or say what remains open and why.
+
 ## Choose the work
 
 Compare the idea with the closest existing answer, a clearer path to it

@@ -1,5 +1,39 @@
 # Choose the question before the format
 
+## Questions across a collection
+
+For open topic selection, look across episodes before dividing the
+history by date or subject. What did people keep asking? Why did
+they abandon something they had just improved?
+What worked unexpectedly, or got worse while another result improved?
+Follow the same decision across attempts, including successes. Count
+retellings of one incident once. One person's experience can suggest
+a story. Wider demand needs separate evidence.
+
+Compare these questions with ideas from changes and milestones. Look
+for a choice that connects several events, and for different choices
+hidden behind one label.
+
+For each important proposal, including those from contributors, note
+in the working list what the reader is asking, what they should be able
+to decide or understand and where they will find the answer. When
+merging, show where each distinct choice will be explained.
+For a proposal set aside, give the reason and what would reopen it.
+Pass the surviving questions to the writer and editors.
+
+Alongside the usual editorial reviews, trace the original questions
+through the finished collection once. Look across sections for the
+strongest existing answer before declaring a gap. Point to the passage
+or linked path a reader can actually follow. For a partial answer, name
+the step it supports and the one still missing. Revisit only affected
+questions after edits.
+
+For example, a guide to restoring a backup links directly to the checks
+on the restored records. Together they answer “How do I know the restore
+worked?” Choosing a backup is a different question. If the records were
+already corrupt when the backup ran, a successful restore can bring
+back the damage. Where can readers learn to identify a clean copy?
+
 ## Prioritize a short list
 
 For each candidate, identify the question in the reader's terms, where
