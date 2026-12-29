@@ -1173,6 +1173,34 @@ routing reply denies or rewrites the operation. A genuinely new prompt cancels
 stale restoration. Without usable identity/data storage, no restoration is claimed.
 Cross-plugin content duplication cannot be deduplicated by this runtime.
 
+### Track a local review
+
+Set `ASSAY_REVIEW_EVENTS=1` in the hook environment before launching the
+client. Use a writable plugin data directory or an absolute `state_dir`.
+Start a fresh `evidence-reviewer` for one document with the receiver's job
+ID. Follow the packet instructions in
+[Review and continuity](../../skills/route-subagents/references/review-and-continuity.md).
+The hook hashes the document after the header as UTF-8, preserving line endings.
+The final line `Assay-Reviewed: job1 full R1=limitation` identifies an open
+limitation. Read its wording in the original report.
+
+The local check in `docs/how-to/review-status.md` needs the same state
+directory, client, session, job and document. It can match a launch only
+when the client supplies the full request and a structured worker ID in
+the tool result, plus matching reviewer start and stop events. Claude Code
+can also report a successful early hand-back in the worker transcript
+at stop. An attempt alone is insufficient. Codex transcripts stay closed.
+Missing or conflicting evidence leaves the review unknown.
+
+The `review-events` directory holds at most 128 worker records. Identifiers
+and document contents are hashed. Only the return status, time and index
+of up to 128 numbered items remain alongside those hashes. Records expire
+after 24 hours and the next write clears expired records. Use fresh job
+IDs. Anyone with write access could change local records. They cannot prove
+acceptance, delivery before a decision or resolution of a finding. Keep
+them local. Unset the variable to stop recording. This option never requests
+another review or blocks chat.
+
 ## Client contracts and model settings
 
 Optional `pipeline.host` in the existing routing config records declared facts:

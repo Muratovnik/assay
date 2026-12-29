@@ -1178,7 +1178,7 @@ def reminder_hooks(client: str = "claude") -> bytes:
     spawn = "Agent|Task"
     edits = "Write|Edit|NotebookEdit"
     results = (f"{spawn}|WebFetch|WebSearch|{edits}|Bash|PowerShell" if client == "claude"
-               else "apply_patch|Bash|exec_command|mcp__codex_apps__search_service_web_run")
+               else "apply_patch|Bash|exec_command|mcp__codex_apps__search_service_web_run|spawn_agent|collaborationspawn_agent")
     # Claude scans a worker's transcript. Codex only consults paired local events.
     worker_stop = {**hook, "timeout": 15} if client == "claude" else hook
     hooks = {
