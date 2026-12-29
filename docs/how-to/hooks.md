@@ -95,6 +95,18 @@ or commit and lists each changed, missing or extra path. Git runs only in the
 checkout, never in the plugin cache. The comparison leaves out the cache's own
 Git metadata.
 
+With `--revision` the check also reports each optional profile under
+`$CODEX_HOME/agents` (by default `~/.codex/agents`). A plugin update can
+leave these separate files behind. A historical copy matches an earlier
+version of that path in local Git history. Follow the
+[linked upgrade procedure](upgrade-linked-install.md) for that profile.
+Keep an unknown copy for comparison, especially with a shallow checkout.
+The check never replaces a file or confirms which profile a running session loaded.
+
+Profile differences are warnings by default. Add `--strict-profiles` with
+`--revision` to return 1 for a mismatch or 2 if the check cannot inspect
+the profiles. An absent optional profile is fine in either mode.
+
 | Exit | What the client reported | Next step |
 |---|---|---|
 | 0 | All expected hooks match, are enabled and have status `trusted`. | Use a real occurrence of the relevant event to verify execution. |
