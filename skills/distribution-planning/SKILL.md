@@ -56,6 +56,15 @@ review from public release. Exclusive review rules out concurrent
 consideration even if the other party agrees. Mark the start and
 end of public restrictions and fit private steps around them.
 
+On a large list, distinguish choosing venues from accounting for every
+eligible pairing. For a broad schedule compare a pilot and a fuller plan
+against the same goal and time window. Identify what the pilot leaves out.
+For full coverage reconcile each item and venue with the source list.
+Check any required sequence in each independent feed. Use the
+[calendar check](references/access-and-timing.md#check-a-calendar)
+for the comparison and the [offline checker](scripts/calendar_check.py)
+when the schedule fits its format.
+
 **For competing schedules or bundles, start with the comparison.**
 Give one row per viable option. A short equation suffices for
 a single comparison. Use a permitted calculator if available to

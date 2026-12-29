@@ -1,5 +1,12 @@
 # Access, timing and follow-up
 
+## Contents
+
+- [Can the reader reach the work?](#can-the-reader-reach-the-work)
+- [Pick the sequence](#pick-the-sequence)
+- [Check a calendar](#check-a-calendar)
+- [Check the longer path](#check-the-longer-path)
+
 ## Can the reader reach the work?
 
 Start from both a likely task query and the exact name. Check locale,
@@ -62,6 +69,56 @@ people and definitions before combining counts. With more routes,
 pairwise overlaps alone can miss people counted in three or more lists.
 A fast pair of posts by a prominent author cannot isolate the effect
 of simultaneous publication.
+
+## Check a calendar
+
+Start with the candidate list and constraints from the brief. If asked
+to pick two venues, show which you considered and why those two win.
+The rest need no dates. If you introduced a cap yourself, compare the
+result with the cap lifted. For example, a pilot on one forum leaves
+two newsletters unused. Would adding the letters bring enough distinct
+readers this month to justify answering replies there? Without comparable
+figures and audience overlap, maximum reach remains a hypothesis.
+
+For full coverage match each eligible item and venue to exactly one
+dated placement, deferral or justified exclusion. Review the reasons
+against the rules. Check changes of date separately. For a series, read
+the first piece each audience gets. An overview elsewhere cannot prepare
+those readers, and a piece coded first can still assume prior knowledge.
+
+For one outcome per pair and day-level dates, run
+`python scripts/calendar_check.py expected.csv actual.csv` from this skill
+with Python 3.11+. Use UTF-8 CSV. Keep the approved list and permitted
+outcomes independent of the schedule. For example, use this list
+
+```csv
+item,venue,feed,rank,allowed,date
+intro,forum,members,1,scheduled,2030-05-01
+demo,forum,members,2,scheduled|deferred,
+demo,digest,subscribers,,scheduled|excluded,
+```
+
+and export every outcome from the version being checked.
+
+```csv
+item,venue,status,date,reason
+demo,digest,excluded,,No video accepted
+intro,forum,scheduled,2030-05-01,
+demo,forum,deferred,2030-06-01,Review queue
+```
+
+Use `YYYY-MM-DD` on a common clock. Leave an unfixed expected date blank.
+A deferral needs a new date
+and reason. An exclusion or explicit pilot `remainder` needs a reason
+and no date. Allow `remainder` only in a pilot. Assign positive ranks
+where order matters. Within a feed, lower ranks must appear on earlier
+days. Leave unordered items unranked. For same-day sequences use actual
+times in the project check. Verify prerequisites separately if a piece
+can be omitted.
+
+Exit 0 confirms these structural checks on supplied rows, 1 reports
+conflicts and 2 means invalid or missing input. Check source completeness,
+permission, reasons, timing constraints and actual content separately.
 
 ## Check the longer path
 

@@ -141,6 +141,13 @@ that an element is absent with a control in which the same locator finds it
 present, and before asserting that all or none of a collected set match, or its
 minimum or maximum, assert the set's size against the fixture.
 
+When identity matters, choose a fault that swaps a relationship while preserving
+totals. Assert which objects reached which recipients and how often.
+For competing click targets, consider a different receiver with
+the same picture. Check the activated command and its effect on the intended
+object. Preserve a required direct gesture even if a gradual approach
+works. Check the two paths separately from the same starting state.
+
 When fixing a reproducible bug, ordinarily demonstrate that the regression test
 fails for that bug before the fix and passes afterward. If the fix already
 exists, use a known bad revision or a narrowly altered disposable copy when

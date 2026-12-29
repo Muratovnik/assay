@@ -11,6 +11,11 @@ checks and authority needed for the next action. For permitted reversible
 preparation, name what still cannot be relied on. Establish every prerequisite
 before an irreversible action. Check the recipient's actual use.
 
+## Contents
+
+- [Find omissions](#find-omissions)
+- [Check known points](#check-known-points)
+
 ## Find omissions
 
 For “all these points”, a stage change or a substantive dispute, establish
@@ -52,6 +57,14 @@ Could the check pass for a different actor, action, outcome or degree of
 certainty? Try a case where this effect fails while the others hold. A rename
 or merge works if each such failure remains detectable. Check a plausible
 valid alternative where the same rule could reject it.
+
+For a selection, check the candidates considered, the reason for the
+cut and the effect of lifting any limit the author added. A request
+for two choices leaves no obligation to schedule the rest. For complete
+coverage, derive the expected relationships and their multiplicities
+from the approved input independently of the result. Match actual uses
+and allowed exceptions both ways. Test a substitution with the same
+total. Check timing and order at each recipient separately.
 
 Before a workaround, keep the failed attempt and its effect. If only the
 answer matters, an equally reliable, current source can suffice. If the
