@@ -28,12 +28,49 @@ jobs:
         with:
           # The history gate cannot inspect what a shallow clone did not fetch.
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.11"
-      - run: python -m pip install -r requirements-tools.txt
+      - name: Select trusted checks
+        shell: python -I -B {0}
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          APPROVED_CHECKS: ${{ vars.ASSAY_APPROVED_CHECKS }}
+        run: |
+          import os, subprocess
+
+          candidate = os.environ["GITHUB_SHA"]
+          if os.environ["APPROVED_CHECKS"] == candidate:
+              base = candidate
+          elif os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              base = os.environ["PR_BASE"]
+          else:
+              base = "refs/remotes/origin/main"
+          revision = subprocess.check_output(
+              ["git", "rev-parse", "--verify", base + "^{commit}"], text=True).strip()
+          subprocess.run(["git", "diff", "--exit-code", revision, "--",
+                          "requirements-tools.txt"], check=True)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"CHECK_BASE={revision}", file=env)
+      - run: python -I -m pip install -r requirements-tools.txt
       - name: Every gate
-        run: python -B tools/check.py --all
+        shell: python -I -B {0}
+        run: |
+          import os, subprocess, sys, tempfile
+          from pathlib import Path
+
+          base, candidate = os.environ["CHECK_BASE"], os.environ["GITHUB_SHA"]
+          entry = "tools/integration.py"
+          if not subprocess.check_output(["git", "ls-tree", base, "--", entry]):
+              if base == candidate:
+                  sys.exit("Approved revision lacks an integration runner")
+              print("::warning::First adoption. Ordinary checks only, no independent result.")
+              sys.exit(subprocess.call([sys.executable, "-B", "tools/check.py", "--all"]))
+          with tempfile.TemporaryDirectory() as directory:
+              runner = Path(directory) / "integration.py"
+              runner.write_bytes(subprocess.check_output(["git", "show", f"{base}:{entry}"]))
+              sys.exit(subprocess.call([sys.executable, "-I", "-B", runner, base, candidate]))
       - name: Publication audit
         shell: bash
         run: .github/relkit audit --history

@@ -54,12 +54,50 @@ first failure. `make check` is the same command, and it creates the scratch
 directory the audit-packet suite needs, so there is nothing to set up first.
 
 To run one gate on its own, the list lives in `tools/check.py`. Continuous
-integration runs `check --all` on Linux and Windows, then the publication audit
+integration runs these gates on Linux and Windows, then the publication audit
 with its history check, and on Linux it also validates the Claude plugin
 manifests with `claude plugin validate .`.
 
 What the gates do **not** check is written down in [AGENTS.md](AGENTS.md); read
 that before trusting a green run.
+
+### Checking a candidate from an accepted revision
+
+The workflow uses the pull request's base commit or, for a push to
+`candidate`, the fetched `origin/main`. It runs that revision's
+`tools/integration.py` against the exact commit GitHub checked out. The
+runner compares the gate programs, tests and tooling requirements before
+launch. It runs each gate once and checks the reported native links against
+the accepted inventory. A mismatch exits 1. An unavailable observation or
+changed checkout exits 2. Only a completed run with exit 0 and the right
+pair of commit IDs confirms the candidate. A cancelled run or a different
+commit needs its own result.
+
+To reproduce the check in Bash, start at the root of a clean disposable
+clone with the tooling environment above. Use an isolated machine without
+secrets or write access to the accepted repository. The gates execute code
+from the candidate. The runner itself provides no sandbox.
+
+```bash
+set -eu
+base=$(git rev-parse --verify 'refs/remotes/origin/main^{commit}')
+candidate=$(git rev-parse --verify HEAD)
+runner=$(mktemp)
+trap 'rm -f "$runner"' EXIT
+git show "$base:tools/integration.py" > "$runner"
+python -I -B "$runner" "$base" "$candidate"
+```
+
+For the first adoption, a base without the runner gives only the ordinary
+`check --all` result. Review the initial gate list against the previous
+checks before adopting it. For a deliberate change to the checks or their
+expectations, compare both versions on the same faulty and valid inputs.
+After accepting the change, a maintainer can set the repository variable
+`ASSAY_APPROVED_CHECKS` to the full reviewed commit ID and start a fresh run
+for that commit. Clear it after adoption. It has no effect on a different
+commit. Verify the workflow itself separately if the candidate can change
+it. A green run of a replacement workflow cannot establish independent
+acceptance or demonstrate that GitHub prevents a merge.
 
 ## Pushing to `main`
 
