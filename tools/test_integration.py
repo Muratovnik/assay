@@ -15,7 +15,7 @@ from tools.test_manifest_copy import git
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ("tools/check.py", "tools/integration.py", "tools/native_links.py",
-           "hooks/runtime/__init__.py", "hooks/runtime/acceptance.py")
+           "hooks/runtime/__init__.py", "hooks/runtime/acceptance.py", "hooks/runtime/activation.py")
 
 # A producer with its own inputs and no access to the oracle.
 PRODUCER = """
@@ -25,7 +25,7 @@ import sys
 if len(sys.argv) == 1:
     print("compatibility fixture: PASS")
     raise SystemExit(0)
-root, home = Path.cwd(), Path(sys.argv[2])
+root, home = Path(__file__).resolve().parents[1], Path(sys.argv[2])
 case = Path("case").read_text()
 if case == "absent":
     raise SystemExit(0)
@@ -117,6 +117,10 @@ class Integration(unittest.TestCase):
                 output = self.run_checks(self.commit(), 1, "tools/check.py")
                 self.assertNotIn("source check", output)
                 git(self.root, "restore", "--source", self.base, "tools/check.py")
+        self.append("hooks/runtime/activation.py", "MAX_CUE += 1")
+        output = self.run_checks(self.commit(), 1, "hooks/runtime/activation.py")
+        self.assertNotIn("source check", output)
+        git(self.root, "restore", "--source", self.base, "hooks/runtime/activation.py")
         self.write("unittest.py", "raise RuntimeError('must never replace the test runner')")
         self.run_checks(self.commit(), 1, "Checks changed without approval")
         self.write("case", "swap")

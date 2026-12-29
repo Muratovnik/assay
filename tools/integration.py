@@ -14,7 +14,8 @@ import tempfile
 # Catalog entries and projected files are inputs to inspect and may change.
 PROTECTED = (
     "tools", ".github/workflows/check.yml", ".gitattributes", "requirements-tools.txt",
-    "hooks/runtime/acceptance.py", "hooks/runtime/__init__.py",
+    # tools/assay.py also loads the rule validator from the runtime.
+    "hooks/runtime/activation.py", "hooks/runtime/acceptance.py", "hooks/runtime/__init__.py",
     ":(glob)skills/*/evals/**/*.py",
     # Python -m searches the checkout before the standard library.
     ":(glob,icase)*.py", ":(glob,icase)*.pyc", ":(glob,icase)*/__init__.py",
@@ -71,7 +72,7 @@ def run(base: str, candidate: str) -> int:
         print("Checks changed without approval:\n" + changes.decode(errors="replace"))
         return 1
     check, links = load_checks(base)
-    root = Path.cwd()
+    root = Path.cwd().resolve(strict=True)
     scratch = root / ".cache/audit-eval-tests"
     home = scratch / "empty-home"
     launch = (*PLAN, "--plan", str(home))
