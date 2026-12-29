@@ -91,6 +91,37 @@ class CheckAll(unittest.TestCase):
         self.assertRegex(output, re.compile(r"^unit suite\s+FAIL \(no tests ran\)$", re.MULTILINE))
         self.assertIn("check --all: FAILED (unit suite)", output)
 
+    def test_native_link_sources_matter_but_enumeration_order_does_not(self):
+        driver = textwrap.dedent("""\
+            from dataclasses import replace
+            import sys
+            sys.path.insert(0, "tools")
+            import compatibility_fixture as fixture
+
+            original = fixture.aa.native_plan
+
+            def reordered(root, home):
+                entries = original(root, home)[::-1]
+                if sys.argv[1] == "swap":
+                    a, b = [i for i, e in enumerate(entries)
+                            if e.client == "codex" and e.asset_id in
+                            {"skill/code-change", "skill/test-writing"}]
+                    first, second = entries[a], entries[b]
+                    entries[a] = replace(first, source=second.source)
+                    entries[b] = replace(second, source=first.source)
+                return entries
+
+            fixture.aa.native_plan = reordered
+            fixture.assert_native_plan(fixture.aa.load_catalog(fixture.ROOT))
+        """)
+        for operation, expected in (("reverse", 0), ("swap", 1)):
+            with self.subTest(operation=operation):
+                code, output = self.run_gates((("compatibility fixture", ("-c", driver, operation)),))
+                self.assertEqual(expected, code, output)
+                if expected:
+                    self.assertIn("code-change lost its native codex link", output)
+                    self.assertIn("check --all: FAILED (compatibility fixture)", output)
+
     def test_a_suite_reported_successful_without_a_test_count_fails(self):
         # Interpreters before 3.12 exit 0 when discovery finds nothing.
         suite = ("-m", "unittest", "discover")
