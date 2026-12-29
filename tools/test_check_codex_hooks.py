@@ -2,6 +2,8 @@ import asyncio
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
+import os
+import shutil
 import tempfile
 import sys
 from pathlib import Path
@@ -9,6 +11,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 import check_codex_hooks as check
+from test_manifest_copy import git
 
 
 class CodexHookCheck(unittest.TestCase):
@@ -51,10 +54,11 @@ class CodexHookCheck(unittest.TestCase):
 
         process.stdout.readline = AsyncMock(side_effect=receive)
         output = StringIO()
+        stdout = StringIO() if expected_path is not None else output
         with (
             patch.object(asyncio, "create_subprocess_exec", return_value=process) as start,
             patch.object(check.shutil, "which", return_value="local executable.exe"),
-            redirect_stdout(output), redirect_stderr(output),
+            redirect_stdout(stdout), redirect_stderr(output),
         ):
             self.assertEqual(check.main(args), code)
         process.stdin.close.assert_called_once_with()
@@ -66,7 +70,9 @@ class CodexHookCheck(unittest.TestCase):
             process.wait.assert_awaited_once()
         text = output.getvalue()
         if expected_path is not None:
-            self.assertEqual(text, f"{expected_path}\n")
+            self.assertEqual(stdout.getvalue(), f"{expected_path}\n")
+            if "--revision" not in args:
+                self.assertEqual(text, "")
         else:
             self.assertNotIn("private", text)
             self.assertNotIn("runpy", text)
@@ -262,7 +268,10 @@ sys.stdin.read()
 
     def test_revision_adds_the_package_comparison_to_the_hook_result(self):
         package = self.cwd / "private"
-        with patch.object(check, "tree_differences", return_value=("a" * 40, [])) as compare:
+        with (
+            patch.object(check, "tree_differences", return_value=("a" * 40, [])) as compare,
+            patch.object(check, "profile_issues", return_value=[]),
+        ):
             self.assertIn("Installed files match aaaaaaaaaaaa.", self.run_check(0, "--revision", "v1"))
             compare.assert_called_once_with(check.ROOT, "v1", package)
             # Matching files do not restore trust.
@@ -280,6 +289,60 @@ sys.stdin.read()
             self.hooks.clear()
             self.assertIn("preToolUse missing", self.run_check(2, "--revision", "v1"))
             compare.assert_not_called()
+
+    @unittest.skipUnless(shutil.which("git"), "needs Git to build profile history")
+    def test_revision_checks_optional_profiles_without_writing_them(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            home = root / "home"
+            agents = home / "agents"
+            source = root / "repository"
+            adapters = source / "adapters/codex/agents"
+            adapters.mkdir(parents=True)
+            git(source, "init", "-q")
+            for name in ("current", "missing", "old", "custom"):
+                (adapters / f"{name}.toml").write_bytes(name.encode())
+            git(source, "add", ".")
+            git(source, "commit", "-qm", "first")
+            (adapters / "old.toml").write_bytes(b"updated")
+            git(source, "commit", "-qam", "second")
+            git(source, "tag", "target")
+            (adapters / "old.toml").write_bytes(b"later")
+            git(source, "commit", "-qam", "later")
+            with (
+                patch.object(check, "ROOT", source),
+                patch.dict(os.environ, CODEX_HOME=str(home)),
+                patch.object(check, "tree_differences", return_value=("target", [])),
+            ):
+                args = ("--revision", "target")
+                strict = (*args, "--strict-profiles")
+                self.assertIn("absent (optional)", self.run_check(0, *args))
+                self.assertFalse(home.exists())
+                agents.mkdir(parents=True)
+                (agents / "current.toml").write_bytes(b"current")
+                (agents / "old.toml").write_bytes(b"old")
+                (agents / "custom.toml").write_bytes(b"private edits")
+                output = self.run_check(1, *strict)
+                self.assertIn("current.toml: current", output)
+                self.assertIn("missing.toml: absent (optional)", output)
+                self.assertIn("old.toml: historical", output)
+                self.assertIn("custom.toml: foreign", output)
+                self.assertIn("upgrade-linked-install.md", output)
+                with patch.object(check, "skill_path", return_value="selected"):
+                    report = self.run_check(0, *args, "--skill-path", "code-change", expected_path="selected")
+                    self.assertIn("old.toml: historical", report)
+                self.assertEqual((agents / "old.toml").read_bytes(), b"old")
+                self.assertEqual((agents / "custom.toml").read_bytes(), b"private edits")
+                self.assertFalse((agents / "missing.toml").exists())
+                (agents / "custom.toml").write_bytes(b"custom")
+                self.assertIn("old.toml: historical", self.run_check(1, *strict))
+                (agents / "old.toml").write_bytes(b"updated")
+                self.assertIn("old.toml: current", self.run_check(0, *strict))
+                (agents / "custom.toml").write_bytes(b"old")
+                self.assertIn("custom.toml: foreign", self.run_check(1, *strict))
+                (agents / "missing.toml").mkdir()
+                self.assertIn("Cannot verify", self.run_check(2, *strict))
+                self.assertIn("Cannot verify", self.run_check(0, *args))
 
     def test_duplicate_and_foreign_replacement(self):
         self.hooks.append(self.hooks[0])
