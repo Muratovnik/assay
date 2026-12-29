@@ -72,7 +72,7 @@ STATUS = r"(?:\*\*|__)?(?:" + _forms("Not verified", "Verified") + r")(?:\*\*|__
 LABEL = re.compile(r"(?:(?:[-*+]|\d+[.)])[ \t]+)?" + STATUS + r"[:：]", re.I)
 CELL = re.compile(r"(?:\|[ \t]*)?" + STATUS + r"\|", re.I)
 DIVIDER = re.compile(r"(?<!\\)\|")
-ALIGNMENT = re.compile(r":?-{3,}:?")
+ALIGNMENT = re.compile(r":?-+:?")
 HEADING = re.compile(r"(#{1,6})(?:[ \t]|$)")
 FENCE = re.compile(r"`{3,}|~{3,}")
 # A heading may go on after the label; Chinese, written without spaces, needs no word boundary there.
@@ -147,7 +147,9 @@ def _verification(text):
             continue
         fields = [s.strip().strip("*_") for s in DIVIDER.split(line.strip().strip("|"), maxsplit=3)]
         empty_table = header and len(fields) == 3 and all(ALIGNMENT.fullmatch(s) for s in fields)
-        header = empty_table or (len(fields) == 3 and all(
+        # A custom status still belongs to this table. Only an actual
+        # boundary above ends it, even if a known status follows later.
+        header = header or (len(fields) == 3 and all(
             field in (key, *LABELS[key]) for key, field in zip(labels, fields)))
     return reported and not empty_table, empty_table
 
@@ -164,8 +166,9 @@ def has_existing(text):
                 return True
             continue
         heading = HEADING.match(line)
-        if heading and (not level or len(heading[1]) <= level):
-            level = len(heading[1]) if EXISTING.match(line) else 0
+        if heading:
+            if not level or len(heading[1]) <= level:
+                level = len(heading[1]) if EXISTING.match(line) else 0
         elif level and line.strip():
             return True
     return False

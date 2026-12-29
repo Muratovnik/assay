@@ -102,6 +102,7 @@ class RuleSet(list):
 
 
 def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
+    root = root.resolve()
     catalog = tomllib.loads((root / "catalog.toml").read_text(encoding="utf-8"))
     document = tomllib.loads((root / "hooks/activation-rules.toml").read_text(encoding="utf-8"))
     if set(document) != {"schema", "skills"} or document["schema"] != 2 or not isinstance(document["skills"], list):
@@ -119,7 +120,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
             raise ValueError("skill map cue must be short printable ASCII")
         seen.append(item["skill"])
         path = (root / assets[item["skill"]]["path"] / "SKILL.md").resolve()
-        if not path.is_relative_to(root.resolve()):
+        if not path.is_relative_to(root):
             raise ValueError("skill escapes installed plugin")
         if not path.is_file() or item["skill"] in disabled_skills:
             continue
@@ -127,7 +128,7 @@ def load_rules(root: Path, *, disabled_rules=(), disabled_skills=()):
         rules.append({"id": "explicit:" + item["skill"], "skill": item["skill"], "cue": cue})
     if sorted(seen) != sorted(set(seen)) or set(seen) != set(assets):
         raise ValueError("skill map must name every catalog skill exactly once")
-    skills_root = str(root.resolve() / "skills")
+    skills_root = str(root / "skills")
     result = RuleSet(rules, SKILL_CHECK not in disabled_rules, SKILL_GATE not in disabled_rules, skills_root,
                      FETCH_NOTE not in disabled_rules, READ_CLAIMS not in disabled_rules,
                      [rule for rule in BRANCH_RULES if rule not in disabled_rules],

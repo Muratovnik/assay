@@ -58,6 +58,17 @@ def said(text):
 
 
 class LineTests(unittest.TestCase):
+    def test_intermediate_status_and_short_dividers_keep_the_checks_table_open(self):
+        for divider in ("--- | --- | ---", "- | - | -"):
+            for other in ("", "Pending | build | running\n"):
+                with self.subTest(divider=divider, other=other):
+                    start = "Status | Check | Result\n" + divider + "\nVerified | unit | passed\n" + other
+                    missing = start + "Verified | smoke | |"
+                    self.assertTrue(reports.incomplete_verification(missing))
+                    self.assertFalse(reports.has_verification(missing))
+                    self.assertTrue(reports.has_verification(start + "Verified | smoke | passed"))
+                    self.assertFalse(reports.incomplete_verification(start + "\nVerified | smoke | |"))
+
     def test_optional_review_needs_a_visibly_unfinished_table(self):
         table = "| Статус | Проверка | Итог |\n| :--- | --- | ---: |"
         for tail in ("", "\nПроверено | тесты", "\n| Проверено | unit | ok |\n| Проверено | smoke | |"):
@@ -244,6 +255,7 @@ class StopTests(unittest.TestCase):
         for heading in ("## What already exists", "## Что уже есть", "## 已有什么"):
             with self.subTest(heading=heading):
                 plan = "# Plan\n" + heading + "\n\n## Steps\n- Import"
+                self.assertFalse(reports.has_existing(plan.replace("## Steps", "### Library\n## Steps")))
                 self.assertIn("2026-10-ingest.md", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=plan))))
                 revised = plan.replace("## Steps", "### Library\nBuilt in\n## Steps")
                 self.assertEqual("", self.note(self.stop(prompt(), PLANNING, write(PLAN, text=revised))))
