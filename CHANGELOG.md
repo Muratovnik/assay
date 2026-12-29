@@ -12,6 +12,14 @@ every entry links to the commit that introduced it.
 ### Features
 
 * **content-strategy:** When choosing topics for a collection, look for readers' questions before grouping sources or reviewing proposed titles. If you already have a fixed list, stick to it. When you merge topics, keep track of each decision the reader needs to make. Check where the finished collection answers each question and flag what it leaves open. ([c8fc107](https://github.com/Muratovnik/assay/commit/c8fc10726f07999930aaa82c993d00b4334c1aca))
+* **packaging:** The skills.sh index groups the six audience and outreach skills together and lists redirects for three renamed skills. Maintainers can build a local Copilot trial from a matching delivery commit. Each skill carries the resources it links to, even when they belong to another skill. ([c9eebd9](https://github.com/Muratovnik/assay/commit/c9eebd981d7c7e941a59965f83fbb2a499ef8aaf))
+
+### Bug Fixes
+
+* **audience-research:** Check whether the recipient can get the information directly before recommending a purchase. When comparing costs, count whole packs and any work the purchase leaves to do. ([9b8c1bc](https://github.com/Muratovnik/assay/commit/9b8c1bc711d0928f54e3d87c2db590b49e056508))
+* **community-engagement:** Put required disclosures inside the reply the sender can copy. Keep private details in the message to the person authorized to act on them. ([9b8c1bc](https://github.com/Muratovnik/assay/commit/9b8c1bc711d0928f54e3d87c2db590b49e056508))
+* **impact-analysis:** Test eligibility before ranking options. When two groups overlap, check whether the decision holds for both the smallest and largest possible combined audience. ([9b8c1bc](https://github.com/Muratovnik/assay/commit/9b8c1bc711d0928f54e3d87c2db590b49e056508))
+* **product-adoption:** Compare a saved instruction with the original request, then check what the recipient saw, understood and did. A correct outcome can hide two mistakes that cancel each other out. ([9b8c1bc](https://github.com/Muratovnik/assay/commit/9b8c1bc711d0928f54e3d87c2db590b49e056508))
 
 ## [0.69.0](https://github.com/Muratovnik/assay/compare/v0.68.0...v0.69.0) (2026-12-28)
 
