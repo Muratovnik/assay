@@ -149,7 +149,9 @@ Be precise about what an action or assertion establishes:
 - Forced clicks, dispatched events and direct URLs may bypass the failing path.
   Use them only where that path is not the assertion's subject; they do not
   establish ordinary pointer operability or navigation reachability.
-- A direct mouse move can skip intermediate targets. Sample the path with
+- Preserve a reported direct move and click. From the same initial state,
+  check the gradual approach separately and compare which action each
+  triggered. A direct mouse move can skip intermediate targets. Sample the path with
   real moves and read the intervening frames. A single role count after hover
   cannot exclude delayed content. Verify the visible words and placement
   while the trigger is active. To conclude absence, confirm that the reaction

@@ -83,6 +83,13 @@ interaction cost and every affected consumer when they are causal. Check useful
 geometry rather than only DOM presence or lack of overflow, and state hierarchy
 or mutual exclusion rather than unrelated observations of each state.
 
+Check what the suite would accept if only the weaker observation ran.
+Could another pairing preserve the count, or another command receive
+the click with identical pixels? Trace the required assertion through
+test selection. A passing count or screenshot alone cannot satisfy an
+identity claim. Credit a gradual approach only for that path when a
+direct gesture is also required.
+
 Investigate circular expected values, assertions disconnected from effects,
 vacuous domains, swallowed errors/async work, mock-only success and overbroad
 structural restrictions. Do not classify them by syntax alone: public classes,
