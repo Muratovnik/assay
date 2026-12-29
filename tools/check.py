@@ -11,8 +11,6 @@ import re
 import subprocess
 import sys
 
-from assay import main
-
 ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = Path(os.environ.get("AUDIT_EVAL_TEST_TMP", ROOT / ".cache" / "audit-eval-tests"))
 
@@ -72,6 +70,11 @@ def verdict(arguments: tuple[str, ...], completed: subprocess.CompletedProcess[s
 
 
 def run_all() -> int:
+    return run_gates(GATES, root=ROOT, scratch=SCRATCH)
+
+
+def run_gates(gates, *, root: Path, scratch: Path, assess=verdict,
+              title: str = "check --all") -> int:
     """Run every gate, report each as it finishes, and fail if any failed.
 
     Gates run to completion rather than stopping at the first failure: one run
@@ -79,19 +82,22 @@ def run_all() -> int:
     Each line is flushed when its gate ends, so output redirected to a file
     shows progress during a run of several minutes rather than all at the end.
     """
-    SCRATCH.mkdir(parents=True, exist_ok=True)
-    environment = dict(os.environ, AUDIT_EVAL_TEST_TMP=str(SCRATCH))
+    if not gates:
+        print(f"{title}: no gates selected")
+        return 2
+    scratch.mkdir(parents=True, exist_ok=True)
+    environment = dict(os.environ, AUDIT_EVAL_TEST_TMP=str(scratch))
     failed: list[str] = []
-    for label, arguments in GATES:
+    for label, arguments in gates:
         completed = subprocess.run(
             [sys.executable, "-B", *arguments],
-            cwd=ROOT,
+            cwd=root,
             env=environment,
             capture_output=True,
             text=True,
             check=False,
         )
-        passed, status = verdict(arguments, completed)
+        passed, status = assess(arguments, completed)
         print(f"{label:24} {status}", flush=True)
         if not passed:
             failed.append(label)
@@ -100,13 +106,15 @@ def run_all() -> int:
                 print("\n".join(f"    {line}" for line in output.splitlines()), flush=True)
     print()
     if failed:
-        print(f"check --all: FAILED ({', '.join(failed)})")
+        print(f"{title}: FAILED ({', '.join(failed)})")
         return 1
-    print("check --all: PASS")
+    print(f"{title}: PASS")
     return 0
 
 
 if __name__ == "__main__":
     if "--all" in sys.argv[1:]:
         raise SystemExit(run_all())
+    from assay import main
+
     raise SystemExit(main(["check"]))

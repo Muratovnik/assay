@@ -119,7 +119,10 @@ class CheckAll(unittest.TestCase):
                 code, output = self.run_gates((("compatibility fixture", ("-c", driver, operation)),))
                 self.assertEqual(expected, code, output)
                 if expected:
-                    self.assertIn("code-change lost its native codex link", output)
+                    self.assertIn("native plan: missing", output)
+                    self.assertIn("skill/code-change', 'codex'", output)
+                    self.assertIn("skill/test-writing', 'codex'", output)
+                    self.assertIn("extra", output)
                     self.assertIn("check --all: FAILED (compatibility fixture)", output)
 
     def test_a_suite_reported_successful_without_a_test_count_fails(self):
