@@ -1,6 +1,11 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
   "notGrouped": "bottom",
+  "redirects": {
+    "code-maintenance": "code-change",
+    "operations-ui-delivery": "ui-delivery",
+    "skill-design": "skill-evaluation"
+  },
   "groupings": [
     {
       "title": "Plan a change",
@@ -27,6 +32,18 @@
       "title": "Write and edit",
       "description": "Prepare technical documentation or write for a specific audience.",
       "skills": ["technical-writing", "text-writing"]
+    },
+    {
+      "title": "Reach and support users",
+      "description": "Find out what people need, plan what to share, respond to feedback and check whether users can complete their tasks.",
+      "skills": [
+        "audience-research",
+        "content-strategy",
+        "distribution-planning",
+        "community-engagement",
+        "product-adoption",
+        "impact-analysis"
+      ]
     },
     {
       "title": "Improve agent workflows",
