@@ -349,13 +349,14 @@ so without this rule every wait was checked like a final answer, and the same
 line was quoted again at each wait: three workers in one day got a note at every
 wait for their own gate run.
 
-- A launch is a call with `run_in_background`, or a command Claude Code moved to
+- A launch is a shell, `Agent` or `Task` call with `run_in_background`, or a command Claude Code moved to
   the background. The client reports a moved command as `Command was moved to the
   background (ID: …) after running for …` or `Command did not complete within its
   …s timeout and was moved to the background (ID: …)`, at the start of the result
   or after the output the command printed. A launch the client refused never ran.
 - A launch ends with the task notification that names its task or its call, or
-  with a `TaskStop` or `KillShell` call that names its task and was not refused.
+  with a `TaskStop` or `KillShell` call that names its task and has a matching
+  successful result. A stop request alone leaves the task outstanding.
 - The current packet starts with the subagent's prompt, or with the latest message
   the coordinator sent it while it worked. A launch from an earlier packet that
   never reported does not keep later stops unchecked.
@@ -396,6 +397,12 @@ one continuation. A message sent directly to the parent can arrive before
 this check. Reconcile what the parent actually received with the original
 request, changes and caveats, including later corrections.
 `disabled_rules: ["skill-check"]` turns off the subagent check as well.
+
+At launch the parent gets a reminder to treat early replies as provisional.
+Before the first dependent action, match the version you will use and its
+caveats to the original request and updates. If a correction arrives later,
+revisit affected decisions. A launch reminder cannot confirm that a recipient
+used the latest reply.
 
 At the same start, in Claude Code and Codex, the hook states the report's form:
 the subagent writes its report to the agent that launched it in English, even
@@ -910,12 +917,14 @@ at a compaction. The turn continues once with one note listing each missing line
 | Rule | Skill | Sign in the turn | Missing |
 | --- | --- | --- | --- |
 | `report-verification` | `code-change` | an edit or write of a source, test or interface file, or a `git add` of one | a table row or a line labelled `Verified` or `Not verified` in the final message |
-| `plan-existing` | `implementation-planning` | a `Write` of a plan file, as the branch check recognises one, by an agent that has loaded `implementation-planning` | a `What already exists` heading in that plan, written then or by a later edit |
+| `plan-existing` | `implementation-planning` | a `Write` of a plan file, as the branch check recognises one, by an agent that has loaded `implementation-planning` | a populated `What already exists` section in that plan, written then or by a later edit |
 
 The branch and report checks look for a matching successful result in the
 recipient's transcript before counting an operation. A failed edit cannot
 supply a missing section. A missing result leaves the change unconfirmed.
-The checks cannot verify the final file on disk.
+The checks cannot verify the final file on disk. In both clients a heading
+alone leaves the section empty. Plans longer than 65,536 characters are
+skipped because the required section might fall outside the visible text.
 
 A plan needs both a delivery of `implementation-planning` since compaction
 and a document sign. A Markdown file in a `plan` or `plans` directory or
@@ -933,6 +942,7 @@ check reports no decision; `report-reuse`, the ID of the removed row, is still
 accepted in `disabled_rules` and does nothing.
 
 A verification row needs a status followed by a nonempty check and result.
+In a recognized checks table, a complete row cannot fill a gap in another.
 The outer pipes are optional, so `Verified | unit suite | passed` counts.
 A labelled line such as `- **Verified:** unit suite passed` also counts. The
 value must follow the colon on the same line. A full-width colon `：` works too.
@@ -1047,8 +1057,9 @@ Codex notes into refusals.
 **Optional report review.** Set `"codex_report_review": true` in the
 [hook configuration](#optional-state-and-privacy) to try it. The default is
 `false`. With `report-verification` enabled, a confirmed code edit and
-an unfinished row in a started verification table can prompt one
-continuation at `Stop` or `SubagentStop`. This uses
+an unfinished verification table can prompt one continuation at `Stop`
+or `SubagentStop`. This includes a final header and Markdown divider
+with no rows, or a status row missing the check or result. This uses
 [the Codex continuation decision](https://developers.openai.com/codex/hooks/#subagentstop)
 with a reason. The hook skips an active continuation, an uncertain
 recipient, outstanding calls it tracks and a short answer without a
