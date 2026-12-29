@@ -13,6 +13,10 @@ every entry links to the commit that introduced it.
 
 * **ui-delivery:** Test short interface text with 50 tasks in English and Russian. Can a reader tell whether an export includes the three checked shipments or all 62 matches? The new cases pair questions with separate grading criteria and include editable translation files. Six more prompts test when to select the skill. The skill’s instructions are unchanged. ([9759d15](https://github.com/Muratovnik/assay/commit/9759d1569e7175a062db2c8367ff48839536dfc2))
 
+### Bug Fixes
+
+* **checks:** Two routing tests now leave a fresh checkout clean. They used to leave an empty directory that stopped the integration check on Linux and Windows. ([6eb76df](https://github.com/Muratovnik/assay/commit/6eb76dfb4b942e008ee2de8b2326d49c16cfc9ce))
+
 ## [0.72.0](https://github.com/Muratovnik/assay/compare/v0.71.0...v0.72.0) (2026-12-29)
 
 ### Features
