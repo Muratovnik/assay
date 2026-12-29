@@ -312,7 +312,9 @@ sys.stdin.read()
             git(source, "commit", "-qam", "later")
             with (
                 patch.object(check, "ROOT", source),
-                patch.dict(os.environ, CODEX_HOME=str(home)),
+                # Restoring os.environ in place drops empty Git values from
+                # the environment inherited by later children on Windows.
+                patch.object(os, "environ", dict(os.environ, CODEX_HOME=str(home))),
                 patch.object(check, "tree_differences", return_value=("target", [])),
             ):
                 args = ("--revision", "target")
