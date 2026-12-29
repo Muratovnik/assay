@@ -7,6 +7,12 @@ Sections and entry format follow
 [`conventional-changelog-angular`](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular);
 every entry links to the commit that introduced it.
 
+## [0.73.0](https://github.com/Muratovnik/assay/compare/v0.72.0...v0.73.0) (2026-12-30)
+
+### Features
+
+* **ui-delivery:** Test short interface text with 50 tasks in English and Russian. Can a reader tell whether an export includes the three checked shipments or all 62 matches? The new cases pair questions with separate grading criteria and include editable translation files. Six more prompts test when to select the skill. The skill’s instructions are unchanged. ([9759d15](https://github.com/Muratovnik/assay/commit/9759d1569e7175a062db2c8367ff48839536dfc2))
+
 ## [0.72.0](https://github.com/Muratovnik/assay/compare/v0.71.0...v0.72.0) (2026-12-29)
 
 ### Features
