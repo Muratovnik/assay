@@ -144,11 +144,12 @@ def _patch_result(record, edits, event, rules, enabled, decision):
         if test or midturn.classify(path) in reports.CODE:
             if "report-verification" in rules.report_rules and "code-change" in enabled and not record.get("code"):
                 record["code"] = True
-                _add(decision, "Assay report check: if the requested format allows, include actual checks and results "
-                               "in the Status | Check | Result table. Preserve gaps and the original effect.")
+                _add(decision, "Assay report check: before handoff, match each original requirement and caveat to "
+                               "the version checked and the result the recipient can use. For finite jobs, confirm "
+                               "completion, failure or explicit handoff. For services, check readiness. Preserve "
+                               "requested formats. Where allowed, report actual outcomes in Status | Check | Result.")
         if (tool == "Write" and "plan-existing" in rules.report_rules and "implementation-planning" in enabled
-                and branches.plan_document(path, change.new) and not reports.has_existing(change.new)
-                and not record.get("plan_note")):
+                and not record.get("plan_note") and reports.missing_existing(path, change.new)):
             _add(decision, "Assay plan check: if this is an implementation plan, include what already exists, "
                            "where you checked and why the options fit or do not.")
             record["plan_note"] = True
@@ -157,14 +158,14 @@ def _patch_result(record, edits, event, rules, enabled, decision):
 def _review(record, event, decision):
     last = event.get("last_assistant_message")
     if (not record.get("code") or record.get("reviewed") or event.get("stop_hook_active") is not False
-            or not isinstance(last, str) or not last.strip() or len(last) > reports.MAX_TEXT
-            or not reports.incomplete_verification(last) or record.get("pending")):
+            or record.get("pending") or not isinstance(last, str) or not reports.incomplete_verification(last)):
         return
     record["reviewed"] = True
     decision["continuation"] = (
         "Assay report check: a code edit completed. Recheck the original request, the actual checks and remaining "
-        "caveats. If the requested format allows, complete the unfinished Status | Check | Result row using existing "
-        "evidence. Preserve exact formats. No new tools or actions are authorized.")
+        "caveats against the version being handed off. If the requested format allows, complete the unfinished "
+        "Status | Check | Result table using existing evidence. Keep failures and open checks explicit. "
+        "Preserve exact formats. No new tools or actions are authorized.")
 
 
 def _tool(record, event, rules, enabled, decision):
