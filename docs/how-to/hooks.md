@@ -978,7 +978,7 @@ above.
 
 ## Codex turn notes
 
-Codex supplies events for local commands and `apply_patch`, including some
+Codex supplies events for local commands, MCP tools and `apply_patch`, including some
 calls inside wrappers. [Tool coverage](https://developers.openai.com/codex/hooks/#tool-coverage)
 does not extend to hosted web search or direct actions in an app. A note
 returned at `PreToolUse` can enter the model's next request after the tool
@@ -988,6 +988,7 @@ has run. It cannot establish that the agent saw it before making a choice.
 | --- | --- | --- |
 | Proposed patch | A missing reference for a UI test, Vue structure, quality checks or another matching branch. Use the more general skill note when there is no specific one. | A patch contains only its hunks. An unchanged label or a plain addition can leave the underlying design unknown. |
 | External download command | Compare the actual source with the claim. Distinguish excerpts, summaries and search results. | The command cannot establish the quality or completeness of the source. |
+| Matched Codex Apps web result | Label any search snippets used. Check the passage that supports the claim or narrow the claim. | The inner result can be longer than the output that reaches the agent. |
 | Fifth matching command | Check why it needs repeating and whether an input changed. | Plain output signals an attempt. A failed program can print the same text as a successful one. |
 | Matched, successful patch | Report checks for code and tests. Explain changes or removals of existing test lines. Check existing options in a new plan. | Assay cannot tell whether an assertion still protects the same behavior or whether a reported result is true. |
 
@@ -996,6 +997,16 @@ and a UI test in the same patch keep both references. Repeated files do
 not repeat the same reference. A successful download with a separate
 status can quiet the general source prompt for the turn. Plain output can
 only quiet a repeat with the same input. A known failure allows a retry.
+
+For `mcp__codex_apps__search_service_web_run`, the result must have a
+nonempty text block and no reported failure. Search queries, page requests
+(`open`, `click`, `find`) and gaps in a page's numbered lines can each add a
+note once per turn and recipient. One call can combine them. A page may
+contain a summary, a challenge or an error. Neither a request nor an unbroken
+sequence of lines proves that the agent read the source. Inspect the part
+that matters if it is missing. A visible passage that settles the question
+needs no second download. These notes never trigger a continuation or
+consume the separate command reminder.
 
 Assay pairs the proposed operation with its tool ID, original input and
 result for the same recipient and turn. A pending result supplies no
@@ -1024,7 +1035,7 @@ turns. A new prompt can replace it. A matching stop without a continuation
 allows a new turn to start with a tool. If the client omits both the stop
 and the next prompt, an unrelated tool ID cannot safely make that switch.
 
-The corresponding `branch-` and `midturn-` rules and the `fetch-note`,
+The corresponding `branch-` and `midturn-` rules and the `fetch-note`, `search-note`, `truncation-note`,
 `rerun-diagnostic-reproducer`, `test-change-note`, `plan-existing` and
 `report-verification` switches control these notes. A missing skill
 disables its rows. The Claude option `skill_note_form` cannot turn these
@@ -1090,8 +1101,8 @@ An optional `state_dir` must be absolute. Skill IDs use the catalogue's
 explicitly, which does not prevent the user or model from using it directly.
 `disabled_rules: ["skill-check"]` turns the per-request check and the gate off
 and keeps explicit choices; `"skill-gate"` turns off only the Claude gate, and
-`"fetch-note"` the fetch note in both clients, `"truncation-note"`,
-`"search-note"` and `"read-claims"` the other Claude source checks,
+`"fetch-note"`, `"truncation-note"` and `"search-note"` the respective source
+notes in both clients, `"read-claims"` the Claude check on claims of reading,
 `"test-change-note"` the note on an edit that changes an existing
 test, `"question-sources"` the question check in both clients,
 `"ui-rendered-review"` the UI notes, `"handback-hold"`

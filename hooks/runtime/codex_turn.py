@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 
-from . import branches, changed_tests, midturn, patches, receipts, reports, reruns, shell_results
+from . import branches, changed_tests, codex_web, midturn, patches, receipts, reports, reruns, shell_results
 from .predicates import SHELLS, MAX_COMMAND, external, test_file
 from .state import put_bounded
 
@@ -170,16 +170,24 @@ def _review(record, event, decision):
 def _tool(record, event, rules, enabled, decision):
     name, tool, data = event["hook_event_name"], event.get("tool_name"), event.get("tool_input")
     ident = event.get("tool_use_id")
-    if not _token(ident) or not isinstance(data, dict) or tool not in SHELL | {"apply_patch"}:
+    if not _token(ident) or not isinstance(data, dict):
         return False
-    command = data.get("cmd" if tool == "exec_command" else "command")
-    if not isinstance(command, str) or not command or (tool in SHELL and len(command) > MAX_COMMAND):
+    web = tool == codex_web.TOOL
+    if web and not codex_web.requested(data, rules):
         return False
     patch = tool == "apply_patch"
-    scenario = None if patch else _scenario(event, command, rules, enabled)
-    research = not patch and external(command)
-    reading = not patch and ("SKILL.md" in command or "/references/" in command.replace("\\", "/"))
-    if not (patch or scenario or research or reading):
+    command = data.get("cmd" if tool == "exec_command" else "command")
+    scenario = None
+    research = reading = False
+    if tool in SHELL:
+        if not isinstance(command, str) or not command or len(command) > MAX_COMMAND:
+            return False
+        scenario = _scenario(event, command, rules, enabled)
+        research = external(command)
+        reading = "SKILL.md" in command or "/references/" in command.replace("\\", "/")
+    elif not web and not (patch and isinstance(command, str) and command):
+        return False
+    if not (patch or web or scenario or research or reading):
         return False
     key, digest = _key(ident), _key(tool, data)
     pending = record.setdefault("pending", {})
@@ -226,6 +234,11 @@ def _tool(record, event, rules, enabled, decision):
     if repeated:
         attempts.remove(digest)
     if patches.failed(event, envelope=True):
+        return True
+    if web:
+        note = codex_web.feedback(record, data, event.get("tool_response"), rules)
+        if note:
+            _add(decision, note)
         return True
     if patch:
         changes = patches.changes(data, event.get("tool_response"))

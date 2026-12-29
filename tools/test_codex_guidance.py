@@ -19,6 +19,13 @@ EDIT = "@@\n-await expect(menu).toBeFocused()\n+await expect(menu).toBeVisible()
 CODE = "src/model.py"
 RUN = "python -m pytest tests/test_flow.py -k retained"
 PROJECT = Path(ROOT.anchor) / "sample"
+WEB = "mcp__codex_apps__search_service_web_run"
+QUERY = {"system2_search_query": [{"q": "private-query"}]}
+PAGE = {"open": [{"ref_id": "https://private.example"}]}
+
+
+def web_result(text="private-page", **fields):
+    return {"content": [{"type": "text", "text": text}], **fields}
 
 
 def delta(path=TEST, content=EDIT, action="Update"):
@@ -281,6 +288,56 @@ class CodexGuidance(unittest.TestCase):
         self.assertIn("source check", self.call("Bash", data, "body")[0])
         self.assertNotIn("source check", self.call("Bash", other, "body")[0])
         self.assertIn("source check", self.call("Bash", data, "body", turn_id="next")[0])
+
+    def test_web_reports_only_the_visible_kind_of_evidence_once(self):
+        complete = "【turn1view0】 Source: open({}); Total lines: 2\nL0: truncated preview\nL1: private-page"
+        cut = complete.replace("L0: truncated preview\n", "")
+        self.assertEqual(("", ""), self.call(WEB, QUERY, web_result(isError=True)))
+        before, after = self.call(WEB, QUERY, web_result())
+        self.assertFalse(before)
+        self.assertIn("Search listings", after)
+        self.assertNotIn("whole page", after)
+        self.assertEqual(("", ""), self.call(WEB, QUERY, web_result()))
+        page = self.call(WEB, PAGE, web_result(complete))[1]
+        self.assertIn("inside a wrapper", page)
+        self.assertNotIn("omits lines", page)
+        self.assertIn("omits lines", self.call(WEB, PAGE, web_result(cut))[1])
+        self.assertEqual(("", ""), self.call(WEB, PAGE, web_result(cut)))
+        with PipelineStore(self.directory).transaction() as tx:
+            self.assertNotIn("private", json.dumps(tx.values("codex-turn")))
+        self.send("PostCompact")
+        for text in (complete.replace("2\n", "3\n"), complete.replace("L1", "L2").replace("2\n", "3\n")):
+            after = self.call(WEB, {**PAGE, **QUERY}, web_result(text))[1]
+            for clue in ("omits lines", "whole page", "Search listings"):
+                self.assertIn(clue, after)
+            self.send("PostCompact")
+
+    def test_web_ignores_neighbors_missing_evidence_and_unpaired_events(self):
+        for tool, data, result in (
+                ("webSearch", QUERY, web_result()), (WEB + "_extra", QUERY, web_result()),
+                (WEB, {"open": [None]}, web_result()), (WEB, {"find": []}, web_result()),
+                (WEB, PAGE, web_result(" ")), (WEB, QUERY, {"content": [{"type": "image"}]}),
+                (WEB, PAGE, "wrapper summary"), (WEB, PAGE, web_result(cancelled=True))):
+            self.assertEqual(("", ""), self.call(tool, data, result))
+        args = dict(tool_name=WEB, tool_use_id="inner", tool_input=PAGE)
+        self.send("PreToolUse", **args)
+        for change in ({"agent_id": "worker"}, {"turn_id": "late"}, {"tool_input": QUERY}, {}):
+            self.assertEqual({}, self.send("PostToolUse", tool_response=web_result(), **{**args, **change}))
+        self.assertIn("whole page", self.call(WEB, PAGE, web_result())[1])
+        self.assertIn("Search listings", self.call(WEB, QUERY, web_result())[1])
+
+    def test_web_respects_each_source_switch_and_does_not_consume_a_shell_check(self):
+        data = {"literature_search_query": [{"q": "a"}], "find": [{"ref_id": "b", "pattern": "x"}]}
+        result = web_result("【turn1view0】 Source: find({}); Total lines: 9\nL0: x")
+        switches = {"fetch-note": "whole page", "search-note": "Search listings", "truncation-note": "omits lines"}
+        for active, phrase in switches.items():
+            self.options(disabled_rules=[k for k in switches if k != active])
+            note = self.call(WEB, data, result)[1]
+            self.assertEqual([phrase], [p for p in switches.values() if p in note])
+            if active == "fetch-note":
+                self.assertIn("source check", self.shell("curl https://docs.python.org/3/")[0])
+        self.options(disabled_rules=list(switches))
+        self.assertEqual(("", ""), self.call(WEB, data, result))
 
     def test_no_attempt_count_for_ambiguous_jobs(self):
         for result in ("", " ", "Process running with session ID 21", "Exit code: 0\r\n",
