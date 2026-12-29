@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "hooks"))
 sys.path.insert(0, str(ROOT / "skills/route-subagents/scripts"))
 from runtime import cli, handback, reports, review_events, state
+from runtime.decisions import Revision
 from test_handback import packet, returned, tool
 
 PLAN = "An introductory series for every audience.\n"
@@ -81,7 +82,8 @@ class ReviewEvents(unittest.TestCase):
             notices = result["notices"]
             self.assertEqual(notices, [{"id": "R1", "kind": "limitation"}, {"id": "R2", "kind": "question"},
                                        {"id": "R3", "kind": "mismatch"}])
-            self.assertEqual(reports.outstanding(notices, resolved_ids={"R2"}), [notices[0], notices[2]])
+            review = Revision(f"{client}:s:job1", result["revision"])
+            self.assertEqual(reports.outstanding(notices, review=review, decisions=("R2",)), notices)
             for answer in (BROAD, NARROW, REPORT):
                 self.observe(client, "Stop", last_assistant_message=answer)
                 self.assertEqual(self.read(client), result)

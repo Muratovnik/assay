@@ -172,8 +172,10 @@ def read(directory, *, client, session_id, job_id, digest, clock=time.time):
         if record.get("invalid") or record.get("started") is not True or record.get("report", {}).get("job") != job:
             return _unknown("incomplete or conflicting review")
         notices = _notices(record["report"]["items"])
-        if notices is None:
+        revision = record["report"].get("revision")
+        if notices is None or not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{64}", revision):
             return _unknown("invalid review record")
-        return {"status": "observed", "reason": "local reviewer return", "notices": notices}
+        return {"status": "observed", "reason": "local reviewer return", "notices": notices,
+                "revision": revision}
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return _unknown("review store unavailable or invalid")

@@ -154,9 +154,18 @@ def _verification(text):
     return reported and not empty_table, empty_table
 
 
-def outstanding(notices, *, resolved_ids):
-    """Subtract only dispositions independently verified by the receiver for this review."""
-    return [notice for notice in notices if notice["id"] not in resolved_ids]
+def outstanding(notices, *, review, decisions=(), read=None):
+    """Keep the original inventory unless the receiver revalidates a disposition."""
+    from .decisions import Decision, Revision, Status
+
+    pending = []
+    for notice in notices:
+        source = f"{review.source}:{notice['id']}:{notice['kind']}"
+        required = Revision(source, review.version)
+        matches = [d for d in decisions if isinstance(d, Decision) and d.condition == required]
+        if len(matches) != 1 or read is None or matches[0].current(read).status is not Status.CONFIRMED:
+            pending.append(notice)
+    return pending
 
 
 def has_verification(text):

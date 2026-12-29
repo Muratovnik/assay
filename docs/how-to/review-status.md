@@ -46,3 +46,33 @@ against the evidence and the actual revised answer. A corrected caption
 can still leave an unsupported generalization in place. Retain the issue
 until the receiving project can verify a correction, a narrower claim,
 an applicable exception or the owner's change of requirement.
+
+## Recheck a decision before reuse
+
+A project with its own acceptance step can call
+`runtime.review_status.inspect_plans(config, client, directory, decisions=..., read=...)`.
+The optional arguments belong to the receiving program. The command line
+does not accept them. Each decision records the independent check's outcome,
+the exact condition, result and method revisions, and the decisions it used.
+Use `requires=()` for a known leaf and `requires=None` for unknown inputs.
+For a notice, use the source `client:session_id:job_id:notice_id:kind` and
+the returned `review_version`, which covers both document and report.
+Keep the source for the underlying evidence among the dependencies.
+A question stays open until a matching disposition is current.
+
+Have the receiver call `Decision.current(read)` immediately before each
+dependent action. The receiver's `read(source)` asks the original authority
+for a version that changes on every edit. Return `None` if it is unavailable,
+expired or ambiguous. Include a later change of scope, even if its meaning
+is pending. Check and act on the same immutable version. Recheck after a
+restart unless the receiver can recover the exact dependencies. A retired
+decision needs fresh verification. Unrelated decisions remain usable.
+
+For a result already handed off, keep a `Delivery` per recipient. Its
+`before_use(read)` prepares a correction identifying the affected result
+and changed or unavailable inputs. On a non-confirmed outcome, stop the
+dependent action. Review the correction and use `follow_up` with the
+recipient's authorized notification and safe repair functions. Each must
+acknowledge success explicitly and tolerate retries. Leave irreversible
+effects open. Keep the delivery record with the receiving project until
+settled. Assay neither polls for silent edits nor sends messages itself.

@@ -9,6 +9,7 @@ import re
 import subprocess
 
 from runtime import gate, reports, review_events
+from runtime.decisions import Revision
 
 
 def _git(root, *args, data=b""):
@@ -61,7 +62,7 @@ def _document(root, oid):
     return hashlib.sha256(blob).hexdigest()
 
 
-def inspect_plans(config, client, directory):
+def inspect_plans(config, client, directory, *, decisions=(), read=None):
     """Derive the inventory before consulting the local store. Never certify content."""
     if set(config) != {"repository", "base", "candidate", "plans", "job_id", "session_id"}:
         raise ValueError("unexpected receiver inputs")
@@ -91,7 +92,9 @@ def inspect_plans(config, client, directory):
                                         job_id=job, digest=item["digest"])
             item.update(status=result["status"], reason=result["reason"])
             if result["status"] == "observed":
-                item["open"] = reports.outstanding(result["notices"], resolved_ids=())
+                item["review_version"] = f"{item['digest']}:{result['revision']}"
+                review = Revision(f"{client}:{config['session_id']}:{job}", item["review_version"])
+                item["open"] = reports.outstanding(result["notices"], review=review, decisions=decisions, read=read)
     status = "observed" if all(item["status"] == "observed" for item in items) else "unknown"
     return {"status": status if items else "not_applicable", "candidate": config["candidate"],
             "acceptance": "unknown", "plans": items}

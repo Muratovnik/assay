@@ -12,6 +12,9 @@ from unittest.mock import patch
 
 import test_review_events as fixture
 from test_review_events import BROAD, NARROW, PLAN, REPORT, ROOT, cli, launch
+from runtime.acceptance import Status
+from runtime.decisions import Decision, Revision
+from runtime.review_status import inspect_plans
 
 
 class ReviewStatus(unittest.TestCase):
@@ -107,3 +110,29 @@ class ReviewStatus(unittest.TestCase):
         self.deliver("claude")
         self.env["ASSAY_REVIEW_EVENTS"] = "1"
         self.assertEqual("unknown", self.command("claude")["status"])
+
+    def test_only_a_verified_narrowing_clears_the_limitation_for_that_answer(self):
+        self.deliver("codex")
+        observed = self.command("codex", code=0)["plans"][0]
+        config = json.loads((self.directory / "receiver.json").read_text(encoding="utf-8"))
+        issue = "codex:s:job1:R1:limitation"
+        versions = {issue: observed["review_version"], "answer": BROAD, "method": "v1", "data": "first only"}
+
+        def verify():
+            # The receiver knows the exact approved statement for this controlled source.
+            stated = versions["answer"]
+            status = Status.CONFIRMED if stated == NARROW and versions["data"] == "first only" else Status.MISMATCH
+            data = Decision(Revision("data", versions["data"]), Revision("answer", stated),
+                            Revision("method", "v1"), status, ())
+            return Decision(Revision(issue, versions[issue]), data.result, data.method, status, (data,))
+
+        def pending(check):
+            report = inspect_plans(config, "codex", self.directory, decisions=(check,), read=versions.get)
+            return report["plans"][0]["open"]
+
+        self.assertEqual(pending(verify()), observed["open"])
+        versions["answer"] = NARROW
+        fresh = verify()
+        self.assertEqual(pending(fresh), [])
+        versions["data"] = "source withdrawn"
+        self.assertEqual(pending(fresh), observed["open"])
